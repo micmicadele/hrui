@@ -175,6 +175,7 @@ const routes = [
         component: () => import("pages/IndexPage.vue"),
       },
       // UTILITY
+      // ATTENDANCE
       {
         path: "/utilities/attendance-summary",
         name: "hr-route-attendance-summary-dashboard",
@@ -187,12 +188,27 @@ const routes = [
           title: "Extraction of  Attendance",
           MenuCode: "800100",
         },
-        component: () => import("pages/IndexPage.vue"),
+        component: () =>
+          import("pages/Utility/ExtractionOfAttendance/AttendancePage.vue"),
+      },
+      {
+        path: "/utilities/attendance-extraction",
+        name: "hr-route-attendance-extraction",
+        meta: {
+          requiresAuth: true,
+          show: false,
+          linkLabel: "Extraction of Attendance",
+          title: "Extraction of Attendance",
+          MenuCode: "800100",
+        },
+        component: () =>
+          import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
       },
       // LIBRARY
+      // HOLIDAY
       {
         path: "/libraries/holiday",
-        name: "hr-route-attendance-summary-dashboard",
+        name: "hr-route-holiday-dashboard",
         meta: {
           requiresAuth: true,
           groupName: "Libraries",
@@ -202,7 +218,19 @@ const routes = [
           title: "Holiday Entry",
           MenuCode: "900100",
         },
-        component: () => import("pages/IndexPage.vue"),
+        component: () => import("pages/Libraries/Holiday/HolidayPage.vue"),
+      },
+      {
+        path: "/libraries/holiday-profiling",
+        name: "hr-route-holiday-add",
+        meta: {
+          requiresAuth: true,
+          show: false,
+          linkLabel: "Holiday Entry",
+          title: "Holiday Entry",
+          MenuCode: "900100",
+        },
+        component: () => import("pages/Libraries/Holiday/HolidayAdd.vue"),
       },
       // UAC
       {

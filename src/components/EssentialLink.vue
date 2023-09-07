@@ -95,6 +95,7 @@ onMounted(async () => {
       :key="index"
     >
       <q-expansion-item
+        header-class="text-black"
         :icon="menuTitle.icon"
         expand-separator
         :label="menuTitle.groupName"
