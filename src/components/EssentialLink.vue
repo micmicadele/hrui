@@ -4,6 +4,9 @@ import { useRouter } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 import hr_logo from "src/assets/hrv2_logo.png";
+import { useAuthStore } from "src/stores/auth/auth-store";
+
+const loginStore = useAuthStore();
 
 const isLoading = ref(true);
 // store users access here
@@ -20,7 +23,7 @@ const setActiveRoute = (name) => {
 };
 
 const userStore = {
-  role: "marketing",
+  role: "hr",
 };
 
 const users_menu = ref([]);
@@ -38,7 +41,11 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
-  const response = [{ code: "000000" }];
+  const userDetails = {
+    empid: 1347,
+  };
+
+  const response = await loginStore.login(userDetails.empid);
 
   if (response) {
     isLoading.value = false;
@@ -54,8 +61,18 @@ onMounted(async () => {
       ? Array.from(
           new Set(
             users_menu.value
-              .map((item) => item.meta.groupName)
-              .filter((item) => item !== undefined)
+              .map((item) => ({
+                groupName: item.meta.groupName,
+                icon: item.meta.icon,
+              }))
+              .filter(
+                (item, index, self) =>
+                  index ===
+                  self.findIndex(
+                    (t) =>
+                      t.groupName === item.groupName && t.icon === item.icon
+                  )
+              )
           )
         )
       : [];
@@ -65,7 +82,7 @@ onMounted(async () => {
 
 <template>
   <q-inner-loading :showing="isLoading">
-    <q-spinner-gears size="150px" color="black" />
+    <q-spinner-hourglass size="150px" color="indigo-14" />
   </q-inner-loading>
   <q-list>
     <q-item-label header>
@@ -77,23 +94,24 @@ onMounted(async () => {
       v-for="(menuTitle, index) in menus_parent"
       :key="index"
     >
-      <q-expansion-item expand-separator :label="menuTitle">
+      <q-expansion-item
+        :icon="menuTitle.icon"
+        expand-separator
+        :label="menuTitle.groupName"
+      >
         <span v-for="menu in users_menu" :key="menu.index">
-          <span v-if="menu.meta.groupName == menuTitle">
+          <span v-if="menu.meta.groupName == menuTitle.groupName">
             <q-item
               :to="{ name: menu.name }"
               clickable
               v-ripple
               :active="currentRouteName == menu.name"
               @click="setActiveRoute(menu.name)"
-              active-class="bg-blue-3 rounded-borders"
+              active-class="bg-blue-1 rounded-borders"
               dense
               class="rounded-borders"
             >
-              <q-item-section avatar>
-                <q-icon :name="menu.meta.icon" size="1.5em" />
-              </q-item-section>
-              <q-item-section style="font-size: 1em">
+              <q-item-section class="q-pl-md" style="font-size: 1em">
                 {{ menu.meta.linkLabel }}
               </q-item-section>
             </q-item>
