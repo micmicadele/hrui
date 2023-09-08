@@ -3,7 +3,7 @@ import { api } from "src/boot/axios";
 import { SessionStorage } from "quasar";
 import { ref } from "vue";
 
-const storeName = "auth";
+const storeName = "auth-store";
 export const useAuthStore = defineStore(storeName, () => {
   // STATES
   const currentUser = ref(null);
@@ -16,6 +16,8 @@ export const useAuthStore = defineStore(storeName, () => {
       currentUser.value = uac;
 
       SessionStorage.set(storeName, empid);
+      SessionStorage.set("is_hr", response.data.isHR);
+      SessionStorage.set("user_name", response.data.name);
       return response.data.uac;
     }
   };

@@ -5,11 +5,13 @@ import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
+  isRange: Boolean,
+  columnSize: Number,
 });
 
 const branches = ref([]);
 const utilityStore = useUtilityStore();
-const { data } = toRefs(props);
+const { data, isRange, columnSize } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getAllBranches();
@@ -23,10 +25,17 @@ onMounted(async () => {
 <template>
   <q-select
     outlined
-    multiple
-    class="col-12 q-py-md q-px-md"
+    :multiple="isRange"
+    v-bind:class="
+      columnSize == 1
+        ? 'col-xs-12 col-md-6'
+        : columnSize == 2
+        ? 'col-xs-12 col-md-4'
+        : 'col-12'
+    "
+    class="q-py-md q-px-md"
     :options="branches"
-    label="Select Branch *Leave Blank if National Holiday"
+    label="Select Branch"
     v-model="data.Branches"
     option-label="brloc"
     option-value="brloc"

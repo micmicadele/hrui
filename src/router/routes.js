@@ -84,7 +84,7 @@ const routes = [
           show: true,
           linkLabel: "Leave Ledger",
           icon: "inventory_2",
-          title: "Leave Ledge",
+          title: "Leave Ledger",
           MenuCode: "500100",
         },
         component: () => import("pages/IndexPage.vue"),
@@ -118,6 +118,7 @@ const routes = [
         },
         component: () => import("pages/IndexPage.vue"),
       },
+      // MRF
       {
         path: "/tasks/manpower-request",
         name: "hr-route-manpower-request-dashboard",
@@ -130,8 +131,78 @@ const routes = [
           title: "Manpower Request",
           MenuCode: "600200",
         },
-        component: () => import("pages/IndexPage.vue"),
+        component: () => import("pages/Tasks/MRF/MRFPage.vue"),
       },
+      {
+        path: "/tasks/manpower-request-add",
+        name: "hr-route-manpower-request-add",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          linkLabel: "Manpower Request",
+          icon: "assignment_ind",
+          title: "Manpower Request",
+        },
+        component: () => import("pages/Tasks/MRF/MRFAdd.vue"),
+      },
+      {
+        path: "/tasks/manpower-request-edit/:id",
+        name: "hr-route-manpower-request-edit",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          linkLabel: "Manpower Request",
+          icon: "assignment_ind",
+          title: "Manpower Request",
+        },
+        component: () => import("pages/Tasks/MRF/MRFEdit.vue"),
+      },
+      // APPLICANT MONITORING
+      {
+        path: "/tasks/applicant-monitoring/:mrfid",
+        name: "hr-route-applicant-monitoring-dashboard",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          linkLabel: "Applicant Monitoring",
+          icon: "assignment_ind",
+          title: "Applicant Monitoring",
+        },
+        component: () =>
+          import("pages/Tasks/ApplicantMonitoring/ApplicantPage.vue"),
+      },
+      {
+        path: "/tasks/applicant-monitoring/:mrfid",
+        name: "hr-route-applicant-monitoring-add",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          linkLabel: "Applicant Monitoring",
+          icon: "assignment_ind",
+          title: "Applicant Monitoring",
+        },
+        component: () =>
+          import("pages/Tasks/ApplicantMonitoring/ApplicantAdd.vue"),
+      },
+      {
+        path: "/tasks/applicant-monitoring/:mrfid/:id",
+        name: "hr-route-applicant-monitoring-edit",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          linkLabel: "Applicant Monitoring",
+          icon: "assignment_ind",
+          title: "Applicant Monitoring",
+        },
+        component: () =>
+          import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
+      },
+      // CFE
       {
         path: "/tasks/calamity-fund",
         name: "hr-route-calamity-fund-dashboard",
@@ -228,7 +299,6 @@ const routes = [
           show: false,
           linkLabel: "Holiday Entry",
           title: "Holiday Entry",
-          MenuCode: "900100",
         },
         component: () => import("pages/Libraries/Holiday/HolidayAdd.vue"),
       },

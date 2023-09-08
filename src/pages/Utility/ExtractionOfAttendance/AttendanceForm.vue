@@ -1,8 +1,9 @@
 <script setup>
-import BranchSelector from "src/components/BranchSelector.vue";
+import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { toRefs } from "vue";
+import { monthChoices, years } from "./constants/choices";
 
 const props = defineProps({
   data: Object,
@@ -21,46 +22,43 @@ const showDialog = () => {
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Holiday Information</p>
+      <p class="text-subtitle2">Extraction Details</p>
       <div class="row">
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          label="Holiday"
-          v-model="data.CalDesc"
-          lazy-rules
-          :rules="[
-            (val) => (val && val.length > 0) || 'Holiday Name is Required',
-          ]"
-        />
-
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          type="date"
-          label="Date"
-          v-model="data.CalDate"
-          lazy-rules
-          :rules="[(val) => (val && val.length > 0) || 'Date is Required']"
-        />
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="[{ Type: 'Legal' }, { Type: 'Special' }]"
-          label="Holiday Type"
-          v-model="data.HolType"
-          option-label="Type"
-          option-value="Type"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="monthChoices"
+          label="Month"
+          v-model="data.pay_month"
+          option-label="label"
+          option-value="value"
           emit-value
           map-options
           lazy-rules
           :rules="[
             (val) =>
               (val !== null && val !== undefined && val !== '') ||
-              'Holiday Type is Required',
+              'Pay Month is Required',
           ]"
         />
-        <BranchSelector :data="data" />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="years"
+          label="Year"
+          v-model="data.pay_year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+          lazy-rules
+          :rules="[
+            (val) =>
+              (val !== null && val !== undefined && val !== '') ||
+              'Pay Year is Required',
+          ]"
+        />
+        <BranchSelector :data="data" :columnSize="0" />
       </div>
 
       <div align="right">

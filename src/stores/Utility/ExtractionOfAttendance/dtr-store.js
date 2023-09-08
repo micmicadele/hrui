@@ -4,20 +4,19 @@ import { api } from "src/boot/axios";
 const storeName = "summary-of-attendance-profiling-store";
 
 export const useAttendanceStore = defineStore(storeName, () => {
-  const saveHoliday = async (formData) => {
-    const response = await api.post(`/api/libraries/holiday`, formData);
+  const extractDTR = async (formData) => {
+    const response = await api.post(`/api/dtr/finalize`, formData);
     return response;
   };
 
-  const getAllHolidays = async () => {
-    const response = await api.get(`/api/libraries/holiday`);
+  const getCutoffs = async () => {
+    const response = await api.get(`/api/dtr/cutoff`);
     const { data } = response;
 
     if (data.length > 0) {
-      const result = data.map((holiday, index) => ({
+      const result = data.map((cutoffs, index) => ({
         no: index + 1,
-        branch_name: holiday.Branch ? holiday.Branch : "National Holiday",
-        ...holiday,
+        ...cutoffs,
       }));
 
       return result;
@@ -26,7 +25,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
   };
 
   return {
-    saveHoliday,
-    getAllHolidays,
+    extractDTR,
+    getCutoffs,
   };
 });

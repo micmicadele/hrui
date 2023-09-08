@@ -5,17 +5,53 @@ import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
+import FormDialog from "src/components/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const utilityStore = useUtilityStore();
 const link = redirect();
+const attendanceStore = useAttendanceStore();
+const selectedRow = ref();
+
+const printDTR = async () => {
+  console.log(selectedRow.value);
+
+  // OPEN EXTRACTED
+  if (selectedRow.value.pay_freq == "Monthly") {
+    // MONTHLIES
+    window.open(
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${selectedRow.value.month_order}&pay_year=${selectedRow.value.year}&division=${selectedRow.value.division}`,
+      "w1",
+      "status=1,toolbar=1,menubar=1"
+    );
+  } else {
+    // SEMI
+    window.open(
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${selectedRow.value.month_order}&pay_year=${selectedRow.value.year}&division=${selectedRow.value.division}`,
+      "w2",
+      "status=1,toolbar=1,menubar=1"
+    );
+  }
+};
+
+const dialog = reactive({
+  show: false,
+  action: printDTR,
+  icon: "print",
+  title: "Print the Attendance for this Branch?",
+  label: "Print",
+});
+
+const showDialog = (data) => {
+  dialog.show = true;
+  selectedRow.value = data;
+};
 
 const getDetails = async () => {
-  const response = await utilityStore.getCutoffs();
+  const response = await attendanceStore.getCutoffs();
   return response;
 };
 
@@ -61,6 +97,27 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            color="indigo-14"
+            icon="print"
+            align="center"
+            @click="showDialog(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print DTR
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
     </q-table>
+
+    <!--Dialog Component-->
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

@@ -6,18 +6,19 @@ import { reactive, onMounted, ref } from "vue";
 import { useHolidayProfilingStore } from "../../../stores/Libraries/Holiday/holiday-store";
 import { useRouter } from "vue-router";
 import HolidayForm from "./HolidayForm.vue";
-import { useQuasar } from "quasar";
+import { useQuasar, SessionStorage } from "quasar";
 
 const link = redirect();
 const holidayStore = useHolidayProfilingStore();
 const isSubmitting = ref(false);
 const router = useRouter();
+const emp_id = SessionStorage.getItem("auth-store");
 
 const initialValue = {
   HolType: "",
   CalDesc: "",
   CalDate: "",
-  UserID: "1347",
+  UserID: emp_id,
 };
 
 const dialog = reactive({
@@ -44,9 +45,36 @@ const storeData = async () => {
     ...data,
   };
 
+  if (data.CalDate == "") {
+    $q.notify({
+      type: "negative",
+      message: `Holiday Date is Required`,
+    });
+
+    return;
+  }
+
+  if (data.CalDesc == "") {
+    $q.notify({
+      type: "negative",
+      message: `Holiday Name is Required`,
+    });
+
+    return;
+  }
+
+  if (data.HolType == "") {
+    $q.notify({
+      type: "negative",
+      message: `Holiday Type is Required`,
+    });
+
+    return;
+  }
+
   try {
     const response = await holidayStore.saveHoliday(formData);
-    console.log(response);
+
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,

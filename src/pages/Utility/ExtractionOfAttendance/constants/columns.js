@@ -1,5 +1,3 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
-
 export const columns = [
   {
     name: "no",
@@ -7,6 +5,15 @@ export const columns = [
     label: "No.",
     align: "left",
     field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "payfreq",
+    required: true,
+    label: "Pay Frequency",
+    align: "left",
+    field: "pay_freq",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -28,7 +35,15 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
-
+  {
+    name: "division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
   {
     name: "action",
     required: true,

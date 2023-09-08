@@ -49,9 +49,73 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getDepartments = async () => {
+    const response = await api.get(`/api/utility/libraries/departments`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dep, index) => ({
+        no: index + 1,
+        ...dep,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getPositions = async () => {
+    const response = await api.get(`/api/utility/libraries/positions`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((pos, index) => ({
+        no: index + 1,
+        ...pos,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getJobDescription = async (id) => {
+    const response = await api.get(`/api/utility/libraries/jd/${id}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((ee, index) => ({
+        no: index + 1,
+        ...ee,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getExecutives = async () => {
+    const response = await api.get(`/api/utility/libraries/executives`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((exec, index) => ({
+        no: index + 1,
+        ...exec,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   return {
     getAllBranches,
     getActiveEmployees,
     getCutoffs,
+    getJobDescription,
+    getPositions,
+    getDepartments,
+    getExecutives,
   };
 });
