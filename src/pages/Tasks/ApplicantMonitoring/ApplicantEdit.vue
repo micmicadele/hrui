@@ -46,6 +46,8 @@ const mrfStore = useMRFStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
+const mrfID = router.currentRoute.value.params.mrfid;
+const applicantID = router.currentRoute.value.params.id;
 
 const getDetails = async () => {
   id.value = router.currentRoute.value.params.id;
@@ -77,7 +79,6 @@ const getDetails = async () => {
       age2,
       academic,
     } = data;
-
     details.branch = branch;
     details.workexp = workexp;
     details.requestby = requestby;

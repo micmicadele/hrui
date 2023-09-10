@@ -13,6 +13,7 @@ const mrfStore = useMRFStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const name = SessionStorage.getItem("user_name");
+const mrfID = router.currentRoute.value.params.mrfid;
 
 let initialValue = {
   mrfID: "",

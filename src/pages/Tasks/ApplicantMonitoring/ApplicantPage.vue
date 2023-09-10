@@ -4,11 +4,13 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
+import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 
+const router = useRouter();
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
@@ -18,6 +20,7 @@ const link = redirect();
 const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const mrfID = router.currentRoute.value.params.mrfid;
 
 const tab = ref("");
 const dump_val = ref([]);
