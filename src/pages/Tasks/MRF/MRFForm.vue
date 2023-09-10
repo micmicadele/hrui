@@ -176,40 +176,24 @@ onMounted(async () => {
           class="col-12 q-py-md q-px-md"
           label="Academic Background"
           v-model="data.academic"
-          lazy-rules
-          :rules="[
-            (val) => (val && val.length > 0) || 'Mobile Number is Required',
-          ]"
         />
         <q-input
           outlined
           class="col-12 q-py-md q-px-md"
           label="Work Experience"
           v-model="data.workexp"
-          lazy-rules
-          :rules="[
-            (val) => (val && val.length > 0) || 'Mobile Number is Required',
-          ]"
         />
         <q-input
           outlined
           class="col-12 q-py-md q-px-md"
           label="Contractual"
           v-model="data.contractual"
-          lazy-rules
-          :rules="[
-            (val) => (val && val.length > 0) || 'Mobile Number is Required',
-          ]"
         />
         <q-input
           outlined
           class="col-12 q-py-md q-px-md"
           label="Replacement"
           v-model="data.replace"
-          lazy-rules
-          :rules="[
-            (val) => (val && val.length > 0) || 'Mobile Number is Required',
-          ]"
         />
       </div>
     </CardContainer>

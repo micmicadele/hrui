@@ -138,7 +138,58 @@ const update = async () => {
     age2: ageRange[1],
     ...details,
   };
+  if (details.branch == "") {
+    $q.notify({
+      type: "negative",
+      message: `Branch is Required`,
+    });
 
+    return;
+  }
+
+  if (details.department == "") {
+    $q.notify({
+      type: "negative",
+      message: `Department is Required`,
+    });
+
+    return;
+  }
+
+  if (details.position == "") {
+    $q.notify({
+      type: "negative",
+      message: `Position is Required`,
+    });
+
+    return;
+  }
+
+  if (details.purpose == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate purpose.`,
+    });
+
+    return;
+  }
+
+  if (details.noofpersonnel == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate required no. of personnel!`,
+    });
+
+    return;
+  }
+  if (details.requestby == "") {
+    $q.notify({
+      type: "negative",
+      message: `The 'Requested By' field is required.`,
+    });
+
+    return;
+  }
   try {
     const response = await mrfStore.updateMRF(formData, details.rsNo);
 

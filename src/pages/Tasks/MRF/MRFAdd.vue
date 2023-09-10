@@ -69,6 +69,58 @@ const storeData = async () => {
     ...data,
   };
 
+  if (data.branch == "") {
+    $q.notify({
+      type: "negative",
+      message: `Branch is Required`,
+    });
+
+    return;
+  }
+
+  if (data.department == "") {
+    $q.notify({
+      type: "negative",
+      message: `Department is Required`,
+    });
+
+    return;
+  }
+
+  if (data.position == "") {
+    $q.notify({
+      type: "negative",
+      message: `Position is Required`,
+    });
+
+    return;
+  }
+
+  if (data.purpose == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate purpose.`,
+    });
+
+    return;
+  }
+
+  if (data.noofpersonnel == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate required no. of personnel!`,
+    });
+
+    return;
+  }
+  if (data.requestby == "") {
+    $q.notify({
+      type: "negative",
+      message: `The 'Requested By' field is required.`,
+    });
+
+    return;
+  }
   try {
     const response = await mrfStore.saveMRF(formData);
 

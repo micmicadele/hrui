@@ -6,7 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
+import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 
@@ -56,15 +56,12 @@ const confirmPrinting = (id) => {
   row_id.value = id;
 };
 
-// watch(
-//   () => tab.value,
-//   (newVal, oldVal) => {
-//     rows.value = dump_val.value;
-//     if (newVal != "") {
-//       rows.value = rows.value.filter((row) => row.status == newVal);
-//     }
-//   }
-// );
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    filter.value = newVal;
+  }
+);
 
 onMounted(async () => {
   rows.value = await getDetails();
@@ -110,12 +107,12 @@ onMounted(async () => {
           />
           <q-tab
             :ripple="{ color: 'indigo-14' }"
-            name="0"
+            name="Interview"
             label="Interview Status"
           />
           <q-tab
             :ripple="{ color: 'indigo-14' }"
-            name="1"
+            name="Hired"
             label="Hired Applicants"
           />
         </q-tabs>
@@ -133,9 +130,9 @@ onMounted(async () => {
         </q-input>
       </template>
 
-      <template v-slot:body-cell-status="props">
+      <template v-slot:body-cell-applicationStatus="props">
         <q-td :props="props">
-          <ChipStatus :status="props.row.status" />
+          <ChipStatus :status="props.row.applicationStatus" />
         </q-td>
       </template>
 

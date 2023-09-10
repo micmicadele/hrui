@@ -40,9 +40,7 @@ export const useApplicantStore = defineStore(storeName, () => {
           (Applicant?.middleName ? Applicant.middleName : "") +
           " " +
           Applicant.lastName,
-        status: Applicant?.applicationStatus
-          ? Applicant.applicationStatus
-          : "NO STATUS",
+
         ...Applicant,
       }));
 

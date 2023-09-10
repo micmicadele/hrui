@@ -18,11 +18,11 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "status",
+    name: "applicationStatus",
     required: true,
     label: "Status",
-    align: "left",
-    field: "status",
+    align: "center",
+    field: "applicationStatus",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -31,6 +31,6 @@ export const columns = [
     name: "action",
     required: true,
     label: "Action",
-    align: "center",
+    align: "left",
   },
 ];

@@ -189,7 +189,7 @@ const routes = [
           import("pages/Tasks/ApplicantMonitoring/ApplicantAdd.vue"),
       },
       {
-        path: "/tasks/applicant-monitoring/:mrfid/edit/:id",
+        path: "/tasks/applicant-monitoring/edit/:id",
         name: "hr-route-applicant-monitoring-edit",
         meta: {
           requiresAuth: true,

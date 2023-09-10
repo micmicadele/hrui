@@ -17,10 +17,10 @@ export const redirect = () => {
     });
   };
 
-  const edit_page = (mrfid, id) => {
+  const edit_page = (id) => {
     return router.push({
       name: "hr-route-applicant-monitoring-edit",
-      params: { mrfid: mrfid, id: id },
+      params: { id: id },
     });
   };
 
