@@ -67,7 +67,6 @@ onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await getDetails();
   loading.value = false;
-  console.log(rows.value);
 });
 </script>
 <template>

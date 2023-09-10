@@ -54,26 +54,26 @@ const redirectToParent = () => {
 const storeData = async () => {
   isSubmitting.value = true;
 
-  if (e.hrInterview) {
-    applicationStatus = "HR Interview " + e.hrInterview;
+  if (data.hrInterview) {
+    applicationStatus = "HR Interview " + data.hrInterview;
   }
-  if (e.deptHeadInterview) {
-    applicationStatus = "Dept Head Interview " + e.deptHeadInterview;
+  if (data.deptHeadInterview) {
+    applicationStatus = "Dept Head Interview " + data.deptHeadInterview;
   }
-  if (e.presidentApprovalDate) {
+  if (data.presidentApprovalDate) {
     applicationStatus = "Approved By President/COO";
   }
-  if (e.BIreport) {
-    applicationStatus = "Investigation " + e.BIreport;
+  if (data.BIreport) {
+    applicationStatus = "Investigation " + data.BIreport;
   }
-  if (e.preEmpStatus) {
+  if (data.preEmpStatus) {
     applicationStatus = e.preEmpStatus;
   }
-  if (e.targetHiringdate) {
+  if (data.targetHiringdate) {
     applicationStatus =
-      "Target Hiring Date was set to " + e.targetHiringdate.$d;
+      "Target Hiring Date was set to " + data.targetHiringdate.$d;
   }
-  if (e.dateHired) {
+  if (data.dateHired) {
     applicationStatus = "Hired";
   }
 

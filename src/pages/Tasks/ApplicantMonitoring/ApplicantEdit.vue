@@ -6,11 +6,12 @@ import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import MRFForm from "./MRFForm.vue";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 
 const link = redirect();
 
 let initialValue = {
+  id: "",
   mrfID: "",
   firstName: "",
   middleName: "",
@@ -42,15 +43,14 @@ const dialog = reactive({
 const router = useRouter();
 const details = reactive(initialValue);
 const id = ref("");
-const mrfStore = useMRFStore();
+const applicantStore = useApplicantStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
 const applicantID = router.currentRoute.value.params.id;
 
 const getDetails = async () => {
-  id.value = router.currentRoute.value.params.id;
-  const response = await mrfStore.getMRFDetails(id.value);
+  const response = await applicantStore.getApplicantDetails(applicantID);
   const { data } = response.data;
 
   if (data) {
@@ -73,30 +73,34 @@ const update = async () => {
     ...details,
   };
 
-  if (e.hrInterview) {
-    applicationStatus = "HR Interview " + e.hrInterview;
+  if (details.hrInterview) {
+    applicationStatus = "HR Interview " + details.hrInterview;
   }
-  if (e.deptHeadInterview) {
-    applicationStatus = "Dept Head Interview " + e.deptHeadInterview;
+  if (details.deptHeadInterview) {
+    applicationStatus = "Dept Head Interview " + details.deptHeadInterview;
   }
-  if (e.presidentApprovalDate) {
+  if (details.presidentApprovalDate) {
     applicationStatus = "Approved By President/COO";
   }
-  if (e.BIreport) {
-    applicationStatus = "Investigation " + e.BIreport;
+  if (details.BIreport) {
+    applicationStatus = "Investigation " + details.BIreport;
   }
-  if (e.preEmpStatus) {
+  if (details.preEmpStatus) {
     applicationStatus = e.preEmpStatus;
   }
-  if (e.targetHiringdate) {
+  if (details.targetHiringdate) {
     applicationStatus =
-      "Target Hiring Date was set to " + e.targetHiringdate.$d;
+      "Target Hiring Date was set to " + details.targetHiringdate.$d;
   }
-  if (e.dateHired) {
+  if (details.dateHired) {
     applicationStatus = "Hired";
   }
+
   try {
-    const response = await mrfStore.updateMRF(formData, details.rsNo);
+    const response = await applicantStore.updateApplicant(
+      formData,
+      applicantID
+    );
 
     $q.notify({
       type: "positive",
