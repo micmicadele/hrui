@@ -1,8 +1,6 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/FormDialog.vue";
-import DepartmentSelector from "src/components/Selectors/DepartmentSelector.vue";
-import PositionSelector from "src/components/Selectors/PositionSelector.vue";
 import { onMounted, ref, toRefs } from "vue";
 import {
   natureOfEmploymentChoices,
@@ -11,7 +9,6 @@ import {
   levelOfEmploymentChoices,
 } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import ExecutivesSelector from "src/components/Selectors/ExecutivesSelector.vue";
 
 const props = defineProps({
   data: Object,
@@ -24,6 +21,9 @@ const { data, action, dialog, submitting } = toRefs(props);
 
 const employees = ref([]);
 const branches = ref([]);
+const departments = ref([]);
+const positions = ref([]);
+const execs = ref([]);
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -40,9 +40,27 @@ const getBranches = async () => {
   return response;
 };
 
+const getDepartments = async () => {
+  const response = await utilityStore.getDepartments();
+  return response;
+};
+
+const getPositions = async () => {
+  const response = await utilityStore.getPositions();
+  return response;
+};
+
+const getExecutives = async () => {
+  const response = await utilityStore.getExecutives();
+  return response;
+};
+
 onMounted(async () => {
   employees.value = await getEmployees();
   branches.value = await getBranches();
+  departments.value = await getDepartments();
+  positions.value = await getPositions();
+  execs.value = await getExecutives();
 });
 </script>
 <template>
@@ -61,8 +79,28 @@ onMounted(async () => {
           emit-value
           map-options
         />
-        <DepartmentSelector :department="data.department" :columnSize="1" />
-        <PositionSelector :position="data.position" :columnSize="1" />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="departments"
+          label="Select Department"
+          v-model="data.department"
+          option-label="DeptName"
+          option-value="DeptName"
+          emit-value
+          map-options
+        />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="positions"
+          label="Select Position"
+          v-model="data.position"
+          option-label="Positn"
+          option-value="Positn"
+          emit-value
+          map-options
+        />
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
@@ -213,10 +251,16 @@ onMounted(async () => {
           map-options
         />
 
-        <ExecutivesSelector
-          :recapp="data.recapp"
-          :columnSize="1"
-          :customLabel="'Recommending Approval'"
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="execs"
+          label="Recommending Approval"
+          v-model="data.recapp"
+          option-label="wname"
+          option-value="EmpID"
+          emit-value
+          map-options
         />
         <q-select
           outlined

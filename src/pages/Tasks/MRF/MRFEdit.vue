@@ -58,6 +58,7 @@ const getDetails = async () => {
 
   if (data) {
     const {
+      jobDescriptionId,
       branch,
       rsno,
       workexp,
@@ -82,6 +83,8 @@ const getDetails = async () => {
       academic,
     } = data;
 
+    details.jobDescriptionId = jobDescriptionId;
+    details.rsNo = rsno;
     details.branch = branch;
     details.workexp = workexp;
     details.requestby = requestby;
@@ -123,7 +126,16 @@ const redirectToParent = () => {
 
 const update = async () => {
   isSubmitting.value = true;
+
+  const salary = details.salaryRange.split("-");
+  const ageRange = details.age.split("-");
+
   const formData = {
+    levelID: details.levelOfEmployement,
+    salary1: salary[0],
+    salary2: salary[1],
+    age1: ageRange[0],
+    age2: ageRange[1],
     ...details,
   };
 

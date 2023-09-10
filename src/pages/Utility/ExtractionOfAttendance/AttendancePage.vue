@@ -15,6 +15,8 @@ const filter = ref("");
 const link = redirect();
 const attendanceStore = useAttendanceStore();
 const selectedRow = ref();
+const tab = ref("");
+const dump_val = ref([]);
 
 const printDTR = async () => {
   console.log(selectedRow.value);
@@ -50,6 +52,16 @@ const showDialog = (data) => {
   selectedRow.value = data;
 };
 
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.pay_freq == newVal);
+    }
+  }
+);
+
 const getDetails = async () => {
   const response = await attendanceStore.getCutoffs();
   return response;
@@ -57,6 +69,7 @@ const getDetails = async () => {
 
 onMounted(async () => {
   rows.value = await getDetails();
+  dump_val.value = await getDetails();
   loading.value = false;
 });
 </script>
@@ -82,7 +95,28 @@ onMounted(async () => {
           label="Extract"
           color="indigo-14"
           @click="link.extract_page()"
-        /><q-space />
+        />
+        <q-space />
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Monthly"
+            label="Monthly"
+          />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Semi-Monthly"
+            label="Semi-Monthly"
+          />
+        </q-tabs>
+        <q-space />
 
         <q-input
           class="q-pl-md"

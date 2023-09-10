@@ -69,8 +69,6 @@ const storeData = async () => {
     ...data,
   };
 
-  console.log(formData);
-  return;
   try {
     const response = await mrfStore.saveMRF(formData);
 

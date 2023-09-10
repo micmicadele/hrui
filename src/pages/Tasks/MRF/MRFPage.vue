@@ -23,7 +23,7 @@ const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  if (is_hr == 0) {
+  if (is_hr == 1) {
     return await mrfStore.getMRFByRequestor(emp_id);
   } else {
     return await mrfStore.getAllMRF();

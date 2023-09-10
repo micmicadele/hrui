@@ -8,34 +8,28 @@ import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 
 const router = useRouter();
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const mrfStore = useMRFStore();
+const applicantStore = useApplicantStore();
 const link = redirect();
 const row_id = ref();
-const emp_id = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
 const mrfID = router.currentRoute.value.params.mrfid;
 
 const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  if (is_hr == 0) {
-    return await mrfStore.getMRFByRequestor(emp_id);
-  } else {
-    return await mrfStore.getAllMRF();
-  }
+  return await applicantStore.getAllApplicants(mrfID);
 };
 
-const printMRF = async () => {
+const printApplicant = async () => {
   try {
-    const response = await mrfStore.printMRF(row_id.value);
+    const response = await applicantStore.printApplicant(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -51,9 +45,9 @@ const printMRF = async () => {
 
 const dialog = reactive({
   show: false,
-  action: printMRF,
+  action: printApplicant,
   icon: "print",
-  title: "Print this MRF?",
+  title: "Print Applicant Info?",
   label: "Confirm",
 });
 
@@ -62,20 +56,21 @@ const confirmPrinting = (id) => {
   row_id.value = id;
 };
 
-watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
-    if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.status == newVal);
-    }
-  }
-);
+// watch(
+//   () => tab.value,
+//   (newVal, oldVal) => {
+//     rows.value = dump_val.value;
+//     if (newVal != "") {
+//       rows.value = rows.value.filter((row) => row.status == newVal);
+//     }
+//   }
+// );
 
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await getDetails();
   loading.value = false;
+  console.log(rows.value);
 });
 </script>
 <template>
@@ -108,16 +103,21 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Sourcing" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Interview" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Pool" />
           <q-tab
             :ripple="{ color: 'indigo-14' }"
-            name="3"
-            label="Pre-Employment"
+            name=""
+            label="All Applicants"
           />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="0"
+            label="Interview Status"
+          />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="1"
+            label="Hired Applicants"
+          />
         </q-tabs>
         <q-space />
         <q-input
@@ -135,7 +135,7 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <ChipStatus :status="+props.row.status" />
+          <ChipStatus :status="props.row.status" />
         </q-td>
       </template>
 
@@ -147,7 +147,7 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="link.edit_page(props.row.rsno)"
+            @click="link.edit_page(mrfID, props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
@@ -159,22 +159,10 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.rsno)"
+            @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print MRF
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="group"
-            align="center"
-            @click="link.see_applicants(props.row.rsno)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Applicant Monitoring
+              Print Applicant Information
             </q-tooltip>
           </q-btn>
         </q-td>

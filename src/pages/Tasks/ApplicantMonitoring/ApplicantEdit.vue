@@ -55,56 +55,6 @@ const getDetails = async () => {
   const { data } = response.data;
 
   if (data) {
-    const {
-      branch,
-      rsno,
-      workexp,
-      salary2,
-      salary1,
-      requestby,
-      replace,
-      recapp,
-      purpose,
-      position,
-      noofpersonnel,
-      levelID,
-      gender,
-      nature,
-      department,
-      contractual,
-      chkby1,
-      chkby,
-      approveby,
-      age1,
-      age2,
-      academic,
-    } = data;
-    details.branch = branch;
-    details.workexp = workexp;
-    details.requestby = requestby;
-    details.replace = replace;
-    details.position = position;
-    details.department = department;
-    details.recapp = recapp;
-    details.academic = academic;
-    details.approveby = approveby;
-    details.chkby = chkby;
-    details.chkby1 = chkby1;
-    details.contractual = contractual;
-    details.nature = nature;
-    details.gender = gender;
-    details.noofpersonnel = noofpersonnel;
-    details.purpose = purpose;
-    details.age = age1 + "-" + age2;
-    details.salaryRange = salary1 + "-" + salary2;
-    details.levelOfEmployement =
-      levelID == 1
-        ? "Executive"
-        : levelID == 2
-        ? "Managerial"
-        : levelID == 3
-        ? "Supervisory"
-        : "Rank & File";
   }
 
   pageLoaded.value = true;

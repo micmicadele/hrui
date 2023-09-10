@@ -4,13 +4,13 @@ import { reactive, onMounted, ref } from "vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
-  department: String,
+  data: Object,
   columnSize: Number,
 });
 
 const departments = ref([]);
 const utilityStore = useUtilityStore();
-const { department, columnSize } = toRefs(props);
+const { data, columnSize } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getDepartments();
@@ -34,7 +34,7 @@ onMounted(async () => {
     class="q-py-md q-px-md"
     :options="departments"
     label="Select Department"
-    v-model="department"
+    v-model="data.Department"
     option-label="DeptName"
     option-value="DeptName"
     emit-value

@@ -18,10 +18,10 @@ export const redirect = () => {
     });
   };
 
-  const see_applicants = (id) => {
+  const see_applicants = (mrfid) => {
     return router.push({
       name: "hr-route-applicant-monitoring-dashboard",
-      params: { id: id },
+      params: { mrfid: mrfid },
     });
   };
 
