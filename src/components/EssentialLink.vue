@@ -1,9 +1,7 @@
 <script setup>
 import { useRoute } from "vue-router";
-import { useRouter } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
-import hr_logo from "src/assets/hrv2_logo.png";
 import { useAuthStore } from "src/stores/auth/auth-store";
 
 const loginStore = useAuthStore();
@@ -85,9 +83,7 @@ onMounted(async () => {
     <q-spinner-hourglass size="150px" color="indigo-14" />
   </q-inner-loading>
   <q-list>
-    <q-item-label header>
-      <q-img :src="hr_logo" style="height: 100px; max-width: 250px" />
-    </q-item-label>
+    <q-item-label header> </q-item-label>
 
     <div
       target="_blank"

@@ -4,19 +4,19 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import { useRouter } from "vue-router";
-import MRFForm from "./MRFForm.vue";
+import ApplicantForm from "./ApplicantForm.vue";
 
 const link = redirect();
-const mrfStore = useMRFStore();
+const applicantStore = useApplicantStore();
 const isSubmitting = ref(false);
 const router = useRouter();
-const name = SessionStorage.getItem("user_name");
+const emp_id = SessionStorage.getItem("auth-store");
 const mrfID = router.currentRoute.value.params.mrfid;
 
 let initialValue = {
-  mrfID: "",
+  mrfID: mrfID,
   firstName: "",
   middleName: "",
   lastName: "",
@@ -32,23 +32,25 @@ let initialValue = {
   targetHiringdate: "",
   dateHired: "",
   applicationStatus: "",
-  modifiedBy: "",
-  modifiedDate: "",
+  modifiedBy: emp_id,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New MRF?",
+  title: "Add Applicant?",
   label: "Save",
 });
 
 const data = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-manpower-request-dashboard" });
+const redirectToParent = (mrfID) => {
+  router.push({
+    name: "hr-route-applicant-monitoring-dashboard",
+    params: { mrfid: mrfID },
+  });
 };
 
 const storeData = async () => {
@@ -58,48 +60,38 @@ const storeData = async () => {
     applicationStatus = "HR Interview " + data.hrInterview;
   }
   if (data.deptHeadInterview) {
-    applicationStatus = "Dept Head Interview " + data.deptHeadInterview;
+    data.applicationStatus = "Dept Head Interview " + data.deptHeadInterview;
   }
   if (data.presidentApprovalDate) {
-    applicationStatus = "Approved By President/COO";
+    data.applicationStatus = "Approved By President/COO";
   }
   if (data.BIreport) {
-    applicationStatus = "Investigation " + data.BIreport;
+    data.applicationStatus = "Investigation " + data.BIreport;
   }
   if (data.preEmpStatus) {
-    applicationStatus = e.preEmpStatus;
+    data.applicationStatus = e.preEmpStatus;
   }
   if (data.targetHiringdate) {
-    applicationStatus =
-      "Target Hiring Date was set to " + data.targetHiringdate.$d;
+    data.applicationStatus =
+      "Target Hiring Date was set to " + data.targetHiringdate;
   }
   if (data.dateHired) {
-    applicationStatus = "Hired";
+    data.applicationStatus = "Hired";
   }
 
-  const salary = data.salaryRange.split("-");
-  const ageRange = data.age.split("-");
-
   const formData = {
-    levelID: data.levelOfEmployement,
-    salary1: salary[0],
-    salary2: salary[1],
-    age1: ageRange[0],
-    age2: ageRange[1],
     ...data,
   };
 
-  console.log(formData);
-  return;
   try {
-    const response = await mrfStore.saveMRF(formData);
+    const response = await applicantStore.saveApplicant(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    redirectToParent(mrfID);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -119,11 +111,11 @@ const storeData = async () => {
         color="primary"
         icon="arrow_back"
         class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
+        @click="link.dashboard_page(mrfID)"
       />
       <PageTitle />
     </div>
-    <MRFForm
+    <ApplicantForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

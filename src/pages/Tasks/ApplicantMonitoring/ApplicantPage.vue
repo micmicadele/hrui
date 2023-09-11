@@ -71,7 +71,18 @@ onMounted(async () => {
 </script>
 <template>
   <PageWrapper>
-    <PageTitle />
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.mrf_page()"
+      />
+      <PageTitle />
+    </div>
     <q-table
       :dense="$q.screen.lt.md"
       :rows="rows"

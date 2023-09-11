@@ -2,12 +2,13 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { useQuasar } from "quasar";
+import { SessionStorage, date, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import MRFForm from "./MRFForm.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
+import ApplicantForm from "./ApplicantForm.vue";
 
+const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
 
 let initialValue = {
@@ -28,32 +29,65 @@ let initialValue = {
   targetHiringdate: "",
   dateHired: "",
   applicationStatus: "",
-  modifiedBy: "",
-  modifiedDate: "",
+  modifiedBy: emp_id,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "update",
-  title: "Update MRF Details?",
+  title: "Update Applicant Details?",
   label: "Update",
 });
 
 const router = useRouter();
 const details = reactive(initialValue);
-const id = ref("");
 const applicantStore = useApplicantStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
 const applicantID = router.currentRoute.value.params.id;
+const mrfID = router.currentRoute.value.params.mrfid;
 
 const getDetails = async () => {
   const response = await applicantStore.getApplicantDetails(applicantID);
+
   const { data } = response.data;
 
   if (data) {
+    const {
+      mrfID,
+      firstName,
+      middleName,
+      lastName,
+      statusOfEmployment,
+      hrInterview,
+      deptHeadInterview,
+      deptHeadInterviewDate,
+      interviewDate,
+      presidentApprovalDate,
+      preEmpDate,
+      preEmpStatus,
+      BIreport,
+      targetHiringdate,
+      dateHired,
+    } = data;
+
+    details.mrfID = mrfID;
+    details.firstName = firstName;
+    details.middleName = middleName;
+    details.lastName = lastName;
+    details.statusOfEmployment = statusOfEmployment;
+    details.hrInterview = hrInterview;
+    details.deptHeadInterview = deptHeadInterview;
+    details.deptHeadInterviewDate = deptHeadInterviewDate;
+    details.interviewDate = interviewDate;
+    details.presidentApprovalDate = presidentApprovalDate;
+    details.preEmpDate = preEmpDate;
+    details.preEmpStatus = preEmpStatus;
+    details.BIreport = BIreport;
+    details.targetHiringdate = targetHiringdate;
+    details.dateHired = dateHired;
   }
 
   pageLoaded.value = true;
@@ -63,38 +97,43 @@ onMounted(async () => {
   await getDetails();
 });
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-manpower-request-dashboard" });
+const redirectToParent = (mrfID) => {
+  router.push({
+    name: "hr-route-applicant-monitoring-dashboard",
+    params: { mrfid: mrfID },
+  });
 };
 
 const update = async () => {
   isSubmitting.value = true;
+
+  if (details.hrInterview) {
+    details.applicationStatus = "HR Interview " + details.hrInterview;
+  }
+  if (details.deptHeadInterview) {
+    details.applicationStatus =
+      "Dept Head Interview " + details.deptHeadInterview;
+  }
+  if (details.presidentApprovalDate) {
+    details.applicationStatus = "Approved By President/COO";
+  }
+  if (details.BIreport) {
+    details.applicationStatus = "Investigation " + details.BIreport;
+  }
+  if (details.preEmpStatus) {
+    details.applicationStatus = details.preEmpStatus;
+  }
+  if (details.targetHiringdate) {
+    details.applicationStatus =
+      "Target Hiring Date was set to " + details.targetHiringdate;
+  }
+  if (details.dateHired) {
+    details.applicationStatus = "Hired";
+  }
+
   const formData = {
     ...details,
   };
-
-  if (details.hrInterview) {
-    applicationStatus = "HR Interview " + details.hrInterview;
-  }
-  if (details.deptHeadInterview) {
-    applicationStatus = "Dept Head Interview " + details.deptHeadInterview;
-  }
-  if (details.presidentApprovalDate) {
-    applicationStatus = "Approved By President/COO";
-  }
-  if (details.BIreport) {
-    applicationStatus = "Investigation " + details.BIreport;
-  }
-  if (details.preEmpStatus) {
-    applicationStatus = e.preEmpStatus;
-  }
-  if (details.targetHiringdate) {
-    applicationStatus =
-      "Target Hiring Date was set to " + details.targetHiringdate.$d;
-  }
-  if (details.dateHired) {
-    applicationStatus = "Hired";
-  }
 
   try {
     const response = await applicantStore.updateApplicant(
@@ -107,7 +146,7 @@ const update = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    redirectToParent(mrfID);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -128,12 +167,12 @@ const update = async () => {
         color="primary"
         icon="arrow_back"
         class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
+        @click="link.dashboard_page(mrfID)"
       />
       <PageTitle />
     </div>
 
-    <MRFForm
+    <ApplicantForm
       :data="details"
       :action="update"
       :dialog="dialog"

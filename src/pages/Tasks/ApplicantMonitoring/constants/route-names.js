@@ -17,12 +17,16 @@ export const redirect = () => {
     });
   };
 
-  const edit_page = (id) => {
+  const edit_page = (mrfid, id) => {
     return router.push({
       name: "hr-route-applicant-monitoring-edit",
-      params: { id: id },
+      params: { id: id, mrfid: mrfid },
     });
   };
 
-  return { dashboard_page, add_page, edit_page };
+  const mrf_page = () => {
+    return router.push({ name: "hr-route-manpower-request-dashboard" });
+  };
+
+  return { dashboard_page, add_page, edit_page, mrf_page };
 };

@@ -40,7 +40,9 @@ const print = async () => {
       <q-card-section>
         <!-- DATA-->
 
-        <div class="row" id="print_form"></div>
+        <div class="row" id="print_form">
+          <slot />
+        </div>
       </q-card-section>
 
       <div class="text-right q-px-md q-px-lg q-py-lg">

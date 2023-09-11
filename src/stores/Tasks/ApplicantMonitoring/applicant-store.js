@@ -5,7 +5,7 @@ const storeName = "applicant-store";
 
 export const useApplicantStore = defineStore(storeName, () => {
   const saveApplicant = async (formData) => {
-    const response = await api.post(`/api/applicant-monitoring`, formData);
+    const response = await api.post(`/api/applicant-monitoring/save`, formData);
     return response;
   };
 
@@ -17,8 +17,8 @@ export const useApplicantStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getApplicantDetails = async (mrfid, id) => {
-    const response = await api.get(`/api/applicant-monitoring/${mrfid}/${id}`);
+  const getApplicantDetails = async (id) => {
+    const response = await api.get(`/api/applicant-monitoring/applicant/${id}`);
     return response;
   };
 

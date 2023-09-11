@@ -25,14 +25,22 @@ const printDTR = async () => {
   if (selectedRow.value.pay_freq == "Monthly") {
     // MONTHLIES
     window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${selectedRow.value.month_order}&pay_year=${selectedRow.value.year}&division=${selectedRow.value.division}`,
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
+        selectedRow.value.month_order - 1
+      }&pay_year=${selectedRow.value.year}&division=${
+        selectedRow.value.division
+      }`,
       "w1",
       "status=1,toolbar=1,menubar=1"
     );
   } else {
     // SEMI
     window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${selectedRow.value.month_order}&pay_year=${selectedRow.value.year}&division=${selectedRow.value.division}`,
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${
+        selectedRow.value.month_order - 1
+      }&pay_year=${selectedRow.value.year}&division=${
+        selectedRow.value.division
+      }`,
       "w2",
       "status=1,toolbar=1,menubar=1"
     );

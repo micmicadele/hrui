@@ -109,6 +109,36 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getManagersAndUp = async () => {
+    const response = await api.get(`/api/utility/libraries/managers`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((mng, index) => ({
+        no: index + 1,
+        ...mng,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getSupervisors = async () => {
+    const response = await api.get(`/api/utility/libraries/supervisors`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((visor, index) => ({
+        no: index + 1,
+        ...visor,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   return {
     getAllBranches,
     getActiveEmployees,
@@ -116,6 +146,8 @@ export const useUtilityStore = defineStore(storeName, () => {
     getJobDescription,
     getPositions,
     getDepartments,
+    getManagersAndUp,
     getExecutives,
+    getSupervisors,
   };
 });

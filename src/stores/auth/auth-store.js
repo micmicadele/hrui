@@ -19,6 +19,8 @@ export const useAuthStore = defineStore(storeName, () => {
       SessionStorage.set("is_hr", response.data.isHR);
       SessionStorage.set("user_name", response.data.name);
       return response.data.uac;
+    } else {
+      sessionStorage.clear();
     }
   };
 
