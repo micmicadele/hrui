@@ -8,6 +8,7 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import PrintForm from "src/components/PrintForm.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -18,9 +19,16 @@ const link = redirect();
 const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const print_data = ref();
+const isLoading = ref(false);
 
 const tab = ref("");
 const dump_val = ref([]);
+
+const printData = reactive({
+  reportType: "MRF",
+  printing: false,
+});
 
 const getDetails = async () => {
   if (is_hr == 1) {
@@ -31,19 +39,18 @@ const getDetails = async () => {
 };
 
 const printMRF = async () => {
+  isLoading.value = true;
   try {
     const response = await mrfStore.printMRF(row_id.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    printData.printing = !printData.printModal;
+    print_data.value = response.data.data;
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `No Data`,
     });
   }
+  isLoading.value = false;
 };
 
 const dialog = reactive({
@@ -117,6 +124,17 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
         </q-tabs>
         <q-space />
+        <q-btn
+          class="bg-indigo-14 text-white"
+          flat
+          align="center"
+          @click="link.see_applicants(props.row.rsno)"
+          >Generate Excel
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
+        <q-space />
         <q-input
           borderless
           dense
@@ -178,5 +196,9 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
+    <PrintForm :data="print_data" :printData="printData" />
+    <q-inner-loading :showing="isLoading">
+      <q-spinner-cube size="150px" color="indigo-14" />
+    </q-inner-loading>
   </PageWrapper>
 </template>

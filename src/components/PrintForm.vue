@@ -1,7 +1,9 @@
 <script setup>
-import moment from "moment/moment";
 import { toRefs, ref } from "vue";
 import html2pdf from "html2pdf.js";
+import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
+import moment from "moment/moment";
+import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
 
 const props = defineProps({
   data: Object,
@@ -11,10 +13,9 @@ const props = defineProps({
 const { data, printData } = toRefs(props);
 
 const runDate = ref(moment().format("LL"));
-
 const print = async () => {
   await html2pdf(document.getElementById("print_form"), {
-    filename: `Print-Form-for-${printData.value.data}_${runDate.value}.pdf`,
+    filename: `Print-${printData.value.reportType}_${runDate.value}.pdf`,
     image: {
       type: "JPEG",
       quality: 1,
@@ -41,7 +42,16 @@ const print = async () => {
         <!-- DATA-->
 
         <div class="row" id="print_form">
-          <slot />
+          <MrfPrinting
+            v-if="printData.reportType == 'MRF'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+          <ApplicantPrinting
+            v-if="printData.reportType == 'Applicant-Monitoring'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
         </div>
       </q-card-section>
 

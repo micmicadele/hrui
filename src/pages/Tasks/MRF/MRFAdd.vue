@@ -13,6 +13,7 @@ const mrfStore = useMRFStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const name = SessionStorage.getItem("user_name");
+const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
   jobDescriptionId: "",
@@ -37,6 +38,7 @@ const initialValue = {
   recapp: "",
   approveby: "",
   status: 0,
+  requested_empid: empid,
 };
 
 const dialog = reactive({

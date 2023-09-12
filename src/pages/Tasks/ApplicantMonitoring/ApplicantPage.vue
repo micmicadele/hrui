@@ -9,6 +9,7 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
+import PrintForm from "src/components/PrintForm.vue";
 
 const router = useRouter();
 const rows = ref([]);
@@ -19,28 +20,34 @@ const applicantStore = useApplicantStore();
 const link = redirect();
 const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
+const print_data = ref();
+const isLoading = ref(false);
 
 const tab = ref("");
 const dump_val = ref([]);
+
+const printData = reactive({
+  reportType: "Applicant-Monitoring",
+  printing: false,
+});
 
 const getDetails = async () => {
   return await applicantStore.getAllApplicants(mrfID);
 };
 
 const printApplicant = async () => {
+  isLoading.value = true;
   try {
     const response = await applicantStore.printApplicant(row_id.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    printData.printing = !printData.printModal;
+    print_data.value = response.data;
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `No Data`,
     });
   }
+  isLoading.value = false;
 };
 
 const dialog = reactive({
@@ -176,5 +183,14 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
+    <PrintForm :data="print_data" :printData="printData" />
+    <q-inner-loading
+      :showing="isLoading"
+      label="Please wait..."
+      label-class="secondary"
+      label-style="font-size: 1.1em"
+    >
+      <q-spinner-cube size="150px" color="indigo-14" />
+    </q-inner-loading>
   </PageWrapper>
 </template>

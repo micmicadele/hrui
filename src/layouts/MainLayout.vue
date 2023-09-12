@@ -4,6 +4,7 @@ import EssentialLink from "src/components/EssentialLink.vue";
 import { SessionStorage } from "quasar";
 import hr_logo from "src/assets/hrv2_logo.png";
 import bg from "src/assets/bg.png";
+import NotifBanner from "src/components/NotifBanner.vue";
 
 const name = SessionStorage.getItem("user_name");
 const emp_id = SessionStorage.getItem("auth-store");
@@ -35,7 +36,7 @@ const drawer = ref(false);
 
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated class="bg-white">
+    <q-header elevated class="bg-indigo-14">
       <q-toolbar>
         <q-btn
           flat
@@ -43,10 +44,10 @@ const drawer = ref(false);
           round
           dense
           icon="menu"
-          class="text-black"
+          class="text-white"
         />
         <q-toolbar-title class="text-right">
-          <q-img :src="hr_logo" style="height: 60px; max-width: 250px" />
+          <NotifBanner />
         </q-toolbar-title>
       </q-toolbar>
     </q-header>
@@ -68,14 +69,7 @@ const drawer = ref(false);
       >
         <EssentialLink />
       </q-scroll-area>
-      <q-img class="absolute-top" :src="bg" style="height: 150px">
-        <div class="absolute-bottom bg-transparent">
-          <q-avatar size="48px" class="q-mb-sm">
-            <img :src="userImage" />
-          </q-avatar>
-          <div class="text-weight-bold text-black">{{ name }}</div>
-        </div>
-      </q-img>
+      <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
     </q-drawer>
 
     <q-page-container>

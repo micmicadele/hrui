@@ -33,6 +33,7 @@ const initialValue = {
   recapp: "",
   approveby: "",
   status: 0,
+  requested_empid: "",
 };
 
 const dialog = reactive({
@@ -81,8 +82,9 @@ const getDetails = async () => {
       age1,
       age2,
       academic,
+      requested_empid,
     } = data;
-
+    details.requested_empid = requested_empid;
     details.jobDescriptionId = jobDescriptionId;
     details.rsNo = rsno;
     details.branch = branch;

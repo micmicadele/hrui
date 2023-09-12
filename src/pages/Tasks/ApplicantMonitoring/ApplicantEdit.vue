@@ -52,7 +52,7 @@ const mrfID = router.currentRoute.value.params.mrfid;
 const getDetails = async () => {
   const response = await applicantStore.getApplicantDetails(applicantID);
 
-  const { data } = response.data;
+  const { data } = response;
 
   if (data) {
     const {

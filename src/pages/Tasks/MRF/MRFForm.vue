@@ -242,7 +242,7 @@ onMounted(async () => {
           label="Recommending Approval"
           v-model="data.recapp"
           option-label="wname"
-          option-value="EmpID"
+          option-value="wname"
           emit-value
           map-options
         />
