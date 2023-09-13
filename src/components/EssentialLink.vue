@@ -109,7 +109,10 @@ onMounted(async () => {
               class="rounded-borders"
             >
               <q-item-section class="q-pl-md" style="font-size: 1em">
-                {{ menu.meta.linkLabel }}
+                <div class="q-pl-lg">
+                  <q-icon name="horizontal_rule" />
+                  {{ menu.meta.linkLabel }}
+                </div>
               </q-item-section>
             </q-item>
           </span>

@@ -9,6 +9,8 @@ import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import PrintForm from "src/components/PrintForm.vue";
+import ExtractorDialog from "src/components/ExtractorDialog.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -25,13 +27,26 @@ const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 
+const initialVal = {
+  branch: "",
+  position: "",
+  company: "",
+};
+
+const data = reactive(initialVal);
+
 const printData = reactive({
   reportType: "MRF",
   printing: false,
 });
 
+const generateData = reactive({
+  reportType: "Excel",
+  printing: false,
+});
+
 const getDetails = async () => {
-  if (is_hr == 1) {
+  if (is_hr == 0) {
     return await mrfStore.getMRFByRequestor(emp_id);
   } else {
     return await mrfStore.getAllMRF();
@@ -53,6 +68,35 @@ const printMRF = async () => {
   isLoading.value = false;
 };
 
+const generateExcel = async () => {
+  isLoading.value = true;
+
+  if (data.branch == "" && data.position == "" && data.company == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please select at least 1 Parameter`,
+    });
+    isLoading.value = false;
+    return;
+  }
+
+  try {
+    const response = await mrfStore.generateExcel(data);
+    generateData.printing = !generateData.printModal;
+    exportDataToCSV(response.data.data, `MRF-EXCEL`);
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+
+  data.branch = "";
+  data.company = "";
+  data.position = "";
+  isLoading.value = false;
+};
+
 const dialog = reactive({
   show: false,
   action: printMRF,
@@ -60,6 +104,19 @@ const dialog = reactive({
   title: "Print this MRF?",
   label: "Confirm",
 });
+
+const excel_dialog = reactive({
+  show: false,
+  action: generateExcel,
+  data: data,
+  icon: "download",
+  title: "Generate Excel?",
+  label: "Confirm",
+});
+
+const confirmExcel = () => {
+  excel_dialog.show = true;
+};
 
 const confirmPrinting = (id) => {
   dialog.show = true;
@@ -128,7 +185,7 @@ onMounted(async () => {
           class="bg-indigo-14 text-white"
           flat
           align="center"
-          @click="link.see_applicants(props.row.rsno)"
+          @click="confirmExcel"
           >Generate Excel
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate Excel
@@ -195,6 +252,7 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+    <ExtractorDialog :dialog="excel_dialog" />
     <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
     <q-inner-loading :showing="isLoading">

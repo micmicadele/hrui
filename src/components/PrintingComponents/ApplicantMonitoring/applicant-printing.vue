@@ -6,6 +6,7 @@ import VenturesLogo from "src/assets/batven.jpg";
 import GardensLogo from "src/assets/eg_logo.png";
 import CrematoryLogo from "src/assets/ecc_logo.png";
 import ConstructionLogo from "src/assets/egcdc_logo.jpg";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 const props = defineProps({
   data: Object,
@@ -235,7 +236,12 @@ const checkLogo = (brName) => {
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
                 ><span class="text-weight-bolder"
-                  >: {{ data.interviewDate }}</span
+                  >:
+                  {{
+                    data.interviewDate
+                      ? makeDateReadable(data.interviewDate)
+                      : ""
+                  }}</span
                 >
               </span>
             </div>
@@ -260,7 +266,12 @@ const checkLogo = (brName) => {
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
                 ><span class="text-weight-bolder"
-                  >: {{ data.deptHeadInterviewDate }}</span
+                  >:
+                  {{
+                    data.deptHeadInterviewDate
+                      ? makeDateReadable(data.deptHeadInterviewDate)
+                      : ""
+                  }}</span
                 >
               </span>
             </div>
@@ -273,7 +284,12 @@ const checkLogo = (brName) => {
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
                 ><span class="text-weight-bolder"
-                  >: {{ data.presidentApprovalDate }}</span
+                  >:
+                  {{
+                    data.presidentApprovalDate
+                      ? makeDateReadable(data.presidentApprovalDate)
+                      : ""
+                  }}</span
                 >
               </span>
             </div>
@@ -285,7 +301,12 @@ const checkLogo = (brName) => {
             </div>
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
-                ><span class="text-weight-bolder">: {{ data.preEmpDate }}</span>
+                ><span class="text-weight-bolder"
+                  >:
+                  {{
+                    data.preEmpDate ? makeDateReadable(data.preEmpDate) : ""
+                  }}</span
+                >
               </span>
             </div>
           </div>
@@ -321,7 +342,12 @@ const checkLogo = (brName) => {
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
                 ><span class="text-weight-bolder"
-                  >: {{ data.targetHiringdate }}</span
+                  >:
+                  {{
+                    data.targetHiringdate
+                      ? makeDateReadable(data.targetHiringdate)
+                      : ""
+                  }}</span
                 >
               </span>
             </div>
@@ -332,7 +358,30 @@ const checkLogo = (brName) => {
             </div>
             <div class="col-7 q-pt-xs">
               <span class="text-weight-normal"
-                ><span class="text-weight-bolder">: {{ data.dateHired }}</span>
+                ><span class="text-weight-bolder"
+                  >:
+                  {{
+                    data.dateHired ? makeDateReadable(data.dateHired) : ""
+                  }}</span
+                >
+              </span>
+            </div>
+          </div>
+          <div class="row justify-start">
+            <div class="col-5 q-pt-xs text-left">
+              <span class="text-bold">No. of days the position was filled</span>
+            </div>
+            <div class="col-7 q-pt-xs">
+              <span class="text-weight-normal"
+                ><span class="text-weight-bolder"
+                  >:
+                  {{
+                    data?.no_of_days
+                      ? data.no_of_days +
+                        (data?.no_of_days >= 2 ? " Days" : "Day")
+                      : ""
+                  }}</span
+                >
               </span>
             </div>
           </div>

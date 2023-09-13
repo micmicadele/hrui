@@ -30,11 +30,12 @@ const routes = [
         component: () => import("pages/IndexPage.vue"),
       },
       // EMPLOYEES
+      // COE
       {
         path: "/employee/coe",
         name: "hr-route-coe-dashboard",
         meta: {
-          requiresAuth: false,
+          requiresAuth: true,
           groupName: "Employee",
           show: true,
           linkLabel: "COE Request",
@@ -42,8 +43,31 @@ const routes = [
           title: "Certificate of Employment",
           MenuCode: "200100",
         },
-        component: () => import("pages/IndexPage.vue"),
+        component: () => import("pages/Employee/COE/COEPage.vue"),
       },
+      {
+        path: "/employee/coe-add",
+        name: "hr-route-coe-add",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          title: "Certificate of Employment",
+        },
+        component: () => import("pages/Employee/COE/COEAdd.vue"),
+      },
+      {
+        path: "/employee/coe-edit/:id",
+        name: "hr-route-coe-edit",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: false,
+          title: "Certificate of Employment",
+        },
+        component: () => import("pages/Employee/COE/COEEdit.vue"),
+      },
+      // SUS
       {
         path: "/employee/suspension",
         name: "hr-route-suspension-dashboard",

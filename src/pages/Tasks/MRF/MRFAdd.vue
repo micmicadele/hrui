@@ -63,11 +63,18 @@ const storeData = async () => {
   const ageRange = data.age.split("-");
 
   const formData = {
-    levelID: data.levelOfEmployement,
     salary1: salary[0],
     salary2: salary[1],
     age1: ageRange[0],
     age2: ageRange[1],
+    levelID:
+      data.levelOfEmployement == "Executive"
+        ? 1
+        : data.levelOfEmployement == "Managerial"
+        ? 2
+        : data.levelOfEmployement == "Supervisory"
+        ? 3
+        : 4,
     ...data,
   };
 

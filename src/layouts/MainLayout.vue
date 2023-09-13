@@ -1,35 +1,33 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import EssentialLink from "src/components/EssentialLink.vue";
-import { SessionStorage } from "quasar";
 import hr_logo from "src/assets/hrv2_logo.png";
-import bg from "src/assets/bg.png";
 import NotifBanner from "src/components/NotifBanner.vue";
 
-const name = SessionStorage.getItem("user_name");
-const emp_id = SessionStorage.getItem("auth-store");
+// const name = SessionStorage.getItem("user_name");
+// const emp_id = SessionStorage.getItem("auth-store");
 
-const employeeApi = ref("http://172.28.1.2/photo");
-const userImage = ref("");
+// const employeeApi = ref("http://172.28.1.2/photo");
+// const userImage = ref("");
 
-const checkUserImage = (imageSrc, good, bad) => {
-  var img = new Image();
-  img.onload = good;
-  img.onerror = bad;
-  img.src = imageSrc;
-};
+// const checkUserImage = (imageSrc, good, bad) => {
+//   var img = new Image();
+//   img.onload = good;
+//   img.onerror = bad;
+//   img.src = imageSrc;
+// };
 
-onMounted(() => {
-  checkUserImage(
-    `${employeeApi.value}/${emp_id}.jpg`,
-    function () {
-      userImage.value = `${employeeApi.value}/${emp_id}.jpg`;
-    },
-    function () {
-      userImage.value = `${employeeApi.value}/${emp_id}.png`;
-    }
-  );
-});
+// onMounted(() => {
+//   checkUserImage(
+//     `${employeeApi.value}/${emp_id}.jpg`,
+//     function () {
+//       userImage.value = `${employeeApi.value}/${emp_id}.jpg`;
+//     },
+//     function () {
+//       userImage.value = `${employeeApi.value}/${emp_id}.png`;
+//     }
+//   );
+// });
 
 const drawer = ref(false);
 </script>

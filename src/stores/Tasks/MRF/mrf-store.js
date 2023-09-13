@@ -56,6 +56,11 @@ export const useMRFStore = defineStore(storeName, () => {
     return [];
   };
 
+  const generateExcel = async (formData) => {
+    const response = await api.post(`/api/mrf/generate`, formData);
+    return response;
+  };
+
   return {
     saveMRF,
     getAllMRF,
@@ -63,5 +68,6 @@ export const useMRFStore = defineStore(storeName, () => {
     getMRFDetails,
     printMRF,
     getMRFByRequestor,
+    generateExcel,
   };
 });

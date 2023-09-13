@@ -30,6 +30,8 @@ let initialValue = {
   dateHired: "",
   applicationStatus: "",
   modifiedBy: emp_id,
+  mrf_status: 0,
+  status: 2,
 };
 
 const dialog = reactive({
@@ -109,26 +111,46 @@ const update = async () => {
 
   if (details.hrInterview) {
     details.applicationStatus = "HR Interview " + details.hrInterview;
+    if (details.hrInterview == "Qualified") {
+      details.status = 1;
+    } else {
+      details.status = 0;
+    }
   }
   if (details.deptHeadInterview) {
     details.applicationStatus =
       "Dept Head Interview " + details.deptHeadInterview;
+    if (details.deptHeadInterview == "Qualified") {
+      details.status = 1;
+    } else {
+      details.status = 0;
+    }
   }
   if (details.presidentApprovalDate) {
     details.applicationStatus = "Approved By President/COO";
+
+    details.status = 1;
   }
   if (details.BIreport) {
     details.applicationStatus = "Investigation " + details.BIreport;
+    if (details.deptHeadInterview == "W/Findings") {
+      details.status = 0;
+    } else {
+      details.status = 2;
+    }
   }
   if (details.preEmpStatus) {
-    details.applicationStatus = details.preEmpStatus;
+    details.applicationStatus = e.preEmpStatus;
+    details.status = 3;
   }
   if (details.targetHiringdate) {
     details.applicationStatus =
       "Target Hiring Date was set to " + details.targetHiringdate;
+    details.status = 3;
   }
   if (details.dateHired) {
     details.applicationStatus = "Hired";
+    details.status = 4;
   }
 
   const formData = {

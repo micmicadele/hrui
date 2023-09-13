@@ -161,7 +161,7 @@ onMounted(async () => {
           label="Level of Employment"
           v-model="data.levelOfEmployement"
           option-label="label"
-          option-value="value"
+          option-value="label"
           emit-value
           map-options
         />

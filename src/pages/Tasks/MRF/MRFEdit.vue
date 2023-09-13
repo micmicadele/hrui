@@ -138,6 +138,14 @@ const update = async () => {
     salary2: salary[1],
     age1: ageRange[0],
     age2: ageRange[1],
+    levelID:
+      details.levelOfEmployement == "Executive"
+        ? 1
+        : details.levelOfEmployement == "Managerial"
+        ? 2
+        : details.levelOfEmployement == "Supervisory"
+        ? 3
+        : 4,
     ...details,
   };
   if (details.branch == "") {
