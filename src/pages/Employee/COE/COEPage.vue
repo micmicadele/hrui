@@ -18,7 +18,8 @@ const coeStore = useCOEStore();
 const link = redirect();
 const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
+const is_hr = 1;
+// const is_hr = SessionStorage.getItem("is_hr");
 const print_data = ref();
 const isLoading = ref(false);
 
@@ -43,7 +44,7 @@ const printCOE = async () => {
   try {
     const response = await coeStore.printCOE(row_id.value);
     printData.printing = !printData.printModal;
-    print_data.value = response.data.data;
+    print_data.value = response.data;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -146,20 +147,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="props.row.status == 0"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="props.row.status == 3 && is_hr != 0"
+            :disable="is_hr == 1 ? false : true"
             dense
             round
             flat
@@ -168,20 +156,7 @@ onMounted(async () => {
             @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print COE
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="is_hr == 1"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print COE
+              {{ is_hr == 1 ? "Print COE" : "NOT AUTHORIZED" }}
             </q-tooltip>
           </q-btn>
         </q-td>

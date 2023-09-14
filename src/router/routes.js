@@ -56,17 +56,6 @@ const routes = [
         },
         component: () => import("pages/Employee/COE/COEAdd.vue"),
       },
-      {
-        path: "/employee/coe-edit/:id",
-        name: "hr-route-coe-edit",
-        meta: {
-          requiresAuth: true,
-          groupName: "Tasks",
-          show: false,
-          title: "Certificate of Employment",
-        },
-        component: () => import("pages/Employee/COE/COEEdit.vue"),
-      },
       // SUS
       {
         path: "/employee/suspension",

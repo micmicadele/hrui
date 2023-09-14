@@ -7,171 +7,257 @@ const props = defineProps({
 });
 
 const { data, reportType } = toRefs(props);
+const { coe, employee } = data.value;
 
+const getBusinessName = (brName) => {
+  var branch = brName;
 
-
-const fullName = `${prefixName} ${fname.trim()} ${mname.trim() != "" ? mname.trim().substring(0, 1) + "." : ""
-    } ${lname.trim()}`;
-
-  let daySup = "";
-  const newDate = new Date();
-  const month = newDate.toLocaleString("en-US", { month: "long" });
-  const date = `${newDate.getDate()}`;
-  const year = newDate.getFullYear();
-
-  const lastDigitDate = date.substring(-1);
-  if (+lastDigitDate == 1) {
-    daySup = "st";
-  } else if (+lastDigitDate == 2) {
-    daySup = "nd";
-  } else if (+lastDigitDate == 3) {
-    daySup = "rd";
-  } else {
-    daySup = "th";
+  if (branch == "Eternal Chapels - Batangas") {
+    return "Eternal Chapels and Mortuary Corporation - Batangas";
+  } else if (branch == "Eternal Chapels - Divisoria") {
+    return "Eternal Chapels and Mortuary Corporation - Divisoria";
+  } else if (branch == "Eternal Chapels - Naga") {
+    return "Eternal Chapels and Mortuary Corporation - Naga";
+  } else if (branch == "Eternal Chapels - Cagayan De Oro") {
+    return "Eternal Chapels and Mortuary Corporation - Cagayan De Oro";
+  } else if (branch == "Eternal Chapels - Cabuyao") {
+    return "Eternal Chapels and Mortuary Corporation - Cabuyao";
+  } else if (branch == "Eternal Chapels - Cabanatuan") {
+    return "Eternal Chapels and Mortuary Corporation - Cabanatuan";
+  } else if (branch == "Eternal Chapels - Head Office") {
+    return "Eternal Chapels and Mortuary Corporation - Head Office";
+  } else if (branch == "KIA - Batangas") {
+    return "Prime Legacy Motors Inc.";
+  } else if (branch == "Batangas Ventures") {
+    return "Batangas Ventures Properties and Management Corporation";
+  } else if (branch == "Eternal Crematory - Head Office") {
+    return "Eternal Crematory Corporation - Head Office";
+  } else if (branch == "Eternal Crematory - Baesa") {
+    return "Eternal Crematory Corporation - Baesa";
+  } else if (branch == "Eternal Crematory - Balagtas") {
+    return "Eternal Crematory Corporation - Balagtas";
+  } else if (branch == "Eternal Crematory - Binan") {
+    return "Eternal Crematory Corporation - Binan";
+  } else if (branch == "Eternal Crematory - Cabanatuan") {
+    return "Eternal Crematory Corporation - Cabanatuan";
+  } else if (branch == "Eternal Crematory - Cagayan De Oro") {
+    return "Eternal Crematory Corporation - Cagayan De Oro";
+  } else if (branch == "Eternal Crematory - Dagupan") {
+    return "Eternal Crematory Corporation - Dagupan";
+  } else if (branch == "Eternal Crematory - Lipa") {
+    return "Eternal Crematory Corporation - Lipa";
+  } else if (branch == "Eternal Crematory - Naga") {
+    return "Eternal Crematory Corporation - Naga";
+  } else if (branch == "Eternal Crematory - Sta. Rosa") {
+    return "Eternal Crematory Corporation - Sta. Rosa";
+  } else if (branch == "Eternal Construction - Baesa") {
+    return "Eternal Construction - Baesa";
+  } else if (branch == "Eternal Construction - Batangas") {
+    return "Eternal Construction - Batangas";
+  } else if (branch == "Eternal Construction - Binan") {
+    return "Eternal Construction - Binan";
+  } else if (branch == "Eternal Construction - Cabanatuan") {
+    return "Eternal Construction - Cabanatuan";
+  } else if (branch == "Eternal Construction - Cabuyao") {
+    return "Eternal Construction - Cabuyao";
+  } else if (branch == "Eternal Construction - Cagayan De Oro") {
+    return "Eternal Construction - Cagayan De Oro";
+  } else if (branch == "Eternal Construction - Concepcion") {
+    return "Eternal Construction - Concepcion";
+  } else if (branch == "Eternal Construction - Dagupan") {
+    return "Eternal Construction - Dagupan";
+  } else if (branch == "Eternal Construction - Lipa") {
+    return "Eternal Construction - Lipa";
+  } else if (branch == "Eternal Construction - Naga") {
+    return "Eternal Construction - Naga";
+  } else if (branch == "Eternal Construction - Sta. Rosa") {
+    return "Eternal Construction - Sta. Rosa";
+  } else if (branch == "Eternal Gardens - Head Office") {
+    return "Eternal Gardens Memorial Park Corporation - Head Office";
+  } else if (branch == "Eternal Gardens - Baesa") {
+    return "Eternal Gardens Memorial Park Corporation - Baesa";
+  } else if (branch == "Eternal Gardens - Sta. Rosa") {
+    return "Eternal Gardens Memorial Park Corporation - Sta. Rosa";
+  } else if (branch == "Eternal Gardens - Dagupan") {
+    return "Eternal Gardens Memorial Park Corporation - Dagupan";
+  } else if (branch == "Eternal Gardens - Batangas") {
+    return "Eternal Gardens Memorial Park Corporation - Batangas";
+  } else if (branch == "Eternal Gardens - Lipa") {
+    return "Eternal Gardens Memorial Park Corporation - Lipa";
+  } else if (branch == "Eternal Gardens - Cabanatuan") {
+    return "Eternal Gardens Memorial Park Corporation - Cabanatuan";
+  } else if (branch == "Eternal Gardens - Binan") {
+    return "Eternal Gardens Memorial Park Corporation - Binan";
+  } else if (branch == "Eternal Gardens - Naga") {
+    return "Eternal Gardens Memorial Park Corporation - Naga";
+  } else if (branch == "Eternal Gardens - Concepcion") {
+    return "Eternal Gardens Memorial Park Corporation - Concepcion";
+  } else if (branch == "Eternal Gardens - Cabuyao") {
+    return "Eternal Gardens Memorial Park Corporation - Cabuyao";
+  } else if (branch == "Eternal Gardens - Cagayan De Oro") {
+    return "Eternal Gardens Memorial Park Corporation - Cagayan De Oro";
+  } else if (branch == "Eternal Gardens - Opol, Misamis Oriental") {
+    return "Eternal Gardens Memorial Park Corporation - Opol, Misamis Oriental";
+  } else if (branch == "Eternal Gardens - Pacol") {
+    return "Eternal Gardens Memorial Park Corporation - Pacol";
   }
+};
 
-  let amount = 0;
-  if (payFreq === "Monthly" && +type === 2) {
-    amount = +salary;
-  } else if (payFreq === "Monthly" && +type === 3) {
-    amount = +salary * 13;
-  } else if (payFreq === "Semi-Monthly" && +type === 2) {
-    amount = +salary * 26;
-  } else if (payFreq === "Semi-Monthly" && +type === 3) {
-    amount = +salary * 26 * 13;
-  }
+const DateDisplayFormat = (date, type = "long") => {
+  const newDate = new Date(date);
 
+  const data = newDate.toLocaleDateString("en-US", {
+    month: type,
+    day: "2-digit",
+    year: "numeric",
+  });
 
-  
-  let content = "";
-  if (type == 2 || type == 3) {
-    const variableLine = type == 2 ? "monthly" : "an annually";
-    content = (
-      <>
-        <Typography ml={5} mr={3}>
-          This is to certify that <span style={highlightStyle}>{fullName}</span>{" "}
-          is a bonafide employee of{" "}
-          <span style={highlightStyle}>{getBusinessName(busname.trim())},</span> from
-          <span> {DateDisplayFormat(dhired)}</span> up to present as{" "}
-          <span>{positn.trim()}</span>, with {variableLine} gross income of{" "}
-          <span>{ParseCurrency(amount)}</span>, inclusive of other benefits.
-        </Typography>
+  return data;
+};
 
-        <Typography mt={5} ml={5} mr={3}>
-          This certification is being issued upon the request of
-          <span>
-            {" "}
-            {prefixName} {lname}
-          </span>{" "}
-          as requirement for {sex === "Male" ? "his" : "her"}{" "}
-          {reason.toLowerCase()}.
-        </Typography>
-      </>
-    );
-  } else if (type == 4) {
-    content = (
-      <>
-        <Typography ml={5} mr={3}>
-          This is to certify that <span style={highlightStyle}>{fullName}</span>{" "}
-          has been employed with{" "}
-          <span style={highlightStyle}>{getBusinessName(busname.trim())},</span> from
-          <span> {DateDisplayFormat(dhired)}</span> up to{" "}
-          <span> {DateDisplayFormat(separatedate)}</span> a{" "}
-          <span>{positn.trim()}</span>.
-        </Typography>
+const ParseCurrency = (num) => {
+  if (
+    typeof num === undefined ||
+    num === NaN ||
+    num === "" ||
+    num === undefined ||
+    typeof num === NaN
+  )
+    return `0.00`;
 
-        <Typography mt={5} ml={5} mr={3}>
-          This certification is being issued upon the request of
-          <span>
-            {" "}
-            {prefixName} {lname}
-          </span>
-          . On going checking of final pay, hence clearance is still on process.
-        </Typography>
-      </>
-    );
-  } else if (type == 5 || type == 1) {
-    content = (
-      <>
-        <Typography ml={5} mr={3}>
-          This is to certify that <span style={highlightStyle}>{fullName}</span>{" "}
-          has been employed with{" "}
-          <span style={highlightStyle}>{getBusinessName(busname.trim())},</span> from
-          <span> {DateDisplayFormat(dhired)}</span> up to{" "}
-          <span> {DateDisplayFormat(separatedate)}</span> a{" "}
-          <span>{positn.trim()}</span>.
-        </Typography>
-      </>
-    );
-  }""
+  const formatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "PHP",
+  });
+
+  return formatter.format(num);
+};
+
+const fullName = `${employee.prefixName} ${employee.fname.trim()} ${
+  employee.mname.trim() != "" ? employee.mname.trim().substring(0, 1) + "." : ""
+} ${employee.lname.trim()}`;
+
+let daySup = "";
+const newDate = new Date();
+const month = newDate.toLocaleString("en-US", { month: "long" });
+const date = `${newDate.getDate()}`;
+const year = newDate.getFullYear();
+
+const lastDigitDate = date.substring(-1);
+if (+lastDigitDate == 1) {
+  daySup = "st";
+} else if (+lastDigitDate == 2) {
+  daySup = "nd";
+} else if (+lastDigitDate == 3) {
+  daySup = "rd";
+} else {
+  daySup = "th";
+}
+
+let amount = 0;
+if (employee.payFreq === "Monthly" && +coe.type === 2) {
+  amount = +employee.salary;
+} else if (employee.payFreq === "Monthly" && +coe.type === 3) {
+  amount = +salary * 13;
+} else if (employee.payFreq === "Semi-Monthly" && +coe.type === 2) {
+  amount = +employee.salary * 26;
+} else if (employee.payFreq === "Semi-Monthly" && +coe.type === 3) {
+  amount = +employee.salary * 26 * 13;
+}
+
+// 1 without salary
+// 2 with monthly
+// 3 with annually
+// 4 uncleared
+// 5 cleared
+const certificationContent = ref("");
+
+if (coe.type == 2 || coe.type == 3) {
+  const variableLine = coe.type == 2 ? "a monthly" : "an annuall";
+  certificationContent.value = `<div class="q-pl-xl">
+  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that <span> <span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of
+  <span class="text-bold text-uppercase">${getBusinessName(
+    employee.busname.trim()
+  )}</span>, from
+ ${DateDisplayFormat(
+   employee.dhired
+ )} up to present as ${employee.positn.trim()}, with ${variableLine} gross
+ income of ${ParseCurrency(amount)}, inclusive of other benefits.</p>
+  <p class="q-pl-xl"><span class="q-pl-xl">This certification </span> is being issued upon the request of ${
+    employee.prefixName + " " + employee.lname
+  } as
+ requirement for ${
+   employee.sex === "Male" ? "his" : "her"
+ } ${coe.reason.toLowerCase()}.</p></div>
+`;
+} else if (coe.type == 4) {
+  certificationContent.value = `
+  <p class="q-pl-xl">This is to certify that <span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of</p>
+  <p><span class="text-bold text-uppercase">${getBusinessName(
+    employee.busname.trim()
+  )}</span>, from</p>
+  <p>${DateDisplayFormat(
+    employee.dhired
+  )} up to ${employee.separatedate.trim()} a ${employee.positn.trim()}</p>
+  <p>This certification is being issued upon the request of ${
+    employee.prefixName + " " + employee.lname
+  }</p>
+  <p>. On going checking of final pay, hence clearance is still on process.</p>
+`;
+} else if (coe.type == 5 || coe.type == 1) {
+  certificationContent.value = `
+  <p>This is to certify that <span class="text-bold text-uppercase">${fullName}</span> has been employed with</p>
+  <p><span class="text-bold text-uppercase">${getBusinessName(
+    employee.busname.trim()
+  )}</span>, from</p>
+  <p>${DateDisplayFormat(
+    employee.dhired
+  )} up to ${employee.separatedate.trim()} a ${employee.positn.trim()}</p>
+`;
+}
 </script>
-
 <template>
-  <div>   <Box
-        color="black"
-
-        ref={ref}
-      >
-
-        <Stack mt={35} mb={20}
-          display="flex"
-          alignItems="center"
-          width="100%"
-          height="100%"
-          sx={{ fontFamily: "Arial" }}
+  <div class="q-my-md" style="margin-top: 35%">
+    <!-- Letter content -->
+    <p class="header text-h5">CERTIFICATION</p>
+    <div class="q-pl-xl" align="left">
+      <p class="q-pl-xl">To Whom May It Concern:</p>
+    </div>
+    <div
+      class="q-pl-sm q-pt-md q-pr-xl"
+      align="left"
+      v-html="certificationContent"
+    ></div>
+  </div>
+  <div class="q-pl-xl" align="left">
+    <div class="q-pl-xl">
+      <p class="q-pl-xl">
+        <span class="q-pl-xl"
+          >Done in Makati City this {{ date }}{{ daySup }} day of {{ month }},
+          {{ year }}.</span
         >
-          <Stack display="flex" flexDirection="column" justifyContent="center">
-            <Typography
-              variant="h5"
-              textAlign="center"
-              sx={{
-                letterSpacing: 10,
-                textTransform: "uppercase",
-                fontWeight: "bold",
-              }}
-            >
-              Certification
-            </Typography>
-            <Box width={700} mt={5} ml={3}>
-              <Box width="100%">
-                <Typography>To Whom May It Concern:</Typography>
-              </Box>
-              <Box
-                width="100%"
-                mt={5}
-                sx={{ textIndent: 40, textAlign: "justify" }}
-              >
-                {content}
-                <Typography mt={5} ml={5}>
-                  Done in Makati City this <span>{date}</span>
-                  <sup>{daySup}</sup> day of{" "}
-                  <span>
-                    {month}, {year}
-                  </span>
-                  .
-                </Typography>
-
-                <Box
-                  textAlign="center"
-                  mt={6}
-                  mr={3}
-                  textTransform="uppercase"
-                  marginLeft="auto"
-                  display="flex"
-                  alignItems="end"
-                  flexDirection="column"
-                >
-                  <Box >
-                    <Typography fontWeight="bold">
-                      Ms. Evan Rojales-Mojica
-                    </Typography>
-                    <Typography>HRMD Manager</Typography>
-                  </Box>
-                </Box>
-              </Box>
-            </Box>
-          </Stack>
-
-        </Stack>
-</div>
+      </p>
+    </div>
+  </div>
+  <div class="q-pr-xl q-pt-md" align="right">
+    <p class="q-pr-xl text-bold text-uppercase">MS. EVAN ROJALES-MOJICA</p>
+    <div class="q-pr-xl">
+      <p class="q-pr-xl">HRMD MANAGER</p>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+/* Add any custom styles here if needed */
+
+.header {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 20px;
+  letter-spacing: 10px;
+}
+
+.text-bold text-uppercase {
+  font-weight: bold;
+}
+</style>

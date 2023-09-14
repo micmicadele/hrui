@@ -4,6 +4,7 @@ import html2pdf from "html2pdf.js";
 import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import moment from "moment/moment";
 import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
+import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
 
 const props = defineProps({
   data: Object,
@@ -41,7 +42,14 @@ const print = async () => {
       <q-card-section>
         <!-- DATA-->
 
-        <div class="row" id="print_form">
+        <div
+          class="row"
+          id="print_form"
+          v-if="
+            printData.reportType == 'MRF' ||
+            printData.reportType == 'Applicant-Monitoring'
+          "
+        >
           <MrfPrinting
             v-if="printData.reportType == 'MRF'"
             :data="data"
@@ -49,6 +57,18 @@ const print = async () => {
           />
           <ApplicantPrinting
             v-if="printData.reportType == 'Applicant-Monitoring'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+        </div>
+
+        <div
+          class="text-center"
+          id="print_form"
+          v-if="printData.reportType == 'COE'"
+        >
+          <CoePrinting
+            v-if="printData.reportType == 'COE'"
             :data="data"
             :reportType="printData.reportType"
           />

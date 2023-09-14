@@ -11,12 +11,5 @@ export const redirect = () => {
     return router.push({ name: "hr-route-coe-add" });
   };
 
-  const edit_page = (id) => {
-    return router.push({
-      name: "hr-route-coe-edit",
-      params: { id: id },
-    });
-  };
-
-  return { dashboard_page, add_page, edit_page };
+  return { dashboard_page, add_page };
 };

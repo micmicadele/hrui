@@ -20,7 +20,7 @@ const initialValue = {
   empId: empid,
   reason: "",
   type: "",
-  status: "",
+  status: 0,
   addedBy: empid,
   is_hr: is_hr == 1 ? false : true,
 };

@@ -29,18 +29,7 @@ const getDetails = async () => {
 
 onMounted(async () => {
   employees.value = await getDetails();
-  setEmployeeName(data.value.empId);
 });
-
-console.log(data.value.date);
-
-const setEmployeeName = (empid) => {
-  const selectedEmployee = employees.value.filter(
-    (employee) => employee.EmpID == empid
-  )[0];
-
-  data.value.empId = selectedEmployee.wname; // Display the label based on empId
-};
 </script>
 <template>
   <q-form @submit.prevent="action">
