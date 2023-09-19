@@ -33,8 +33,14 @@ export const useAuthStore = defineStore(storeName, () => {
     );
   };
 
+  const saveMenu = async (formData) => {
+    const response = await api.post(`/api/init/setUAC`, formData);
+    return response;
+  };
+
   return {
     login,
     isLoggedIn,
+    saveMenu,
   };
 });

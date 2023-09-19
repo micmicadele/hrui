@@ -55,7 +55,6 @@ const printCOE = async (id) => {
 const changeStatusOfCOE = async (id, type) => {
   isLoading.value = true;
   const formData = {
-    empId: emp_id,
     status: type,
   };
   try {

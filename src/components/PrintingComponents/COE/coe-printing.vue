@@ -200,7 +200,7 @@ if (coe.type == 2 || coe.type == 3) {
     employee.separatedate
       ? employee.separatedate.trim()
       : `${year}-${month}-${date}`
-  )} as a ${employee.positn.trim()}</p>
+  )} as a ${employee.positn.trim()}.</p>
   <p class="q-pl-xl"><span class="q-pl-xl">This certification  </span> is being issued upon the request of ${
     employee.prefixName + " " + employee.lname
   }. On going checking of final pay, hence clearance is still on process.</p></div>
@@ -218,7 +218,7 @@ if (coe.type == 2 || coe.type == 3) {
             ? employee.separatedate.trim()
             : `${year}-${month}-${date}`
         )
-  } as a ${employee.positn.trim()}</p></div>
+  } as a ${employee.positn.trim()}.</p></div>
 `;
 }
 </script>

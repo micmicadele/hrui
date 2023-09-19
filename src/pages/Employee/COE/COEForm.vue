@@ -45,12 +45,13 @@ onMounted(async () => {
           option-value="EmpID"
           emit-value
           map-options
-          :readonly="data.is_hr"
+          v-if="data.is_hr"
         />
 
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 q-py-md q-px-md"
+          v-bind:class="data.is_hr ? 'col-md-4' : 'col-md-6'"
           :options="typeChoices"
           label="Type"
           v-model="data.type"
@@ -61,7 +62,8 @@ onMounted(async () => {
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 q-py-md q-px-md q-pb-md"
+          v-bind:class="data.is_hr ? 'col-md-4' : 'col-md-6'"
           label="Purpose"
           v-model="data.reason"
         />

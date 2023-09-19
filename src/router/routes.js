@@ -55,7 +55,7 @@ const routes = [
         name: "hr-route-coe-add",
         meta: {
           requiresAuth: true,
-          groupName: "Tasks",
+          groupName: "Employee",
           show: false,
           title: "Certificate of Employment",
         },
@@ -263,6 +263,31 @@ const routes = [
         },
         component: () => import("pages/IndexPage.vue"),
       },
+      {
+        path: "/tasks/skip-level",
+        name: "hr-route-skip-level-dashboard",
+        meta: {
+          requiresAuth: true,
+          groupName: "Tasks",
+          show: true,
+          linkLabel: "Skip Level",
+          icon: "assignment_ind",
+          title: "Skip Level Assessment",
+          MenuCode: "600800",
+        },
+        component: () => import("pages/Tasks/SkipLevel/SkipLevelPage.vue"),
+      },
+      {
+        path: "/tasks/skip-level-add",
+        name: "hr-route-skip-level-add",
+        meta: {
+          requiresAuth: true,
+          show: false,
+          linkLabel: "Skip Level",
+          title: "Skip Level Assessment",
+        },
+        component: () => import("pages/Tasks/SkipLevel/SkipLevelAdd.vue"),
+      },
       // UTILITY
       // ATTENDANCE
       {
@@ -288,7 +313,6 @@ const routes = [
           show: false,
           linkLabel: "Extraction of Attendance",
           title: "Extraction of Attendance",
-          MenuCode: "800100",
         },
         component: () =>
           import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
@@ -322,18 +346,18 @@ const routes = [
       },
       // UAC
       {
-        path: "/entry-interview",
-        name: "hr-route-entry-interview-dashboard",
+        path: "/uac/menu-creator",
+        name: "hr-route-menu-creator-dashboard",
         meta: {
           requiresAuth: true,
           groupName: "Others",
           show: true,
           linkLabel: "UAC",
           icon: "admin_panel_settings",
-          title: "UAC",
+          title: "Menu Creator",
           MenuCode: "700",
         },
-        component: () => import("pages/IndexPage.vue"),
+        component: () => import("pages/UAC/MenuCreator/MenuCreatorPage.vue"),
       },
     ],
   },

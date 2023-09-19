@@ -7,13 +7,13 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const mrfStore = useMRFStore();
+const skipLevelStore = useSkipLevelStore();
 const link = redirect();
 const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
@@ -23,40 +23,7 @@ const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  if (is_hr == 1) {
-    return await mrfStore.getMRFByRequestor(emp_id);
-  } else {
-    return await mrfStore.getAllMRF();
-  }
-};
-
-const printMRF = async () => {
-  try {
-    const response = await mrfStore.printMRF(row_id.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-};
-
-const dialog = reactive({
-  show: false,
-  action: printMRF,
-  icon: "print",
-  title: "Print this MRF?",
-  label: "Confirm",
-});
-
-const confirmPrinting = (id) => {
-  dialog.show = true;
-  row_id.value = id;
+  return await skipLevelStore.getAllSkipLevel();
 };
 
 watch(
@@ -105,16 +72,9 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Sourcing" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Interview" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Pool" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="3"
-            label="Pre-Employment"
-          />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
+          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Posted" />
+          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Cancelled" />
         </q-tabs>
         <q-space />
         <q-input
@@ -142,12 +102,12 @@ onMounted(async () => {
             dense
             round
             flat
-            icon="edit"
+            icon="publish"
             align="center"
-            @click="link.edit_page(props.row.rsno)"
+            @click="console.log(props.value)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
+              Post Assessment
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -156,27 +116,14 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.rsno)"
+            @click="console.log(props.value)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print MRF
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="group"
-            align="center"
-            @click="link.see_applicants(props.row.rsno)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Applicant Monitoring
+              Print Assessment
             </q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

@@ -6,7 +6,8 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import { useRouter } from "vue-router";
-import MRFForm from "./MRFForm.vue";
+
+import SkipLevelForm from "./SkipLevelForm.vue";
 
 const link = redirect();
 const mrfStore = useMRFStore();
@@ -15,27 +16,14 @@ const router = useRouter();
 const name = SessionStorage.getItem("user_name");
 
 const initialValue = {
-  jobDescriptionId: "",
-  rsNo: "",
-  branch: "",
-  department: "",
-  position: "",
-  noofpersonnel: "",
-  purpose: "",
-  salaryRange: "",
-  gender: "",
-  age: "",
-  nature: "",
-  levelOfEmployement: "",
-  academic: "",
-  workexp: "",
-  contractual: "",
-  replace: "",
-  requestby: name,
-  chkby: "CABANGON, DANNICA NICOLE ALTUNA",
-  chkby1: "",
-  recapp: "",
-  approveby: "",
+  total_score_A: 0,
+  total_score_B: 0,
+  total_score_C: 0,
+  year: new Date().getFullYear(),
+  period: "",
+  date_posted: "",
+  evaluators: null,
+  evaluee: "",
   status: 0,
 };
 
@@ -43,7 +31,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New MRF?",
+  title: "Save New Skip Level Assessment?",
   label: "Save",
 });
 
@@ -51,68 +39,16 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-route-manpower-request-dashboard" });
+  router.push({ name: "hr-route-skip-level-dashboard" });
 };
 
 const storeData = async () => {
   isSubmitting.value = true;
 
-  const salary = data.salaryRange.split("-");
-  const ageRange = data.age.split("-");
-
   const formData = {
-    levelID: data.levelOfEmployement,
-    salary1: salary[0],
-    salary2: salary[1],
-    age1: ageRange[0],
-    age2: ageRange[1],
     ...data,
   };
 
-  if (data.branch == "") {
-    $q.notify({
-      type: "negative",
-      message: `Branch is Required`,
-    });
-
-    return;
-  }
-
-  if (data.department == "") {
-    $q.notify({
-      type: "negative",
-      message: `Department is Required`,
-    });
-
-    return;
-  }
-
-  if (data.position == "") {
-    $q.notify({
-      type: "negative",
-      message: `Position is Required`,
-    });
-
-    return;
-  }
-
-  if (data.purpose == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate purpose.`,
-    });
-
-    return;
-  }
-
-  if (data.noofpersonnel == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate required no. of personnel!`,
-    });
-
-    return;
-  }
   if (data.requestby == "") {
     $q.notify({
       type: "negative",
@@ -153,7 +89,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <MRFForm
+    <SkipLevelForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

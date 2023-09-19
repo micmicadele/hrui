@@ -17,12 +17,12 @@ const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
-  empId: empid,
+  empId: is_hr == 0 ? empid : "",
   reason: "",
   type: "",
   status: 0,
   addedBy: empid,
-  is_hr: is_hr == 1 ? false : true,
+  is_hr: is_hr == 0 ? false : true,
 };
 
 const dialog = reactive({
