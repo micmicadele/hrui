@@ -158,7 +158,7 @@ let amount = 0;
 if (employee.payFreq === "Monthly" && +coe.type === 2) {
   amount = +employee.salary;
 } else if (employee.payFreq === "Monthly" && +coe.type === 3) {
-  amount = +salary * 13;
+  amount = +employee.salary * 13;
 } else if (employee.payFreq === "Semi-Monthly" && +coe.type === 2) {
   amount = +employee.salary * 26;
 } else if (employee.payFreq === "Semi-Monthly" && +coe.type === 3) {
@@ -173,15 +173,15 @@ if (employee.payFreq === "Monthly" && +coe.type === 2) {
 const certificationContent = ref("");
 
 if (coe.type == 2 || coe.type == 3) {
-  const variableLine = coe.type == 2 ? "a monthly" : "an annuall";
+  const variableLine = coe.type == 2 ? "a monthly" : "an annual";
   certificationContent.value = `<div class="q-pl-xl">
-  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that <span> <span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of
+  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that </span> <span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of
   <span class="text-bold text-uppercase">${getBusinessName(
     employee.busname.trim()
   )}</span>, from
  ${DateDisplayFormat(
-   employee.dhired
- )} up to present as ${employee.positn.trim()}, with ${variableLine} gross
+   employee.dhired.trim()
+ )} up to present as a ${employee.positn.trim()}, with ${variableLine} gross
  income of ${ParseCurrency(amount)}, inclusive of other benefits.</p>
   <p class="q-pl-xl"><span class="q-pl-xl">This certification </span> is being issued upon the request of ${
     employee.prefixName + " " + employee.lname
@@ -191,28 +191,34 @@ if (coe.type == 2 || coe.type == 3) {
  } ${coe.reason.toLowerCase()}.</p></div>
 `;
 } else if (coe.type == 4) {
-  certificationContent.value = `
-  <p class="q-pl-xl">This is to certify that <span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of</p>
-  <p><span class="text-bold text-uppercase">${getBusinessName(
+  certificationContent.value = `<div class="q-pl-xl">
+  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that </span><span class="text-bold text-uppercase">${fullName}</span> is a bonafide employee of
+  <span class="text-bold text-uppercase">${getBusinessName(
     employee.busname.trim()
-  )}</span>, from</p>
-  <p>${DateDisplayFormat(
-    employee.dhired
-  )} up to ${employee.separatedate.trim()} a ${employee.positn.trim()}</p>
-  <p>This certification is being issued upon the request of ${
+  )}</span>, from
+  ${DateDisplayFormat(employee.dhired.trim())} up to ${DateDisplayFormat(
+    employee.separatedate
+      ? employee.separatedate.trim()
+      : `${year}-${month}-${date}`
+  )} as a ${employee.positn.trim()}</p>
+  <p class="q-pl-xl"><span class="q-pl-xl">This certification  </span> is being issued upon the request of ${
     employee.prefixName + " " + employee.lname
-  }</p>
-  <p>. On going checking of final pay, hence clearance is still on process.</p>
+  }. On going checking of final pay, hence clearance is still on process.</p></div>
 `;
 } else if (coe.type == 5 || coe.type == 1) {
-  certificationContent.value = `
-  <p>This is to certify that <span class="text-bold text-uppercase">${fullName}</span> has been employed with</p>
-  <p><span class="text-bold text-uppercase">${getBusinessName(
+  certificationContent.value = `<div class="q-pl-xl">
+  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that </span> <span class="text-bold text-uppercase">${fullName}</span> has been employed with
+  <span class="text-bold text-uppercase">${getBusinessName(
     employee.busname.trim()
-  )}</span>, from</p>
-  <p>${DateDisplayFormat(
-    employee.dhired
-  )} up to ${employee.separatedate.trim()} a ${employee.positn.trim()}</p>
+  )}</span>, from ${DateDisplayFormat(employee.dhired.trim())} up to ${
+    coe.type == 1
+      ? "present"
+      : DateDisplayFormat(
+          employee.separatedate
+            ? employee.separatedate.trim()
+            : `${year}-${month}-${date}`
+        )
+  } as a ${employee.positn.trim()}</p></div>
 `;
 }
 </script>
@@ -226,13 +232,14 @@ if (coe.type == 2 || coe.type == 3) {
     <div
       class="q-pl-sm q-pt-md q-pr-xl"
       align="left"
+      style="text-align: justify; text-justify: inter-word"
       v-html="certificationContent"
     ></div>
   </div>
   <div class="q-pl-xl" align="left">
     <div class="q-pl-xl">
       <p class="q-pl-xl">
-        <span class="q-pl-xl"
+        <span class="q-pl-sm"
           >Done in Makati City this {{ date }}{{ daySup }} day of {{ month }},
           {{ year }}.</span
         >

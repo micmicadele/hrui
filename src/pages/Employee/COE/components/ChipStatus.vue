@@ -11,10 +11,10 @@ defineProps({ status: Number });
   >
     Pending
   </q-chip>
-  <q-chip color="blue" size="12px" text-color="white" v-show="status === 1">
+  <q-chip color="amber" size="12px" text-color="white" v-show="status === 1">
     Cancelled
   </q-chip>
-  <q-chip color="indigo" size="12px" text-color="white" v-show="status === 2">
+  <q-chip color="red" size="12px" text-color="white" v-show="status === 2">
     Disapproved
   </q-chip>
   <q-chip color="green" size="12px" text-color="white" v-show="status === 3">

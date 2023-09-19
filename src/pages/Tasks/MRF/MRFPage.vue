@@ -182,6 +182,7 @@ onMounted(async () => {
         </q-tabs>
         <q-space />
         <q-btn
+          v-if="is_hr == 1"
           class="bg-indigo-14 text-white"
           flat
           align="center"

@@ -22,6 +22,7 @@ const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
 const print_data = ref();
 const isLoading = ref(false);
+const is_hr = SessionStorage.getItem("is_hr");
 
 const tab = ref("");
 const dump_val = ref([]);
@@ -102,6 +103,7 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
+          :disable="is_hr == 1 ? false : true"
           dense
           flat
           icon="add"
@@ -156,6 +158,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            :disable="is_hr == 1 ? false : true"
             dense
             round
             flat

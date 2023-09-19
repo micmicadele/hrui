@@ -249,7 +249,10 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[{ wname: 'CABANGON, D. EDGARD A.' }]"
+          :options="[
+            { wname: 'CABANGON, D. EDGARD A.' },
+            { wname: 'CABANGON, D. EDWARD A.' },
+          ]"
           label="Approved By"
           v-model="data.approveby"
           option-label="wname"

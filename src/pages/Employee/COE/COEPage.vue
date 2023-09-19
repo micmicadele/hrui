@@ -16,10 +16,8 @@ const loading = ref(true);
 const filter = ref("");
 const coeStore = useCOEStore();
 const link = redirect();
-const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
-const is_hr = 1;
-// const is_hr = SessionStorage.getItem("is_hr");
+const is_hr = SessionStorage.getItem("is_hr");
 const print_data = ref();
 const isLoading = ref(false);
 
@@ -39,10 +37,10 @@ const getDetails = async () => {
   }
 };
 
-const printCOE = async () => {
+const printCOE = async (id) => {
   isLoading.value = true;
   try {
-    const response = await coeStore.printCOE(row_id.value);
+    const response = await coeStore.printCOE(id);
     printData.printing = !printData.printModal;
     print_data.value = response.data;
   } catch (error) {
@@ -54,17 +52,29 @@ const printCOE = async () => {
   isLoading.value = false;
 };
 
-const dialog = reactive({
-  show: false,
-  action: printCOE,
-  icon: "print",
-  title: "Print this COE?",
-  label: "Confirm",
-});
+const changeStatusOfCOE = async (id, type) => {
+  isLoading.value = true;
+  const formData = {
+    empId: emp_id,
+    status: type,
+  };
+  try {
+    const response = await coeStore.updateCOE(formData, id);
 
-const confirmPrinting = (id) => {
-  dialog.show = true;
-  row_id.value = id;
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+    dump_val.value = await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
 };
 
 watch(
@@ -147,13 +157,40 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="is_hr == 1 && props.row.status == 0"
+            dense
+            round
+            flat
+            icon="recommend"
+            align="center"
+            @click="changeStatusOfCOE(props.row.id, 3)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Approve Request
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="cancel"
+            align="center"
+            @click="changeStatusOfCOE(props.row.id, is_hr == 1 ? 2 : 1)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              {{ is_hr == 1 ? "Deny Request" : "Cancel Request" }}
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 3"
             :disable="is_hr == 1 ? false : true"
             dense
             round
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="printCOE(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{ is_hr == 1 ? "Print COE" : "NOT AUTHORIZED" }}
@@ -162,7 +199,6 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
     <q-inner-loading :showing="isLoading">
       <q-spinner-cube size="150px" color="indigo-14" />

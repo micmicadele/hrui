@@ -34,7 +34,7 @@ export const columns = [
     label: "Type",
     align: "left",
     field: "type",
-    format: (val) => `${typeMeaning(val).label}`,
+    format: (val) => `${typeMeaning(val)}`,
     sortable: true,
   },
   {
@@ -51,6 +51,6 @@ export const columns = [
     name: "action",
     required: true,
     label: "Action",
-    align: "center",
+    align: "left",
   },
 ];

@@ -10,5 +10,13 @@ export const typeChoices = [
 ];
 
 export const typeMeaning = (type) => {
-  return typeChoices[type];
+  const choices = {
+    1: "Without Salary",
+    2: "With Salary Monthly",
+    3: "With Salary Annually",
+    4: "Resigned and Uncleared",
+    5: "Resigned and Cleared",
+  };
+
+  return choices[type];
 };

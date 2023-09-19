@@ -39,6 +39,8 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
+  const employee_id = sessionStorage.getItem("loggedEmployeeID");
+
   const userDetails = {
     empid: 1347,
   };
