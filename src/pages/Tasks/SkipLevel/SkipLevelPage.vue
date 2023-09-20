@@ -5,7 +5,7 @@ import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
+import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 
@@ -15,9 +15,6 @@ const loading = ref(true);
 const filter = ref("");
 const skipLevelStore = useSkipLevelStore();
 const link = redirect();
-const row_id = ref();
-const emp_id = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
 
 const tab = ref("");
 const dump_val = ref([]);
@@ -104,7 +101,7 @@ onMounted(async () => {
             flat
             icon="publish"
             align="center"
-            @click="console.log(props.value)"
+            @click="console.log(props.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
@@ -116,10 +113,22 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="console.log(props.value)"
+            @click="console.log(props.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print Assessment
+              Print Results
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="group"
+            align="center"
+            @click="link.evaluators_page(props.row.id)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Evaluators
             </q-tooltip>
           </q-btn>
         </q-td>

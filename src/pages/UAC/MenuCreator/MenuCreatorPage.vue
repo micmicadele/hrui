@@ -2,7 +2,7 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, reactive } from "vue";
+import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import EmployeeSelectorVue from "src/components/Selectors/EmployeeSelector.vue";
 import routes from "src/router/routes";
@@ -25,6 +25,7 @@ const userStore = {
 
 const initialValue = {
   codes: "",
+  Employee: "",
 };
 
 const data = reactive(initialValue);
@@ -57,8 +58,6 @@ const saveMenu = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    selected.value = [];
-    data.codes = "";
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -68,6 +67,31 @@ const saveMenu = async () => {
 
   isSubmitting.value = false;
 };
+
+const getUAC = async (empid) => {
+  return await authStore.getUAC(empid);
+};
+
+watch(
+  () => data.Employee,
+  async (newVal, oldVal) => {
+    if (newVal !== undefined && newVal !== "") {
+      isSubmitting.value = true;
+      selected.value = [];
+      const arr = await getUAC(newVal);
+      console.log(arr);
+      arr.forEach((existing) => {
+        const matchingItem = rows.value.find(
+          (all) => all.menu_code == existing.code
+        );
+        if (matchingItem) {
+          selected.value.push(matchingItem);
+        }
+      });
+      isSubmitting.value = false;
+    }
+  }
+);
 
 const populateMenus = () => {
   let targetMenu = routes.filter(

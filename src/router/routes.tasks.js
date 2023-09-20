@@ -1,0 +1,195 @@
+export const tasks = {
+  tasks_routes: [
+    {
+      path: "/tasks/schedule",
+      name: "hr-route-schedule-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Schedule",
+        icon: "assignment_ind",
+        title: "Schedule",
+        MenuCode: "600100",
+      },
+      component: () => import("pages/IndexPage.vue"),
+    },
+    // MRF
+    {
+      path: "/tasks/manpower-request",
+      name: "hr-route-manpower-request-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Manpower Request",
+        icon: "assignment_ind",
+        title: "Manpower Request",
+        MenuCode: "600200",
+      },
+      component: () => import("pages/Tasks/MRF/MRFPage.vue"),
+    },
+    {
+      path: "/tasks/manpower-request-add",
+      name: "hr-route-manpower-request-add",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        linkLabel: "Manpower Request",
+        icon: "assignment_ind",
+        title: "Manpower Request",
+      },
+      component: () => import("pages/Tasks/MRF/MRFAdd.vue"),
+    },
+    {
+      path: "/tasks/manpower-request-edit/:id",
+      name: "hr-route-manpower-request-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        linkLabel: "Manpower Request",
+        icon: "assignment_ind",
+        title: "Manpower Request",
+      },
+      component: () => import("pages/Tasks/MRF/MRFEdit.vue"),
+    },
+    // APPLICANT MONITORING
+    {
+      path: "/tasks/applicant-monitoring/:mrfid",
+      name: "hr-route-applicant-monitoring-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        linkLabel: "Applicant Monitoring",
+        icon: "assignment_ind",
+        title: "Applicant Monitoring",
+      },
+      component: () =>
+        import("pages/Tasks/ApplicantMonitoring/ApplicantPage.vue"),
+    },
+    {
+      path: "/tasks/applicant-monitoring/:mrfid",
+      name: "hr-route-applicant-monitoring-add",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        linkLabel: "Applicant Monitoring",
+        icon: "assignment_ind",
+        title: "Applicant Monitoring",
+      },
+      component: () =>
+        import("pages/Tasks/ApplicantMonitoring/ApplicantAdd.vue"),
+    },
+    {
+      path: "/tasks/applicant-monitoring/:mrfid/edit/:id",
+      name: "hr-route-applicant-monitoring-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        linkLabel: "Applicant Monitoring",
+        icon: "assignment_ind",
+        title: "Applicant Monitoring",
+      },
+      component: () =>
+        import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
+    },
+    // CFE
+    {
+      path: "/tasks/calamity-fund",
+      name: "hr-route-calamity-fund-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Calamity Fund Dismemberment",
+        icon: "assignment_ind",
+        title: "Calamity Fund Dismemberment",
+        MenuCode: "600400",
+      },
+      component: () => import("pages/IndexPage.vue"),
+    },
+
+    //APE
+    {
+      path: "/tasks/ape-result",
+      name: "hr-route-ape-result-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "APE Results Encoding",
+        icon: "assignment_ind",
+        title: "APE Results Encoding",
+        MenuCode: "600600",
+      },
+      component: () => import("pages/IndexPage.vue"),
+    },
+    //AL
+    {
+      path: "/tasks/acknowledgement-letter",
+      name: "hr-route-acknowledgement-letter-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Acknowledgement Letter",
+        icon: "assignment_ind",
+        title: "Acknowledgement Letter",
+        MenuCode: "600700",
+      },
+      component: () => import("pages/IndexPage.vue"),
+    },
+    //SKIP LEVEL
+    {
+      path: "/tasks/skip-level",
+      name: "hr-route-skip-level-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Skip Level",
+        icon: "assignment_ind",
+        title: "Skip Level Assessment",
+        MenuCode: "600800",
+      },
+      component: () => import("pages/Tasks/SkipLevel/SkipLevelPage.vue"),
+    },
+    {
+      path: "/tasks/skip-level-add",
+      name: "hr-route-skip-level-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Skip Level Assessment",
+      },
+      component: () => import("pages/Tasks/SkipLevel/SkipLevelAdd.vue"),
+    },
+    {
+      path: "/tasks/skip-level-evaluator/:headid",
+      name: "hr-route-skip-level-evaluator-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Evaluators",
+      },
+      component: () =>
+        import("pages/Tasks/SkipLevel/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/skip-level-assessment/:headid/:empid",
+      name: "hr-route-skip-level-assessment",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/SkipLevel/Evaluators/EvaluatorAssessment.vue"),
+    },
+  ],
+};

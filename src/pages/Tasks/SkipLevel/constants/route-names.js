@@ -11,5 +11,12 @@ export const redirect = () => {
     return router.push({ name: "hr-route-skip-level-add" });
   };
 
-  return { dashboard_page, add_page };
+  const evaluators_page = (headid) => {
+    return router.push({
+      name: "hr-route-skip-level-evaluator-dashboard",
+      params: { headid: headid },
+    });
+  };
+
+  return { dashboard_page, add_page, evaluators_page };
 };

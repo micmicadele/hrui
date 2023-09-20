@@ -3,7 +3,7 @@ import { ref } from "vue";
 import EssentialLink from "src/components/EssentialLink.vue";
 import hr_logo from "src/assets/hrv2_logo.png";
 import NotifBanner from "src/components/NotifBanner.vue";
-
+import HelpButton from "src/components/HelpButton.vue";
 // const name = SessionStorage.getItem("user_name");
 // const emp_id = SessionStorage.getItem("auth-store");
 
@@ -44,6 +44,7 @@ const drawer = ref(false);
           icon="menu"
           class="text-white"
         />
+        <HelpButton />
         <q-toolbar-title class="text-right">
           <NotifBanner />
         </q-toolbar-title>

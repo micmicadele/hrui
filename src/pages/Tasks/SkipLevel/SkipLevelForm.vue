@@ -74,7 +74,7 @@ onMounted(async () => {
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="managers"
-          label="Manager"
+          label="Select Evaluatee"
           v-model="data.evaluee"
           option-label="wname"
           option-value="empid"
@@ -89,7 +89,7 @@ onMounted(async () => {
           stack-label
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="supervisors"
-          label="Evaluators"
+          label="Select Evaluators"
           v-model="data.evaluators"
           option-label="wname"
           option-value="empid"

@@ -2,29 +2,27 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
-import { useQuasar, SessionStorage } from "quasar";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import { reactive, ref } from "vue";
+import { SessionStorage, useQuasar } from "quasar";
+import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
-
 import SkipLevelForm from "./SkipLevelForm.vue";
 
 const link = redirect();
-const mrfStore = useMRFStore();
+const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
 const router = useRouter();
-const name = SessionStorage.getItem("user_name");
+const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
-  total_score_A: 0,
-  total_score_B: 0,
-  total_score_C: 0,
   year: new Date().getFullYear(),
   period: "",
   date_posted: "",
   evaluators: null,
   evaluee: "",
   status: 0,
+  evaluator: "",
+  created_by: empid,
 };
 
 const dialog = reactive({
@@ -45,20 +43,47 @@ const redirectToParent = () => {
 const storeData = async () => {
   isSubmitting.value = true;
 
+  let arr = data.evaluators.map((value) => value.EmpID);
+  data.evaluator = arr.join(",");
+
   const formData = {
-    ...data,
+    evaluee: data.evaluee.EmpID,
+    evaluators: data.evaluators,
+    year: data.year,
+    period: data.period,
+    evaluator: data.evaluator,
+    created_by: data.created_by,
   };
 
-  if (data.requestby == "") {
+  if (data.period == "") {
     $q.notify({
       type: "negative",
-      message: `The 'Requested By' field is required.`,
+      message: `Period is required.`,
     });
 
     return;
   }
+
+  if (data.evaluee == "") {
+    $q.notify({
+      type: "negative",
+      message: `The 'Manager' field is required.`,
+    });
+
+    return;
+  }
+
+  if (data.evaluators == null && data.evaluators == undefined) {
+    $q.notify({
+      type: "negative",
+      message: `Please select an Evaluator.`,
+    });
+
+    return;
+  }
+
   try {
-    const response = await mrfStore.saveMRF(formData);
+    const response = await skipLevelStore.saveSkipLevel(formData);
 
     $q.notify({
       type: "positive",

@@ -38,9 +38,25 @@ export const useAuthStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getUAC = async (empid) => {
+    const response = await api.get(`/api/init/showAssignedUAC/${empid}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((uac, index) => ({
+        no: index + 1,
+        ...uac,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   return {
     login,
     isLoggedIn,
     saveMenu,
+    getUAC,
   };
 });
