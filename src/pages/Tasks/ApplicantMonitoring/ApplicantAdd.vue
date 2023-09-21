@@ -58,7 +58,7 @@ const storeData = async () => {
   isSubmitting.value = true;
 
   if (data.hrInterview) {
-    applicationStatus = "HR Interview " + data.hrInterview;
+    data.applicationStatus = "HR Interview " + data.hrInterview;
     if (data.hrInterview == "Qualified") {
       data.status = 1;
     } else {

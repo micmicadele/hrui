@@ -21,6 +21,17 @@ const routes = [
 
     children: [
       {
+        path: "/login/:empid",
+        name: "hr-login-index",
+
+        meta: {
+          requiresAuth: true,
+          show: false,
+          title: "Welcome",
+        },
+        component: () => import("pages/EntryPage.vue"),
+      },
+      {
         path: "/home",
         name: "hr-home-index",
 

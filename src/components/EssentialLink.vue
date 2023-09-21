@@ -39,7 +39,7 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
-  const employee_id = localStorage.getItem("hr_emp_id");
+  const employee_id = sessionStorage.getItem("hr_emp_id");
 
   if (employee_id == null && employee_id == undefined) {
     isLoading.value = false;
@@ -56,7 +56,7 @@ onMounted(async () => {
 
   if (response) {
     isLoading.value = false;
-    menu_list.value = response;
+    menu_list.value = [...response, { code: "200100" }];
 
     users_menu.value = menus.value.filter((item1) =>
       menu_list.value.some(
