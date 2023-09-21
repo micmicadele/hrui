@@ -39,7 +39,7 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
-  const employee_id = localStorage.getItem("loggedEmployeeID");
+  const employee_id = localStorage.getItem("hr_emp_id");
 
   if (employee_id == null && employee_id == undefined) {
     isLoading.value = false;
