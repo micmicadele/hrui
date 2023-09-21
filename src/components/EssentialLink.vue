@@ -39,10 +39,17 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
-  const employee_id = sessionStorage.getItem("loggedEmployeeID");
+  const employee_id = localStorage.getItem("loggedEmployeeID");
+
+  if (employee_id == null && employee_id == undefined) {
+    isLoading.value = false;
+    menus_parent.value = [];
+    users_menu.value = [];
+    return;
+  }
 
   const userDetails = {
-    empid: 1347,
+    empid: employee_id,
   };
 
   const response = await loginStore.login(userDetails.empid);

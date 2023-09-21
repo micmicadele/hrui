@@ -5,10 +5,6 @@ import { employees } from "./routes.employee";
 import { reports } from "./routes.reports";
 const routes = [
   {
-    path: "/login/:id",
-    component: () => import("pages/EntryPage.vue"),
-  },
-  {
     path: "/",
     component: () => import("layouts/MainLayout.vue"),
     children: [{ path: "", component: () => import("pages/IndexPage.vue") }],
