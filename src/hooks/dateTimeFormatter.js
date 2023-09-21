@@ -16,6 +16,26 @@ export const formatDate = (inputDate) => {
   return `${year}/${month}/${date}`;
 };
 
+export const DateDisplay = (date, type = "short", format = "") => {
+  const newDate = new Date(date);
+  const formatDate = newDate.toLocaleDateString("en-US", {
+    month: type,
+    day: "2-digit",
+    year: "numeric",
+  });
+
+  if (format === "YYYY/MM/DD") {
+    const [month, day, year] = formatDate.split("/");
+    return `${year}/${month}/${day}`;
+  }
+  if (format === "MM/DD/YYYY") {
+    const [month, day, year] = formatDate.split("/");
+    return `${month}/${day}/${year}`;
+  }
+
+  return formatDate;
+};
+
 export const makeDateReadable = (date) => {
   return moment(date).format("dddd, Do of MMMM YYYY");
 };

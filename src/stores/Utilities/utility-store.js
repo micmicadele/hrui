@@ -1,0 +1,153 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+const storeName = "utility-store";
+
+export const useUtilityStore = defineStore(storeName, () => {
+  const getAllBranches = async () => {
+    const response = await api.get(`/api/utility/libraries/branches`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((br, index) => ({
+        no: index + 1,
+        ...br,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getCutoffs = async () => {
+    const response = await api.get(`/api/utility/attendance/cutoffs`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((cutoffs, index) => ({
+        no: index + 1,
+        ...cutoffs,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getActiveEmployees = async () => {
+    const response = await api.get(`/api/utility/libraries/employees/active`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((ee, index) => ({
+        no: index + 1,
+        ...ee,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getDepartments = async () => {
+    const response = await api.get(`/api/utility/libraries/departments`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dep, index) => ({
+        no: index + 1,
+        ...dep,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getPositions = async () => {
+    const response = await api.get(`/api/utility/libraries/positions`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((pos, index) => ({
+        no: index + 1,
+        ...pos,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getJobDescription = async (id) => {
+    const response = await api.get(`/api/utility/libraries/jd/${id}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((ee, index) => ({
+        no: index + 1,
+        ...ee,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getExecutives = async () => {
+    const response = await api.get(`/api/utility/libraries/executives`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((exec, index) => ({
+        no: index + 1,
+        ...exec,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getManagersAndUp = async () => {
+    const response = await api.get(`/api/utility/libraries/managers`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((mng, index) => ({
+        no: index + 1,
+        ...mng,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getSupervisors = async () => {
+    const response = await api.get(`/api/utility/libraries/supervisors`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((visor, index) => ({
+        no: index + 1,
+        ...visor,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  return {
+    getAllBranches,
+    getActiveEmployees,
+    getCutoffs,
+    getJobDescription,
+    getPositions,
+    getDepartments,
+    getManagersAndUp,
+    getExecutives,
+    getSupervisors,
+  };
+});

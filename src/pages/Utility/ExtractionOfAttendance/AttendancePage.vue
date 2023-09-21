@@ -1,0 +1,165 @@
+<script setup>
+import PageWrapper from "src/components/PageWrapper.vue";
+import PageTitle from "src/components/PageTitle.vue";
+import { useQuasar } from "quasar";
+import { onMounted, ref, reactive, watch } from "vue";
+import { columns } from "./constants/columns";
+import { redirect } from "./constants/route-names";
+import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
+import FormDialog from "src/components/FormDialog.vue";
+
+const rows = ref([]);
+const $q = useQuasar();
+const loading = ref(true);
+const filter = ref("");
+const link = redirect();
+const attendanceStore = useAttendanceStore();
+const selectedRow = ref();
+const tab = ref("");
+const dump_val = ref([]);
+
+const printDTR = async () => {
+  console.log(selectedRow.value);
+
+  // OPEN EXTRACTED
+  if (selectedRow.value.pay_freq == "Monthly") {
+    // MONTHLIES
+    window.open(
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
+        selectedRow.value.month_order - 1
+      }&pay_year=${selectedRow.value.year}&division=${
+        selectedRow.value.division
+      }`,
+      "w1",
+      "status=1,toolbar=1,menubar=1"
+    );
+  } else {
+    // SEMI
+    window.open(
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${
+        selectedRow.value.month_order - 1
+      }&pay_year=${selectedRow.value.year}&division=${
+        selectedRow.value.division
+      }`,
+      "w2",
+      "status=1,toolbar=1,menubar=1"
+    );
+  }
+};
+
+const dialog = reactive({
+  show: false,
+  action: printDTR,
+  icon: "print",
+  title: "Print the Attendance for this Branch?",
+  label: "Print",
+});
+
+const showDialog = (data) => {
+  dialog.show = true;
+  selectedRow.value = data;
+};
+
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.pay_freq == newVal);
+    }
+  }
+);
+
+const getDetails = async () => {
+  const response = await attendanceStore.getCutoffs();
+  return response;
+};
+
+onMounted(async () => {
+  rows.value = await getDetails();
+  dump_val.value = await getDetails();
+  loading.value = false;
+});
+</script>
+<template>
+  <PageWrapper>
+    <PageTitle />
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:top>
+        <q-btn
+          class="q-pr-md"
+          dense
+          flat
+          icon="running_with_errors"
+          label="Extract"
+          color="indigo-14"
+          @click="link.extract_page()"
+        />
+        <q-space />
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Monthly"
+            label="Monthly"
+          />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Semi-Monthly"
+            label="Semi-Monthly"
+          />
+        </q-tabs>
+        <q-space />
+
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            color="indigo-14"
+            icon="print"
+            align="center"
+            @click="showDialog(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print DTR
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
+    </q-table>
+
+    <!--Dialog Component-->
+    <FormDialog :dialog="dialog" />
+  </PageWrapper>
+</template>

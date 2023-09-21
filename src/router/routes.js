@@ -1,11 +1,17 @@
+import { library } from "./routes.library";
+import { tasks } from "./routes.tasks";
+import { utility } from "./routes.utility";
+import { employees } from "./routes.employee";
+import { reports } from "./routes.reports";
 const routes = [
   {
     path: "/",
     component: () => import("layouts/MainLayout.vue"),
     children: [{ path: "", component: () => import("pages/IndexPage.vue") }],
   },
+
   {
-    path: "/hr",
+    path: "/page",
     name: "hr-route",
     component: () => import("layouts/MainLayout.vue"),
 
@@ -25,9 +31,34 @@ const routes = [
           linkLabel: "Home",
           icon: "home",
           title: "Home",
-          MenuCode: "000000",
+          MenuCode: "100",
         },
         component: () => import("pages/IndexPage.vue"),
+      },
+      // EMPLOYEES
+      ...(employees.employee_routes ?? []),
+      // REPORT
+      ...(reports.reports_dashboard ?? []),
+      // TASKS
+      ...(tasks.tasks_routes ?? []),
+      // UTILITY
+      ...(utility.utility_routes ?? []),
+      // LIBRARY
+      ...(library.library_routes ?? []),
+      // UAC
+      {
+        path: "/uac/menu-creator",
+        name: "hr-route-menu-creator-dashboard",
+        meta: {
+          requiresAuth: true,
+          groupName: "Others",
+          show: true,
+          linkLabel: "UAC",
+          icon: "admin_panel_settings",
+          title: "Menu Creator",
+          MenuCode: "700",
+        },
+        component: () => import("pages/UAC/MenuCreator/MenuCreatorPage.vue"),
       },
     ],
   },

@@ -1,0 +1,45 @@
+export const columns = [
+  {
+    name: "no",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "wname",
+    required: true,
+    label: "Evaluator",
+    align: "left",
+    field: "wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "position",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "position",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

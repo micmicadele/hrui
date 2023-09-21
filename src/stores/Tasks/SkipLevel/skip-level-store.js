@@ -1,0 +1,61 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+const storeName = "skip-level-store";
+export const useSkipLevelStore = defineStore(storeName, () => {
+  const saveSkipLevel = async (formData) => {
+    const response = await api.post(`/api/skip-level/save`, formData);
+    return response;
+  };
+
+  const getAllSkipLevel = async () => {
+    const response = await api.get(`/api/skip-level`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((skip, index) => ({
+        no: index + 1,
+        evaluatee_name: skip.evaluee_name.trim(),
+        position: skip.positn.trim(),
+        evaluation_period: skip.period + " of " + skip.year,
+        ...skip,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getEvaluators = async (headid) => {
+    const response = await api.get(`/api/skip-level/evaluators/${headid}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((evaluator, index) => ({
+        no: index + 1,
+        ...evaluator,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getAssessmentDetails = async (headid, empid) => {
+    const response = await api.get(`/api/skip-level/show/${headid}/${empid}`);
+    return response;
+  };
+
+  const updateAssessment = async (formData, id) => {
+    const response = await api.patch(`api/skip-level/update/${id}`, formData);
+    return response;
+  };
+
+  return {
+    getAllSkipLevel,
+    saveSkipLevel,
+    getEvaluators,
+    getAssessmentDetails,
+    updateAssessment,
+  };
+});

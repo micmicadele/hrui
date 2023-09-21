@@ -1,0 +1,58 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "no",
+    required: true,
+    label: "No.",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Holiday",
+    required: true,
+    label: "Holiday",
+    align: "left",
+    field: "CalDesc",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Type",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "HolType",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Rate",
+    required: true,
+    label: "Rate",
+    align: "left",
+    field: "HolRate",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Date",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "CalDate",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "Branch",
+    required: true,
+    label: "Branch",
+    align: "left",
+    field: "branch_name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
