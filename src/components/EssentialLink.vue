@@ -45,6 +45,7 @@ onMounted(async () => {
     isLoading.value = false;
     menus_parent.value = [];
     users_menu.value = [];
+    window.location.reload();
     return;
   }
 

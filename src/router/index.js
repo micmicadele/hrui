@@ -7,6 +7,7 @@ import {
   createWebHashHistory,
 } from "vue-router";
 import routes from "./routes";
+import { useAuthStore } from "src/stores/auth/auth-store";
 // import { useAuthStore } from "src/stores/auth/auth-store";
 
 /*
@@ -38,42 +39,31 @@ export default route(async function (/* { store, ssrContext } */) {
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
 
-  Router.beforeEach(async (to, from, next) => {
-    // console.log("Current menuCode:", to.meta.NavCode);
-    // console.log(from);
-    // Checker if user is logged in or not
-    // if (to.meta.requiresAuth && !authStore.isLoggedIn()) {
-
-    if (to.meta.requiresAuth) {
-      // next({ name: "route-index" });
-      next();
+  Router.beforeEach((to, from, next) => {
+    const authStore = useAuthStore();
+    if (to.meta.requiresAuth && !authStore.isLoggedIn()) {
+      next({ name: "route-dashboard" });
     } else {
-      // If logged in is true
-      if (menu_code.value.length == 0) {
-        //pag may store na
-        // const getUserMenu = async () => await authStore.getUserMenu();
-        // menu_code.value = await getUserMenu();
-      }
+      /**For future update if neeed ko ng roles per user*/
+      if (authStore.isLoggedIn()) {
+        // redirect to dashboard
+        if (menu_code.value.length > 0) {
+          // Check if the user's menu code allows access to the route
+          const result = menu_code.value.filter(
+            (menu) => menu.MenuCode === to.meta.MenuCode
+          );
 
-      if (menu_code.value.length > 0) {
-        // Check if the user's menu code allows access to the route
-        const result = menu_code.value.filter(
-          (menu) => menu.NavCode === to.meta.NavCode
-        );
-        if (result.length > 0) {
-          next();
-        } else if (to.fullPath === "/marketing") {
-          next();
-        } else if (to.fullPath === "/") {
-        } else {
-          //back to the current page if you access the route that not is assigned to current account
-          next({ name: from.name });
+          if (result.length > 0) {
+            next();
+          } else if (to.fullPath === "/hr") {
+            next();
+          } else {
+            //back to the current page if you access the route that not is assigned to current account
+            next({ name: from.name });
+          }
         }
       }
-
-      if (to.fullPath === "/") {
-        next();
-      }
+      next();
     }
   });
 

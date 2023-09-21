@@ -87,7 +87,7 @@ const storeData = async () => {
     }
   }
   if (data.preEmpStatus) {
-    data.applicationStatus = e.preEmpStatus;
+    data.applicationStatus = data.preEmpStatus;
     data.status = 3;
   }
   if (data.targetHiringdate) {
