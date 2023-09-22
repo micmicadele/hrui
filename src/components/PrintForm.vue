@@ -5,6 +5,7 @@ import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import moment from "moment/moment";
 import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
 import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
+import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.vue";
 
 const props = defineProps({
   data: Object,
@@ -65,10 +66,18 @@ const print = async () => {
         <div
           class="text-center"
           id="print_form"
-          v-if="printData.reportType == 'COE'"
+          v-if="
+            printData.reportType == 'COE' ||
+            printData.reportType == 'Skip-Level-Assessment'
+          "
         >
           <CoePrinting
             v-if="printData.reportType == 'COE'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+          <IndividualResult
+            v-if="printData.reportType == 'Skip-Level-Assessment'"
             :data="data"
             :reportType="printData.reportType"
           />

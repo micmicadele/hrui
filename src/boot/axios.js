@@ -9,7 +9,9 @@ import axios from "axios";
 // for each client)
 axios.defaults.withCredentials = false;
 const api = axios.create({ baseURL: "http://127.0.0.1:8000" });
-
+// const api = axios.create({
+//   baseURL: "http://172.28.1.16:8181/hr-rest-api",
+// });
 export default boot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api
 

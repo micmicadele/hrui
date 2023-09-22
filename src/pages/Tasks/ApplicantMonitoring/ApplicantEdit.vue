@@ -140,7 +140,7 @@ const update = async () => {
     }
   }
   if (details.preEmpStatus) {
-    details.applicationStatus = e.preEmpStatus;
+    details.applicationStatus = details.preEmpStatus;
     details.status = 3;
   }
   if (details.targetHiringdate) {

@@ -49,7 +49,7 @@ const details = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  window.close();
+  router.push({ name: "hr-home-index" });
 };
 
 const getDetails = async () => {

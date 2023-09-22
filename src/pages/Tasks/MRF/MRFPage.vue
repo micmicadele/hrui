@@ -48,7 +48,7 @@ const generateData = reactive({
 const getDetails = async () => {
   if (is_hr == 0) {
     return await mrfStore.getMRFByRequestor(emp_id);
-  } else {
+  } else if (is_hr == 1) {
     return await mrfStore.getAllMRF();
   }
 };

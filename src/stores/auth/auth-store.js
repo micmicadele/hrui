@@ -25,7 +25,7 @@ export const useAuthStore = defineStore(storeName, () => {
   };
 
   const isLoggedIn = () => {
-    if (SessionStorage.getItem(storeName) != null) {
+    if (SessionStorage.getItem(storeName) !== null) {
       currentUser.value = SessionStorage.getItem(storeName);
     }
     return (
