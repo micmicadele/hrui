@@ -135,6 +135,7 @@ const storeData = async () => {
 };
 
 onMounted(async () => {
+  sessionStorage.setItem("hr_emp_id", empid);
   await getDetails();
 });
 </script>
