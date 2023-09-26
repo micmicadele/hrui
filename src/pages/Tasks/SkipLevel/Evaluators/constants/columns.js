@@ -35,6 +35,7 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+
   {
     name: "status",
     required: true,

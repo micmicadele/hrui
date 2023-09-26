@@ -31,7 +31,6 @@ export const useMRFStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((mrf, index) => ({
         no: index + 1,
-
         ...mrf,
       }));
 
@@ -47,7 +46,6 @@ export const useMRFStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((mrf, index) => ({
         no: index + 1,
-
         ...mrf,
       }));
 

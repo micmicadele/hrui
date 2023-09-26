@@ -100,6 +100,9 @@ watch(
     rows.value = dump_val.value;
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.status == newVal);
+      console.log(newVal);
+    } else {
+      rows.value = dump_val.value;
     }
   }
 );
@@ -140,9 +143,9 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
+          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Posted" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Cancelled" />
         </q-tabs>
         <q-space />
         <q-input

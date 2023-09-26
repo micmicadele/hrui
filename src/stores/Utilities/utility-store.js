@@ -124,8 +124,10 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getSupervisors = async () => {
-    const response = await api.get(`/api/utility/libraries/supervisors`);
+  const getSupervisors = async (empid) => {
+    const response = await api.get(
+      `/api/utility/libraries/supervisors/${empid}`
+    );
     const { data } = response;
 
     if (data.length > 0) {

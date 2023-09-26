@@ -9,6 +9,7 @@ import MRFForm from "./MRFForm.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 
 const link = redirect();
+const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   jobDescriptionId: "",
@@ -34,6 +35,7 @@ const initialValue = {
   approveby: "",
   status: 0,
   requested_empid: "",
+  is_hr: is_hr,
 };
 
 const dialog = reactive({

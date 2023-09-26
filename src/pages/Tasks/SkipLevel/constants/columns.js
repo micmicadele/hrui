@@ -35,7 +35,15 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
-
+  {
+    name: "not_posted",
+    required: true,
+    label: "Pending Assessment",
+    align: "left",
+    field: "not_posted",
+    format: (val) => `${val ? val : "Completed"}`,
+    sortable: true,
+  },
   {
     name: "status",
     required: true,

@@ -29,8 +29,8 @@ const getManagers = async () => {
   return response;
 };
 
-const getSupervisors = async () => {
-  const response = await utilityStore.getSupervisors();
+const getSupervisors = async (empid) => {
+  const response = await utilityStore.getSupervisors(empid);
   return response;
 };
 
@@ -54,11 +54,19 @@ const filterSupervisors = (val, update, abort) => {
   });
 };
 
+const onChangeManager = async (data) => {
+  if (data) {
+    supervisors.value = await getSupervisors(data.EmpID);
+    EvaluatorsOptions.value = await getSupervisors(data.EmpID);
+  } else {
+    supervisors.value = [];
+    EvaluatorsOptions.value = [];
+  }
+};
+
 onMounted(async () => {
   ManagersOptions.value = await getManagers();
   managers.value = await getManagers();
-  supervisors.value = await getSupervisors();
-  EvaluatorsOptions.value = await getSupervisors();
 });
 </script>
 <template>
@@ -102,8 +110,8 @@ onMounted(async () => {
           option-label="wname"
           option-value="empid"
           @filter="filterManagers"
+          @update:model-value="onChangeManager"
           use-input
-          fill-input
           emit-value
           map-options
         >

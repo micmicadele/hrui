@@ -14,6 +14,7 @@ const isSubmitting = ref(false);
 const router = useRouter();
 const name = SessionStorage.getItem("user_name");
 const empid = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   jobDescriptionId: "",
@@ -39,6 +40,7 @@ const initialValue = {
   approveby: "",
   status: 0,
   requested_empid: empid,
+  is_hr: is_hr,
 };
 
 const dialog = reactive({
