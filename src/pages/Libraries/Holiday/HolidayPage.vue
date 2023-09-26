@@ -27,7 +27,6 @@ watch(
     rows.value = dump_val.value;
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.HolType == newVal);
-      console.log(rows.value.filter((row) => row.HolType == newVal));
     }
   }
 );

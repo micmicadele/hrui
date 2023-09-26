@@ -51,7 +51,17 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(`/api/skip-level/print/${id}`);
+    const response = await api.get(`/api/skip-level/print/individual/${id}`);
+    return response;
+  };
+
+  const printOverallAssessment = async (id) => {
+    const response = await api.get(`/api/skip-level/print/overall/${id}`);
+    return response;
+  };
+
+  const postAssessment = async (id) => {
+    const response = await api.patch(`/api/skip-level/post/${id}`);
     return response;
   };
 
@@ -62,5 +72,7 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     getAssessmentDetails,
     updateAssessment,
     printAssessment,
+    printOverallAssessment,
+    postAssessment,
   };
 });

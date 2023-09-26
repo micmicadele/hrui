@@ -13,7 +13,7 @@ const props = defineProps({
 });
 
 const { data, reportType } = toRefs(props);
-console.log(data.value.data);
+
 const logos = {
   Chapels: ChapelsLogo,
   KIA: PLMLogo,

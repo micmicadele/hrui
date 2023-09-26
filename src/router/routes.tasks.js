@@ -184,7 +184,7 @@ export const tasks = {
       path: "/tasks/skip-level-assessment/:headid/:empid",
       name: "hr-route-skip-level-assessment",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         show: false,
         title: "Assessment",
       },

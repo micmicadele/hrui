@@ -42,7 +42,6 @@ const printAssessment = async () => {
     const response = await skipLevelStore.printAssessment(row_id.value);
     printData.printing = !printData.printModal;
     print_data.value = response.data;
-    console.log(response.data);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -127,7 +126,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="true"
+            :disable="props.row.posted == 0 ? true : false"
             dense
             round
             flat

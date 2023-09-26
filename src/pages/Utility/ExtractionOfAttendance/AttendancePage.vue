@@ -19,8 +19,6 @@ const tab = ref("");
 const dump_val = ref([]);
 
 const printDTR = async () => {
-  console.log(selectedRow.value);
-
   // OPEN EXTRACTED
   if (selectedRow.value.pay_freq == "Monthly") {
     // MONTHLIES

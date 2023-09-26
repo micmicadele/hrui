@@ -6,6 +6,7 @@ import moment from "moment/moment";
 import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
 import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
 import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.vue";
+import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
 
 const props = defineProps({
   data: Object,
@@ -63,21 +64,35 @@ const print = async () => {
           />
         </div>
 
+        <!-- Centered -->
         <div
           class="text-center"
           id="print_form"
-          v-if="
-            printData.reportType == 'COE' ||
-            printData.reportType == 'Skip-Level-Assessment'
-          "
+          v-if="printData.reportType == 'COE'"
         >
           <CoePrinting
             v-if="printData.reportType == 'COE'"
             :data="data"
             :reportType="printData.reportType"
           />
+        </div>
+
+        <!-- Skip level -->
+        <div
+          id="print_form"
+          v-if="
+            printData.reportType == 'Skip-Level-Assessment' ||
+            printData.reportType == 'Overall-Skip-Level-Assessment'
+          "
+        >
           <IndividualResult
             v-if="printData.reportType == 'Skip-Level-Assessment'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+
+          <OverallResult
+            v-if="printData.reportType == 'Overall-Skip-Level-Assessment'"
             :data="data"
             :reportType="printData.reportType"
           />

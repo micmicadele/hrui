@@ -13,7 +13,8 @@ const props = defineProps({
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
-
+const ManagersOptions = ref([]);
+const EvaluatorsOptions = ref([]);
 const managers = ref([]);
 const supervisors = ref([]);
 const utilityStore = useUtilityStore();
@@ -33,9 +34,31 @@ const getSupervisors = async () => {
   return response;
 };
 
+const filterManagers = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    ManagersOptions.value = managers.value.filter(
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
+const filterSupervisors = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    EvaluatorsOptions.value = supervisors.value.filter(
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 onMounted(async () => {
+  ManagersOptions.value = await getManagers();
   managers.value = await getManagers();
   supervisors.value = await getSupervisors();
+  EvaluatorsOptions.value = await getSupervisors();
 });
 </script>
 <template>
@@ -73,29 +96,47 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="managers"
+          :options="ManagersOptions"
           label="Select Evaluatee"
           v-model="data.evaluee"
           option-label="wname"
           option-value="empid"
+          @filter="filterManagers"
+          use-input
+          fill-input
           emit-value
           map-options
-        />
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
 
         <q-select
           multiple
           outlined
           use-chips
           stack-label
+          @filter="filterSupervisors"
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="supervisors"
+          :options="EvaluatorsOptions"
           label="Select Evaluators"
           v-model="data.evaluators"
           option-label="wname"
           option-value="empid"
+          use-input
+          fill-input
           emit-value
           map-options
-        />
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
       </div>
       <div align="right">
         <q-btn

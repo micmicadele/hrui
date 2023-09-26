@@ -8,6 +8,7 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
+import PrintForm from "src/components/PrintForm.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -15,12 +16,82 @@ const loading = ref(true);
 const filter = ref("");
 const skipLevelStore = useSkipLevelStore();
 const link = redirect();
-
+const row_id = ref("");
+const print_data = ref();
+const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 
+const printData = reactive({
+  reportType: "Overall-Skip-Level-Assessment",
+  printing: false,
+});
+
 const getDetails = async () => {
   return await skipLevelStore.getAllSkipLevel();
+};
+
+const printAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.printOverallAssessment(row_id.value);
+
+    printData.printing = !printData.printModal;
+    print_data.value = response.data;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const postAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.postAssessment(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+    rows.value = await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: printAssessment,
+  icon: "print",
+  title: "Print Assessment Result?",
+  label: "Confirm",
+});
+
+const confirmPrinting = (id) => {
+  dialog.show = true;
+  row_id.value = id;
+};
+
+const postDialog = reactive({
+  show: false,
+  action: postAssessment,
+  icon: "publish",
+  title: "Post Assessment?",
+  label: "Confirm",
+});
+
+const confirmPosting = (id) => {
+  postDialog.show = true;
+  row_id.value = id;
 };
 
 watch(
@@ -96,27 +167,33 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="props.row.status == 0"
             dense
             round
             flat
             icon="publish"
             align="center"
-            @click="console.log(props.row)"
+            @click="confirmPosting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
             </q-tooltip>
           </q-btn>
           <q-btn
+            :disable="props.row.status == 0 ? true : false"
             dense
             round
             flat
             icon="print"
             align="center"
-            @click="console.log(props.row)"
+            @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print Results
+              {{
+                props.row.status == 0
+                  ? "Assessment not yet posted"
+                  : "Print Results"
+              }}
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -134,5 +211,16 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+    <FormDialog :dialog="dialog" />
+    <FormDialog :dialog="postDialog" />
+    <PrintForm :data="print_data" :printData="printData" />
+    <q-inner-loading
+      :showing="isLoading"
+      label="Please wait..."
+      label-class="secondary"
+      label-style="font-size: 1.1em"
+    >
+      <q-spinner-cube size="150px" color="indigo-14" />
+    </q-inner-loading>
   </PageWrapper>
 </template>

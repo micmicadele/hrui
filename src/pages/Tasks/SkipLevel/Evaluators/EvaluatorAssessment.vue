@@ -43,6 +43,10 @@ const dialog = reactive({
   icon: "save",
   title: "Save Assessment?",
   label: "Save",
+  posting_label: "Post",
+  posting_title: "Post Assessment?",
+  posting_icon: "publish",
+  is_posting: false,
 });
 
 const details = reactive(initialValue);
@@ -56,7 +60,6 @@ const getDetails = async () => {
   isSubmitting.value = true;
   try {
     const response = await skipLevelStore.getAssessmentDetails(headid, empid);
-    console.log(response.status);
 
     const { data } = response;
 
@@ -112,9 +115,8 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    is_posting: dialog.is_posting,
   };
-
-  console.log(formData);
 
   try {
     const response = await skipLevelStore.updateAssessment(formData, headid);
@@ -135,7 +137,7 @@ const storeData = async () => {
 };
 
 onMounted(async () => {
-  sessionStorage.setItem("hr_emp_id", empid);
+  await sessionStorage.setItem("hr_emp_id", empid);
   await getDetails();
 });
 </script>
