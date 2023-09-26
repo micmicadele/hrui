@@ -10,17 +10,17 @@ const rows = ref([]);
 const router = useRouter();
 const notifStore = useNotificationStore();
 const counter = ref(0);
-const emp_id = SessionStorage.getItem("auth-store");
+const emp_id = ref("");
 
 const getNotifications = async () => {
-  const response = await notifStore.getNotifications(emp_id);
+  const response = await notifStore.getNotifications(emp_id.value);
   const data = countByType(response);
 
   return data;
 };
 
 const markAllAsRead = async () => {
-  await notifStore.markNotificationsAsRead(emp_id);
+  await notifStore.markNotificationsAsRead(emp_id.value);
 
   try {
     $q.notify({
@@ -55,6 +55,8 @@ function countByType(objList) {
 }
 
 onMounted(async () => {
+  emp_id.value = await SessionStorage.getItem("auth-store");
+
   rows.value = await getNotifications();
   counter.value = rows.value.length;
 });

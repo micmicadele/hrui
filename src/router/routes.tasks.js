@@ -127,7 +127,27 @@ export const tasks = {
         title: "APE Results Encoding",
         MenuCode: "600600",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/APE/APEPage.vue"),
+    },
+    {
+      path: "/tasks/ape-result/add",
+      name: "hr-route-ape-result-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "APE Results Encoding",
+      },
+      component: () => import("pages/Tasks/APE/APEAdd.vue"),
+    },
+    {
+      path: "/tasks/ape-result/edit/:id",
+      name: "hr-route-ape-result-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "APE Results Encoding",
+      },
+      component: () => import("pages/Tasks/APE/APEEdit.vue"),
     },
     //AL
     {
