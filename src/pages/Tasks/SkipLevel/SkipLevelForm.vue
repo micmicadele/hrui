@@ -78,9 +78,9 @@ onMounted(async () => {
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="[
-            { label: data.year - 1, value: data.year - 1 },
-            { label: data.year, value: data.year },
-            { label: data.year + 1, value: data.year + 1 },
+            { label: +data.year - 1, value: +data.year - 1 },
+            { label: +data.year, value: +data.year },
+            { label: +data.year + 1, value: +data.year + 1 },
           ]"
           label="Select Year"
           v-model="data.year"

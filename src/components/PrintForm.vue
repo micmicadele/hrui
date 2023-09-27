@@ -1,12 +1,13 @@
 <script setup>
 import { toRefs, ref } from "vue";
 import html2pdf from "html2pdf.js";
-import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import moment from "moment/moment";
+import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
 import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
 import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.vue";
 import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
+import EntryInterview from "./PrintingComponents/EntryInterview/entry-interview.vue";
 
 const props = defineProps({
   data: Object,
@@ -77,14 +78,21 @@ const print = async () => {
           />
         </div>
 
-        <!-- Skip level -->
+        <!-- Skip level and Entry Interview -->
         <div
           id="print_form"
           v-if="
             printData.reportType == 'Skip-Level-Assessment' ||
-            printData.reportType == 'Overall-Skip-Level-Assessment'
+            printData.reportType == 'Overall-Skip-Level-Assessment' ||
+            printData.reportType == 'Entry-Interview-Result'
           "
         >
+          <EntryInterview
+            v-if="printData.reportType == 'Entry-Interview-Result'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+
           <IndividualResult
             v-if="printData.reportType == 'Skip-Level-Assessment'"
             :data="data"

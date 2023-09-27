@@ -48,16 +48,8 @@ const storeData = async () => {
     ...data,
   };
 
-  if (data.requestby == "") {
-    $q.notify({
-      type: "negative",
-      message: `The 'Requested By' field is required.`,
-    });
-
-    return;
-  }
   try {
-    const response = await apeStore.saveMRF(formData);
+    const response = await apeStore.saveAPE(formData);
 
     $q.notify({
       type: "positive",

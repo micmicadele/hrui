@@ -6,8 +6,11 @@ import { onMounted } from "vue";
 
 const router = useRouter();
 
-onMounted(() => {
-  sessionStorage.setItem("hr_emp_id", router.currentRoute.value.params.empid);
+onMounted(async () => {
+  await sessionStorage.setItem(
+    "hr_emp_id",
+    router.currentRoute.value.params.empid
+  );
   router.push({ name: "hr-home-index" });
 });
 </script>

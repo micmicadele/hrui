@@ -41,6 +41,7 @@ export const employees = {
       },
       component: () => import("pages/IndexPage.vue"),
     },
+    //Entry Interview
     {
       path: "/employee/entry-interview",
       name: "hr-route-entry-interview-dashboard",
@@ -53,7 +54,32 @@ export const employees = {
         title: "Entry Interview",
         MenuCode: "200300",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Employee/EntryInterview/EntryInterviewPage.vue"),
+    },
+    {
+      path: "/employee/entry-interview-add",
+      name: "hr-route-entry-interview-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import("pages/Employee/EntryInterview/EntryInterviewAdd.vue"),
+    },
+    {
+      path: "/employee/entry-interview/:headid/:empid",
+      name: "hr-route-entry-interview",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import(
+          "pages/Employee/EntryInterview/InterviewForm/EntryInterview.vue"
+        ),
     },
   ],
 };

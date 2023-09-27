@@ -2,13 +2,11 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import AssessmentForm from "src/pages/Tasks/SkipLevel/Evaluators/AssessmentForm.vue";
-import { redirect } from "./constants/route-names";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
 
-const link = redirect();
 const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
 const router = useRouter();

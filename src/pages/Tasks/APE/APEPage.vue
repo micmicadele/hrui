@@ -1,62 +1,42 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar, SessionStorage } from "quasar";
+import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
 import FormDialog from "src/components/FormDialog.vue";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import PrintForm from "src/components/PrintForm.vue";
-import ExtractorDialog from "src/components/ExtractorDialog.vue";
-import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
+import ChipStatus from "./components/ChipStatus.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const mrfStore = useMRFStore();
+const apeStore = useAPEStore();
 const link = redirect();
 const row_id = ref();
-const emp_id = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
 const print_data = ref();
 const isLoading = ref(false);
 
 const tab = ref("");
 const dump_val = ref([]);
 
-const initialVal = {
-  branch: "",
-  position: "",
-  company: "",
-};
-
-const data = reactive(initialVal);
-
 const printData = reactive({
-  reportType: "MRF",
-  printing: false,
-});
-
-const generateData = reactive({
-  reportType: "Excel",
+  reportType: "APE",
   printing: false,
 });
 
 const getDetails = async () => {
-  if (is_hr == 0) {
-    return await mrfStore.getMRFByRequestor(emp_id);
-  } else if (is_hr == 1) {
-    return await mrfStore.getAllMRF();
-  }
+  return await apeStore.getAllAPE();
 };
 
-const printMRF = async () => {
+const printAPE = async () => {
   isLoading.value = true;
   try {
-    const response = await mrfStore.printMRF(row_id.value);
+    const response = await apeStore.getAPEDetails(row_id.value);
+    console.log(response);
     printData.printing = !printData.printModal;
     print_data.value = response.data.data;
   } catch (error) {
@@ -68,54 +48,47 @@ const printMRF = async () => {
   isLoading.value = false;
 };
 
-const generateExcel = async () => {
+const dialog = reactive({
+  show: false,
+  action: printAPE,
+  icon: "print",
+  title: "Print this APE?",
+  label: "Confirm",
+});
+
+const tagAPEasDone = async () => {
   isLoading.value = true;
 
-  if (data.branch == "" && data.position == "" && data.company == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please select at least 1 Parameter`,
-    });
-    isLoading.value = false;
-    return;
-  }
-
   try {
-    const response = await mrfStore.generateExcel(data);
-    generateData.printing = !generateData.printModal;
-    exportDataToCSV(response.data.data, `MRF-EXCEL`);
+    const response = await apeStore.tagAPEasDone(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+    dump_val.value = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `${error.response.data.message}`,
     });
   }
-
-  data.branch = "";
-  data.company = "";
-  data.position = "";
   isLoading.value = false;
 };
 
-const dialog = reactive({
+const ape_done_dialog = reactive({
   show: false,
-  action: printMRF,
-  icon: "print",
-  title: "Print this MRF?",
+  action: tagAPEasDone,
+  icon: "publish",
+  title: "Tag this APE as done?",
   label: "Confirm",
 });
 
-const excel_dialog = reactive({
-  show: false,
-  action: generateExcel,
-  data: data,
-  icon: "download",
-  title: "Generate Excel?",
-  label: "Confirm",
-});
-
-const confirmExcel = () => {
-  excel_dialog.show = true;
+const confirmAPEDone = (id) => {
+  ape_done_dialog.show = true;
+  row_id.value = id;
 };
 
 const confirmPrinting = (id) => {
@@ -128,7 +101,7 @@ watch(
   (newVal, oldVal) => {
     rows.value = dump_val.value;
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.status == newVal);
+      rows.value = rows.value.filter((row) => row.medical == newVal);
     }
   }
 );
@@ -146,7 +119,7 @@ onMounted(async () => {
       :dense="$q.screen.lt.md"
       :rows="rows"
       :columns="columns"
-      row-key="rsno"
+      row-key="id"
       :filter="filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
@@ -161,6 +134,7 @@ onMounted(async () => {
           color="indigo-14"
           @click="link.add_page()"
         />
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -197,18 +171,7 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
-        <q-btn
-          v-if="is_hr == 1"
-          class="bg-indigo-14 text-white"
-          flat
-          align="center"
-          @click="confirmExcel"
-          >Generate Excel
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-space />
+
         <q-input
           borderless
           dense
@@ -222,12 +185,21 @@ onMounted(async () => {
         </q-input>
       </template>
 
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <ChipStatus :status="+props.row.medical" />
+      <template v-slot:body-cell-medical="props">
+        <q-td
+          :props="props"
+          v-bind:class="
+            props.row.medical == 'Pending' ? 'text-red' : 'text-black'
+          "
+        >
+          {{ props.row.medical }}
         </q-td>
       </template>
-
+      <template v-slot:body-cell-status="props">
+        <q-td :props="props">
+          <ChipStatus :status="+props.row.status" />
+        </q-td>
+      </template>
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
@@ -236,7 +208,7 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="link.edit_page(props.row.rsno)"
+            @click="link.edit_page(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
@@ -248,28 +220,29 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.rsno)"
+            @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print MRF
+              Print APE
             </q-tooltip>
           </q-btn>
           <q-btn
+            v-if="props.row.status == 0"
             dense
             round
             flat
-            icon="group"
+            icon="publish"
             align="center"
-            @click="link.see_applicants(props.row.rsno)"
+            @click="confirmAPEDone(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Applicant Monitoring
+              Tag APE as Done
             </q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
-    <ExtractorDialog :dialog="excel_dialog" />
+    <FormDialog :dialog="ape_done_dialog" />
     <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
     <q-inner-loading :showing="isLoading">

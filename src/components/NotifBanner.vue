@@ -57,8 +57,10 @@ function countByType(objList) {
 onMounted(async () => {
   emp_id.value = await SessionStorage.getItem("auth-store");
 
-  rows.value = await getNotifications();
-  counter.value = rows.value.length;
+  if (emp_id.value !== "" && emp_id.value !== null) {
+    rows.value = await getNotifications();
+    counter.value = rows.value.length;
+  }
 });
 
 const route_directory = {
@@ -66,6 +68,7 @@ const route_directory = {
   2: "hr-route-manpower-request-dashboard",
   3: "hr-route-manpower-request-dashboard",
   4: "hr-route-coe-dashboard",
+  5: "hr-route-entry-interview-dashboard",
 };
 
 const handleRedirect = (type) => {

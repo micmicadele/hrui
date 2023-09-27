@@ -5,27 +5,30 @@ const storeName = "ape-store";
 
 export const useAPEStore = defineStore(storeName, () => {
   const saveAPE = async (formData) => {
-    const response = await api.post(`/api/APE/save`, formData);
+    const response = await api.post(`/api/annual-physical-exam/save`, formData);
     return response;
   };
 
   const updateAPE = async (formData, id) => {
-    const response = await api.patch(`api/APE/update/${id}`, formData);
+    const response = await api.patch(
+      `api/annual-physical-exam/update/${id}`,
+      formData
+    );
+    return response;
+  };
+
+  const tagAPEasDone = async (id) => {
+    const response = await api.patch(`api/annual-physical-exam/tag/${id}`);
     return response;
   };
 
   const getAPEDetails = async (id) => {
-    const response = await api.get(`/api/APE/${id}`);
-    return response;
-  };
-
-  const printAPE = async (id) => {
-    const response = await api.get(`/api/APE/print/${id}`);
+    const response = await api.get(`/api/annual-physical-exam/show/${id}`);
     return response;
   };
 
   const getAllAPE = async () => {
-    const response = await api.get(`/api/APE`);
+    const response = await api.get(`/api/annual-physical-exam`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -37,26 +40,6 @@ export const useAPEStore = defineStore(storeName, () => {
       return result;
     }
     return [];
-  };
-
-  const getAPEByRequestor = async (id) => {
-    const response = await api.get(`/api/APE/requestor/${id}`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((APE, index) => ({
-        no: index + 1,
-        ...APE,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const generateExcel = async (formData) => {
-    const response = await api.post(`/api/APE/generate`, formData);
-    return response;
   };
 
   return {
@@ -64,8 +47,6 @@ export const useAPEStore = defineStore(storeName, () => {
     getAllAPE,
     updateAPE,
     getAPEDetails,
-    printAPE,
-    getAPEByRequestor,
-    generateExcel,
+    tagAPEasDone,
   };
 });

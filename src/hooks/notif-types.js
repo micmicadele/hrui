@@ -3,4 +3,5 @@ export const type = {
   2: "New Manpower Request",
   3: "Updated Manpower Request",
   4: "New COE Request",
+  5: "Posted Entry Interview",
 };

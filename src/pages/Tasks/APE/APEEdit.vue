@@ -5,7 +5,6 @@ import { redirect } from "./constants/route-names";
 import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import { useapeStore } from "src/stores/Tasks/MRF/mrf-store";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 
@@ -13,6 +12,7 @@ const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
+  id: "",
   empId: "",
   year: new Date().getFullYear(),
   clinical: "",
@@ -41,11 +41,29 @@ const $q = useQuasar();
 
 const getDetails = async () => {
   id.value = router.currentRoute.value.params.id;
-  const response = await apeStore.getMRFDetails(id.value);
-  const { data } = response.data;
+  const response = await apeStore.getAPEDetails(id.value);
+  const { data } = response;
 
   if (data) {
-    const {} = data;
+    const {
+      id,
+      empId,
+      year,
+      clinical,
+      medical,
+      dateApe,
+      dateFollowUp,
+      addedBy,
+    } = data;
+
+    details.id = id;
+    details.empId = empId;
+    details.year = year;
+    details.clinical = clinical;
+    details.medical = medical;
+    details.dateApe = dateApe;
+    details.dateFollowUp = dateFollowUp;
+    details.addedBy = addedBy;
   }
 
   pageLoaded.value = true;
@@ -65,16 +83,9 @@ const update = async () => {
   const formData = {
     ...details,
   };
-  if (details.requestby == "") {
-    $q.notify({
-      type: "negative",
-      message: `The 'Requested By' field is required.`,
-    });
 
-    return;
-  }
   try {
-    const response = await apeStore.updateMRF(formData, details.rsNo);
+    const response = await apeStore.updateAPE(formData, details.id);
 
     $q.notify({
       type: "positive",
