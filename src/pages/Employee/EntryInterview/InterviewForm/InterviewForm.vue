@@ -1,18 +1,22 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/FormDialog.vue";
-import { toRefs } from "vue";
+import { ref, toRefs } from "vue";
 import GardensLogo from "src/assets/eg_logo.png";
 import moment from "moment";
+import { questions } from "./constants/questions";
 
 const props = defineProps({
   data: Object,
   action: Function,
   dialog: Object,
   submitting: Boolean,
+  lang: String,
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
+
+const language = ref(data.value.language);
 
 const showDialog = (stat) => {
   dialog.value.show = true;
@@ -41,8 +45,11 @@ const showDialog = (stat) => {
             ENTRY INTERVIEW FORM
           </p>
           <p class="sub-header text-subtitle2">
-            All opinions, comments and suggestions will be treated with utmost
-            respect and confidentiality.
+            {{
+              language == "english"
+                ? "All opinions, comments and suggestions will be treated with utmost respect and confidentiality."
+                : "Ang lahat ng opinyon, komento at suhestiyon ay mananatiling lihim at bibigyan respeto."
+            }}
           </p>
         </div>
         <div class="row col-12">
@@ -108,15 +115,17 @@ const showDialog = (stat) => {
         <div class="row q-pt-lg col-12">
           <!-- 1 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >1. Did your job turn out to be as expected it would be when you
-              were being hired? How did the reality differ from your
-              expectations when you first joined?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][1].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q1"
-              placeholder="Answer here"
+              :placeholder="
+                language == 'english'
+                  ? 'Answer here.'
+                  : 'Ilagay ang sagot dito.'
+              "
               outlined
               type="textarea"
               maxlength="255"
@@ -124,10 +133,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 2 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >2. What improvements could be made to the way you were oriented
-              and trained for your role?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][2].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q2"
@@ -139,10 +147,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 3 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >3. What areas would you like additional training or help
-              with?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][3].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q3"
@@ -154,10 +161,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 4 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >4. Are you getting enough feedback? Are you clear on what’s
-              expected of you and how you’re doing?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][4].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q4"
@@ -169,9 +175,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 5 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >5. How’s your workload?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][5].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q5"
@@ -183,11 +189,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 6 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >6. Are there any policies or rules here that seem silly or
-              frustrating to you? Are there any obstacles that make doing your
-              job more difficult?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][6].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q6"
@@ -199,10 +203,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 7 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >7. Is there anything that would improve your quality of life at
-              work?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][7].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q7"
@@ -214,10 +217,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 8 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >8. What can you say or how will you describe your immediate
-              supervisor, department/branch head and co-employees?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][8].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q8"
@@ -229,10 +231,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 9 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >9. How would you rate HRMD in terms of handling employees’
-              welfare and benefits? Why?</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][9].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q9"
@@ -244,9 +245,9 @@ const showDialog = (stat) => {
           </div>
           <!-- 10 -->
           <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium"
-              >10. Other comments and suggestions.</span
-            >
+            <span class="text-weight-bold" style="font-size: medium">{{
+              questions[language][10].question
+            }}</span>
             <q-input
               class="q-pt-sm col-12"
               v-model="data.Q10"

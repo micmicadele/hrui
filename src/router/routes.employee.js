@@ -81,5 +81,18 @@ export const employees = {
           "pages/Employee/EntryInterview/InterviewForm/EntryInterview.vue"
         ),
     },
+    {
+      path: "/employee/entry-interview-manual/:headid/:empid",
+      name: "hr-route-entry-interview-manual",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import(
+          "pages/Employee/EntryInterview/InterviewForm/ManualEntryInterview.vue"
+        ),
+    },
   ],
 };

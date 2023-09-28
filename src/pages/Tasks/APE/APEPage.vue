@@ -6,9 +6,10 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/FormDialog.vue";
-import PrintForm from "src/components/PrintForm.vue";
+
 import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 import ChipStatus from "./components/ChipStatus.vue";
+import { classColors } from "./constants/options";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -17,44 +18,15 @@ const filter = ref("");
 const apeStore = useAPEStore();
 const link = redirect();
 const row_id = ref();
-const print_data = ref();
+
 const isLoading = ref(false);
 
 const tab = ref("");
 const dump_val = ref([]);
 
-const printData = reactive({
-  reportType: "APE",
-  printing: false,
-});
-
 const getDetails = async () => {
   return await apeStore.getAllAPE();
 };
-
-const printAPE = async () => {
-  isLoading.value = true;
-  try {
-    const response = await apeStore.getAPEDetails(row_id.value);
-    console.log(response);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data.data;
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
-  }
-  isLoading.value = false;
-};
-
-const dialog = reactive({
-  show: false,
-  action: printAPE,
-  icon: "print",
-  title: "Print this APE?",
-  label: "Confirm",
-});
 
 const tagAPEasDone = async () => {
   isLoading.value = true;
@@ -88,11 +60,6 @@ const ape_done_dialog = reactive({
 
 const confirmAPEDone = (id) => {
   ape_done_dialog.show = true;
-  row_id.value = id;
-};
-
-const confirmPrinting = (id) => {
-  dialog.show = true;
   row_id.value = id;
 };
 
@@ -171,7 +138,14 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
-
+        <q-btn
+          dense
+          flat
+          label="Convert to Excel"
+          color="indigo-14"
+          @click="link.add_page()"
+        />
+        <q-space />
         <q-input
           borderless
           dense
@@ -186,12 +160,7 @@ onMounted(async () => {
       </template>
 
       <template v-slot:body-cell-medical="props">
-        <q-td
-          :props="props"
-          v-bind:class="
-            props.row.medical == 'Pending' ? 'text-red' : 'text-black'
-          "
-        >
+        <q-td :props="props" v-bind:class="classColors[props.row.medical]">
           {{ props.row.medical }}
         </q-td>
       </template>
@@ -203,6 +172,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            :disable="props.row.status == 1 ? true : false"
             dense
             round
             flat
@@ -211,21 +181,10 @@ onMounted(async () => {
             @click="link.edit_page(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
+              {{ props.row.status == 1 ? "Already Done" : "Edit" }}
             </q-tooltip>
           </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print APE
-            </q-tooltip>
-          </q-btn>
+
           <q-btn
             v-if="props.row.status == 0"
             dense
@@ -243,8 +202,7 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="ape_done_dialog" />
-    <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
+
     <q-inner-loading :showing="isLoading">
       <q-spinner-cube size="150px" color="indigo-14" />
     </q-inner-loading>

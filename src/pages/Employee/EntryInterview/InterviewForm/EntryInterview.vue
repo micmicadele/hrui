@@ -1,18 +1,19 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
 import { useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
+import LanguageDialog from "src/components/LanguageDialog.vue";
 
 const entryInterviewStore = useEntryInterviewStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
-
+const chosen = ref(false);
 const initialValue = {
   entry_interview_head_id: headid,
   empid: empid,
@@ -33,6 +34,7 @@ const initialValue = {
   Q8: "",
   Q9: "",
   Q10: "",
+  language: "",
 };
 
 const dialog = reactive({
@@ -54,6 +56,19 @@ const redirectToParent = () => {
   router.push({ name: "hr-home-index" });
 };
 
+const chooseLanguage = async (lang) => {
+  if (lang == "" || lang == null) {
+    return redirectToParent();
+  }
+  details.language = lang;
+  chosen.value = true;
+};
+const languageDialog = reactive({
+  show: false,
+  action: chooseLanguage,
+  icon: "question_mark",
+});
+
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
@@ -73,6 +88,7 @@ const getDetails = async () => {
         dHired,
         Supervisor,
         Manager,
+        language,
         Q1,
         Q2,
         Q3,
@@ -101,6 +117,13 @@ const getDetails = async () => {
       details.Q8 = Q8;
       details.Q9 = Q9;
       details.Q10 = Q10;
+
+      if (language == null) {
+        languageDialog.show = true;
+      } else {
+        details.language = language;
+        chosen.value = true;
+      }
     }
   } catch (error) {
     redirectToParent();
@@ -150,11 +173,13 @@ onMounted(async () => {
       <PageTitle />
     </div>
     <InterviewForm
+      v-if="chosen == true"
       :data="details"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LanguageDialog :dialog="languageDialog" />
     <q-inner-loading
       :showing="isSubmitting"
       label="Please wait..."

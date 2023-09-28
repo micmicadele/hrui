@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { classTypes } from "src/pages/Tasks/APE/constants/options";
 
 const storeName = "ape-store";
 
@@ -7,6 +8,26 @@ export const useAPEStore = defineStore(storeName, () => {
   const saveAPE = async (formData) => {
     const response = await api.post(`/api/annual-physical-exam/save`, formData);
     return response;
+  };
+
+  const generateExcel = async (formData) => {
+    const response = await api.post(
+      `/api/annual-physical-exam/generateExcel`,
+      formData
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((APE, index) => ({
+        no: index + 1,
+        class_type: classTypes[APE.medical],
+        ...APE,
+      }));
+
+      return result;
+    }
+    return [];
   };
 
   const updateAPE = async (formData, id) => {
@@ -48,5 +69,6 @@ export const useAPEStore = defineStore(storeName, () => {
     updateAPE,
     getAPEDetails,
     tagAPEasDone,
+    generateExcel,
   };
 });

@@ -155,6 +155,19 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="edit_note"
+            align="center"
+            @click="link.set_manual_interview(props.row.id, props.row.empId)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Manual Entry Interview
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>

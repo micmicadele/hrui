@@ -90,7 +90,6 @@ const print = async () => {
           <EntryInterview
             v-if="printData.reportType == 'Entry-Interview-Result'"
             :data="data"
-            :reportType="printData.reportType"
           />
 
           <IndividualResult

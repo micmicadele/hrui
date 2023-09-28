@@ -11,5 +11,12 @@ export const redirect = () => {
     return router.push({ name: "hr-route-entry-interview-add" });
   };
 
-  return { dashboard_page, add_page };
+  const set_manual_interview = (headid, empid) => {
+    return router.push({
+      name: "hr-route-entry-interview-manual",
+      params: { headid: headid, empid: empid },
+    });
+  };
+
+  return { dashboard_page, add_page, set_manual_interview };
 };

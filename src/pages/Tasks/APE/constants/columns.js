@@ -20,6 +20,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "position",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "Positn",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "year",
     required: true,
     label: "Year",
