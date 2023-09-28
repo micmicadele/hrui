@@ -10,6 +10,8 @@ import FormDialog from "src/components/FormDialog.vue";
 import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";
+import APEExcel from "src/components/CustomDialogs/APEExcel.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -23,6 +25,15 @@ const isLoading = ref(false);
 
 const tab = ref("");
 const dump_val = ref([]);
+
+const initialVal = {
+  type: "Individual",
+  division: "",
+  empId: "",
+  year: new Date().getFullYear(),
+};
+
+const data = reactive(initialVal);
 
 const getDetails = async () => {
   return await apeStore.getAllAPE();
@@ -50,6 +61,43 @@ const tagAPEasDone = async () => {
   isLoading.value = false;
 };
 
+const generateExcel = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await apeStore.generateExcel(data);
+
+    if (response.length > 0) {
+      $q.notify({
+        type: "positive",
+        message: `Downloading Excel now....`,
+      });
+
+      exportDataToCSV(response, `APE-EXCEL`);
+    } else {
+      $q.notify({
+        type: "negative",
+        message: `No Data`,
+      });
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const excel_dialog = reactive({
+  show: false,
+  action: generateExcel,
+  data: data,
+  icon: "download",
+  title: "Generate Excel?",
+  label: "Confirm",
+});
+
 const ape_done_dialog = reactive({
   show: false,
   action: tagAPEasDone,
@@ -61,6 +109,10 @@ const ape_done_dialog = reactive({
 const confirmAPEDone = (id) => {
   ape_done_dialog.show = true;
   row_id.value = id;
+};
+
+const confirmExcel = () => {
+  excel_dialog.show = true;
 };
 
 watch(
@@ -139,12 +191,15 @@ onMounted(async () => {
         </q-tabs>
         <q-space />
         <q-btn
-          dense
+          class="bg-indigo-14 text-white"
           flat
-          label="Convert to Excel"
-          color="indigo-14"
-          @click="link.add_page()"
-        />
+          align="center"
+          @click="confirmExcel"
+          >Generate Excel
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-input
           borderless
@@ -202,7 +257,7 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="ape_done_dialog" />
-
+    <APEExcel :dialog="excel_dialog" />
     <q-inner-loading :showing="isLoading">
       <q-spinner-cube size="150px" color="indigo-14" />
     </q-inner-loading>

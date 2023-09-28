@@ -1,7 +1,8 @@
 <script setup>
+import CardContainer from "../CardContainer.vue";
 import { toRefs, onMounted, ref } from "vue";
-import CardContainer from "./CardContainer.vue";
-import { useUtilityStore } from "";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
+
 const props = defineProps({
   dialog: Object,
 });
@@ -38,6 +39,17 @@ onMounted(async () => {
   options.value = await getEmployees();
   employees.value = await getEmployees();
 });
+
+const groupOptions = [
+  {
+    label: "Individual",
+    value: "Individual",
+  },
+  {
+    label: "By Division",
+    value: "Division",
+  },
+];
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -48,8 +60,16 @@ onMounted(async () => {
           <q-avatar :icon="dialog.icon" text-color="black" />
           <span class="q-ml-sm">{{ dialog.title }}</span>
         </q-card-section>
-
+        <div class="col-12 text-center q-pa-lg">
+          <q-option-group
+            v-model="dialog.data.type"
+            :options="groupOptions"
+            color="indigo-14"
+            inline
+          />
+        </div>
         <q-select
+          v-if="dialog.data.type == 'Division'"
           outlined
           class="col-12 q-py-md q-px-md"
           :options="branches"
@@ -61,6 +81,7 @@ onMounted(async () => {
           map-options
         />
         <q-select
+          v-if="dialog.data.type == 'Individual'"
           use-input
           outlined
           class="col-12 q-py-md q-px-md"
@@ -68,7 +89,7 @@ onMounted(async () => {
           hide-selected
           fill-input
           label="Select Employee"
-          v-model="data.data.empid"
+          v-model="dialog.data.empId"
           @filter="filterFn"
           option-label="wname"
           option-value="EmpID"
@@ -81,7 +102,22 @@ onMounted(async () => {
             </q-item>
           </template>
         </q-select>
-
+        <!-- Year -->
+        <q-select
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="[
+            { label: +dialog.data.year - 1, value: +dialog.data.year - 1 },
+            { label: +dialog.data.year, value: +dialog.data.year },
+            { label: +dialog.data.year + 1, value: +dialog.data.year + 1 },
+          ]"
+          label="Year"
+          v-model="dialog.data.year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
         <q-card-actions>
           <q-btn
             dense
