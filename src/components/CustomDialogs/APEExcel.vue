@@ -2,6 +2,7 @@
 import CardContainer from "../CardContainer.vue";
 import { toRefs, onMounted, ref } from "vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { medicalAssessment } from "src/pages/Tasks/APE/constants/options";
 
 const props = defineProps({
   dialog: Object,
@@ -49,6 +50,10 @@ const groupOptions = [
     label: "By Division",
     value: "Division",
   },
+  {
+    label: "By Class",
+    value: "Class",
+  },
 ];
 </script>
 <template>
@@ -68,6 +73,18 @@ const groupOptions = [
             inline
           />
         </div>
+        <q-select
+          v-if="dialog.data.type == 'Class'"
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="medicalAssessment"
+          label="Medical Assessment"
+          v-model="dialog.data.class"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
         <q-select
           v-if="dialog.data.type == 'Division'"
           outlined

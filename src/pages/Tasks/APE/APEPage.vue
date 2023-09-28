@@ -31,6 +31,7 @@ const initialVal = {
   division: "",
   empId: "",
   year: new Date().getFullYear(),
+  class: "",
 };
 
 const data = reactive(initialVal);
@@ -73,7 +74,11 @@ const generateExcel = async () => {
         message: `Downloading Excel now....`,
       });
 
-      exportDataToCSV(response, `APE-EXCEL`);
+      exportDataToCSV(response, `APE-${data.type}-EXCEL`);
+      data.class = "";
+      data.division = "";
+      data.empId = "";
+      data.type = "Individual";
     } else {
       $q.notify({
         type: "negative",
