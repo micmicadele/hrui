@@ -67,6 +67,7 @@ const languageDialog = reactive({
   show: false,
   action: chooseLanguage,
   icon: "question_mark",
+  name: "Eternalites",
 });
 
 const getDetails = async () => {
@@ -81,6 +82,7 @@ const getDetails = async () => {
     console.log(data);
     if (data) {
       const {
+        Fname,
         Wname,
         Division,
         Positn,
@@ -119,6 +121,7 @@ const getDetails = async () => {
       details.Q10 = Q10;
 
       if (language == null) {
+        language.name = details.Fname?.trim();
         languageDialog.show = true;
       } else {
         details.language = language;

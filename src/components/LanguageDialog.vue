@@ -7,6 +7,7 @@ const props = defineProps({
 });
 
 const { dialog } = toRefs(props);
+console.log(dialog);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -22,7 +23,24 @@ const { dialog } = toRefs(props);
       </q-card-section>
       <div class="row">
         <div
-          class="col-12 text-left text-weight-bold"
+          class="col-12 text-left"
+          style="font-size: medium; word-wrap: break-word; text-align: justify"
+        >
+          <span class="q-pa-sm text-weight-bold">Hi {{ dialog.name }}!</span>
+          <br />
+          <br />
+          <span class="q-pa-sm"
+            ><span class="q-pl-md">As </span>part of your 3rd month evaluation
+            period, you are required to undergo an entry interview with our HRMD
+            Manager. Kindly accomplish the form and we will set your face to
+            face or Zoom interview soon.
+          </span>
+          <br /><br />
+          <span class="q-pa-sm text-weight-bold">Thank you.</span>
+        </div>
+
+        <div
+          class="col-12 q-pt-xl text-left text-weight-bold"
           style="font-size: medium"
         >
           <span class="q-pa-sm"
