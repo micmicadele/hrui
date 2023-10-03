@@ -1,12 +1,12 @@
 <template>
-  <div class="q-py-sm q-px-sm">
+  <div class="q-pa-sm">
     <q-btn
       title="Help"
       icon="help"
       dense
       round
       flat
-      class="self-end bg-indigo-14"
+      class="self-end bg-black text-white"
     >
       <q-tooltip>Coming soon!</q-tooltip>
     </q-btn>

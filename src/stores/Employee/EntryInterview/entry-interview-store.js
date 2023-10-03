@@ -41,11 +41,28 @@ export const useEntryInterviewStore = defineStore(storeName, () => {
     );
     return response;
   };
+
+  const setInterview = async (formData, id) => {
+    const response = await api.patch(
+      `api/entry-interview/setInterview/${id}`,
+      formData
+    );
+    return response;
+  };
+
+  const tagAsDone = async (headid, id) => {
+    const response = await api.get(
+      `api/entry-interview/tagInterviewAsFinished/${headid}/${id}`
+    );
+    return response;
+  };
   return {
     saveEntryInterview,
     getAllEntryInterview,
     printEntryInterviewDetails,
     updateAssessment,
+    setInterview,
     getAssessmentDetails,
+    tagAsDone,
   };
 });

@@ -65,6 +65,32 @@ const tagAPEasDone = async () => {
 const generateExcel = async () => {
   isLoading.value = true;
 
+  if (data.type == "Individual" && data.empId == "") {
+    $q.notify({
+      type: "negative",
+      message: "Oops, you forgot to select an employee.",
+    });
+    isLoading.value = false;
+    return;
+  }
+
+  if (data.type == "Division" && data.division == "") {
+    $q.notify({
+      type: "negative",
+      message: "Oops, you forgot to select a division.",
+    });
+    isLoading.value = false;
+    return;
+  }
+
+  if (data.type == "Class" && data.empId == "") {
+    $q.notify({
+      type: "negative",
+      message: "Oops, you forgot to select a class.",
+    });
+    isLoading.value = false;
+    return;
+  }
   try {
     const response = await apeStore.generateExcel(data);
 

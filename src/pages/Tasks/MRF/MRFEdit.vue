@@ -105,8 +105,9 @@ const getDetails = async () => {
     details.gender = gender;
     details.noofpersonnel = noofpersonnel;
     details.purpose = purpose;
-    details.age = age1 ? age1 : 0 + "-" + age2 ? age2 : 0;
-    details.salaryRange = salary1 ? salary1 : 0 + "-" + salary2 ? salary2 : 0;
+    details.age = (age1 ? age1 : 0) + "-" + (age2 ? age2 : 0);
+    details.salaryRange =
+      (salary1 ? salary1 : 0) + "-" + (salary2 ? salary2 : 0);
     details.levelOfEmployement =
       levelID == 1
         ? "Executive"
@@ -136,10 +137,10 @@ const update = async () => {
 
   const formData = {
     levelID: details.levelOfEmployement,
-    salary1: salary[0],
-    salary2: salary[1],
-    age1: ageRange[0],
-    age2: ageRange[1],
+    salary1: +salary[0] ? +salary[0] : 0,
+    salary2: +salary[1] ? +salary[1] : 0,
+    age1: +ageRange[0] ? +ageRange[0] : 0,
+    age2: +ageRange[1] ? +ageRange[1] : 0,
     levelID:
       details.levelOfEmployement == "Executive"
         ? 1

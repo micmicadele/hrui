@@ -56,7 +56,6 @@ function countByType(objList) {
 
 onMounted(async () => {
   emp_id.value = await SessionStorage.getItem("auth-store");
-
   if (emp_id.value !== "" && emp_id.value !== null) {
     rows.value = await getNotifications();
     counter.value = rows.value.length;

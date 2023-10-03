@@ -357,15 +357,37 @@ const checkLogo = (brName) => {
               </th>
               <th class="q-px-xs q-pb-xl text-center">Approved By:</th>
             </tr>
-            <tr>
-              <th class="q-pa-xs text-center">{{ data.requestby }}</th>
-              <th class="q-pa-xs text-center">{{ data.chkby }}</th>
-              <th class="q-pa-xs text-center">MOJICA, EVAN ROJALES</th>
+            <tr style="font-size: x-small">
               <th class="q-pa-xs text-center">
-                {{ data.chkby1 }}
+                <div class="name">{{ data.requestby }}</div>
+                <div class="position">{{ data.req_by_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">{{ data.recapp }}</th>
-              <th class="q-pa-xs text-center">{{ data.approveby }}</th>
+              <th class="q-pa-xs text-center">
+                <div class="name">{{ data.chkby }}</div>
+                <div class="position">{{ data.check_by_pos }}</div>
+              </th>
+              <th class="q-pa-xs text-center">
+                <div class="name">MOJICA, EVAN ROJALES</div>
+                <div class="position">HRMD MANAGER</div>
+              </th>
+              <th class="q-pa-xs text-center">
+                <div class="name">{{ data.chkby1 }}</div>
+                <div class="position">{{ data.check_by1_pos }}</div>
+              </th>
+              <th class="q-pa-xs text-center">
+                <div class="name">{{ data.recapp }}</div>
+                <div class="position">{{ data.recapp_pos }}</div>
+              </th>
+              <th class="q-pa-xs text-center">
+                <div class="name">{{ data.approveby }}</div>
+                <div class="position">
+                  {{
+                    data.approveby == "CABANGON, D. EDGARD A."
+                      ? "Chairman and CEO, Eternal Group and Ventures"
+                      : "Chairman and CEO, KIA"
+                  }}
+                </div>
+              </th>
             </tr>
           </table>
         </div>
@@ -379,5 +401,13 @@ th,
 td {
   border: 1px solid black;
   border-collapse: collapse;
+}
+.name {
+  font-size: small;
+}
+
+.position {
+  font-size: xx-small;
+  font-style: italic;
 }
 </style>

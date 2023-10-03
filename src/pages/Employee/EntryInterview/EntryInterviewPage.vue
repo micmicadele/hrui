@@ -9,6 +9,7 @@ import FormDialog from "src/components/FormDialog.vue";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
+import EntryInterviewZoom from "src/components/CustomDialogs/EntryInterviewZoom.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -21,11 +22,20 @@ const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const row_emp_id = ref("");
 
 const printData = reactive({
   reportType: "Entry-Interview-Result",
   printing: false,
 });
+
+const initialVal = {
+  zoom_link: null,
+  interview_type: 1,
+  interview_date_time: "",
+};
+
+const data = reactive(initialVal);
 
 const getDetails = async () => {
   return await entryInterviewStore.getAllEntryInterview();
@@ -50,6 +60,95 @@ const printAssessment = async () => {
   isLoading.value = false;
 };
 
+const setInterview = async () => {
+  isLoading.value = true;
+
+  const formData = { empId: row_emp_id.value, ...data };
+
+  if (data.interview_type == 1 && data.zoom_link == "") {
+    $q.notify({
+      type: "negative",
+      message: "Oops, you forgot to set a zoom meeting.",
+    });
+    isLoading.value = false;
+    row_id.value = "";
+    row_emp_id.value = "";
+    data.zoom_link = null;
+    data.interview_date_time = "";
+
+    return;
+  }
+
+  if (data.interview_date_time == "") {
+    $q.notify({
+      type: "negative",
+      message: "Oops, you forgot to set an interview date.",
+    });
+    isLoading.value = false;
+    row_id.value = "";
+    row_emp_id.value = "";
+    data.zoom_link = null;
+    data.interview_date_time = "";
+
+    return;
+  }
+
+  try {
+    const response = await entryInterviewStore.setInterview(
+      formData,
+      row_id.value
+    );
+
+    rows.value = await getDetails();
+    dump_val.value = await getDetails();
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  row_id.value = "";
+  row_emp_id.value = "";
+  data.zoom_link = null;
+  data.interview_date_time = "";
+  data.interview_type = "";
+  isLoading.value = false;
+};
+
+const tagAsDone = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await entryInterviewStore.tagAsDone(
+      row_id.value,
+      row_emp_id.value
+    );
+
+    row_id.value = "";
+    row_emp_id.value = "";
+
+    rows.value = await getDetails();
+    dump_val.value = await getDetails();
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
+
 const dialog = reactive({
   show: false,
   action: printAssessment,
@@ -61,6 +160,35 @@ const dialog = reactive({
 const confirmPrinting = (id) => {
   dialog.show = true;
   row_id.value = id;
+};
+
+const zoom_dialog = reactive({
+  show: false,
+  action: setInterview,
+  icon: "info",
+  data: data,
+  title: "Please set the interview details!",
+  label: "Confirm",
+});
+
+const confirm_zoom = (id, empId) => {
+  zoom_dialog.show = true;
+  row_id.value = id;
+  row_emp_id.value = empId;
+};
+
+const tagging_dialog = reactive({
+  show: false,
+  action: tagAsDone,
+  icon: "question_mark",
+  title: "Are you sure you want to tag this Interview as Done?",
+  label: "Confirm",
+});
+
+const confirm_tagging = (id, empId) => {
+  tagging_dialog.show = true;
+  row_id.value = id;
+  row_emp_id.value = empId;
 };
 
 watch(
@@ -168,11 +296,50 @@ onMounted(async () => {
               Manual Entry Interview
             </q-tooltip>
           </q-btn>
+          <!-- SET ZOOM -->
+          <q-btn
+            v-if="
+              props.row.status == 1 &&
+              (props.row.interview_status == 0 ||
+                props.row.interview_status == null)
+            "
+            dense
+            round
+            flat
+            icon="schedule"
+            align="center"
+            @click="confirm_zoom(props.row.id, props.row.empId)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Set Meeting Date
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="
+              props.row.status == 1 &&
+              (props.row.interview_status == 1 ||
+                props.row.interview_status == 2)
+            "
+            dense
+            round
+            flat
+            icon="done"
+            align="center"
+            @click="confirm_tagging(props.row.id, props.row.empId)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Tag as Done
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
+    <!-- Printing -->
     <FormDialog :dialog="dialog" />
-
+    <!-- Tagging -->
+    <FormDialog :dialog="tagging_dialog" />
+    <!-- Interview date Set -->
+    <EntryInterviewZoom :dialog="zoom_dialog" />
     <PrintForm :data="print_data" :printData="printData" />
     <q-inner-loading
       :showing="isLoading"

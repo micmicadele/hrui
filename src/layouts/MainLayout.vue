@@ -44,7 +44,7 @@ const drawer = ref(false);
           icon="menu"
           class="text-white"
         />
-        <HelpButton />
+        <span class="text-weight-bold">HUMAN RESOURCES</span>
         <q-toolbar-title class="text-right">
           <NotifBanner />
         </q-toolbar-title>

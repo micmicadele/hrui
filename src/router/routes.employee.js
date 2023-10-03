@@ -1,5 +1,20 @@
 export const employees = {
   employee_routes: [
+    {
+      path: "/employee/information",
+      name: "hr-route-employee-info-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Employee Information",
+        icon: "groups",
+        title: "Employee Information",
+        MenuCode: "200400",
+      },
+      component: () =>
+        import("pages/Employee/EntryInterview/EntryInterviewPage.vue"),
+    },
     // COE
     {
       path: "/employee/coe",
