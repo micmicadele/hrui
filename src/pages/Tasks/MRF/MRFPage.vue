@@ -21,6 +21,7 @@ const link = redirect();
 const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const is_chrd = SessionStorage.getItem("is_chrd");
 const print_data = ref();
 const isLoading = ref(false);
 
@@ -49,6 +50,8 @@ const getDetails = async () => {
   if (is_hr == 0) {
     return await mrfStore.getMRFByRequestor(emp_id);
   } else if (is_hr == 1) {
+    return await mrfStore.getAllMRF();
+  } else if (is_hr == 2) {
     return await mrfStore.getAllMRF();
   }
 };
