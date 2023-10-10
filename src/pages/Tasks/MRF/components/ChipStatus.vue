@@ -3,6 +3,9 @@ defineProps({ status: Number });
 </script>
 
 <template>
+  <q-chip color="amber" size="12px" text-color="white" v-show="status === 5">
+    For Approval
+  </q-chip>
   <q-chip
     color="orange"
     size="12px"

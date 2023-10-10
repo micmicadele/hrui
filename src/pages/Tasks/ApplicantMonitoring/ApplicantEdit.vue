@@ -31,6 +31,8 @@ let initialValue = {
   applicationStatus: "",
   modifiedBy: emp_id,
   mrf_status: 0,
+  salary: 0,
+  remarks: "",
   status: 2,
 };
 
@@ -73,6 +75,8 @@ const getDetails = async () => {
       BIreport,
       targetHiringdate,
       dateHired,
+      salary,
+      remarks,
     } = data;
 
     details.mrfID = mrfID;
@@ -90,6 +94,8 @@ const getDetails = async () => {
     details.BIreport = BIreport;
     details.targetHiringdate = targetHiringdate;
     details.dateHired = dateHired;
+    details.remarks = remarks;
+    details.salary = salary;
   }
 
   pageLoaded.value = true;

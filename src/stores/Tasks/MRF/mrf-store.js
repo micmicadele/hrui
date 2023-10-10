@@ -14,6 +14,11 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const approveMRF = async (id) => {
+    const response = await api.get(`api/mrf/approve/${id}`);
+    return response;
+  };
+
   const getMRFDetails = async (id) => {
     const response = await api.get(`/api/mrf/${id}`);
     return response;
@@ -67,5 +72,6 @@ export const useMRFStore = defineStore(storeName, () => {
     printMRF,
     getMRFByRequestor,
     generateExcel,
+    approveMRF,
   };
 });

@@ -240,6 +240,19 @@ const showDialog = () => {
             </q-icon>
           </template>
         </q-input>
+        <q-input
+          outlined
+          type="number"
+          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+          label="Salary"
+          v-model="data.salary"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+          label="Additional Remarks"
+          v-model="data.remarks"
+        />
       </div>
       <div align="right">
         <q-btn

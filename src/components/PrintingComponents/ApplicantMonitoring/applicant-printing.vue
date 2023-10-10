@@ -192,13 +192,26 @@ const checkLogo = (brName) => {
           </div>
           <div class="row justify-start">
             <div class="col-3 q-pt-xs text-left">
-              <span class="text-bold">Salary Range </span>
+              <span class="text-bold">Salary</span>
             </div>
             <div class="col-9 q-pt-xs">
               <span class="text-weight-normal"
                 ><span class="text-weight-bolder"
                   >:
                   {{ data?.salary ? data.salary : "NO INDICATED SALARY" }}</span
+                >
+              </span>
+            </div>
+          </div>
+          <!-- REMARKS -->
+          <div class="row justify-start">
+            <div class="col-3 q-pt-xs text-left">
+              <span class="text-bold">Additional Remarks</span>
+            </div>
+            <div class="col-9 q-pt-xs">
+              <span class="text-weight-normal"
+                ><span class="text-weight-bolder"
+                  >: {{ data?.remarks ? data.remarks : "NO REMARKS" }}</span
                 >
               </span>
             </div>

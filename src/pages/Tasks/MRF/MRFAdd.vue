@@ -38,7 +38,7 @@ const initialValue = {
   chkby1: "",
   recapp: "",
   approveby: "",
-  status: 0,
+  status: is_hr == 1 ? 0 : 5,
   requested_empid: empid,
   is_hr: is_hr,
 };

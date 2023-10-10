@@ -32,6 +32,8 @@ let initialValue = {
   targetHiringdate: "",
   dateHired: "",
   applicationStatus: "",
+  salary: 0,
+  remarks: "",
   modifiedBy: emp_id,
   status: 2,
 };
