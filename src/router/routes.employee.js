@@ -109,5 +109,32 @@ export const employees = {
           "pages/Employee/EntryInterview/InterviewForm/ManualEntryInterview.vue"
         ),
     },
+    //Exit Interview
+    {
+      path: "/employee/exit-interview",
+      name: "hr-route-exit-interview-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Exit Interview",
+        icon: "groups",
+        title: "Exit Interview",
+        MenuCode: "200400",
+      },
+      component: () =>
+        import("pages/Employee/ExitInterview/ExitInterviewPage.vue"),
+    },
+    {
+      path: "/employee/exit-interview-add",
+      name: "hr-route-exit-interview-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Exit Interview",
+      },
+      component: () =>
+        import("pages/Employee/ExitInterview/ExitInterviewAdd.vue"),
+    },
   ],
 };

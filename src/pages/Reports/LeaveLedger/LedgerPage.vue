@@ -49,7 +49,7 @@ onMounted(async () => {
       :dense="$q.screen.lt.md"
       :rows="rows"
       :columns="columns"
-      row-key="id"
+      row-key="EmpID"
       :filter="filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
@@ -91,6 +91,47 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+      <template v-slot:header="props">
+        <q-tr :props="props">
+          <q-th auto-width />
+          <q-th v-for="col in props.cols" :key="col.name" :props="props">
+            {{ col.label }}
+          </q-th>
+        </q-tr>
+      </template>
+      <template v-slot:body="props">
+        <q-tr :props="props">
+          <q-td auto-width>
+            <q-btn
+              size="sm"
+              color="indigo-14"
+              round
+              dense
+              @click="props.expand = !props.expand"
+              :icon="props.expand ? 'remove' : 'add'"
+            />
+          </q-td>
+          <q-td v-for="col in props.cols" :key="col.name" :props="props">
+            {{ col.value }}
+          </q-td>
+        </q-tr>
+        <q-tr v-show="props.expand" :props="props">
+          <q-td colspan="100%">
+            <div class="text-left">
+              <q-table
+                :dense="$q.screen.lt.md"
+                :rows="rows"
+                :columns="columns"
+                row-key="EmpID"
+                :hide-pagination="true"
+                :rows-per-page-options="[0]"
+                no-data-label="No Records Available."
+              >
+              </q-table>
+            </div>
+          </q-td>
+        </q-tr>
       </template>
     </q-table>
   </PageWrapper>
