@@ -16,14 +16,16 @@ const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
-  empId: empid,
+  empId: "",
   year: new Date().getFullYear(),
   clinical: "",
   medical: "",
   dateApe: "",
   dateFollowUp: "",
+  status: 0,
   addedBy: empid,
   is_hr: is_hr,
+  action: "save",
 };
 
 const dialog = reactive({
@@ -43,7 +45,9 @@ const redirectToParent = () => {
 
 const storeData = async () => {
   isSubmitting.value = true;
-
+  if (data.medical == "Class A") {
+    data.status = 1;
+  }
   const formData = {
     ...data,
   };

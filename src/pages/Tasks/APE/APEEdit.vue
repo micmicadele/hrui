@@ -17,10 +17,12 @@ const initialValue = {
   year: new Date().getFullYear(),
   clinical: "",
   medical: "",
+  status: 0,
   dateApe: "",
   dateFollowUp: "",
   addedBy: "",
   is_hr: is_hr,
+  action: "edit",
 };
 
 const dialog = reactive({
@@ -54,6 +56,7 @@ const getDetails = async () => {
       dateApe,
       dateFollowUp,
       addedBy,
+      status,
     } = data;
 
     details.id = id;
@@ -64,6 +67,7 @@ const getDetails = async () => {
     details.dateApe = dateApe;
     details.dateFollowUp = dateFollowUp;
     details.addedBy = addedBy;
+    details.status = status;
   }
 
   pageLoaded.value = true;
@@ -79,7 +83,9 @@ const redirectToParent = () => {
 
 const update = async () => {
   isSubmitting.value = true;
-
+  if (details.medical == "Class A") {
+    details.status = 1;
+  }
   const formData = {
     ...details,
   };

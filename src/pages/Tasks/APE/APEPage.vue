@@ -83,7 +83,7 @@ const generateExcel = async () => {
     return;
   }
 
-  if (data.type == "Class" && data.empId == "") {
+  if (data.type == "Class" && data.class == "") {
     $q.notify({
       type: "negative",
       message: "Oops, you forgot to select a class.",

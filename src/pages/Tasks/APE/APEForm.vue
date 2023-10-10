@@ -15,6 +15,9 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 const options = ref([]);
 const employees = ref([]);
+const branches = ref([]);
+const division = ref("");
+const is_selected = ref(false);
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -27,6 +30,29 @@ const getDetails = async () => {
   return response;
 };
 
+const getEmployeesOfBranch = async (branch) => {
+  const formData = {
+    branch: branch,
+    year: data.value.year,
+  };
+  const response = await utilityStore.getEmployeeBranch(formData);
+  if (response.length > 0) {
+    is_selected.value = true;
+  }
+  employees.value = response;
+  options.value = response;
+  return;
+};
+
+const getBranches = async () => {
+  const response = await utilityStore.getAllBranches();
+  return response;
+};
+
+const handleBranchOnchange = async (e) => {
+  getEmployeesOfBranch(e);
+};
+
 const filterFn = (val, update, abort) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
@@ -36,9 +62,14 @@ const filterFn = (val, update, abort) => {
     );
   });
 };
+
 onMounted(async () => {
-  employees.value = await getDetails();
-  options.value = await getDetails();
+  if (data.value.action == "edit") {
+    employees.value = await getDetails();
+    options.value = await getDetails();
+  } else {
+    branches.value = await getBranches();
+  }
 });
 </script>
 <template>
@@ -47,10 +78,25 @@ onMounted(async () => {
       <p class="text-subtitle2">Annual Physical Examination Details</p>
       <div class="row">
         <q-select
+          v-if="data.action == 'save'"
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="branches"
+          label="Select Division"
+          v-model="division"
+          option-label="brloc"
+          option-value="brloc"
+          emit-value
+          map-options
+          @update:model-value="handleBranchOnchange"
+        />
+        <q-select
+          :readonly="is_selected == false"
           use-input
           label="Select Employee"
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-bind:class="data.action == 'save' ? 'col-md-6' : 'col-md-12'"
+          class="col-xs-12 q-py-md q-px-md"
           :options="options"
           hide-selected
           fill-input
@@ -70,7 +116,7 @@ onMounted(async () => {
 
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="[
             { label: +data.year - 1, value: +data.year - 1 },
             { label: +data.year, value: +data.year },
@@ -86,7 +132,7 @@ onMounted(async () => {
         <q-input
           outlined
           label="APE Date"
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           v-model="data.dateApe"
           mask="date"
         >
@@ -106,23 +152,7 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
-        <q-input
-          outlined
-          class="col-12 q-py-md q-px-md q-pb-md"
-          label="Clinical Assessment and Recommendations"
-          v-model="data.clinical"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="medicalAssessment"
-          label="Medical Assessment"
-          v-model="data.medical"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
+
         <q-input
           outlined
           label="Follow up Date"
@@ -146,6 +176,24 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
+
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="medicalAssessment"
+          label="Medical Assessment"
+          v-model="data.medical"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-input
+          outlined
+          class="col-12 q-py-md q-px-md q-pb-md"
+          label="Clinical Assessment and Recommendations"
+          v-model="data.clinical"
+        />
       </div>
       <div align="right">
         <q-btn
