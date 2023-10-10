@@ -17,7 +17,7 @@ const isLoading = ref(false);
 
 const initialValue = {
   pay_month: "",
-  pay_year: "",
+  pay_year: new Date().getFullYear(),
   UserID: emp_id,
 };
 

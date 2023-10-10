@@ -44,7 +44,11 @@ const showDialog = () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="years"
+          :options="[
+            { label: +data.pay_year - 1, value: +data.pay_year - 1 },
+            { label: +data.pay_year, value: +data.pay_year },
+            { label: +data.pay_year + 1, value: +data.pay_year + 1 },
+          ]"
           label="Year"
           v-model="data.pay_year"
           option-label="label"
