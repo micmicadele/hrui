@@ -298,11 +298,7 @@ onMounted(async () => {
           </q-btn>
           <!-- SET ZOOM -->
           <q-btn
-            v-if="
-              props.row.status == 1 &&
-              (props.row.interview_status == 0 ||
-                props.row.interview_status == null)
-            "
+            v-if="props.row.status == 1"
             dense
             round
             flat

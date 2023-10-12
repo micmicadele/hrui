@@ -1,4 +1,7 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import {
+  makeDateReadable,
+  makeDateTimeReadable,
+} from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -26,6 +29,42 @@ export const columns = [
     align: "left",
     field: "dHired",
     format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "interview_status",
+    required: true,
+    label: "Interview",
+    align: "left",
+    field: "interview_status",
+    format: (val) =>
+      `${
+        val == 1
+          ? "Zoom"
+          : val == 2
+          ? "Face to Face"
+          : val == 3
+          ? "Done"
+          : "N/A"
+      }`,
+    sortable: true,
+  },
+  {
+    name: "zoom_link",
+    required: true,
+    label: "Link",
+    align: "left",
+    field: "zoom_link",
+    format: (val) => `${val ? val : "N/A"}`,
+    sortable: true,
+  },
+  {
+    name: "interview_date_time",
+    required: true,
+    label: "Scheduled Interview",
+    align: "left",
+    field: "interview_date_time",
+    format: (val) => `${val ? makeDateTimeReadable(val) : "N/A"}`,
     sortable: true,
   },
   {

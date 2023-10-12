@@ -7,7 +7,7 @@ export const library = {
         requiresAuth: true,
         groupName: "Libraries",
         show: true,
-        linkLabel: "Holiday Entry",
+        linkLabel: "Holidays",
         icon: "event_available",
         title: "Holiday Entry",
         MenuCode: "900100",

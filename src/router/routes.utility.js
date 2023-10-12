@@ -7,7 +7,7 @@ export const utility = {
         requiresAuth: true,
         groupName: "Utility",
         show: true,
-        linkLabel: "Extraction of Attendance",
+        linkLabel: "Attendance",
         icon: "folder_special",
         title: "Extraction of  Attendance",
         MenuCode: "800100",

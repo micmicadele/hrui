@@ -5,7 +5,6 @@ import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
-import EntryInterviewForm from "./EntryInterviewForm.vue";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 
 const link = redirect();
@@ -83,11 +82,11 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <EntryInterviewForm
+    <!-- <EntryInterviewForm
       :data="data"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
-    />
+    /> -->
   </PageWrapper>
 </template>

@@ -21,6 +21,7 @@ export const useEntryInterviewStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((EI, index) => ({
         no: index + 1,
+
         ...EI,
       }));
 

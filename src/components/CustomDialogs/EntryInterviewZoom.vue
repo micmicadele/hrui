@@ -1,6 +1,7 @@
 <script setup>
 import CardContainer from "../CardContainer.vue";
 import { toRefs, onMounted, ref } from "vue";
+import EntryInterviewLogo from "src/assets/entry_interview.png";
 
 const props = defineProps({
   dialog: Object,
@@ -23,11 +24,19 @@ const groupOptions = [
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent>
     <CardContainer>
-      <div class="row">
-        <q-card-section class="row items-center">
-          <q-avatar :icon="dialog.icon" text-color="black" />
+      <q-card-section class="row items-center justify-center text-center">
+        <div class="col">
+          <div class="q-mx-auto">
+            <q-img
+              :src="EntryInterviewLogo"
+              style="height: 100px; max-width: 310px"
+              fit="scale-down"
+            />
+          </div>
           <span class="q-ml-sm">{{ dialog.title }}</span>
-        </q-card-section>
+        </div>
+      </q-card-section>
+      <div class="row">
         <div class="col-12 text-center q-pa-lg">
           <q-option-group
             v-model="dialog.data.interview_type"
@@ -77,7 +86,6 @@ const groupOptions = [
                 <q-time
                   v-model="dialog.data.interview_date_time"
                   mask="YYYY-MM-DD HH:mm"
-                  format24h
                 >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />

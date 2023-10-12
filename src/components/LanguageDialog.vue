@@ -1,26 +1,31 @@
 <script setup>
 import { toRefs } from "vue";
 import CardContainer from "./CardContainer.vue";
+import EntryInterviewLogo from "src/assets/entry_interview.png";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
-console.log(dialog);
 </script>
 <template>
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent>
     <CardContainer>
-      <q-card-section class="row items-center">
-        <q-avatar
-          class="col-12"
-          :icon="dialog.icon"
-          size="120px"
-          text-color="black"
-        />
+      <q-card-section class="row items-center justify-center text-center">
+        <div class="col">
+          <div class="q-mx-auto">
+            <q-img
+              :src="EntryInterviewLogo"
+              style="height: 100px; max-width: 310px"
+              fit="scale-down"
+            />
+          </div>
+        </div>
+        <span class="q-ml-sm">{{ dialog.title }}</span>
       </q-card-section>
+
       <div class="row">
         <div
           class="col-12 text-left"

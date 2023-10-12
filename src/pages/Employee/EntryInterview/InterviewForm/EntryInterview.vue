@@ -2,7 +2,7 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
@@ -15,6 +15,7 @@ const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
 const initialValue = {
+  Fname: "",
   entry_interview_head_id: headid,
   empid: empid,
   Wname: "",
@@ -79,7 +80,7 @@ const getDetails = async () => {
     );
 
     const { data } = response;
-    console.log(data);
+
     if (data) {
       const {
         Fname,
@@ -102,6 +103,7 @@ const getDetails = async () => {
         Q9,
         Q10,
       } = data;
+      details.Fname = Fname;
       details.Wname = Wname;
       details.Division = Division;
       details.Positn = Positn;
@@ -120,12 +122,12 @@ const getDetails = async () => {
       details.Q9 = Q9;
       details.Q10 = Q10;
 
-      if (language == null) {
-        language.name = details.Fname?.trim();
-        languageDialog.show = true;
-      } else {
+      if (language) {
         details.language = language;
         chosen.value = true;
+      } else {
+        languageDialog.name = details.Fname?.trim();
+        languageDialog.show = true;
       }
     }
   } catch (error) {
