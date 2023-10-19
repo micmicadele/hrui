@@ -11,6 +11,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "position",
     required: true,
     label: "Position",

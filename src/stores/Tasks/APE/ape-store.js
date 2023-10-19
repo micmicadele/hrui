@@ -23,6 +23,7 @@ export const useAPEStore = defineStore(storeName, () => {
       const result = data.map((APE, index) => ({
         name: APE.wname,
         position: APE.positn,
+        division: APE.division,
         DateOfAPE: APE.dateApe ? APE.dateApe : "N/A",
         MedicalAssessmentRatingAndRecommendation: APE.medical
           ? classTypes[APE.medical]
@@ -75,6 +76,7 @@ export const useAPEStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((APE, index) => ({
         id: APE.id,
+        division: APE.division,
         wname: APE.wname,
         Positn: APE.Positn,
         empId: APE.empId,

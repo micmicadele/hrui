@@ -54,6 +54,10 @@ const groupOptions = [
     label: "By Class",
     value: "Class",
   },
+  {
+    label: "Division and Class",
+    value: "DivClass",
+  },
 ];
 </script>
 <template>
@@ -74,7 +78,7 @@ const groupOptions = [
           />
         </div>
         <q-select
-          v-if="dialog.data.type == 'Class'"
+          v-if="dialog.data.type == 'Class' || dialog.data.type == 'DivClass'"
           outlined
           class="col-12 q-py-md q-px-md"
           :options="medicalAssessment"
@@ -86,7 +90,9 @@ const groupOptions = [
           map-options
         />
         <q-select
-          v-if="dialog.data.type == 'Division'"
+          v-if="
+            dialog.data.type == 'Division' || dialog.data.type == 'DivClass'
+          "
           outlined
           class="col-12 q-py-md q-px-md"
           :options="branches"
