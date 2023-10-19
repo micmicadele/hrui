@@ -81,7 +81,7 @@ const getDetails = async () => {
     );
 
     const { data } = response;
-    console.log(data);
+
     if (data) {
       const {
         Fname,

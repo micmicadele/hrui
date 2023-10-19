@@ -8,45 +8,37 @@ import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/FormDialog.vue";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
-import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
+import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const entryInterviewStore = useEntryInterviewStore();
+const exitInterviewStore = useExitInterviewStore();
 const link = redirect();
 const row_id = ref("");
 const print_data = ref();
 const isLoading = ref(false);
-const tab = ref("");
+const tab = ref("0");
 const dump_val = ref([]);
 
 const printData = reactive({
-  reportType: "Entry-Interview-Result",
+  reportType: "Exit-Interview-Result",
   printing: false,
 });
 
 const getDetails = async () => {
-  return await entryInterviewStore.getAllEntryInterview();
+  return await exitInterviewStore.getAllExitInterview();
 };
 
 const printAssessment = async () => {
   isLoading.value = true;
+  window.open(
+    "http://172.28.1.2/pis/hr_exit_print_english.php?empid=" + row_id.value,
+    "EMPLOYEE INTERVIEW ENGLISH",
+    "width=800, height=600, left=50, top=10"
+  );
 
-  try {
-    const response = await entryInterviewStore.printEntryInterviewDetails(
-      row_id.value
-    );
-
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
-  }
   isLoading.value = false;
 };
 
@@ -54,7 +46,7 @@ const dialog = reactive({
   show: false,
   action: printAssessment,
   icon: "print",
-  title: "Print Entry Interview Results?",
+  title: "Print Exit Interview Results?",
   label: "Confirm",
 });
 
@@ -67,9 +59,8 @@ watch(
   () => tab.value,
   (newVal, oldVal) => {
     rows.value = dump_val.value;
-    if (newVal != "") {
+    if (newVal != "3") {
       rows.value = rows.value.filter((row) => row.status == newVal);
-      console.log(newVal);
     } else {
       rows.value = dump_val.value;
     }
@@ -77,8 +68,11 @@ watch(
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
   dump_val.value = await getDetails();
+
+  rows.value = await dump_val.value;
+  rows.value = await rows.value.filter((row) => row.status == tab.value);
+
   loading.value = false;
 });
 </script>
@@ -96,14 +90,6 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="indigo-14"
-          @click="link.add_page()"
-        />
         <q-space />
         <q-tabs
           v-model="tab"
@@ -112,9 +98,8 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Answered" />
+          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Done" />
         </q-tabs>
         <q-space />
         <q-input
@@ -145,12 +130,12 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="confirmPrinting(props.row.Empid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
-                  ? "Entry Interview not yet posted"
+                  ? "Exit Interview not yet posted"
                   : "Print Answers"
               }}
             </q-tooltip>
@@ -162,10 +147,10 @@ onMounted(async () => {
             flat
             icon="edit_note"
             align="center"
-            @click="link.set_manual_interview(props.row.id, props.row.empId)"
+            @click="link.set_manual_interview(props.row.uid, props.row.Empid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Manual Entry Interview
+              Manual Exit Interview
             </q-tooltip>
           </q-btn>
         </q-td>

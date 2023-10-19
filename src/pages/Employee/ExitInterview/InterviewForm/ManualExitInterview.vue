@@ -80,7 +80,7 @@ const getDetails = async () => {
     );
 
     const { data } = response;
-    console.log(data);
+
     if (data) {
       const {
         Wname,
@@ -128,7 +128,6 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
     isSubmitting.value = false;
     return;
   }
@@ -183,7 +182,6 @@ onMounted(async () => {
       <PageTitle />
     </div>
     <InterviewForm
-      v-if="chosen == true"
       :data="details"
       :action="storeData"
       :dialog="dialog"

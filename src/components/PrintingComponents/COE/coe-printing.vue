@@ -95,7 +95,7 @@ if (coe.type == 2 || coe.type == 3) {
     employee.prefixName + " " + employee.lname
   }. On going checking of final pay, hence clearance is still on process.</p></div>
 `;
-} else if (coe.type == 5 || coe.type == 1) {
+} else if (coe.type == 5) {
   certificationContent.value = `<div class="q-pl-xl">
   <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that </span> <span class="text-bold text-uppercase">${fullName}</span> has been employed with
   <span class="text-bold text-uppercase">${getBusinessName(
@@ -109,6 +109,27 @@ if (coe.type == 2 || coe.type == 3) {
             : `${year}-${month}-${date}`
         )
   } as a ${employee.positn.trim()}.</p></div>
+`;
+} else if (coe.type == 1) {
+  certificationContent.value = `<div class="q-pl-xl">
+  <p class="q-pl-xl"><span class="q-pl-xl">This is to certify that </span> <span class="text-bold text-uppercase">${fullName}</span> has been employed with
+  <span class="text-bold text-uppercase">${getBusinessName(
+    employee.busname.trim()
+  )}</span>, from ${DateDisplayFormat(employee.dhired.trim())} up to ${
+    coe.type == 1
+      ? "present"
+      : DateDisplayFormat(
+          employee.separatedate
+            ? employee.separatedate.trim()
+            : `${year}-${month}-${date}`
+        )
+  } as a ${employee.positn.trim()}.</p><p class="q-pl-xl"><span class="q-pl-xl">This certification </span> 
+    is being issued upon the request of ${
+      employee.prefixName + " " + employee.lname
+    } as
+ requirement for ${
+   employee.sex === "Male" ? "his" : "her"
+ } ${coe.reason.toLowerCase()}.</p></div>
 `;
 }
 </script>

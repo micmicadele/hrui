@@ -22,6 +22,13 @@ export const useApplicantStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteApplicant = async (id) => {
+    const response = await api.delete(
+      `/api/applicant-monitoring/deleteApplicant/${id}`
+    );
+    return response;
+  };
+
   const printApplicant = async (id) => {
     const response = await api.get(`/api/applicant-monitoring/print/${id}`);
     return response;
@@ -55,5 +62,6 @@ export const useApplicantStore = defineStore(storeName, () => {
     updateApplicant,
     getApplicantDetails,
     printApplicant,
+    deleteApplicant,
   };
 });

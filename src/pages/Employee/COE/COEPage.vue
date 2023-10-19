@@ -66,7 +66,7 @@ const changeStatusOfCOE = async (id, type) => {
     });
 
     rows.value = await getDetails();
-    dump_val.value = await getDetails();
+    dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -88,7 +88,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>

@@ -75,7 +75,7 @@ const getDetails = async () => {
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -144,7 +144,6 @@ onMounted(async () => {
             dense
             round
             flat
-            color="indigo-14"
             icon="print"
             align="center"
             @click="showDialog(props.row)"

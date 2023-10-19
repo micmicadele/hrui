@@ -79,7 +79,7 @@ watch(
       isSubmitting.value = true;
       selected.value = [];
       const arr = await getUAC(newVal);
-      console.log(arr);
+
       arr.forEach((existing) => {
         const matchingItem = rows.value.find(
           (all) => all.menu_code == existing.code

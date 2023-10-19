@@ -7,6 +7,7 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
+import loadingGif from "../../../assets/snail_loading.gif";
 
 const link = redirect();
 const attendanceStore = useAttendanceStore();
@@ -126,7 +127,11 @@ const extractDTR = async () => {
     />
 
     <q-inner-loading :showing="isLoading">
-      <q-spinner-hourglass size="150px" color="indigo-14" />
+      <q-img
+        :src="loadingGif"
+        style="height: 150px; max-width: 150px"
+        fit="scale-down"
+      />
     </q-inner-loading>
   </PageWrapper>
 </template>

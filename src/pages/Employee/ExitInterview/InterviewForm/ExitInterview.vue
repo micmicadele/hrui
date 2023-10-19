@@ -58,7 +58,7 @@ const redirectToParent = () => {
 
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    //return redirectToParent();
   }
   details.language = lang;
   chosen.value = true;
@@ -78,7 +78,7 @@ const getDetails = async () => {
     );
 
     const { data } = response;
-    console.log(data);
+
     if (data) {
       const {
         Wname,
@@ -126,7 +126,6 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
     isSubmitting.value = false;
     return;
   }

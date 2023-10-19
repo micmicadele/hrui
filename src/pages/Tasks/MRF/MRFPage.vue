@@ -31,6 +31,7 @@ const initialVal = {
   branch: "",
   position: "",
   company: "",
+  type: "Applicants",
 };
 
 const data = reactive(initialVal);
@@ -73,19 +74,26 @@ const printMRF = async () => {
 const generateExcel = async () => {
   isLoading.value = true;
 
-  if (data.branch == "" && data.position == "" && data.company == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please select at least 1 Parameter`,
-    });
-    isLoading.value = false;
-    return;
+  if (data.type == "Applicants") {
+    if (data.branch == "" && data.position == "" && data.company == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please select at least 1 Parameter`,
+      });
+      isLoading.value = false;
+      return;
+    }
   }
 
   try {
     const response = await mrfStore.generateExcel(data);
+    if (data.type == "Applicants") {
+      exportDataToCSV(response.data.data, `MRF-EXCEL`);
+    } else {
+      exportDataToCSV(response.data.data, `POSITIONS-EXCEL`);
+    }
+
     generateData.printing = !generateData.printModal;
-    exportDataToCSV(response.data.data, `MRF-EXCEL`);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -109,7 +117,7 @@ const approveMRF = async () => {
     });
 
     rows.value = await getDetails();
-    dump_val.value = await getDetails();
+    dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -169,7 +177,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -221,7 +229,6 @@ onMounted(async () => {
         </q-tabs>
         <q-space />
         <q-btn
-          v-if="is_hr == 1"
           class="bg-indigo-14 text-white"
           flat
           align="center"

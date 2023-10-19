@@ -126,15 +126,17 @@ export const employees = {
         import("pages/Employee/ExitInterview/ExitInterviewPage.vue"),
     },
     {
-      path: "/employee/exit-interview-add",
-      name: "hr-route-exit-interview-add",
+      path: "/employee/exit-interview-manual/:headid/:empid",
+      name: "hr-route-exit-interview-manual",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         show: false,
-        title: "Exit Interview",
+        title: "Entry Interview",
       },
       component: () =>
-        import("pages/Employee/ExitInterview/ExitInterviewAdd.vue"),
+        import(
+          "pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"
+        ),
     },
   ],
 };

@@ -20,15 +20,14 @@ export const useAPEStore = defineStore(storeName, () => {
 
     if (data.length > 0) {
       const result = data.map((APE, index) => ({
-        no: index + 1,
         name: APE.wname,
         position: APE.positn,
-        DateOfAPE: APE.dateApe ? APE.dateAPe : "TBA",
+        DateOfAPE: APE.dateApe ? APE.dateAPe : "N/A",
         clinicalAssessmentAndRecommendations: APE.clinical ? APE.clinical : "",
         MedicalAssessmentRatingAndRecommendation: APE.medical
           ? classTypes[APE.medical]
           : "",
-        FollowUpCheckUP: APE.dateFollowUp ? APE.dateFollowUp : "TBA",
+        FollowUpCheckUP: APE.dateFollowUp ? APE.dateFollowUp : "N/A",
         MedicalExaminationAndRecommendation: "",
       }));
 

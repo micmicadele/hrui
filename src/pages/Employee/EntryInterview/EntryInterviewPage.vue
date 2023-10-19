@@ -100,7 +100,7 @@ const setInterview = async () => {
     );
 
     rows.value = await getDetails();
-    dump_val.value = await getDetails();
+    dump_val.value = await rows.value;
 
     $q.notify({
       type: "positive",
@@ -134,7 +134,7 @@ const tagAsDone = async () => {
     row_emp_id.value = "";
 
     rows.value = await getDetails();
-    dump_val.value = await getDetails();
+    dump_val.value = await rows.value;
 
     $q.notify({
       type: "positive",
@@ -197,7 +197,6 @@ watch(
     rows.value = dump_val.value;
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.status == newVal);
-      console.log(newVal);
     } else {
       rows.value = dump_val.value;
     }
@@ -206,7 +205,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
