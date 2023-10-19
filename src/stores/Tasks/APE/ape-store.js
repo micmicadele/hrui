@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 import { classTypes } from "src/pages/Tasks/APE/constants/options";
 
 const storeName = "ape-store";
@@ -22,12 +23,25 @@ export const useAPEStore = defineStore(storeName, () => {
       const result = data.map((APE, index) => ({
         name: APE.wname,
         position: APE.positn,
-        DateOfAPE: APE.dateApe ? APE.dateAPe : "N/A",
-        clinicalAssessmentAndRecommendations: APE.clinical ? APE.clinical : "",
+        DateOfAPE: APE.dateApe ? APE.dateApe : "N/A",
         MedicalAssessmentRatingAndRecommendation: APE.medical
           ? classTypes[APE.medical]
+          : "TBA",
+        clinicalAssessmentAndRecommendations: APE.clinical ? APE.clinical : "",
+        FollowUpCheckUP: APE.dateFollowUp
+          ? APE.dateFollowUp
+          : APE.status == 1
+          ? "N/A"
+          : "TBA",
+        FollowUpMedicalAssessmentRatingAndRecommendation: APE.followUpMedical
+          ? classTypes[APE.followUpMedical]
+          : APE.dateFollowUp
+          ? "TBA"
+          : "N/A",
+        FollowUpclinicalAssessmentAndRecommendations: APE.followUpClinical
+          ? APE.followUpClinical
           : "",
-        FollowUpCheckUP: APE.dateFollowUp ? APE.dateFollowUp : "N/A",
+
         MedicalExaminationAndRecommendation: "",
       }));
 
@@ -60,8 +74,24 @@ export const useAPEStore = defineStore(storeName, () => {
 
     if (data.length > 0) {
       const result = data.map((APE, index) => ({
-        no: index + 1,
-        ...APE,
+        id: APE.id,
+        wname: APE.wname,
+        Positn: APE.Positn,
+        empId: APE.empId,
+        year: APE.year,
+        medical: APE.medical ? APE.medical : "TBA",
+        dateApe: APE.dateApe ? makeDateReadable(APE.dateApe) : "TBA",
+        dateFollowUp: APE.dateFollowUp
+          ? makeDateReadable(APE.dateFollowUp)
+          : APE.status == 1
+          ? "N/A"
+          : "TBA",
+        followUpMedical: APE.followUpMedical
+          ? APE.followUpMedical
+          : APE.dateFollowUp
+          ? "TBA"
+          : "N/A",
+        status: APE.status,
       }));
 
       return result;

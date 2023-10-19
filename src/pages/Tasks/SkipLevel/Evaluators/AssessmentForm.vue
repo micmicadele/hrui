@@ -96,9 +96,9 @@ const options = [
           >
           <q-space />
           <span class="instructions">
-            Please select the checkbox that best represents your Manager. Please
-            answer based on your OWN assessment, not on your peer's collection
-            opinion.</span
+            Please select the checkbox that best represents your Manager
+            {{ data.manager_name }}. Please answer based on your OWN assessment,
+            not on the collective opinion of your peers.</span
           >
         </div>
 

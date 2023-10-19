@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { body_col, columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -116,6 +116,7 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
+          v-if="emp"
           class="q-pr-md"
           dense
           flat

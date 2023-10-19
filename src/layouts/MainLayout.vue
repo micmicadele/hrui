@@ -58,17 +58,14 @@ const drawer = ref(false);
       :breakpoint="500"
       bordered
       class="bg-white"
+      style="
+        height: calc(100% - 150px);
+        margin-top: 150px;
+        border-right: 1px solid #ddd;
+      "
     >
-      <q-scroll-area
-        style="
-          height: calc(100% - 150px);
-          margin-top: 150px;
-          border-right: 1px solid #ddd;
-        "
-      >
-        <EssentialLink />
-      </q-scroll-area>
       <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
+      <EssentialLink />
     </q-drawer>
 
     <q-page-container>

@@ -6,7 +6,6 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/FormDialog.vue";
-
 import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";
@@ -248,6 +247,14 @@ onMounted(async () => {
       <template v-slot:body-cell-medical="props">
         <q-td :props="props" v-bind:class="classColors[props.row.medical]">
           {{ props.row.medical }}
+        </q-td>
+      </template>
+      <template v-slot:body-cell-followUpMedical="props">
+        <q-td
+          :props="props"
+          v-bind:class="classColors[props.row.followUpMedical]"
+        >
+          {{ props.row.followUpMedical }}
         </q-td>
       </template>
       <template v-slot:body-cell-status="props">

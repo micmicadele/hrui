@@ -19,6 +19,8 @@ const initialValue = {
   medical: "",
   status: 0,
   dateApe: "",
+  followUpClinical: "",
+  followUpMedical: "",
   dateFollowUp: "",
   addedBy: "",
   is_hr: is_hr,
@@ -57,6 +59,8 @@ const getDetails = async () => {
       dateFollowUp,
       addedBy,
       status,
+      followUpClinical,
+      followUpMedical,
     } = data;
 
     details.id = id;
@@ -68,6 +72,8 @@ const getDetails = async () => {
     details.dateFollowUp = dateFollowUp;
     details.addedBy = addedBy;
     details.status = status;
+    details.followUpClinical = followUpClinical;
+    details.followUpMedical = followUpMedical;
   }
 
   pageLoaded.value = true;
@@ -83,7 +89,7 @@ const redirectToParent = () => {
 
 const update = async () => {
   isSubmitting.value = true;
-  if (details.medical == "Class A") {
+  if (details.medical == "Class A" || details.followUpMedical == "Class A") {
     details.status = 1;
   }
   const formData = {

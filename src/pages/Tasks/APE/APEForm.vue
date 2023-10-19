@@ -50,6 +50,7 @@ const getBranches = async () => {
 };
 
 const handleBranchOnchange = async (e) => {
+  is_selected.value = false;
   getEmployeesOfBranch(e);
 };
 
@@ -153,10 +154,29 @@ onMounted(async () => {
           </template>
         </q-input>
 
+        <q-select
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="medicalAssessment"
+          label="Medical Assessment"
+          v-model="data.medical"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-input
+          type="textarea"
+          outlined
+          class="col-12 q-py-md q-px-md q-pb-md"
+          label="Clinical Assessment and Recommendations"
+          v-model="data.clinical"
+        />
+
         <q-input
           outlined
           label="Follow up Date"
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-12 q-py-md q-px-md"
           v-model="data.dateFollowUp"
           mask="date"
         >
@@ -176,23 +196,23 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
-
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-12 q-py-md q-px-md"
           :options="medicalAssessment"
-          label="Medical Assessment"
-          v-model="data.medical"
+          label="Follow-up Medical Assessment"
+          v-model="data.followUpMedical"
           option-label="label"
           option-value="value"
           emit-value
           map-options
         />
         <q-input
+          type="textarea"
           outlined
           class="col-12 q-py-md q-px-md q-pb-md"
-          label="Clinical Assessment and Recommendations"
-          v-model="data.clinical"
+          label="Follow-up Clinical Assessment and Recommendations"
+          v-model="data.followUpClinical"
         />
       </div>
       <div align="right">

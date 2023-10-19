@@ -11,7 +11,6 @@ import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 const link = redirect();
 const apeStore = useAPEStore();
 const isSubmitting = ref(false);
-const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
@@ -22,6 +21,8 @@ const initialValue = {
   medical: "",
   dateApe: "",
   dateFollowUp: "",
+  followUpClinical: "",
+  followUpMedical: "",
   status: 0,
   addedBy: empid,
   is_hr: is_hr,
@@ -39,13 +40,21 @@ const dialog = reactive({
 const data = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-ape-result-dashboard" });
+const clearForm = () => {
+  data.empId = "";
+  data.year = new Date().getFullYear();
+  data.clinical = "";
+  data.medical = "";
+  data.dateApe = "";
+  data.dateFollowUp = "";
+  data.followUpClinical = "";
+  data.followUpMedical = "";
+  data.status = 0;
 };
 
 const storeData = async () => {
   isSubmitting.value = true;
-  if (data.medical == "Class A") {
+  if (data.medical == "Class A" || data.followUpMedical == "Class A") {
     data.status = 1;
   }
   const formData = {
@@ -60,7 +69,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    clearForm();
   } catch (error) {
     $q.notify({
       type: "negative",

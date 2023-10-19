@@ -16,6 +16,7 @@ const empid = router.currentRoute.value.params.empid;
 const initialValue = {
   skip_level_head_id: headid,
   evaluator_name: "",
+  manager_name: "",
   empid: empid,
   G1Q1: "",
   G1Q2: "",
@@ -64,6 +65,7 @@ const getDetails = async () => {
     if (data) {
       const {
         evaluee_name,
+        manager_name,
         G1Q1,
         G1Q2,
         G1Q3,
@@ -83,6 +85,7 @@ const getDetails = async () => {
       } = data;
 
       details.evaluator_name = evaluee_name.trim();
+      details.manager_name = manager_name.trim();
       details.G1Q1 = G1Q1;
       details.G1Q2 = G1Q2;
       details.G1Q3 = G1Q3;

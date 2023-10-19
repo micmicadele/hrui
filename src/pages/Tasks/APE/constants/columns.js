@@ -2,15 +2,6 @@ import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
-    name: "no",
-    required: true,
-    label: "#",
-    align: "left",
-    field: "no",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
-  {
     name: "wname",
     required: true,
     label: "Name",
@@ -43,7 +34,16 @@ export const columns = [
     label: "Date of APE",
     align: "left",
     field: "dateApe",
-    format: (val) => `${val ? makeDateReadable(val) : "TBA"}`,
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "medical",
+    required: true,
+    label: "Assessment",
+    align: "left",
+    field: "medical",
+    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -52,15 +52,15 @@ export const columns = [
     label: "Date to Follow-up",
     align: "left",
     field: "dateFollowUp",
-    format: (val) => `${val ? makeDateReadable(val) : "TBA"}`,
+    format: (val) => `${val}`,
     sortable: true,
   },
   {
-    name: "medical",
+    name: "followUpMedical",
     required: true,
-    label: "Medical Assessment",
+    label: "Follow-up Assessment",
     align: "left",
-    field: "medical",
+    field: "followUpMedical",
     format: (val) => `${val}`,
     sortable: true,
   },
