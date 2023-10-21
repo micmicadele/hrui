@@ -17,25 +17,87 @@ const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
 const link = redirect();
 const initialValue = {
-  entry_interview_head_id: headid,
-  empid: empid,
-  Wname: "",
-  Division: "",
-  Positn: "",
-  Department: "",
-  dHired: "",
-  Supervisor: "",
-  Manager: "",
-  Q1: "",
-  G2: "",
-  Q3: "",
-  Q4: "",
-  Q5: "",
-  Q6: "",
-  Q7: "",
-  Q8: "",
-  Q9: "",
-  Q10: "",
+  Empid: "",
+  supervisor: "",
+  question1: "",
+  check1: "",
+  check2: "",
+  check3: "",
+  check4: "",
+  check5: "",
+  check6: "",
+  check7: "",
+  check8: "",
+  company: "",
+  address: "",
+  job: "",
+  rate: "",
+  question3: "",
+  question4: "",
+  question5: "",
+  question6: "",
+  radio7: "",
+  radio8: "",
+  radio9: "",
+  question9: "",
+  question10: "",
+  radio11: "",
+  radio12: "",
+  radio13: "",
+  radio14: "",
+  question15: "",
+  question16: "",
+  radio17: "",
+  question18: "",
+  radio19: "",
+  radio20: "",
+  question20: "",
+  radio21: "",
+  radio22: "",
+  question22: "",
+  question23: "",
+  radio24: "",
+  question24: "",
+  radio25: "",
+  job25: "",
+  work25: "",
+  skills25: "",
+  worker25: "",
+  leader25: "",
+  super25: "",
+  admin25: "",
+  question25: "",
+  radio26: "",
+  radio27: "",
+  radio28: "",
+  question29: "",
+  radio30: "",
+  radio31: "",
+  radio32: "",
+  question32: "",
+  question33: "",
+  question34: "",
+  radio35: "",
+  question35: "",
+  radio36: "",
+  question36: "",
+  radio37: "",
+  question37: "",
+  question38: "",
+  question39: "",
+  recomended1: "",
+  recomended2: "",
+  recomended3: "",
+  posted: "",
+  postdate: "",
+  done: "",
+  donedate: "",
+  interviewdate: "",
+  final: "",
+  finaldate: "",
+  lengthofservice: "",
+  forwardto: "",
+  separation: "",
   language: "",
 };
 
@@ -55,12 +117,12 @@ const details = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-route-entry-interview-dashboard" });
+  router.push({ name: "hr-home-index" });
 };
 
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    //return redirectToParent();
   }
   details.language = lang;
   chosen.value = true;
@@ -82,45 +144,11 @@ const getDetails = async () => {
     const { data } = response;
 
     if (data) {
-      const {
-        Wname,
-        Division,
-        Positn,
-        Department,
-        dHired,
-        Supervisor,
-        Manager,
-        language,
-        Q1,
-        Q2,
-        Q3,
-        Q4,
-        Q5,
-        Q6,
-        Q7,
-        Q8,
-        Q9,
-        Q10,
-      } = data;
-      details.Wname = Wname;
-      details.Division = Division;
-      details.Positn = Positn;
-      details.Department = Department;
-      details.dHired = dHired;
-      details.Supervisor = Supervisor;
-      details.Manager = Manager;
-      details.Q1 = Q1;
-      details.Q2 = Q2;
-      details.Q3 = Q3;
-      details.Q4 = Q4;
-      details.Q5 = Q5;
-      details.Q6 = Q6;
-      details.Q7 = Q7;
-      details.Q8 = Q8;
-      details.Q9 = Q9;
-      details.Q10 = Q10;
+      for (const key in data) {
+        details[key] = data[key];
+      }
 
-      if (language == null) {
+      if (data["language"] == null) {
         languageDialog.show = true;
       } else {
         details.language = language;
@@ -163,9 +191,9 @@ const storeData = async () => {
   isSubmitting.value = false;
 };
 
-onMounted(async () => {
-  await getDetails();
-});
+// onMounted(async () => {
+//   await getDetails();
+// });
 </script>
 <template>
   <PageWrapper>

@@ -29,7 +29,8 @@ const showDialog = (stat) => {
     <CardContainer>
       <div class="row">
         <div class="q-px-md col-12">
-          <div class="row justify-center">
+          <!-- LOGO -->
+          <div class="row justify-start">
             <div class="col-12" style="height: 100px; max-width: 330px">
               <q-img
                 :src="GardensLogo"
@@ -38,225 +39,126 @@ const showDialog = (stat) => {
               />
             </div>
           </div>
-        </div>
-        <!-- HEADER -->
-        <div class="text-center col-12">
-          <p class="header text-h5" style="text-decoration: underline">
-            ENTRY INTERVIEW FORM
-          </p>
-          <p class="sub-header text-subtitle2">
-            {{
-              language == "english"
-                ? "All opinions, comments and suggestions will be treated with utmost respect and confidentiality."
-                : "Ang lahat ng opinyon, komento at suhestiyon ay mananatiling lihim at bibigyan respeto."
-            }}
-          </p>
-        </div>
-        <div class="row col-12">
-          <div class="col-6">
-            <div style="text-align: left; text-justify: inter-word">
-              <div
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Name of Employee: {{ data.Wname?.trim() }}
-              </div>
-              <div
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Date Hired: {{ moment(data.dHired).format("YYYY-MM-DD") }}
-              </div>
-              <div
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Branch: {{ data.Division?.trim() }}
-              </div>
-              <div
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Department/Branch Head: {{ data.Manager?.trim() }}
-              </div>
-            </div>
-          </div>
+          <!-- HEADER -->
+          <div class="q-px-md q-pt-sm col-12">
+            <div class="row justify-start">
+              <div class="col-1 bg-grey-7 q-pa-sm"></div>
 
-          <div class="col-6">
-            <div style="text-align: left; text-justify: inter-word">
-              <span
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Position: {{ data.Positn?.trim() }}
-              </span>
-              <span
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Department: {{ data.Department?.trim() }}
-              </span>
-              <span
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
-                Immediate Supervisor: {{ data.Supervisor?.trim() }}
-              </span>
-              <span
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small; text-decoration: underline"
-              >
-                Date: {{ moment().format("YYYY-MM-DD") }}
-              </span>
+              <div class="col-11 bg-grey-5 q-pa-sm text-weight-bolder">
+                EXIT INTERVIEW FORM
+              </div>
             </div>
           </div>
-        </div>
-        <!-- ASSESSMENT PART -->
-        <div class="row q-pt-lg col-12">
-          <!-- 1 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][1].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q1"
-              :placeholder="
-                language == 'english'
-                  ? 'Answer here.'
-                  : 'Ilagay ang sagot dito.'
-              "
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
+          <!-- INFO -->
+          <div class="q-px-md q-pt-sm row col-12">
+            <div class="col-6">
+              <div style="text-align: left; text-justify: inter-word">
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Name of Employee:
+                </div>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Branch:
+                </div>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Entry Position:
+                </div>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  &nbsp;
+                </span>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Date Hired:
+                </div>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Salary Upon Entry:
+                </div>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Immediate Supervisor:
+                </div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div style="text-align: left; text-justify: inter-word">
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  &nbsp;
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Department:
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Exit Position:
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  &nbsp;
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Separation Date:
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Salary Upon Leaving:
+                </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Manager:
+                </span>
+              </div>
+            </div>
           </div>
-          <!-- 2 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][2].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q2"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
+          <!-- QUESTION HEADER -->
+          <div class="q-px-md q-pt-sm col-12">
+            <div class="row justify-start">
+              <div class="col-12 bg-grey-5 q-pa-xs text-weight-bolder"></div>
+              <div
+                class="col-12 q-pa-sm text-weight-bolder"
+                style="font-size: large"
+              >
+                I. Interview Notes
+              </div>
+              <div class="col-12 bg-grey-5 q-pa-xs text-weight-bolder"></div>
+            </div>
           </div>
-          <!-- 3 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][3].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q3"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 4 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][4].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q4"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 5 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][5].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q5"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 6 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][6].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q6"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 7 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][7].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q7"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 8 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][8].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q8"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 9 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][9].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q9"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- 10 -->
-          <div class="col-12 q-pt-md">
-            <span class="text-weight-bold" style="font-size: medium">{{
-              questions[language][10].question
-            }}</span>
-            <q-input
-              class="q-pt-sm col-12"
-              v-model="data.Q10"
-              placeholder="Answer here"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
+          <!-- QUESTIONS -->
         </div>
       </div>
 
