@@ -6,10 +6,10 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import PrintForm from "src/components/PrintForm.vue";
-import ExtractorDialog from "src/components/ExtractorDialog.vue";
+import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);

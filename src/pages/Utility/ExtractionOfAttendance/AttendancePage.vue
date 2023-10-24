@@ -6,7 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();

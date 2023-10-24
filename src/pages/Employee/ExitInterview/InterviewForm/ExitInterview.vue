@@ -3,20 +3,30 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
 import { useQuasar } from "quasar";
-import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
+import { useexitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
 
-const entryInterviewStore = useEntryInterviewStore();
+const exitInterviewStore = useexitInterviewStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
 const initialValue = {
+  entry_position: "",
+  entry_salary: "",
+  bsamt: "",
+  Sex: "",
+  Department: "",
+  Division: "",
+  Wname: "",
+  Manager: "",
+  Positn: "",
+  dHired: "",
   Empid: "",
-  supervisor: "",
+  Supervisor: "",
   question1: "",
   check1: "",
   check2: "",
@@ -134,7 +144,7 @@ const languageDialog = reactive({
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await entryInterviewStore.getAssessmentDetails(
+    const response = await exitInterviewStore.getAssessmentDetails(
       headid,
       empid
     );
@@ -169,7 +179,7 @@ const storeData = async () => {
   };
 
   try {
-    const response = await entryInterviewStore.updateAssessment(
+    const response = await exitInterviewStore.updateAssessment(
       formData,
       headid
     );

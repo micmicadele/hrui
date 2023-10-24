@@ -5,7 +5,7 @@ import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";

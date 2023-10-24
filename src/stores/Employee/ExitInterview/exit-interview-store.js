@@ -24,5 +24,12 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     }
     return [];
   };
-  return { getAllExitInterview };
+
+  const getAssessmentDetails = async (headid, empid) => {
+    const response = await api.get(
+      `/api/exit-interview/show/${headid}/${empid}`
+    );
+    return response;
+  };
+  return { getAllExitInterview, getAssessmentDetails };
 });

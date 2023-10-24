@@ -3,13 +3,13 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
 import { useQuasar } from "quasar";
-import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
+import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 
-const entryInterviewStore = useEntryInterviewStore();
+const exitInterviewStore = useExitInterviewStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const headid = router.currentRoute.value.params.headid;
@@ -17,7 +17,18 @@ const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
 const link = redirect();
 const initialValue = {
+  entry_position: "",
+  entry_salary: "",
+  bsamt: "",
+  Sex: "",
+  Department: "",
+  Division: "",
+  Wname: "",
+  Manager: "",
+  Positn: "",
+  dHired: "",
   Empid: "",
+  Supervisor: "",
   supervisor: "",
   question1: "",
   check1: "",
@@ -136,7 +147,7 @@ const languageDialog = reactive({
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await entryInterviewStore.getAssessmentDetails(
+    const response = await exitInterviewStore.getAssessmentDetails(
       headid,
       empid
     );
@@ -169,9 +180,10 @@ const storeData = async () => {
     ...details,
     is_posting: dialog.is_posting,
   };
-
+  console.log(formData);
+  return;
   try {
-    const response = await entryInterviewStore.updateAssessment(
+    const response = await exitInterviewStore.updateAssessment(
       formData,
       headid
     );
@@ -181,7 +193,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    // redirectToParent();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -191,9 +203,9 @@ const storeData = async () => {
   isSubmitting.value = false;
 };
 
-// onMounted(async () => {
-//   await getDetails();
-// });
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>

@@ -287,3 +287,158 @@ export const questions = {
     },
   },
 };
+
+export const ENGLISH = [
+  {
+    label: "Health Reason/s",
+    value: "1",
+  },
+  {
+    label: "Another Job/s",
+    value: "2",
+  },
+  {
+    label: "Retirement",
+    value: "3",
+  },
+  {
+    label: "Lack of promotion",
+    value: "4",
+  },
+  {
+    label: "Further Studies",
+    value: "5",
+  },
+  {
+    label: "Transportation difficulties",
+    value: "6",
+  },
+  {
+    label: "Dissatisfied with pay",
+    value: "7",
+  },
+  {
+    label: "Others: please specify",
+    value: "8",
+  },
+];
+
+export const TAGALOG = [
+  {
+    label: "Kalusugan",
+    value: "1",
+  },
+  {
+    label: "Bagong Trabaho",
+    value: "2",
+  },
+  {
+    label: "Pagreretiro",
+    value: "3",
+  },
+  {
+    label: "Kawalan ng promosyon",
+    value: "4",
+  },
+  {
+    label: "Pag-aaral",
+    value: "5",
+  },
+  {
+    label: "Transportasyon",
+    value: "6",
+  },
+  {
+    label: "Hindi sapat na sahod",
+    value: "7",
+  },
+  {
+    label: "Iba pa.",
+    value: "8",
+  },
+];
+
+export const ENG_CHOICES = [
+  { label: "Yes", value: "Yes" },
+  {
+    label: "No",
+    value: "No",
+  },
+];
+export const TAG_CHOICES = [
+  { label: "Oo", value: "Oo" },
+  {
+    label: "Hindi",
+    value: "Hindi",
+  },
+];
+
+export const ENG_CHOICES_2 = [
+  { label: "Excellent", value: "Excellent" },
+  {
+    label: "Very Good",
+    value: "Very Good",
+  },
+  {
+    label: "Good",
+    value: "Good",
+  },
+  {
+    label: "Fair",
+    value: "Fair",
+  },
+  {
+    label: "Bad",
+    value: "Bad",
+  },
+  {
+    label: "Very Bad",
+    value: "Very Bad",
+  },
+];
+export const TAG_CHOICES_2 = [
+  { label: "Mahusay", value: "Mahusay" },
+  {
+    label: "Napakahusay",
+    value: "Napakahusay",
+  },
+  {
+    label: "Mabuti",
+    value: "Mabuti",
+  },
+  {
+    label: "Patas",
+    value: "Patas",
+  },
+  {
+    label: "Masama",
+    value: "Masama",
+  },
+  {
+    label: "Napakasama",
+    value: "Napakasama",
+  },
+];
+
+export const ENG_CHOICES_3 = [
+  {
+    label: "Too Much",
+    value: "Too Much",
+  },
+  { label: "Enough", value: "Enough" },
+  {
+    label: "Not Enough",
+    value: "Not Enough",
+  },
+];
+export const TAG_CHOICES_3 = [
+  { label: "Sobra", value: "Sobra" },
+  {
+    label: "Sapat",
+    value: "Sapat",
+  },
+  {
+    label: "Hindi Sapat",
+    value: "Hindi Sapat",
+  },
+];

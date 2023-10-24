@@ -1,6 +1,6 @@
 <script setup>
 import { toRefs } from "vue";
-import CardContainer from "./CardContainer.vue";
+import CardContainer from "../CardContainer.vue";
 import EntryInterviewLogo from "src/assets/entry_interview.png";
 
 const props = defineProps({

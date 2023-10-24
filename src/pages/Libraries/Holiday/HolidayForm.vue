@@ -1,7 +1,7 @@
 <script setup>
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
 
 const props = defineProps({

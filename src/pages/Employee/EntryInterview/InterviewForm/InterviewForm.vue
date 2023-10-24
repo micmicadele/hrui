@@ -1,6 +1,6 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { ref, toRefs } from "vue";
 import GardensLogo from "src/assets/eg_logo.png";
 import moment from "moment";

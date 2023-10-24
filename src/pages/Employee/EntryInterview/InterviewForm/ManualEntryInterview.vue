@@ -6,7 +6,7 @@ import { useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 
 const entryInterviewStore = useEntryInterviewStore();
@@ -83,50 +83,15 @@ const getDetails = async () => {
     const { data } = response;
 
     if (data) {
-      const {
-        Fname,
-        Wname,
-        Division,
-        Positn,
-        Department,
-        dHired,
-        Supervisor,
-        Manager,
-        language,
-        Q1,
-        Q2,
-        Q3,
-        Q4,
-        Q5,
-        Q6,
-        Q7,
-        Q8,
-        Q9,
-        Q10,
-      } = data;
-      details.Wname = Wname;
-      details.Division = Division;
-      details.Positn = Positn;
-      details.Department = Department;
-      details.dHired = dHired;
-      details.Supervisor = Supervisor;
-      details.Manager = Manager;
-      details.Q1 = Q1;
-      details.Q2 = Q2;
-      details.Q3 = Q3;
-      details.Q4 = Q4;
-      details.Q5 = Q5;
-      details.Q6 = Q6;
-      details.Q7 = Q7;
-      details.Q8 = Q8;
-      details.Q9 = Q9;
-      details.Q10 = Q10;
+      for (const key in data) {
+        details[key] = data[key];
+      }
 
-      if (language == null) {
+      if (data["language"] == null) {
         languageDialog.name = details.Fname?.trim();
         languageDialog.show = true;
       } else {
-        details.language = language;
+        details.language = data["language"];
         chosen.value = true;
       }
     }

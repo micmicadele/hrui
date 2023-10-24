@@ -1,6 +1,6 @@
 <script setup>
 import { toRefs, onMounted, ref } from "vue";
-import CardContainer from "./CardContainer.vue";
+import CardContainer from "../CardContainer.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({

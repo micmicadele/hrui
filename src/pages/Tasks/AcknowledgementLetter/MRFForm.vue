@@ -1,6 +1,6 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, ref, toRefs } from "vue";
 import {
   natureOfEmploymentChoices,

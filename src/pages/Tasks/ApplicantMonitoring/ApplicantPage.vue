@@ -7,7 +7,7 @@ import { columns } from "./constants/columns";
 import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import PrintForm from "src/components/PrintForm.vue";
 
