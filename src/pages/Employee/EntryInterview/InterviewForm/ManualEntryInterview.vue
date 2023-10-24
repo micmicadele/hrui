@@ -6,7 +6,7 @@ import { useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/EntryInterviewLanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 
 const entryInterviewStore = useEntryInterviewStore();
@@ -69,7 +69,9 @@ const languageDialog = reactive({
   show: false,
   action: chooseLanguage,
   icon: "question_mark",
-  name: "Eternalites",
+  name: "Eternalite",
+  message:
+    "3rd month evaluation period, you are required to undergo an entry interview with our HRMD Manager.",
 });
 
 const getDetails = async () => {

@@ -26,7 +26,7 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const language = ref("ENGLISH");
+const language = ref(data.value.language);
 
 const showDialog = (stat) => {
   dialog.value.show = true;
@@ -600,7 +600,7 @@ const levels = {
               />
               <q-input
                 class="q-pt-sm col-12"
-                v-model="data.radio20"
+                v-model="data.question20"
                 :placeholder="
                   language == 'ENGLISH'
                     ? 'Answer here.'
@@ -684,7 +684,7 @@ const levels = {
               />
               <q-input
                 class="q-pt-sm col-12"
-                v-model="data.radio24"
+                v-model="data.question24"
                 :placeholder="
                   language == 'ENGLISH'
                     ? 'Answer here.'
@@ -1096,14 +1096,14 @@ const levels = {
               <q-option-group
                 class="q-pt-md text-weight-bold"
                 style="font-size: large"
-                v-model="data.radio25"
+                v-model="data.radio35"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
                 color="indigo-14"
                 inline
               />
               <q-input
                 class="q-pt-sm col-12"
-                v-model="data.Q1"
+                v-model="data.question35"
                 :placeholder="
                   language == 'ENGLISH'
                     ? 'Answer here.'
@@ -1119,6 +1119,14 @@ const levels = {
               <span class="text-weight-bold" style="font-size: medium">{{
                 questions[language][36].question
               }}</span>
+              <q-option-group
+                class="q-pt-md text-weight-bold"
+                style="font-size: large"
+                v-model="data.radio36"
+                :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
+                color="indigo-14"
+                inline
+              />
               <q-input
                 class="q-pt-sm col-12"
                 v-model="data.question36"
@@ -1137,6 +1145,14 @@ const levels = {
               <span class="text-weight-bold" style="font-size: medium">{{
                 questions[language][37].question
               }}</span>
+              <q-option-group
+                class="q-pt-md text-weight-bold"
+                style="font-size: large"
+                v-model="data.radio37"
+                :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
+                color="indigo-14"
+                inline
+              />
               <q-input
                 class="q-pt-sm col-12"
                 v-model="data.question37"

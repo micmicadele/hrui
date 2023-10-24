@@ -3,18 +3,21 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
 import { useQuasar } from "quasar";
-import { useexitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
+import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/ExitInterviewLanguageDialog.vue";
+import { redirect } from "../constants/route-names";
 
-const exitInterviewStore = useexitInterviewStore();
+const exitInterviewStore = useExitInterviewStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
+const link = redirect();
 const initialValue = {
+  Fname: "Eternalite",
   entry_position: "",
   entry_salary: "",
   bsamt: "",
@@ -27,6 +30,7 @@ const initialValue = {
   dHired: "",
   Empid: "",
   Supervisor: "",
+  supervisor: "",
   question1: "",
   check1: "",
   check2: "",
@@ -130,15 +134,21 @@ const redirectToParent = () => {
 
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    //return redirectToParent();
+    return redirectToParent();
   }
-  details.language = lang;
+  details.language = lang.toUpperCase();
   chosen.value = true;
 };
+
 const languageDialog = reactive({
   show: false,
   action: chooseLanguage,
   icon: "question_mark",
+  name: "Eternalite",
+  message:
+    "resignation, you are required to undergo an exit interview with our HRMD Manager.",
+  email: "",
+  contact_number: "",
 });
 
 const getDetails = async () => {
@@ -156,14 +166,18 @@ const getDetails = async () => {
         details[key] = data[key];
       }
 
-      if (data["language"] == null) {
+      if (data["language"] == "" || data["language"] == null) {
+        languageDialog.name = details.Fname?.trim();
         languageDialog.show = true;
       } else {
-        details.language = language;
+        details.language = data["language"];
+        languageDialog.contact_number = data["contact_number"];
+        languageDialog.email = data["email"];
         chosen.value = true;
       }
     }
   } catch (error) {
+    redirectToParent();
     isSubmitting.value = false;
     return;
   }
@@ -175,6 +189,8 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    email: languageDialog.email,
+    contact_number: languageDialog.contact_number,
     is_posting: dialog.is_posting,
   };
 

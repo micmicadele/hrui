@@ -24,6 +24,13 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     }
     return [];
   };
+  const updateAssessment = async (formData, id) => {
+    const response = await api.patch(
+      `api/exit-interview/update/${id}`,
+      formData
+    );
+    return response;
+  };
 
   const getAssessmentDetails = async (headid, empid) => {
     const response = await api.get(
@@ -31,5 +38,5 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     );
     return response;
   };
-  return { getAllExitInterview, getAssessmentDetails };
+  return { getAllExitInterview, getAssessmentDetails, updateAssessment };
 });

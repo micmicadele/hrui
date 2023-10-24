@@ -6,7 +6,7 @@ import { useQuasar } from "quasar";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
-import LanguageDialog from "src/components/CustomDialogs/LanguageDialog.vue";
+import LanguageDialog from "src/components/CustomDialogs/ExitInterviewLanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 
 const exitInterviewStore = useExitInterviewStore();
@@ -17,6 +17,7 @@ const empid = router.currentRoute.value.params.empid;
 const chosen = ref(false);
 const link = redirect();
 const initialValue = {
+  Fname: "Eternalite",
   entry_position: "",
   entry_salary: "",
   bsamt: "",
@@ -133,15 +134,21 @@ const redirectToParent = () => {
 
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    //return redirectToParent();
+    return redirectToParent();
   }
-  details.language = lang;
+  details.language = lang.toUpperCase();
   chosen.value = true;
 };
+
 const languageDialog = reactive({
   show: false,
   action: chooseLanguage,
   icon: "question_mark",
+  name: "Eternalite",
+  message:
+    "resignation, you are required to undergo an exit interview with our HRMD Manager.",
+  email: "",
+  contact_number: "",
 });
 
 const getDetails = async () => {
@@ -159,14 +166,18 @@ const getDetails = async () => {
         details[key] = data[key];
       }
 
-      if (data["language"] == null) {
+      if (data["language"] == "" || data["language"] == null) {
+        languageDialog.name = details.Fname?.trim();
         languageDialog.show = true;
       } else {
-        details.language = language;
+        details.language = data["language"];
+        languageDialog.contact_number = data["contact_number"];
+        languageDialog.email = data["email"];
         chosen.value = true;
       }
     }
   } catch (error) {
+    redirectToParent();
     isSubmitting.value = false;
     return;
   }
@@ -178,10 +189,11 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    email: languageDialog.email,
+    contact_number: languageDialog.contact_number,
     is_posting: dialog.is_posting,
   };
-  console.log(formData);
-  return;
+
   try {
     const response = await exitInterviewStore.updateAssessment(
       formData,
@@ -193,7 +205,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    // redirectToParent();
+    redirectToParent();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -222,6 +234,7 @@ onMounted(async () => {
       <PageTitle />
     </div>
     <InterviewForm
+      v-if="chosen == true"
       :data="details"
       :action="storeData"
       :dialog="dialog"

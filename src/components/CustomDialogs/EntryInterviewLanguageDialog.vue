@@ -23,7 +23,6 @@ const { dialog } = toRefs(props);
             />
           </div>
         </div>
-        <span class="q-ml-sm">{{ dialog.title }}</span>
       </q-card-section>
 
       <div class="row">
@@ -35,10 +34,9 @@ const { dialog } = toRefs(props);
           <br />
           <br />
           <span class="q-pa-sm"
-            ><span class="q-pl-md">As </span>part of your 3rd month evaluation
-            period, you are required to undergo an entry interview with our HRMD
-            Manager. Kindly accomplish the form and we will set your face to
-            face or Zoom interview soon.
+            ><span class="q-pl-md">As </span>part of your {{ dialog.message }}
+            Kindly accomplish the form and we will set your face to face or Zoom
+            interview soon.
           </span>
           <br /><br />
           <span class="q-pa-sm text-weight-bold">Thank you.</span>
