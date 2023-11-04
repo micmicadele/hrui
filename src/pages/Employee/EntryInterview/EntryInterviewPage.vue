@@ -9,7 +9,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
-import EntryInterviewZoom from "src/components/CustomDialogs/EntryInterviewZoom.vue";
+import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -334,7 +334,7 @@ onMounted(async () => {
     <!-- Tagging -->
     <FormDialog :dialog="tagging_dialog" />
     <!-- Interview date Set -->
-    <EntryInterviewZoom :dialog="zoom_dialog" />
+    <InterviewDialog :dialog="zoom_dialog" />
     <PrintForm :data="print_data" :printData="printData" />
     <q-inner-loading
       :showing="isLoading"

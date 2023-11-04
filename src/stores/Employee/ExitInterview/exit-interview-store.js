@@ -11,12 +11,7 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((EI, index) => ({
         no: index + 1,
-        status:
-          EI.posted == 1 && EI.done == 1
-            ? 1
-            : EI.posted == 1 && EI.done == 0
-            ? 0
-            : 3,
+        status: EI.posted == 1 && EI.done == 1 && EI.final == 1 ? 1 : 0,
         ...EI,
       }));
 
@@ -38,5 +33,35 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     );
     return response;
   };
-  return { getAllExitInterview, getAssessmentDetails, updateAssessment };
+
+  const setInterview = async (formData, id) => {
+    const response = await api.patch(
+      `api/exit-interview/setInterview/${id}`,
+      formData
+    );
+    return response;
+  };
+
+  const tagAsDone = async (headid, id) => {
+    const response = await api.get(
+      `api/exit-interview/tagInterviewAsFinished/${headid}/${id}`
+    );
+    return response;
+  };
+
+  const printExitInterviewDetails = async (headid, empid) => {
+    const response = await api.get(
+      `/api/exit-interview/print/${headid}/${empid}`
+    );
+    return response;
+  };
+
+  return {
+    getAllExitInterview,
+    getAssessmentDetails,
+    updateAssessment,
+    setInterview,
+    tagAsDone,
+    printExitInterviewDetails,
+  };
 });

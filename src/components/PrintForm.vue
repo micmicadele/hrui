@@ -8,6 +8,7 @@ import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
 import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.vue";
 import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
 import EntryInterview from "./PrintingComponents/EntryInterview/entry-interview.vue";
+import ExitInterview from "./PrintingComponents/ExitInterview/exit-interview.vue";
 
 const props = defineProps({
   data: Object,
@@ -78,17 +79,23 @@ const print = async () => {
           />
         </div>
 
-        <!-- Skip level and Entry Interview -->
+        <!-- Skip level and ENTRY AND EXIT Interview -->
         <div
           id="print_form"
           v-if="
             printData.reportType == 'Skip-Level-Assessment' ||
             printData.reportType == 'Overall-Skip-Level-Assessment' ||
-            printData.reportType == 'Entry-Interview-Result'
+            printData.reportType == 'Entry-Interview-Result' ||
+            printData.reportType == 'Exit-Interview-Result'
           "
         >
           <EntryInterview
             v-if="printData.reportType == 'Entry-Interview-Result'"
+            :data="data"
+          />
+
+          <ExitInterview
+            v-if="printData.reportType == 'Exit-Interview-Result'"
             :data="data"
           />
 
