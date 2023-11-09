@@ -5,3 +5,11 @@ export const type = {
   4: "New COE Request",
   5: "Posted Entry Interview",
 };
+
+export const features = {
+  1: "Skip Level",
+  2: "MRF",
+  3: "COE",
+  4: "Entry Interview",
+  5: "Exit Interview",
+};

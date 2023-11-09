@@ -98,7 +98,7 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
     },
-    // CFE
+    // CFD
     {
       path: "/tasks/calamity-fund",
       name: "hr-route-calamity-fund-dashboard",
@@ -111,9 +111,18 @@ export const tasks = {
         title: "Calamity Fund Dismemberment",
         MenuCode: "600400",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/CFD/CFDPage.vue"),
     },
-
+    {
+      path: "/tasks/calamity-fund/add",
+      name: "hr-route-calamity-fund-add",
+      meta: {
+        requiresAuth: true,
+        show: true,
+        title: "Calamity Fund Dismemberment",
+      },
+      component: () => import("pages/Tasks/CFD/CFDPAdd.vue"),
+    },
     //APE
     {
       path: "/tasks/ape-result",

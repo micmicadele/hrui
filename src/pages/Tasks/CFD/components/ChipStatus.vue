@@ -9,18 +9,15 @@ defineProps({ status: Number });
     text-color="white"
     v-show="status === 0 || status === null"
   >
-    For Sourcing
+    Pending
   </q-chip>
-  <q-chip color="blue" size="12px" text-color="white" v-show="status === 1">
-    For Interview
+  <q-chip color="green" size="12px" text-color="white" v-show="status === 1">
+    Approved
   </q-chip>
   <q-chip color="indigo" size="12px" text-color="white" v-show="status === 2">
-    For Pool
+    Disapproved
   </q-chip>
-  <q-chip color="green" size="12px" text-color="white" v-show="status === 3">
-    Pre - Employment
-  </q-chip>
-  <q-chip color="green" size="12px" text-color="white" v-show="status === 4">
-    Hired
+  <q-chip color="red" size="12px" text-color="white" v-show="status === 3">
+    Cancelled
   </q-chip>
 </template>
