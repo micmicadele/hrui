@@ -3,7 +3,6 @@ import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 import { useAuthStore } from "src/stores/auth/auth-store";
-import router from "src/router";
 
 const loginStore = useAuthStore();
 
