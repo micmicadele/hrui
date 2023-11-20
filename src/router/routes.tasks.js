@@ -121,7 +121,7 @@ export const tasks = {
         show: true,
         title: "Calamity Fund Dismemberment",
       },
-      component: () => import("pages/Tasks/CFD/CFDPAdd.vue"),
+      component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
     },
     //APE
     {

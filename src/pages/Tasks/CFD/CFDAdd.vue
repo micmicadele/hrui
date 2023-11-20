@@ -4,42 +4,24 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import { useRouter } from "vue-router";
-import MRFForm from "./MRFForm.vue";
+import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
+import CFDForm from "./CFDForm.vue";
 
 const link = redirect();
-const mrfStore = useMRFStore();
+const cfdStore = useCFDStore();
 const isSubmitting = ref(false);
 const router = useRouter();
-const name = SessionStorage.getItem("user_name");
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
-  jobDescriptionId: "",
-  rsNo: "",
-  branch: "",
-  department: "",
-  position: "",
-  noofpersonnel: "",
-  purpose: "",
-  salaryRange: "",
-  gender: "",
-  age: "",
-  nature: "",
-  levelOfEmployement: "",
-  academic: "",
-  workexp: "",
-  contractual: "",
-  replace: "",
-  requestby: name,
-  chkby: "CABANGON, DANNICA NICOLE ALTUNA",
-  chkby1: "",
-  recapp: "",
-  approveby: "",
+  effectivityDate: "",
+  reason: "",
+  addedBy: empid,
+  approved: 350,
   status: 0,
-  requested_empid: empid,
+  empId: "",
   is_hr: is_hr,
 };
 
@@ -47,7 +29,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New MRF?",
+  title: "Save Dismemberment Request?",
   label: "Save",
 });
 
@@ -55,85 +37,18 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-route-manpower-request-dashboard" });
+  router.push({ name: "hr-route-calamity-fund-dashboard" });
 };
 
 const storeData = async () => {
   isSubmitting.value = true;
 
-  const salary = data.salaryRange.split("-");
-  const ageRange = data.age.split("-");
-
   const formData = {
-    salary1: salary[0],
-    salary2: salary[1],
-    age1: ageRange[0],
-    age2: ageRange[1],
-    levelID:
-      data.levelOfEmployement == "Executive"
-        ? 1
-        : data.levelOfEmployement == "Managerial"
-        ? 2
-        : data.levelOfEmployement == "Supervisory"
-        ? 3
-        : 4,
     ...data,
   };
 
-  if (data.branch == "") {
-    $q.notify({
-      type: "negative",
-      message: `Branch is Required`,
-    });
-
-    return;
-  }
-
-  if (data.department == "") {
-    $q.notify({
-      type: "negative",
-      message: `Department is Required`,
-    });
-
-    return;
-  }
-
-  if (data.position == "") {
-    $q.notify({
-      type: "negative",
-      message: `Position is Required`,
-    });
-
-    return;
-  }
-
-  if (data.purpose == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate purpose.`,
-    });
-
-    return;
-  }
-
-  if (data.noofpersonnel == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate required no. of personnel!`,
-    });
-
-    return;
-  }
-  if (data.requestby == "") {
-    $q.notify({
-      type: "negative",
-      message: `The 'Requested By' field is required.`,
-    });
-
-    return;
-  }
   try {
-    const response = await mrfStore.saveMRF(formData);
+    const response = await cfdStore.saveCFD(formData);
 
     $q.notify({
       type: "positive",
@@ -164,7 +79,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <MRFForm
+    <CFDForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

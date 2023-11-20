@@ -68,12 +68,20 @@ const route_directory = {
   3: "hr-route-manpower-request-dashboard",
   4: "hr-route-coe-dashboard",
   5: "hr-route-entry-interview-dashboard",
+  7: "hr-route-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
-  router.push({
-    name: route_directory[type],
-  });
+  if (type == 7) {
+    router.push({
+      name: route_directory[type],
+      params: { type: type },
+    });
+  } else {
+    router.push({
+      name: route_directory[type],
+    });
+  }
 };
 </script>
 

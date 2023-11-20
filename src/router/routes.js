@@ -3,6 +3,7 @@ import { tasks } from "./routes.tasks";
 import { utility } from "./routes.utility";
 import { employees } from "./routes.employee";
 import { reports } from "./routes.reports";
+import { others } from "./routes.others";
 const routes = [
   {
     path: "/",
@@ -76,6 +77,8 @@ const routes = [
         },
         component: () => import("pages/UAC/MenuCreator/MenuCreatorPage.vue"),
       },
+      //Others
+      ...(others.others_routes ?? []),
     ],
   },
   // Always leave this as last one,

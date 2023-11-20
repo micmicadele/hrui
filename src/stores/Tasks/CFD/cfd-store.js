@@ -8,9 +8,10 @@ export const useCFDStore = defineStore(storeName, () => {
     const { data } = response;
 
     if (data.length > 0) {
-      const result = data.map((COE, index) => ({
+      const result = data.map((CFD, index) => ({
         no: index + 1,
-        ...COE,
+        Pending_Approver: CFD.Approver == "" ? "" : CFD.Approver,
+        ...CFD,
       }));
 
       return result;
@@ -23,10 +24,10 @@ export const useCFDStore = defineStore(storeName, () => {
     const { data } = response;
 
     if (data.length > 0) {
-      const result = data.map((COE, index) => ({
+      const result = data.map((CFD, index) => ({
         no: index + 1,
-
-        ...COE,
+        Pending_Approver: CFD.Approver == "" ? "" : CFD.Approver,
+        ...CFD,
       }));
 
       return result;
@@ -34,8 +35,8 @@ export const useCFDStore = defineStore(storeName, () => {
     return [];
   };
 
-  const approveCFD = async (formData, id) => {
-    const response = await api.patch(`api/cfd/approve/${id}`, formData);
+  const approveCFD = async (formData) => {
+    const response = await api.patch(`api/cfd/approve`, formData);
     return response;
   };
 
@@ -44,10 +45,31 @@ export const useCFDStore = defineStore(storeName, () => {
     return response;
   };
 
+  const checkIfMember = async (empid) => {
+    const response = await api.get(`/api/cfd/checkIfMember/${empid}`);
+    return response;
+  };
+
+  const getCFMembers = async () => {
+    const response = await api.get(`/api/cfd/members`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((CFD, index) => ({
+        no: index + 1,
+        ...CFD,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     getAllCFD,
     getCFDByRequestor,
     approveCFD,
     saveCFD,
+    getCFMembers,
+    checkIfMember,
   };
 });
