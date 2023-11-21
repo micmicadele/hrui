@@ -1,5 +1,6 @@
 export const library = {
   library_routes: [
+    //holiday
     {
       path: "/libraries/holiday",
       name: "hr-route-holiday-dashboard",
@@ -24,6 +25,94 @@ export const library = {
         title: "Holiday Entry",
       },
       component: () => import("pages/Libraries/Holiday/HolidayAdd.vue"),
+    },
+    {
+      path: "/libraries/holiday-profiling/:id",
+      name: "hr-route-holiday-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Holiday Entry",
+        title: "Holiday Entry",
+      },
+      component: () => import("pages/Libraries/Holiday/HolidayEdit.vue"),
+    },
+    //position
+    {
+      path: "/libraries/position",
+      name: "hr-route-position-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Position",
+        icon: "event_available",
+        title: "Position Profiling",
+        MenuCode: "900200",
+      },
+      component: () => import("pages/Libraries/Positions/PositionPage.vue"),
+    },
+    {
+      path: "/libraries/position-profiling",
+      name: "hr-route-position-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Position",
+        title: "Position Profiling",
+      },
+      component: () => import("pages/Libraries/Positions/PositionAdd.vue"),
+    },
+    {
+      path: "/libraries/position-profiling/:id",
+      name: "hr-route-position-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Position",
+        title: "Position Profiling",
+      },
+      component: () => import("pages/Libraries/Positions/PositionEdit.vue"),
+    },
+    //timesched
+    {
+      path: "/libraries/time-schedule",
+      name: "hr-route-time-schedule-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Time Schedule",
+        title: "Time Schedule Profiling",
+        MenuCode: "900300",
+      },
+      component: () =>
+        import("pages/Libraries/TimeSchedule/TimeSchedulePage.vue"),
+    },
+    {
+      path: "/libraries/time-schedule-profiling",
+      name: "hr-route-time-schedule-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Time Schedule",
+        title: "Time Schedule Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/TimeSchedule/TimeScheduleAdd.vue"),
+    },
+    {
+      path: "/libraries/time-schedule-profiling/:id",
+      name: "hr-route-time-schedule-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Time Schedule",
+        title: "Time Schedule Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/TimeSchedule/TimeScheduleEdit.vue"),
     },
   ],
 };

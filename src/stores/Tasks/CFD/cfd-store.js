@@ -64,6 +64,21 @@ export const useCFDStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const getForApproval = async (empid) => {
+    const response = await api.get(`/api/cfd/for-approval/${empid}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((CFD, index) => ({
+        no: index + 1,
+        ...CFD,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     getAllCFD,
     getCFDByRequestor,
@@ -71,5 +86,6 @@ export const useCFDStore = defineStore(storeName, () => {
     saveCFD,
     getCFMembers,
     checkIfMember,
+    getForApproval,
   };
 });

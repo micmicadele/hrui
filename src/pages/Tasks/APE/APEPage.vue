@@ -265,7 +265,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="props.row.status == 1 ? true : false"
             dense
             round
             flat
@@ -274,7 +273,7 @@ onMounted(async () => {
             @click="link.edit_page(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{ props.row.status == 1 ? "Already Done" : "Edit" }}
+              {{ "Edit" }}
             </q-tooltip>
           </q-btn>
 

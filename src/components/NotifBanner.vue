@@ -13,7 +13,7 @@ const counter = ref(0);
 const emp_id = ref("");
 
 const getNotifications = async () => {
-  const response = await notifStore.getNotifications(emp_id.value);
+  const response = await notifStore.getNotifications(emp_id?.value);
   const data = countByType(response);
 
   return data;
@@ -75,7 +75,7 @@ const handleRedirect = (type) => {
   if (type == 7) {
     router.push({
       name: route_directory[type],
-      params: { type: type },
+      params: { type: type, empid: emp_id },
     });
   } else {
     router.push({
