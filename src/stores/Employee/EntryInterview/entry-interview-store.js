@@ -5,17 +5,20 @@ const storeName = "entry-interview-store";
 
 export const useEntryInterviewStore = defineStore(storeName, () => {
   const saveEntryInterview = async (formData) => {
-    const response = await api.post(`/api/entry-interview/save`, formData);
+    const response = await api.post(
+      `/api/employee/entry-interview/save`,
+      formData
+    );
     return response;
   };
 
   const printEntryInterviewDetails = async (id) => {
-    const response = await api.get(`/api/entry-interview/print/${id}`);
+    const response = await api.get(`/api/employee/entry-interview/print/${id}`);
     return response;
   };
 
   const getAllEntryInterview = async () => {
-    const response = await api.get(`/api/entry-interview`);
+    const response = await api.get(`/api/employee/entry-interview`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -31,13 +34,13 @@ export const useEntryInterviewStore = defineStore(storeName, () => {
   };
   const getAssessmentDetails = async (headid, empid) => {
     const response = await api.get(
-      `/api/entry-interview/show/${headid}/${empid}`
+      `/api/employee/entry-interview/show/${headid}/${empid}`
     );
     return response;
   };
   const updateAssessment = async (formData, id) => {
     const response = await api.patch(
-      `api/entry-interview/update/${id}`,
+      `api/employee/entry-interview/update/${id}`,
       formData
     );
     return response;
@@ -45,7 +48,7 @@ export const useEntryInterviewStore = defineStore(storeName, () => {
 
   const setInterview = async (formData, id) => {
     const response = await api.patch(
-      `api/entry-interview/setInterview/${id}`,
+      `api/employee/entry-interview/setInterview/${id}`,
       formData
     );
     return response;
@@ -53,7 +56,7 @@ export const useEntryInterviewStore = defineStore(storeName, () => {
 
   const tagAsDone = async (headid, id) => {
     const response = await api.get(
-      `api/entry-interview/tagInterviewAsFinished/${headid}/${id}`
+      `api/employee/entry-interview/tagInterviewAsFinished/${headid}/${id}`
     );
     return response;
   };

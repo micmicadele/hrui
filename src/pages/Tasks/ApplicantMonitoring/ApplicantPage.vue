@@ -10,6 +10,7 @@ import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatu
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const router = useRouter();
 const rows = ref([]);
@@ -235,13 +236,6 @@ onMounted(async () => {
     <FormDialog :dialog="DeleteDialog" />
     <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading
-      :showing="isLoading"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

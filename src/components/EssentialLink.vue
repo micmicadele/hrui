@@ -3,6 +3,7 @@ import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 import { useAuthStore } from "src/stores/auth/auth-store";
+import LoadingComponent from "./LoadingComponent.vue";
 
 const loginStore = useAuthStore();
 
@@ -89,9 +90,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <q-inner-loading :showing="isLoading">
-    <q-spinner-hourglass size="150px" color="indigo-14" />
-  </q-inner-loading>
+  <LoadingComponent :isSubmitting="isLoading" />
   <q-scroll-area style="height: 800px">
     <q-list>
       <q-item-label header> </q-item-label>

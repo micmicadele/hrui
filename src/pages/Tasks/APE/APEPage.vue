@@ -11,6 +11,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";
 import APEExcel from "src/components/CustomDialogs/APEExcel.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -295,8 +296,6 @@ onMounted(async () => {
     </q-table>
     <FormDialog :dialog="ape_done_dialog" />
     <APEExcel :dialog="excel_dialog" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

@@ -7,6 +7,7 @@ import { onMounted, ref, reactive } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const selected = ref([]);
@@ -163,8 +164,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

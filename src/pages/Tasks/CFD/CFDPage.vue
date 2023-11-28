@@ -8,6 +8,7 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/CFD/components/ChipStatus.vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -188,8 +189,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

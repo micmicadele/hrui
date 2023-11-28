@@ -5,12 +5,15 @@ const storeName = "yearly-summary-of-attendance-store";
 
 export const useYearlyAttendanceStore = defineStore(storeName, () => {
   const extractDTR = async (formData) => {
-    const response = await api.post(`/api/dtr/finalizeYearlySummary`, formData);
+    const response = await api.post(
+      `/api/utility/dtr/finalizeYearlySummary`,
+      formData
+    );
     return response;
   };
 
   const getDetails = async (year) => {
-    const response = await api.get(`/api/dtr/yearlySummary/${year}`);
+    const response = await api.get(`/api/utility/dtr/yearlySummary/${year}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -25,7 +28,7 @@ export const useYearlyAttendanceStore = defineStore(storeName, () => {
   };
 
   const generateExcel = async (formData) => {
-    const response = await api.post(`/api/dtr/generateExcel`, formData);
+    const response = await api.post(`/api/utility/dtr/generateExcel`, formData);
     const { data } = response;
 
     if (data.length > 0) {

@@ -6,6 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
 import { redirect } from "./constants/route-names";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -69,13 +70,6 @@ const tab = ref("0");
       </template>
     </q-table>
 
-    <q-inner-loading
-      :showing="isLoading"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

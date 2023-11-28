@@ -4,7 +4,7 @@ import { api } from "src/boot/axios";
 const storeName = "cfd-store";
 export const useCFDStore = defineStore(storeName, () => {
   const getAllCFD = async () => {
-    const response = await api.get(`/api/cfd`);
+    const response = await api.get(`/api/tasks/cfd`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -20,7 +20,7 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const getCFDByRequestor = async (id) => {
-    const response = await api.get(`/api/cfd/requestor/${id}`);
+    const response = await api.get(`/api/tasks/cfd/requestor/${id}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -36,22 +36,22 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const approveCFD = async (formData) => {
-    const response = await api.patch(`api/cfd/approve`, formData);
+    const response = await api.patch(`/api/tasks/cfd/approve`, formData);
     return response;
   };
 
   const saveCFD = async (formData) => {
-    const response = await api.post(`api/cfd/save`, formData);
+    const response = await api.post(`/api/tasks/cfd/save`, formData);
     return response;
   };
 
   const checkIfMember = async (empid) => {
-    const response = await api.get(`/api/cfd/checkIfMember/${empid}`);
+    const response = await api.get(`/api/tasks/cfd/checkIfMember/${empid}`);
     return response;
   };
 
   const getCFMembers = async () => {
-    const response = await api.get(`/api/cfd/members`);
+    const response = await api.get(`/api/tasks/cfd/members`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -66,7 +66,7 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const getForApproval = async (empid) => {
-    const response = await api.get(`/api/cfd/for-approval/${empid}`);
+    const response = await api.get(`/api/tasks/cfd/for-approval/${empid}`);
     const { data } = response;
 
     if (data.length > 0) {
