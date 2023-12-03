@@ -78,6 +78,17 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
+        <q-btn
+          class="bg-indigo-14 text-white"
+          flat
+          align="center"
+          @click="console.log(';asd')"
+          >Generate Excel
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
+        <q-space />
         <q-input
           v-if="is_hr == 1"
           class="q-pl-md"
