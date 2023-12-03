@@ -1,3 +1,5 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
     name: "no",
@@ -22,7 +24,7 @@ export const columns = [
     required: true,
     label: "Pending Approver",
     align: "left",
-    field: "approver",
+    field: "Pending_Approver",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -32,7 +34,7 @@ export const columns = [
     label: "Effectivity Date",
     align: "left",
     field: "effectivityDate",
-    format: (val) => `${val}`,
+    format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
   {
@@ -49,6 +51,6 @@ export const columns = [
     name: "action",
     required: true,
     label: "Action",
-    align: "center",
+    align: "left",
   },
 ];

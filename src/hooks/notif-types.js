@@ -4,6 +4,8 @@ export const type = {
   3: "Updated Manpower Request",
   4: "New COE Request",
   5: "Posted Entry Interview",
+  6: "Posted Exit Interview",
+  7: "Calamity Fund Dismemberment",
 };
 
 export const features = {

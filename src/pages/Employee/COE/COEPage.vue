@@ -9,6 +9,7 @@ import ChipStatus from "src/pages/Employee/COE/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useCOEStore } from "src/stores/Employee/COE/coe-store";
 import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -199,8 +200,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

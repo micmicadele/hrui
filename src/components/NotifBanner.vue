@@ -13,7 +13,7 @@ const counter = ref(0);
 const emp_id = ref("");
 
 const getNotifications = async () => {
-  const response = await notifStore.getNotifications(emp_id.value);
+  const response = await notifStore.getNotifications(emp_id?.value);
   const data = countByType(response);
 
   return data;
@@ -68,12 +68,20 @@ const route_directory = {
   3: "hr-route-manpower-request-dashboard",
   4: "hr-route-coe-dashboard",
   5: "hr-route-entry-interview-dashboard",
+  7: "hr-route-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
-  router.push({
-    name: route_directory[type],
-  });
+  if (type == 7) {
+    router.push({
+      name: route_directory[type],
+      params: { type: type, empid: emp_id },
+    });
+  } else {
+    router.push({
+      name: route_directory[type],
+    });
+  }
 };
 </script>
 

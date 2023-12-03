@@ -9,6 +9,7 @@ import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -216,13 +217,6 @@ onMounted(async () => {
     <FormDialog :dialog="dialog" />
     <FormDialog :dialog="postDialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading
-      :showing="isLoading"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

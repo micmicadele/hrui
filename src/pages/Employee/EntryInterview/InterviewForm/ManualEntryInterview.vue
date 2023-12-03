@@ -8,6 +8,7 @@ import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
 import LanguageDialog from "src/components/CustomDialogs/EntryInterviewLanguageDialog.vue";
 import { redirect } from "../constants/route-names";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const entryInterviewStore = useEntryInterviewStore();
 const isSubmitting = ref(false);
@@ -160,13 +161,6 @@ onMounted(async () => {
       :isSubmitting="isSubmitting"
     />
     <LanguageDialog :dialog="languageDialog" />
-    <q-inner-loading
-      :showing="isSubmitting"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

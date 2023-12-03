@@ -54,7 +54,20 @@ export const employees = {
         title: "Suspension Entry",
         MenuCode: "200200",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionPage.vue"),
+    },
+    {
+      path: "/employee/suspension-add",
+      name: "hr-route-suspension-add",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: false,
+        title: "Suspension Entry",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
     },
     //Entry Interview
     {

@@ -7,6 +7,7 @@ const storeName = "auth-store";
 export const useAuthStore = defineStore(storeName, () => {
   // STATES
   const currentUser = ref(null);
+  const notifications = ref([]);
 
   const login = async (empid) => {
     const response = await api.get(`/api/init/getUAC/${empid}`);

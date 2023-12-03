@@ -6,6 +6,7 @@ import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
@@ -153,13 +154,6 @@ onMounted(async () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
-    <q-inner-loading
-      :showing="isSubmitting"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

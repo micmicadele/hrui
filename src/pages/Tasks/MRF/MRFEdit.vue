@@ -7,6 +7,7 @@ import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import MRFForm from "./MRFForm.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -244,12 +245,5 @@ const update = async () => {
       :isSubmitting="isSubmitting"
     />
   </PageWrapper>
-  <q-inner-loading
-    :showing="!pageLoaded"
-    label="Please wait..."
-    label-class="secondary"
-    label-style="font-size: 1.1em"
-  >
-    <q-spinner-cube size="150px" color="indigo-14" />
-  </q-inner-loading>
+  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

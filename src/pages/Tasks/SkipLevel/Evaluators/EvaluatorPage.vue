@@ -10,6 +10,7 @@ import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -147,13 +148,6 @@ onMounted(async () => {
     </q-table>
     <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading
-      :showing="isLoading"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

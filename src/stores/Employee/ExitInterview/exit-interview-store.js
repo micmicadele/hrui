@@ -5,7 +5,7 @@ const storeName = "exit-interview-store";
 
 export const useExitInterviewStore = defineStore(storeName, () => {
   const getAllExitInterview = async () => {
-    const response = await api.get(`/api/exit-interview`);
+    const response = await api.get(`/api/employee/exit-interview`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -21,7 +21,7 @@ export const useExitInterviewStore = defineStore(storeName, () => {
   };
   const updateAssessment = async (formData, id) => {
     const response = await api.patch(
-      `api/exit-interview/update/${id}`,
+      `api/employee/exit-interview/update/${id}`,
       formData
     );
     return response;
@@ -29,14 +29,14 @@ export const useExitInterviewStore = defineStore(storeName, () => {
 
   const getAssessmentDetails = async (headid, empid) => {
     const response = await api.get(
-      `/api/exit-interview/show/${headid}/${empid}`
+      `/api/employee/exit-interview/show/${headid}/${empid}`
     );
     return response;
   };
 
   const setInterview = async (formData, id) => {
     const response = await api.patch(
-      `api/exit-interview/setInterview/${id}`,
+      `api/employee/exit-interview/setInterview/${id}`,
       formData
     );
     return response;
@@ -44,14 +44,14 @@ export const useExitInterviewStore = defineStore(storeName, () => {
 
   const tagAsDone = async (headid, id) => {
     const response = await api.get(
-      `api/exit-interview/tagInterviewAsFinished/${headid}/${id}`
+      `api/employee/exit-interview/tagInterviewAsFinished/${headid}/${id}`
     );
     return response;
   };
 
   const printExitInterviewDetails = async (headid, empid) => {
     const response = await api.get(
-      `/api/exit-interview/print/${headid}/${empid}`
+      `/api/employee/exit-interview/print/${headid}/${empid}`
     );
     return response;
   };

@@ -33,7 +33,7 @@ const month = newDate.toLocaleString("en-US", { month: "long" });
 const date = `${newDate.getDate()}`;
 const year = newDate.getFullYear();
 
-const lastDigitDate = date.substring(-1);
+const lastDigitDate = date.substring(1);
 if (+lastDigitDate == 1) {
   daySup = "st";
 } else if (+lastDigitDate == 2) {

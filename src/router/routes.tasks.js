@@ -121,7 +121,7 @@ export const tasks = {
         show: true,
         title: "Calamity Fund Dismemberment",
       },
-      component: () => import("pages/Tasks/CFD/CFDPAdd.vue"),
+      component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
     },
     //APE
     {
@@ -171,7 +171,27 @@ export const tasks = {
         title: "Acknowledgement Letter",
         MenuCode: "600700",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALPage.vue"),
+    },
+    {
+      path: "/tasks/acknowledgement-letter-add",
+      name: "hr-route-acknowledgement-letter-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Acknowledgement Letter",
+      },
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALAdd.vue"),
+    },
+    {
+      path: "/tasks/acknowledgement-letter/:id",
+      name: "hr-route-acknowledgement-letter-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Acknowledgement Letter",
+      },
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALEdit.vue"),
     },
     //SKIP LEVEL
     {

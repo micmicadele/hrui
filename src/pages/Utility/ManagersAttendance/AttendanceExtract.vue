@@ -8,6 +8,7 @@ import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
 import loadingGif from "../../../assets/snail_loading.gif";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
 const attendanceStore = useAttendanceStore();
@@ -126,12 +127,6 @@ const extractDTR = async () => {
       :isSubmitting="isSubmitting"
     />
 
-    <q-inner-loading :showing="isLoading">
-      <q-img
-        :src="loadingGif"
-        style="height: 150px; max-width: 150px"
-        fit="scale-down"
-      />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

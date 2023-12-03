@@ -11,6 +11,7 @@ import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import PrintForm from "src/components/PrintForm.vue";
 import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -319,8 +320,6 @@ onMounted(async () => {
     <FormDialog :dialog="dialog" />
     <FormDialog :dialog="approve_dialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

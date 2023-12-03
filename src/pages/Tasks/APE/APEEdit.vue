@@ -7,6 +7,7 @@ import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -91,6 +92,11 @@ const update = async () => {
   isSubmitting.value = true;
   if (details.medical == "Class A" || details.followUpMedical == "Class A") {
     details.status = 1;
+  } else if (
+    details.medical == "Class B" ||
+    details.followUpMedical == "Class B"
+  ) {
+    details.status = 1;
   }
   const formData = {
     ...details,
@@ -136,13 +142,6 @@ const update = async () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="!pageLoaded" />
   </PageWrapper>
-  <q-inner-loading
-    :showing="!pageLoaded"
-    label="Please wait..."
-    label-class="secondary"
-    label-style="font-size: 1.1em"
-  >
-    <q-spinner-cube size="150px" color="indigo-14" />
-  </q-inner-loading>
 </template>

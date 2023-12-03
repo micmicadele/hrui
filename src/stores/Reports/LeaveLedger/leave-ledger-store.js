@@ -5,7 +5,7 @@ const storeName = "leave-ledger-store";
 
 export const useLeaveLedgerStore = defineStore(storeName, () => {
   const getAllLeave = async () => {
-    const response = await api.get(`/api/leave-ledger`);
+    const response = await api.get(`/api/reports/leave-ledger`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -20,7 +20,7 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
   };
 
   const getEmployeeLeave = async (EmpID) => {
-    const response = await api.get(`/api/leave-ledger/${EmpID}`);
+    const response = await api.get(`/api/reports/leave-ledger/${EmpID}`);
     const { data } = response;
 
     if (data.length > 0) {

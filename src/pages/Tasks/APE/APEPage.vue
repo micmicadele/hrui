@@ -11,6 +11,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";
 import APEExcel from "src/components/CustomDialogs/APEExcel.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -265,7 +266,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="props.row.status == 1 ? true : false"
             dense
             round
             flat
@@ -274,7 +274,7 @@ onMounted(async () => {
             @click="link.edit_page(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{ props.row.status == 1 ? "Already Done" : "Edit" }}
+              {{ "Edit" }}
             </q-tooltip>
           </q-btn>
 
@@ -296,8 +296,6 @@ onMounted(async () => {
     </q-table>
     <FormDialog :dialog="ape_done_dialog" />
     <APEExcel :dialog="excel_dialog" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

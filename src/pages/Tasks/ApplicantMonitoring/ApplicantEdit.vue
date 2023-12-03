@@ -7,6 +7,7 @@ import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import ApplicantForm from "./ApplicantForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -207,12 +208,5 @@ const update = async () => {
       :isSubmitting="isSubmitting"
     />
   </PageWrapper>
-  <q-inner-loading
-    :showing="!pageLoaded"
-    label="Please wait..."
-    label-class="secondary"
-    label-style="font-size: 1.1em"
-  >
-    <q-spinner-cube size="150px" color="indigo-14" />
-  </q-inner-loading>
+  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>
