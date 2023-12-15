@@ -1,6 +1,12 @@
 import { boot } from "quasar/wrappers";
 import axios from "axios";
 
+const PRODUCTION_MODE = true;
+
+const PRODUCTION_HOST = "http://172.28.1.16:8181/hr-rest-api";
+const DEV_HOST = "http://127.0.0.1:8000";
+
+const APIUrl = PRODUCTION_MODE == true ? PRODUCTION_HOST : DEV_HOST;
 // Be careful when using SSR for cross-request state pollution
 // due to creating a Singleton instance here;
 // If any client changes this (global) instance, it might be a
@@ -9,11 +15,7 @@ import axios from "axios";
 // for each client)
 axios.defaults.withCredentials = false;
 
-const api = axios.create({ baseURL: "http://127.0.0.1:8000" });
-
-// const api = axios.create({
-//   baseURL: "http://172.28.1.16:8181/hr-rest-api",
-// });
+const api = axios.create({ baseURL: APIUrl });
 
 // Add your Bearer token here
 // const authToken = sessionStorage.getItem("api_token");

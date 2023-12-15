@@ -14,7 +14,7 @@ export const useCOEStore = defineStore(storeName, () => {
 
   const updateCOE = async (formData, id) => {
     const response = await api.patch(
-      `api/coe-application/update/${id}`,
+      `api/employee/coe-application/update/${id}`,
       formData
     );
     return response;

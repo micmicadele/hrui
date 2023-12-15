@@ -62,7 +62,7 @@ module.exports = configure(function (/* ctx */) {
 
       publicPath: "/human-resource",
       // analyze: true,
-      // env: {},
+      //env: {},
       // rawDefine: {}
       // ignorePublicFolder: true,
       // minify: false,

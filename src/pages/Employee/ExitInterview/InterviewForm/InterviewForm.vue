@@ -253,6 +253,7 @@ const levels = {
                 "
                 outlined
                 type="text"
+                minlength="10"
                 maxlength="255"
               />
             </div>

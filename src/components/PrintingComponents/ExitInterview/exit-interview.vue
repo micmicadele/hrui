@@ -108,6 +108,12 @@ const levels = {
             >
               Immediate Supervisor: {{ data.Supervisor }}
             </div>
+            <div
+              class="row q-px-sm sub-header text-weight-bold"
+              style="font-size: x-small"
+            >
+              Email Address: {{ data.email }}
+            </div>
           </div>
         </div>
 
@@ -169,6 +175,12 @@ const levels = {
               style="font-size: x-small"
             >
               Manager:{{ data.Manager }}
+            </span>
+            <span
+              class="row q-px-sm sub-header text-weight-bold"
+              style="font-size: x-small"
+            >
+              Contact Number:{{ data.contact_number }}
             </span>
           </div>
         </div>
@@ -278,7 +290,7 @@ const levels = {
             </div>
           </div>
           <div class="row">
-            <span class="col-12 q-pa-lg text-weight-bold">
+            <span class="col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question1 }}
             </span>
           </div>
@@ -291,17 +303,17 @@ const levels = {
           }}</span>
           <!-- NEW COMPANY DETAILS -->
           <div class="row">
-            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold">
+            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
               {{ data.company }}
             </span>
 
-            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold">
+            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
               {{ data.address }}
             </span>
-            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold">
+            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
               {{ data.job }}
             </span>
-            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold">
+            <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
               {{ data.rate }}
             </span>
           </div>
@@ -312,7 +324,7 @@ const levels = {
             questions[language][3].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question3 }}
             </span>
           </div>
@@ -323,7 +335,7 @@ const levels = {
             questions[language][4].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question4 }}
             </span>
           </div>
@@ -334,7 +346,7 @@ const levels = {
             questions[language][5].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question5 }}
             </span>
           </div>
@@ -370,7 +382,7 @@ const levels = {
             questions[language][6].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question6 }}
             </span>
           </div>
@@ -381,7 +393,7 @@ const levels = {
             questions[language][7].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio7 }}
             </span>
           </div>
@@ -392,7 +404,7 @@ const levels = {
             questions[language][8].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio8 }}
             </span>
           </div>
@@ -403,7 +415,7 @@ const levels = {
             questions[language][9].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio9 + ", " + data.question9 }}
             </span>
           </div>
@@ -414,7 +426,7 @@ const levels = {
             questions[language][10].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question10 }}
             </span>
           </div>
@@ -425,7 +437,7 @@ const levels = {
             questions[language][11].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio11 }}
             </span>
           </div>
@@ -436,7 +448,7 @@ const levels = {
             questions[language][12].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio12 }}
             </span>
           </div>
@@ -472,7 +484,7 @@ const levels = {
             questions[language][13].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio13 }}
             </span>
           </div>
@@ -483,7 +495,7 @@ const levels = {
             questions[language][14].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio14 }}
             </span>
           </div>
@@ -494,7 +506,7 @@ const levels = {
             questions[language][15].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question15 }}
             </span>
           </div>
@@ -505,7 +517,7 @@ const levels = {
             questions[language][16].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question16 }}
             </span>
           </div>
@@ -516,7 +528,7 @@ const levels = {
             questions[language][17].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio17 }}
             </span>
           </div>
@@ -527,7 +539,7 @@ const levels = {
             questions[language][18].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question18 }}
             </span>
           </div>
@@ -563,7 +575,7 @@ const levels = {
             questions[language][19].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio19 }}
             </span>
           </div>
@@ -574,7 +586,7 @@ const levels = {
             questions[language][20].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio20 + ", " + data.question20 }}
             </span>
           </div>
@@ -585,7 +597,7 @@ const levels = {
             questions[language][21].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio21 }}
             </span>
           </div>
@@ -596,7 +608,7 @@ const levels = {
             questions[language][22].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio22 + ", " + data.question22 }}
             </span>
           </div>
@@ -607,7 +619,7 @@ const levels = {
             questions[language][23].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question23 }}
             </span>
           </div>
@@ -618,7 +630,7 @@ const levels = {
             questions[language][24].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio24 + ", " + data.question24 }}
             </span>
           </div>
@@ -654,7 +666,7 @@ const levels = {
             questions[language][25].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio25 }}
             </span>
           </div>
@@ -1011,7 +1023,7 @@ const levels = {
           </div>
 
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question25 }}
             </span>
           </div>
@@ -1022,7 +1034,7 @@ const levels = {
             questions[language][26].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio26 }}
             </span>
           </div>
@@ -1033,7 +1045,7 @@ const levels = {
             questions[language][27].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio27 }}
             </span>
           </div>
@@ -1069,7 +1081,7 @@ const levels = {
             questions[language][28].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio28 }}
             </span>
           </div>
@@ -1080,7 +1092,7 @@ const levels = {
             questions[language][29].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question29 }}
             </span>
           </div>
@@ -1091,7 +1103,7 @@ const levels = {
             questions[language][30].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio30 }}
             </span>
           </div>
@@ -1102,7 +1114,7 @@ const levels = {
             questions[language][31].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio31 }}
             </span>
           </div>
@@ -1113,7 +1125,7 @@ const levels = {
             questions[language][32].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio32 + ", " + data.question32 }}
             </span>
           </div>
@@ -1124,7 +1136,7 @@ const levels = {
             questions[language][33].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question33 }}
             </span>
           </div>
@@ -1135,7 +1147,7 @@ const levels = {
             questions[language][34].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question34 }}
             </span>
           </div>
@@ -1171,7 +1183,7 @@ const levels = {
             questions[language][35].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio35 + ", " + data.question35 }}
             </span>
           </div>
@@ -1182,7 +1194,7 @@ const levels = {
             questions[language][36].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio36 + ", " + data.question36 }}
             </span>
           </div>
@@ -1193,7 +1205,7 @@ const levels = {
             questions[language][37].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.radio37 + ", " + data.question37 }}
             </span>
           </div>
@@ -1204,7 +1216,7 @@ const levels = {
             questions[language][38].question
           }}</span>
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question38 }}
             </span>
           </div>
@@ -1216,7 +1228,7 @@ const levels = {
           }}</span>
 
           <div class="row">
-            <span class="q-px-sm col-12 q-pa-lg text-weight-bold">
+            <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
               {{ data.question39 }}
             </span>
           </div>

@@ -9,6 +9,7 @@ import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.v
 import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
 import EntryInterview from "./PrintingComponents/EntryInterview/entry-interview.vue";
 import ExitInterview from "./PrintingComponents/ExitInterview/exit-interview.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
   data: Object,
@@ -16,9 +17,12 @@ const props = defineProps({
 });
 
 const { data, printData } = toRefs(props);
+const isLoading = ref(false);
 
 const runDate = ref(moment().format("LL"));
-const print = async () => {
+const print = async (orientation = "portrait") => {
+  isLoading.value = true;
+
   await html2pdf(document.getElementById("print_form"), {
     filename: `Print-${printData.value.reportType}_${runDate.value}.pdf`,
     image: {
@@ -32,11 +36,13 @@ const print = async () => {
     jsPDF: {
       unit: "in",
       format: [8.5, 11], // Set the format to letter size (8.5 x 11 inches)
-      orientation: "portrait",
+      orientation: orientation,
     },
 
     pagebreak: { mode: "avoid-all", after: ".break-after" },
   });
+
+  isLoading.value = false;
 };
 </script>
 
@@ -127,4 +133,6 @@ const print = async () => {
       </div>
     </q-card>
   </q-dialog>
+
+  <LoadingComponent :printing="isLoading" />
 </template>

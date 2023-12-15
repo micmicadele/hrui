@@ -95,7 +95,7 @@ const setInterview = async () => {
     return;
   }
 
-  if (data.interview_date_time == "") {
+  if (data.interview_date_time == "" || data.interview_date_time == null) {
     $q.notify({
       type: "negative",
       message: "Oops, you forgot to set an interview date.",
