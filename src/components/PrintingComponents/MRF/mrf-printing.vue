@@ -60,7 +60,7 @@ const { data, reportType } = toRefs(props);
       </div>
     </div>
     <!-- INFO -->
-    <div class="q-px-md q-pb-md col-12">
+    <div class="q-px-md q-pb-sm col-12">
       <div class="row justify-start">
         <!-- Position -->
         <div class="col-2 q-pt-xs text-left">
@@ -149,7 +149,7 @@ const { data, reportType } = toRefs(props);
     </div>
 
     <!-- Requirements -->
-    <div class="q-px-md q-pt-md col-12">
+    <div class="q-px-md q-pt-xs col-12">
       <div class="row justify-start">
         <div class="col-4 bg-grey-7 q-pa-sm text-center">
           <span class="text-bold">REQUIREMENTS </span>
@@ -232,7 +232,7 @@ const { data, reportType } = toRefs(props);
     </div>
 
     <!-- Work Experience Required  -->
-    <div class="q-px-md q-pt-md q-pb-md col-12">
+    <div class="q-px-md q-pt-xs q-pb-md col-12">
       <div class="row justify-start">
         <div class="col-12 bg-grey-7 q-pa-sm text-center">
           <span class="text-bold">WORK EXPERIENCE REQUIRED </span>
@@ -253,7 +253,7 @@ const { data, reportType } = toRefs(props);
     </div>
     <q-space />
     <!-- SIGNATORIES -->
-    <div class="q-px-md q-pt-lg col-12" style="position:bottom: 0; width: 100%">
+    <div class="q-px-md col-12" style="position:bottom: 0; width: 100%">
       <div class="row justify-start">
         <div class="col-12 text-weight-bolder">
           <table
@@ -266,37 +266,42 @@ const { data, reportType } = toRefs(props);
             "
           >
             <tr>
-              <th class="q-px-xs q-pb-xl text-center">Requested By:</th>
-              <th class="q-px-xs q-pb-xl text-center">Noted By:</th>
-              <th class="q-px-xs q-pb-xl text-center">Noted By:</th>
-              <th class="q-px-xs q-pb-xl text-center"><q-space /></th>
-              <th class="q-px-xs q-pb-xl text-center">
-                Recommending Approval:
-              </th>
-              <th class="q-px-xs q-pb-xl text-center">Approved By:</th>
-            </tr>
-            <tr style="font-size: x-small">
-              <th class="q-pa-xs text-center">
+              <th class="text-center">
+                <div class="bg-grey-5">Requested By:</div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data.requestby }}</div>
                 <div class="position">{{ data.req_by_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">
+              <th class="text-center">
+                <div class="bg-grey-5">Noted By:</div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data.chkby }}</div>
                 <div class="position">{{ data.check_by_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">
+              <th class="text-center">
+                <div class="bg-grey-5">Noted By:</div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">MOJICA, EVAN ROJALES</div>
                 <div class="position">HRMD MANAGER</div>
               </th>
-              <th class="q-pa-xs text-center">
+            </tr>
+
+            <tr>
+              <th class="text-center">
+                <div><br /></div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data.chkby1 }}</div>
                 <div class="position">{{ data.check_by1_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">
+              <th class="text-center">
+                <div class="bg-grey-5">Recommending Approval:</div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data.recapp }}</div>
                 <div class="position">{{ data.recapp_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">
+              <th class="text-center">
+                <div class="bg-grey-5">Approved By:</div>
+                <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data.approveby }}</div>
                 <div class="position">
                   {{

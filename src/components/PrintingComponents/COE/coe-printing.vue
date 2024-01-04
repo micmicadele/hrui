@@ -27,22 +27,22 @@ const fullName = `${employee.prefixName} ${employee.fname.trim()} ${
   employee.mname.trim() != "" ? employee.mname.trim().substring(0, 1) + "." : ""
 } ${employee.lname.trim()}`;
 
-let daySup = "";
 const newDate = new Date();
-const month = newDate.toLocaleString("en-US", { month: "long" });
-const date = `${newDate.getDate()}`;
-const year = newDate.getFullYear();
+const date = newDate.getDate();
+const lastDigitDate = date % 10;
+const daySup =
+  date >= 11 && date <= 13
+    ? "th"
+    : lastDigitDate === 1
+    ? "st"
+    : lastDigitDate === 2
+    ? "nd"
+    : lastDigitDate === 3
+    ? "rd"
+    : "th";
 
-const lastDigitDate = date.substring(1);
-if (+lastDigitDate == 1) {
-  daySup = "st";
-} else if (+lastDigitDate == 2) {
-  daySup = "nd";
-} else if (+lastDigitDate == 3) {
-  daySup = "rd";
-} else {
-  daySup = "th";
-}
+const month = newDate.toLocaleString("en-US", { month: "long" });
+const year = newDate.getFullYear();
 
 let amount = 0;
 if (employee.payFreq === "Monthly" && +coe.type === 2) {
