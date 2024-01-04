@@ -26,7 +26,17 @@ export const library = {
       },
       component: () => import("pages/Libraries/Holiday/HolidayAdd.vue"),
     },
-
+    {
+      path: "/libraries/holiday-edit/:id",
+      name: "hr-route-holiday-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Holiday Edit",
+        title: "Holiday Edit",
+      },
+      component: () => import("pages/Libraries/Holiday/HolidayEdit.vue"),
+    },
     //position
     {
       path: "/libraries/position",

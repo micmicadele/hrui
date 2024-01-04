@@ -1,11 +1,13 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useHolidayProfilingStore } from "../../../stores/Libraries/Holiday/holiday-store";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -15,10 +17,66 @@ const holidayStore = useHolidayProfilingStore();
 const link = redirect();
 const tab = ref("");
 const dump_val = ref([]);
+const row_id = ref("");
+const UserID = SessionStorage.getItem("auth-store");
+const isLoading = ref(false);
 
 const getDetails = async () => {
   const response = await holidayStore.getAllHolidays();
   return response;
+};
+
+const loadHolidays = async () => {
+  try {
+    const response = await holidayStore.loadLegalHolidays();
+    $q.notify({
+      type: "positive",
+      message: "Legal Holidays has been added.",
+    });
+    loading.value = true;
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+    loading.value = false;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Something went wrong.`,
+    });
+  }
+};
+
+const deleteHoliday = async () => {
+  isLoading.value = true;
+  try {
+    const response = await holidayStore.deleteHoliday(UserID, row_id.value);
+    $q.notify({
+      type: "positive",
+      message: response.data.message,
+    });
+    loading.value = true;
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+    loading.value = false;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: deleteHoliday,
+  icon: "delete",
+  title: "Delete this holiday?",
+  label: "Confirm",
+});
+
+const confirmDelete = (id) => {
+  dialog.show = true;
+  row_id.value = id;
 };
 
 watch(
@@ -61,6 +119,7 @@ onMounted(async () => {
           @click="link.add_page()"
         />
         <q-space />
+
         <q-tabs
           v-model="tab"
           narrow-indicator
@@ -77,7 +136,18 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
-
+        <q-btn
+          dense
+          round
+          flat
+          icon="autorenew"
+          align="center"
+          @click="loadHolidays()"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Load Legal Holidays
+          </q-tooltip>
+        </q-btn>
         <q-input
           class="q-pl-md"
           borderless
@@ -91,6 +161,40 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.HCalID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.holcode1 != 1"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmDelete(props.row.HCalID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
     </q-table>
+
+    <!--Dialog Component-->
+    <FormDialog :dialog="dialog" />
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

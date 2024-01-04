@@ -17,6 +17,7 @@ const emp_id = SessionStorage.getItem("auth-store");
 const initialValue = {
   HolType: "",
   CalDesc: "",
+  is_editing: false,
   CalDate: "",
   UserID: emp_id,
 };
@@ -40,7 +41,7 @@ const redirectToParent = () => {
 const storeData = async () => {
   isSubmitting.value = true;
   const formData = {
-    holcode1: data.HolType == "Legal" ? 2 : 1,
+    holcode1: data.HolType == "Legal" ? 1 : 2,
     HolRate: data.HolType == "Legal" ? 2 : 1.3,
     ...data,
   };
