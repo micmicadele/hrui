@@ -2,31 +2,25 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
-import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
-import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
+import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const entryInterviewStore = useEntryInterviewStore();
+const InfoSheetStore = useInfoSheetStore();
 const link = redirect();
-const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
-const tab = ref("");
+const tab = ref("Active");
 const dump_val = ref([]);
-const row_emp_id = ref("");
 
 const getDetails = async () => {
-  return await entryInterviewStore.getAllEntryInterview();
+  return await InfoSheetStore.getAllEmployees();
 };
 
 watch(
@@ -35,8 +29,6 @@ watch(
     rows.value = dump_val.value;
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.status == newVal);
-    } else {
-      rows.value = dump_val.value;
     }
   }
 );
@@ -44,6 +36,9 @@ watch(
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await rows.value;
+
+  //default tab
+  rows.value = rows.value.filter((row) => row.status == "Active");
   loading.value = false;
 });
 </script>
@@ -61,18 +56,6 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="indigo-14"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Request
-          </q-tooltip>
-        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -81,8 +64,16 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="Active" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Inactive" />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Active"
+            label="Active"
+          />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="Inactive"
+            label="Inactive"
+          />
         </q-tabs>
         <q-space />
         <q-input
@@ -100,25 +91,7 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <ChipStatus :status="+props.row.status" />
-        </q-td>
-      </template>
-
-      <template v-slot:body-cell-action="props">
-        <q-td>
-          <q-btn
-            v-if="props.row.status == 0"
-            dense
-            round
-            flat
-            icon="edit_note"
-            align="center"
-            @click="link.set_manual_interview(props.row.id, props.row.empId)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Manual Entry Interview
-            </q-tooltip>
-          </q-btn>
+          <ChipStatus :status="props.row.status" />
         </q-td>
       </template>
     </q-table>
