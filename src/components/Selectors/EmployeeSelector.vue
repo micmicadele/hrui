@@ -55,5 +55,11 @@ onMounted(async () => {
     option-value="EmpID"
     emit-value
     map-options
-  />
+  >
+    <template v-slot:no-option>
+      <q-item>
+        <q-item-section class="text-black"> No results </q-item-section>
+      </q-item>
+    </template>
+  </q-select>
 </template>

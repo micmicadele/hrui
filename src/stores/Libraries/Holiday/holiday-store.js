@@ -9,6 +9,26 @@ export const useHolidayProfilingStore = defineStore(storeName, () => {
     return response;
   };
 
+  const updateHoliday = async (formData, id) => {
+    const response = await api.patch(`api/libraries/holiday/${id}`, formData);
+    return response;
+  };
+
+  const getHoliday = async (id) => {
+    const response = await api.get(`/api/libraries/holiday/${id}`);
+    return response;
+  };
+
+  const loadLegalHolidays = async () => {
+    const response = await api.post(`/api/libraries/holiday/load-holidays`);
+    return response;
+  };
+
+  const deleteHoliday = async (EmpID, id) => {
+    const response = await api.delete(`/api/libraries/holiday/${EmpID}/${id}`);
+    return response;
+  };
+
   const getAllHolidays = async () => {
     const response = await api.get(`/api/libraries/holiday`);
     const { data } = response;
@@ -28,5 +48,9 @@ export const useHolidayProfilingStore = defineStore(storeName, () => {
   return {
     saveHoliday,
     getAllHolidays,
+    getHoliday,
+    updateHoliday,
+    deleteHoliday,
+    loadLegalHolidays,
   };
 });

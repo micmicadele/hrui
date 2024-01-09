@@ -22,7 +22,7 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Manpower Request",
+        linkLabel: "MRF",
         icon: "assignment_ind",
         title: "Manpower Request",
         MenuCode: "600200",
@@ -98,7 +98,7 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
     },
-    // CFE
+    // CFD
     {
       path: "/tasks/calamity-fund",
       name: "hr-route-calamity-fund-dashboard",
@@ -106,14 +106,23 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Calamity Fund Dismemberment",
+        linkLabel: "CFD",
         icon: "assignment_ind",
         title: "Calamity Fund Dismemberment",
         MenuCode: "600400",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/CFD/CFDPage.vue"),
     },
-
+    {
+      path: "/tasks/calamity-fund/add",
+      name: "hr-route-calamity-fund-add",
+      meta: {
+        requiresAuth: true,
+        show: true,
+        title: "Calamity Fund Dismemberment",
+      },
+      component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
+    },
     //APE
     {
       path: "/tasks/ape-result",
@@ -122,12 +131,32 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "APE Results Encoding",
+        linkLabel: "APE",
         icon: "assignment_ind",
         title: "APE Results Encoding",
         MenuCode: "600600",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/APE/APEPage.vue"),
+    },
+    {
+      path: "/tasks/ape-result/add",
+      name: "hr-route-ape-result-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "APE Results Encoding",
+      },
+      component: () => import("pages/Tasks/APE/APEAdd.vue"),
+    },
+    {
+      path: "/tasks/ape-result/edit/:id",
+      name: "hr-route-ape-result-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "APE Results Encoding",
+      },
+      component: () => import("pages/Tasks/APE/APEEdit.vue"),
     },
     //AL
     {
@@ -137,12 +166,32 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Acknowledgement Letter",
+        linkLabel: "AL",
         icon: "assignment_ind",
         title: "Acknowledgement Letter",
         MenuCode: "600700",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALPage.vue"),
+    },
+    {
+      path: "/tasks/acknowledgement-letter-add",
+      name: "hr-route-acknowledgement-letter-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Acknowledgement Letter",
+      },
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALAdd.vue"),
+    },
+    {
+      path: "/tasks/acknowledgement-letter/:id",
+      name: "hr-route-acknowledgement-letter-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Acknowledgement Letter",
+      },
+      component: () => import("pages/Tasks/AcknowledgementLetter/ALEdit.vue"),
     },
     //SKIP LEVEL
     {
@@ -184,7 +233,7 @@ export const tasks = {
       path: "/tasks/skip-level-assessment/:headid/:empid",
       name: "hr-route-skip-level-assessment",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         show: false,
         title: "Assessment",
       },

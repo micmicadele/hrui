@@ -6,8 +6,10 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
+import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -15,12 +17,83 @@ const loading = ref(true);
 const filter = ref("");
 const skipLevelStore = useSkipLevelStore();
 const link = redirect();
-
+const row_id = ref("");
+const print_data = ref();
+const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
-const getDetails = async () => {
-  return await skipLevelStore.getAllSkipLevel();
+const printData = reactive({
+  reportType: "Overall-Skip-Level-Assessment",
+  printing: false,
+});
+
+const getDetails = async (year) => {
+  return await skipLevelStore.getAllSkipLevel(year);
+};
+
+const printAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.printOverallAssessment(row_id.value);
+
+    printData.printing = !printData.printModal;
+    print_data.value = response.data;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const postAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.postAssessment(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+    rows.value = await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: printAssessment,
+  icon: "print",
+  title: "Print Assessment Result?",
+  label: "Confirm",
+});
+
+const confirmPrinting = (id) => {
+  dialog.show = true;
+  row_id.value = id;
+};
+
+const postDialog = reactive({
+  show: false,
+  action: postAssessment,
+  icon: "publish",
+  title: "Post Assessment?",
+  label: "Confirm",
+});
+
+const confirmPosting = (id) => {
+  postDialog.show = true;
+  row_id.value = id;
 };
 
 watch(
@@ -29,13 +102,28 @@ watch(
     rows.value = dump_val.value;
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.status == newVal);
+    } else {
+      rows.value = dump_val.value;
+    }
+  }
+);
+
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
     }
   }
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  rows.value = await getDetails(year.value);
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -60,7 +148,11 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Entry
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -69,11 +161,32 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
+          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Posted" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Cancelled" />
         </q-tabs>
         <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <!-- Search -->
         <q-input
           borderless
           dense
@@ -96,27 +209,33 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="props.row.status == 0"
             dense
             round
             flat
             icon="publish"
             align="center"
-            @click="console.log(props.row)"
+            @click="confirmPosting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
             </q-tooltip>
           </q-btn>
           <q-btn
+            :disable="props.row.status == 0 ? true : false"
             dense
             round
             flat
             icon="print"
             align="center"
-            @click="console.log(props.row)"
+            @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print Results
+              {{
+                props.row.status == 0
+                  ? "Assessment not yet posted"
+                  : "Print Results"
+              }}
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -134,5 +253,9 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+    <FormDialog :dialog="dialog" />
+    <FormDialog :dialog="postDialog" />
+    <PrintForm :data="print_data" :printData="printData" />
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

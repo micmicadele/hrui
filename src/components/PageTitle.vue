@@ -1,5 +1,6 @@
 <script setup>
 import { useRoute } from "vue-router";
+import HelpButton from "./HelpButton.vue";
 
 const routerInfo = useRoute();
 const routerMeta = routerInfo.meta;

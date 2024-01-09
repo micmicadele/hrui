@@ -7,9 +7,10 @@ import { columns } from "./constants/columns";
 import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const router = useRouter();
 const rows = ref([]);
@@ -51,6 +52,27 @@ const printApplicant = async () => {
   isLoading.value = false;
 };
 
+const deleteApplicant = async () => {
+  isLoading.value = true;
+  try {
+    const response = await applicantStore.deleteApplicant(row_id.value);
+
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+
+    $q.notify({
+      type: "positive",
+      message: response.data.message,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
 const dialog = reactive({
   show: false,
   action: printApplicant,
@@ -59,8 +81,21 @@ const dialog = reactive({
   label: "Confirm",
 });
 
+const DeleteDialog = reactive({
+  show: false,
+  action: deleteApplicant,
+  icon: "delete",
+  title: "Delete Applicant Info?",
+  label: "Confirm",
+});
+
 const confirmPrinting = (id) => {
   dialog.show = true;
+  row_id.value = id;
+};
+
+const confirmDelete = (id) => {
+  DeleteDialog.show = true;
   row_id.value = id;
 };
 
@@ -73,7 +108,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -182,18 +217,25 @@ onMounted(async () => {
               Print Applicant Information
             </q-tooltip>
           </q-btn>
+          <q-btn
+            v-if="is_hr == 1"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmDelete(props.row.id)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete Applicant Information
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
+    <FormDialog :dialog="DeleteDialog" />
     <FormDialog :dialog="dialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading
-      :showing="isLoading"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

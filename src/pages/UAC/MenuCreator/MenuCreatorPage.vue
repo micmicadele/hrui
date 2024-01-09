@@ -7,6 +7,7 @@ import { columns } from "./constants/columns";
 import EmployeeSelectorVue from "src/components/Selectors/EmployeeSelector.vue";
 import routes from "src/router/routes";
 import { useAuthStore } from "src/stores/auth/auth-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -79,7 +80,7 @@ watch(
       isSubmitting.value = true;
       selected.value = [];
       const arr = await getUAC(newVal);
-      console.log(arr);
+
       arr.forEach((existing) => {
         const matchingItem = rows.value.find(
           (all) => all.menu_code == existing.code
@@ -154,13 +155,6 @@ onMounted(async () => {
         <q-space />
       </template>
     </q-table>
-    <q-inner-loading
-      :showing="isSubmitting"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

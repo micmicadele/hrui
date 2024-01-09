@@ -6,9 +6,10 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Employee/COE/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useCOEStore } from "src/stores/Employee/COE/coe-store";
 import PrintForm from "src/components/PrintForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -32,7 +33,7 @@ const printData = reactive({
 const getDetails = async () => {
   if (is_hr == 0) {
     return await coeStore.getCOEByRequestor(emp_id);
-  } else {
+  } else if (is_hr == 1) {
     return await coeStore.getAllCOE();
   }
 };
@@ -66,7 +67,7 @@ const changeStatusOfCOE = async (id, type) => {
     });
 
     rows.value = await getDetails();
-    dump_val.value = await getDetails();
+    dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -88,7 +89,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -113,7 +114,11 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Request
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -199,8 +204,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

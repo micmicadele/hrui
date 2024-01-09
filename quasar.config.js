@@ -60,9 +60,9 @@ module.exports = configure(function (/* ctx */) {
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      // publicPath: '/',
+      publicPath: "/human-resource",
       // analyze: true,
-      // env: {},
+      //env: {},
       // rawDefine: {}
       // ignorePublicFolder: true,
       // minify: false,

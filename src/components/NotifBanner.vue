@@ -1,48 +1,88 @@
 <script setup>
+import { useNotificationStore } from "src/stores/Utilities/notification-store";
 import { onMounted, ref } from "vue";
-// import { useNotificationStore } from "src/stores/notifications/notif-store";
-// import { types } from "src/hooks/status";
-// import { useRouter } from "vue-router";
+import { useRouter } from "vue-router";
+import { type } from "src/hooks/notif-types";
+import { SessionStorage, useQuasar } from "quasar";
 
+const $q = useQuasar();
 const rows = ref([]);
-// const router = useRouter();
-// const notifStore = useNotificationStore();//
+const router = useRouter();
+const notifStore = useNotificationStore();
 const counter = ref(0);
-// const getNotifications = async () => {
-//   const response = await notifStore.getNotifs();
-//   const data = countByType(response);
-//   console.log(data);
-//   return data;
-// };
+const emp_id = ref("");
 
-// function countByType(objList) {
-//   const counts = {};
+const getNotifications = async () => {
+  const response = await notifStore.getNotifications(emp_id?.value);
+  const data = countByType(response);
 
-//   objList.forEach((obj) => {
-//     if (counts[obj.transaction_type]) {
-//       counts[obj.transaction_type]++;
-//     } else {
-//       counts[obj.transaction_type] = 1;
-//     }
-//   });
+  return data;
+};
 
-//   return Object.entries(counts).map(([transaction_type, count]) => {
-//     return { transaction_type, count };
-//   });
-// }
+const markAllAsRead = async () => {
+  await notifStore.markNotificationsAsRead(emp_id.value);
 
-// onMounted(async () => {
-//   rows.value = await getNotifications();
-//   counter.value = rows.value.length;
-// });
+  try {
+    $q.notify({
+      type: "positive",
+      message: `Marked all notifications as read.`,
+    });
 
-// const handleRedirect = (type) => {
-//   router.push({
-//     name: "route-notif-dashboard",
-//     params: { id: type },
-//   });
-// };
-//
+    rows.value = await getNotifications();
+    counter.value = rows.value.length;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+};
+
+function countByType(objList) {
+  const counts = {};
+
+  objList.forEach((obj) => {
+    if (counts[obj.transaction_type]) {
+      counts[obj.transaction_type]++;
+    } else {
+      counts[obj.transaction_type] = 1;
+    }
+  });
+
+  return Object.entries(counts).map(([transaction_type, count]) => {
+    return { transaction_type, count };
+  });
+}
+
+onMounted(async () => {
+  emp_id.value = await SessionStorage.getItem("auth-store");
+  if (emp_id.value !== "" && emp_id.value !== null) {
+    rows.value = await getNotifications();
+    counter.value = rows.value.length;
+  }
+});
+
+const route_directory = {
+  1: "hr-route-skip-level-dashboard",
+  2: "hr-route-manpower-request-dashboard",
+  3: "hr-route-manpower-request-dashboard",
+  4: "hr-route-coe-dashboard",
+  5: "hr-route-entry-interview-dashboard",
+  7: "hr-route-approval-dashboard",
+};
+
+const handleRedirect = (type) => {
+  if (type == 7) {
+    router.push({
+      name: route_directory[type],
+      params: { type: type, empid: emp_id },
+    });
+  } else {
+    router.push({
+      name: route_directory[type],
+    });
+  }
+};
 </script>
 
 <template>
@@ -64,15 +104,26 @@ const counter = ref(0);
           bordered
           style="min-width: 300px; max-height: 500px"
         >
-          <q-item clickable v-ripple v-for="data in rows" :key="data.id">
+          <q-item
+            clickable
+            v-ripple
+            v-for="data in rows"
+            :key="data.id"
+            @click="() => handleRedirect(data.transaction_type)"
+          >
             <q-item-section side class="text-weight-bolder">
               <div>
-                <q-icon color="accent" name="info" />
-                {{ data.count + " " + types[data.transaction_type] }}
+                <q-icon color="indigo-14" name="info" />
+                {{ data.count + " " + type[data.transaction_type] }}
               </div>
             </q-item-section>
             <q-item-section class="absolute-right">
-              <q-icon color="primary" name="more_vert" />
+              <q-icon color="indigo-14" name="more_vert" />
+            </q-item-section>
+          </q-item>
+          <q-item clickable v-ripple @click="markAllAsRead()">
+            <q-item-section side class="text-weight-bolder text-black">
+              <div>Mark All as read.</div>
             </q-item-section>
           </q-item>
         </q-list>

@@ -1,5 +1,29 @@
 export const employees = {
   employee_routes: [
+    {
+      path: "/employee/information",
+      name: "hr-route-employee-info-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Information Sheet",
+        icon: "groups",
+        title: "Employee Information",
+        MenuCode: "200400",
+      },
+      component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
+    },
+    {
+      path: "/employee/information/:empid",
+      name: "r-route-employee-info-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Information",
+      },
+      component: () => import("pages/Employee/InfoSheet/InfoSheetEdit.vue"),
+    },
     // COE
     {
       path: "/employee/coe",
@@ -8,7 +32,7 @@ export const employees = {
         requiresAuth: true,
         groupName: "Employee",
         show: true,
-        linkLabel: "COE Request",
+        linkLabel: "COE",
         icon: "groups",
         title: "Certificate of Employment",
         MenuCode: "200100",
@@ -39,8 +63,22 @@ export const employees = {
         title: "Suspension Entry",
         MenuCode: "200200",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionPage.vue"),
     },
+    {
+      path: "/employee/suspension-add",
+      name: "hr-route-suspension-add",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: false,
+        title: "Suspension Entry",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
+    },
+    //Entry Interview
     {
       path: "/employee/entry-interview",
       name: "hr-route-entry-interview-dashboard",
@@ -53,7 +91,85 @@ export const employees = {
         title: "Entry Interview",
         MenuCode: "200300",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Employee/EntryInterview/EntryInterviewPage.vue"),
+    },
+    {
+      path: "/employee/entry-interview-add",
+      name: "hr-route-entry-interview-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import("pages/Employee/EntryInterview/EntryInterviewAdd.vue"),
+    },
+    {
+      path: "/employee/entry-interview/:headid/:empid",
+      name: "hr-route-entry-interview",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import(
+          "pages/Employee/EntryInterview/InterviewForm/EntryInterview.vue"
+        ),
+    },
+    {
+      path: "/employee/entry-interview-manual/:headid/:empid",
+      name: "hr-route-entry-interview-manual",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Entry Interview",
+      },
+      component: () =>
+        import(
+          "pages/Employee/EntryInterview/InterviewForm/ManualEntryInterview.vue"
+        ),
+    },
+    //Exit Interview
+    {
+      path: "/employee/exit-interview",
+      name: "hr-route-exit-interview-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Exit Interview",
+        icon: "groups",
+        title: "Exit Interview",
+        MenuCode: "200400",
+      },
+      component: () =>
+        import("pages/Employee/ExitInterview/ExitInterviewPage.vue"),
+    },
+    {
+      path: "/employee/exit-interview/:headid/:empid",
+      name: "hr-route-exit-interview",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Exit Interview",
+      },
+      component: () =>
+        import("pages/Employee/ExitInterview/InterviewForm/ExitInterview.vue"),
+    },
+    {
+      path: "/employee/exit-interview-manual/:headid/:empid",
+      name: "hr-route-exit-interview-manual",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Exit Interview",
+      },
+      component: () =>
+        import(
+          "pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"
+        ),
     },
   ],
 };

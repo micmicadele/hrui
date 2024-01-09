@@ -2,13 +2,15 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import MRFForm from "./MRFForm.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
+const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   jobDescriptionId: "",
@@ -34,6 +36,7 @@ const initialValue = {
   approveby: "",
   status: 0,
   requested_empid: "",
+  is_hr: is_hr,
 };
 
 const dialog = reactive({
@@ -103,8 +106,9 @@ const getDetails = async () => {
     details.gender = gender;
     details.noofpersonnel = noofpersonnel;
     details.purpose = purpose;
-    details.age = age1 + "-" + age2;
-    details.salaryRange = salary1 + "-" + salary2;
+    details.age = (age1 ? age1 : 0) + "-" + (age2 ? age2 : 0);
+    details.salaryRange =
+      (salary1 ? salary1 : 0) + "-" + (salary2 ? salary2 : 0);
     details.levelOfEmployement =
       levelID == 1
         ? "Executive"
@@ -134,10 +138,10 @@ const update = async () => {
 
   const formData = {
     levelID: details.levelOfEmployement,
-    salary1: salary[0],
-    salary2: salary[1],
-    age1: ageRange[0],
-    age2: ageRange[1],
+    salary1: +salary[0] ? +salary[0] : 0,
+    salary2: +salary[1] ? +salary[1] : 0,
+    age1: +ageRange[0] ? +ageRange[0] : 0,
+    age2: +ageRange[1] ? +ageRange[1] : 0,
     levelID:
       details.levelOfEmployement == "Executive"
         ? 1
@@ -241,12 +245,5 @@ const update = async () => {
       :isSubmitting="isSubmitting"
     />
   </PageWrapper>
-  <q-inner-loading
-    :showing="!pageLoaded"
-    label="Please wait..."
-    label-class="secondary"
-    label-style="font-size: 1.1em"
-  >
-    <q-spinner-cube size="150px" color="indigo-14" />
-  </q-inner-loading>
+  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

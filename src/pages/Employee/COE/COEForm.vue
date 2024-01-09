@@ -1,6 +1,6 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, ref, toRefs } from "vue";
 import { typeChoices } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
@@ -15,6 +15,7 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const employees = ref([]);
+const options = ref([]);
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -27,8 +28,19 @@ const getDetails = async () => {
   return response;
 };
 
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options.value = employees.value.filter(
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 onMounted(async () => {
   employees.value = await getDetails();
+  options.value = await getDetails();
 });
 </script>
 <template>
@@ -36,17 +48,27 @@ onMounted(async () => {
     <CardContainer>
       <div class="row">
         <q-select
+          v-if="data.is_hr"
+          use-input
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
-          label="Employee Name"
+          :options="options"
+          hide-selected
+          fill-input
+          label="Select Employee"
           v-model="data.empId"
+          @filter="filterFn"
           option-label="wname"
           option-value="EmpID"
           emit-value
           map-options
-          v-if="data.is_hr"
-        />
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
 
         <q-select
           outlined

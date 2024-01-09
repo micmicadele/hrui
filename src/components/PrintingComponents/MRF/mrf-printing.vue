@@ -1,11 +1,6 @@
 <script setup>
 import { toRefs, ref } from "vue";
-import ChapelsLogo from "src/assets/chapels.jpg";
-import PLMLogo from "src/assets/primelegacy.png";
-import VenturesLogo from "src/assets/batven.jpg";
-import GardensLogo from "src/assets/eg_logo.png";
-import CrematoryLogo from "src/assets/ecc_logo.png";
-import ConstructionLogo from "src/assets/egcdc_logo.jpg";
+import { checkLogo } from "src/hooks/companyLogos";
 
 const props = defineProps({
   data: Object,
@@ -13,83 +8,6 @@ const props = defineProps({
 });
 
 const { data, reportType } = toRefs(props);
-console.log(data.value.data);
-const logos = {
-  Chapels: ChapelsLogo,
-  KIA: PLMLogo,
-  Ventures: VenturesLogo,
-  Gardens: GardensLogo,
-  Crematory: CrematoryLogo,
-  Construction: ConstructionLogo,
-};
-
-const checkLogo = (brName) => {
-  var branch = brName;
-
-  if (branch == "Eternal Chapels - Batangas") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Divisoria") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Naga") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Cagayan De Oro") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Cabuyao") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Cabanatuan") {
-    return logos["Chapels"];
-  } else if (branch == "Eternal Chapels - Head Office") {
-    return logos["Chapels"];
-  } else if (branch == "KIA - Batangas") {
-    return logos["KIA"];
-  } else if (branch == "Batangas Ventures") {
-    return logos["Ventures"];
-  } else if (branch == "Eternal Crematory - Head Office") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Baesa") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Balagtas") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Binan") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Cabanatuan") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Cagayan De Oro") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Dagupan") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Lipa") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Naga") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Crematory - Sta. Rosa") {
-    return logos["Crematory"];
-  } else if (branch == "Eternal Construction - Baesa") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Batangas") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Binan") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Cabanatuan") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Cabuyao") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Cagayan De Oro") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Concepcion") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Dagupan") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Lipa") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Naga") {
-    return logos["Construction"];
-  } else if (branch == "Eternal Construction - Sta. Rosa") {
-    return logos["Construction"];
-  } else {
-    return logos["Gardens"];
-  }
-};
 </script>
 
 <template>
@@ -142,7 +60,7 @@ const checkLogo = (brName) => {
       </div>
     </div>
     <!-- INFO -->
-    <div class="q-px-md q-pb-md col-12">
+    <div class="q-px-md q-pb-sm col-12">
       <div class="row justify-start">
         <!-- Position -->
         <div class="col-2 q-pt-xs text-left">
@@ -231,7 +149,7 @@ const checkLogo = (brName) => {
     </div>
 
     <!-- Requirements -->
-    <div class="q-px-md q-pt-md col-12">
+    <div class="q-px-md q-pt-xs col-12">
       <div class="row justify-start">
         <div class="col-4 bg-grey-7 q-pa-sm text-center">
           <span class="text-bold">REQUIREMENTS </span>
@@ -314,7 +232,7 @@ const checkLogo = (brName) => {
     </div>
 
     <!-- Work Experience Required  -->
-    <div class="q-px-md q-pt-md q-pb-md col-12">
+    <div class="q-px-md q-pt-xs q-pb-md col-12">
       <div class="row justify-start">
         <div class="col-12 bg-grey-7 q-pa-sm text-center">
           <span class="text-bold">WORK EXPERIENCE REQUIRED </span>
@@ -335,7 +253,7 @@ const checkLogo = (brName) => {
     </div>
     <q-space />
     <!-- SIGNATORIES -->
-    <div class="q-px-md q-pt-lg col-12" style="position:bottom: 0; width: 100%">
+    <div class="q-px-md col-12" style="position:bottom: 0; width: 100%">
       <div class="row justify-start">
         <div class="col-12 text-weight-bolder">
           <table
@@ -348,24 +266,51 @@ const checkLogo = (brName) => {
             "
           >
             <tr>
-              <th class="q-px-xs q-pb-xl text-center">Requested By:</th>
-              <th class="q-px-xs q-pb-xl text-center">Noted By:</th>
-              <th class="q-px-xs q-pb-xl text-center">Noted By:</th>
-              <th class="q-px-xs q-pb-xl text-center"><q-space /></th>
-              <th class="q-px-xs q-pb-xl text-center">
-                Recommending Approval:
+              <th class="text-center">
+                <div class="bg-grey-5">Requested By:</div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">{{ data.requestby }}</div>
+                <div class="position">{{ data.req_by_pos }}</div>
               </th>
-              <th class="q-px-xs q-pb-xl text-center">Approved By:</th>
+              <th class="text-center">
+                <div class="bg-grey-5">Noted By:</div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">{{ data.chkby }}</div>
+                <div class="position">{{ data.check_by_pos }}</div>
+              </th>
+              <th class="text-center">
+                <div class="bg-grey-5">Noted By:</div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">MOJICA, EVAN ROJALES</div>
+                <div class="position">HRMD MANAGER</div>
+              </th>
             </tr>
+
             <tr>
-              <th class="q-pa-xs text-center">{{ data.requestby }}</th>
-              <th class="q-pa-xs text-center">{{ data.chkby }}</th>
-              <th class="q-pa-xs text-center">MOJICA, EVAN ROJALES</th>
-              <th class="q-pa-xs text-center">
-                {{ data.chkby1 }}
+              <th class="text-center">
+                <div><br /></div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">{{ data.chkby1 }}</div>
+                <div class="position">{{ data.check_by1_pos }}</div>
               </th>
-              <th class="q-pa-xs text-center">{{ data.recapp }}</th>
-              <th class="q-pa-xs text-center">{{ data.approveby }}</th>
+              <th class="text-center">
+                <div class="bg-grey-5">Recommending Approval:</div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">{{ data.recapp }}</div>
+                <div class="position">{{ data.recapp_pos }}</div>
+              </th>
+              <th class="text-center">
+                <div class="bg-grey-5">Approved By:</div>
+                <div class="q-pb-xl"><q-space /></div>
+                <div class="name">{{ data.approveby }}</div>
+                <div class="position">
+                  {{
+                    data.approveby == "CABANGON, D. EDGARD A."
+                      ? "Chairman and CEO, Eternal Group and Ventures"
+                      : "Chairman and CEO, KIA"
+                  }}
+                </div>
+              </th>
             </tr>
           </table>
         </div>
@@ -379,5 +324,13 @@ th,
 td {
   border: 1px solid black;
   border-collapse: collapse;
+}
+.name {
+  font-size: small;
+}
+
+.position {
+  font-size: xx-small;
+  font-style: italic;
 }
 </style>

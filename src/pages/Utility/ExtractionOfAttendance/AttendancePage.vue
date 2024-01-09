@@ -6,7 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -17,10 +17,9 @@ const attendanceStore = useAttendanceStore();
 const selectedRow = ref();
 const tab = ref("");
 const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
 const printDTR = async () => {
-  console.log(selectedRow.value);
-
   // OPEN EXTRACTED
   if (selectedRow.value.pay_freq == "Monthly") {
     // MONTHLIES
@@ -70,14 +69,27 @@ watch(
   }
 );
 
-const getDetails = async () => {
-  const response = await attendanceStore.getCutoffs();
+const getDetails = async (year) => {
+  const response = await attendanceStore.getCutoffs(year);
   return response;
 };
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  rows.value = await getDetails(year.value);
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -103,7 +115,11 @@ onMounted(async () => {
           label="Extract"
           color="indigo-14"
           @click="link.extract_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Extract DTR
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -125,7 +141,27 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
-
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <!-- Search -->
         <q-input
           class="q-pl-md"
           borderless
@@ -146,7 +182,6 @@ onMounted(async () => {
             dense
             round
             flat
-            color="indigo-14"
             icon="print"
             align="center"
             @click="showDialog(props.row)"

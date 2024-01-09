@@ -1,5 +1,6 @@
 export const utility = {
   utility_routes: [
+    //attendance summary
     {
       path: "/utilities/attendance-summary",
       name: "hr-route-attendance-summary-dashboard",
@@ -7,9 +8,9 @@ export const utility = {
         requiresAuth: true,
         groupName: "Utility",
         show: true,
-        linkLabel: "Extraction of Attendance",
+        linkLabel: "Attendance",
         icon: "folder_special",
-        title: "Extraction of  Attendance",
+        title: "Extraction of Attendance",
         MenuCode: "800100",
       },
       component: () =>
@@ -21,11 +22,50 @@ export const utility = {
       meta: {
         requiresAuth: true,
         show: false,
-        linkLabel: "Extraction of Attendance",
         title: "Extraction of Attendance",
       },
       component: () =>
         import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
+    },
+    //yearly attendance
+    {
+      path: "/utilities/attendance-yearly-summary",
+      name: "hr-route-attendance-yearly-summary-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Utility",
+        show: true,
+        linkLabel: "Yearly Attendance",
+        icon: "folder_special",
+        title: "Extraction of Yearly Attendance",
+        MenuCode: "800200",
+      },
+      component: () =>
+        import("pages/Utility/ThirtheenthMonthAttendance/AttendancePage.vue"),
+    },
+    {
+      path: "/utilities/attendance-yearly-extraction",
+      name: "hr-route-attendance-yearly-extraction",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Extraction of Yearly Attendance",
+      },
+      component: () =>
+        import(
+          "pages/Utility/ThirtheenthMonthAttendance/AttendanceExtract.vue"
+        ),
+    },
+    {
+      path: "/utilities/attendance-yearly-extraction/:empid",
+      name: "hr-route-attendance-yearly-breakdown",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Extraction of Yearly Attendance",
+      },
+      component: () =>
+        import("pages/Utility/ThirtheenthMonthAttendance/AttendanceEdit.vue"),
     },
   ],
 };

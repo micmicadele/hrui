@@ -5,12 +5,12 @@ const storeName = "summary-of-attendance-profiling-store";
 
 export const useAttendanceStore = defineStore(storeName, () => {
   const extractDTR = async (formData) => {
-    const response = await api.post(`/api/dtr/finalize`, formData);
+    const response = await api.post(`/api/utility/dtr/finalize`, formData);
     return response;
   };
 
-  const getCutoffs = async () => {
-    const response = await api.get(`/api/dtr/cutoff`);
+  const getCutoffs = async (year) => {
+    const response = await api.get(`/api/utility/dtr/cutoff/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

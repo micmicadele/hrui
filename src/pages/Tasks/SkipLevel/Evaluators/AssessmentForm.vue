@@ -1,11 +1,12 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
 import ChapelsLogo from "src/assets/chapels.jpg";
 import PLMLogo from "src/assets/primelegacy.png";
 import VenturesLogo from "src/assets/batven.jpg";
 import GardensLogo from "src/assets/eg_logo.png";
+import CrematoryLogo from "src/assets/ecc_logo.png";
 
 const props = defineProps({
   data: Object,
@@ -16,9 +17,10 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const showDialog = () => {
+const showDialog = (stat) => {
   dialog.value.show = true;
   dialog.value.action = action;
+  dialog.value.is_posting = stat;
 };
 
 const options = [
@@ -42,32 +44,38 @@ const options = [
       <div class="row">
         <div class="q-px-md col-12">
           <div class="row justify-between">
-            <div class="col-3 q-pa-sm" style="height: 80px; max-width: 300px">
+            <div class="col-2" style="height: 40px; max-width: 150px">
               <q-img
                 :src="ChapelsLogo"
-                style="height: 80px; max-width: 300px"
+                style="height: 40px; max-width: 150px"
                 fit="scale-down"
               />
             </div>
-
-            <div class="col-3 q-pa-sm" style="height: 80px; max-width: 300px">
+            <div class="col-2" style="height: 40px; max-width: 150px">
+              <q-img
+                :src="CrematoryLogo"
+                style="height: 40px; max-width: 150px"
+                fit="scale-down"
+              />
+            </div>
+            <div class="col-2" style="height: 40px; max-width: 150px">
               <q-img
                 :src="GardensLogo"
-                style="height: 80px; max-width: 300px"
+                style="height: 40px; max-width: 150px"
                 fit="scale-down"
               />
             </div>
-            <div class="col-3 q-pa-sm" style="height: 80px; max-width: 300px">
+            <div class="col-2" style="height: 40px; max-width: 150px">
               <q-img
                 :src="VenturesLogo"
-                style="height: 80px; max-width: 300px"
+                style="height: 40px; max-width: 150px"
                 fit="scale-down"
               />
             </div>
-            <div class="col-3 q-pa-sm" style="height: 80px; max-width: 300px">
+            <div class="col-2" style="height: 40px; max-width: 150px">
               <q-img
                 :src="PLMLogo"
-                style="height: 80px; max-width: 300px"
+                style="height: 40px; max-width: 150px"
                 fit="scale-down"
               />
             </div>
@@ -88,9 +96,9 @@ const options = [
           >
           <q-space />
           <span class="instructions">
-            Please select the checkbox that best represents your Manager. Please
-            answer based on your OWN assessment, not on your peer's collection
-            opinion.</span
+            Please select the checkbox that best represents your Manager
+            {{ data.manager_name }}. Please answer based on your OWN assessment,
+            not on the collective opinion of your peers.</span
           >
         </div>
 
@@ -115,7 +123,7 @@ const options = [
                 v-model="data.G1Q1"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -136,7 +144,7 @@ const options = [
                 v-model="data.G1Q2"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -154,7 +162,7 @@ const options = [
                 v-model="data.G1Q3"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -172,7 +180,7 @@ const options = [
                 v-model="data.G1Q4"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -190,7 +198,7 @@ const options = [
                 v-model="data.G1Q5"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -211,7 +219,7 @@ const options = [
                 v-model="data.G1Q6"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -244,7 +252,7 @@ const options = [
                 v-model="data.G2Q1"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -262,7 +270,7 @@ const options = [
                 v-model="data.G2Q2"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -282,7 +290,7 @@ const options = [
                 v-model="data.G2Q3"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -300,7 +308,7 @@ const options = [
                 v-model="data.G2Q4"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -321,7 +329,7 @@ const options = [
                 v-model="data.G2Q5"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -355,7 +363,7 @@ const options = [
                 v-model="data.G3Q1"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -375,7 +383,7 @@ const options = [
                 v-model="data.G3Q2"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -393,7 +401,7 @@ const options = [
                 v-model="data.G3Q3"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -411,7 +419,7 @@ const options = [
                 v-model="data.G3Q4"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -429,7 +437,7 @@ const options = [
                 v-model="data.G3Q5"
                 :options="options"
                 color="indigo-14"
-                class="row"
+                inline
               />
             </div>
 
@@ -445,10 +453,18 @@ const options = [
 
       <div class="q-mt-md" align="right">
         <q-btn
+          :label="dialog.posting_label"
+          :icon="dialog.posting_icon"
+          color="red"
+          @click="showDialog(true)"
+          :loading="submitting"
+          class="q-mr-lg"
+        />
+        <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
           color="indigo-14"
-          @click="showDialog"
+          @click="showDialog(false)"
           :loading="submitting"
         />
       </div>

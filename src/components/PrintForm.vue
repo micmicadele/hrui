@@ -1,10 +1,15 @@
 <script setup>
 import { toRefs, ref } from "vue";
 import html2pdf from "html2pdf.js";
-import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import moment from "moment/moment";
+import MrfPrinting from "./PrintingComponents/MRF/mrf-printing.vue";
 import ApplicantPrinting from "./PrintingComponents/ApplicantMonitoring/applicant-printing.vue";
 import CoePrinting from "./PrintingComponents/COE/coe-printing.vue";
+import IndividualResult from "./PrintingComponents/Skiplevel/individual-result.vue";
+import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
+import EntryInterview from "./PrintingComponents/EntryInterview/entry-interview.vue";
+import ExitInterview from "./PrintingComponents/ExitInterview/exit-interview.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
   data: Object,
@@ -12,9 +17,12 @@ const props = defineProps({
 });
 
 const { data, printData } = toRefs(props);
+const isLoading = ref(false);
 
 const runDate = ref(moment().format("LL"));
-const print = async () => {
+const print = async (orientation = "portrait") => {
+  isLoading.value = true;
+
   await html2pdf(document.getElementById("print_form"), {
     filename: `Print-${printData.value.reportType}_${runDate.value}.pdf`,
     image: {
@@ -28,11 +36,13 @@ const print = async () => {
     jsPDF: {
       unit: "in",
       format: [8.5, 11], // Set the format to letter size (8.5 x 11 inches)
-      orientation: "portrait",
+      orientation: orientation,
     },
 
     pagebreak: { mode: "avoid-all", after: ".break-after" },
   });
+
+  isLoading.value = false;
 };
 </script>
 
@@ -62,6 +72,7 @@ const print = async () => {
           />
         </div>
 
+        <!-- Centered -->
         <div
           class="text-center"
           id="print_form"
@@ -69,6 +80,39 @@ const print = async () => {
         >
           <CoePrinting
             v-if="printData.reportType == 'COE'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+        </div>
+
+        <!-- Skip level and ENTRY AND EXIT Interview -->
+        <div
+          id="print_form"
+          v-if="
+            printData.reportType == 'Skip-Level-Assessment' ||
+            printData.reportType == 'Overall-Skip-Level-Assessment' ||
+            printData.reportType == 'Entry-Interview-Result' ||
+            printData.reportType == 'Exit-Interview-Result'
+          "
+        >
+          <EntryInterview
+            v-if="printData.reportType == 'Entry-Interview-Result'"
+            :data="data"
+          />
+
+          <ExitInterview
+            v-if="printData.reportType == 'Exit-Interview-Result'"
+            :data="data"
+          />
+
+          <IndividualResult
+            v-if="printData.reportType == 'Skip-Level-Assessment'"
+            :data="data"
+            :reportType="printData.reportType"
+          />
+
+          <OverallResult
+            v-if="printData.reportType == 'Overall-Skip-Level-Assessment'"
             :data="data"
             :reportType="printData.reportType"
           />
@@ -89,4 +133,6 @@ const print = async () => {
       </div>
     </q-card>
   </q-dialog>
+
+  <LoadingComponent :printing="isLoading" />
 </template>

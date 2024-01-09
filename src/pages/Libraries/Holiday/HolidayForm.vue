@@ -1,7 +1,7 @@
 <script setup>
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
 
 const props = defineProps({
@@ -60,7 +60,12 @@ const showDialog = () => {
               'Holiday Type is Required',
           ]"
         />
-        <BranchSelector :data="data" :isRange="true" :columnSize="0" />
+        <BranchSelector
+          v-if="data.is_editing == false"
+          :data="data"
+          :isRange="true"
+          :columnSize="0"
+        />
       </div>
 
       <div align="right">

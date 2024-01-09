@@ -6,11 +6,12 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/MRF/components/ChipStatus.vue";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import PrintForm from "src/components/PrintForm.vue";
-import ExtractorDialog from "src/components/ExtractorDialog.vue";
+import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -31,6 +32,7 @@ const initialVal = {
   branch: "",
   position: "",
   company: "",
+  type: "Applicants",
 };
 
 const data = reactive(initialVal);
@@ -48,7 +50,9 @@ const generateData = reactive({
 const getDetails = async () => {
   if (is_hr == 0) {
     return await mrfStore.getMRFByRequestor(emp_id);
-  } else {
+  } else if (is_hr == 1) {
+    return await mrfStore.getAllMRF();
+  } else if (is_hr == 2) {
     return await mrfStore.getAllMRF();
   }
 };
@@ -71,19 +75,26 @@ const printMRF = async () => {
 const generateExcel = async () => {
   isLoading.value = true;
 
-  if (data.branch == "" && data.position == "" && data.company == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please select at least 1 Parameter`,
-    });
-    isLoading.value = false;
-    return;
+  if (data.type == "Applicants") {
+    if (data.branch == "" && data.position == "" && data.company == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please select at least 1 Parameter`,
+      });
+      isLoading.value = false;
+      return;
+    }
   }
 
   try {
     const response = await mrfStore.generateExcel(data);
+    if (data.type == "Applicants") {
+      exportDataToCSV(response.data.data, `MRF-EXCEL`);
+    } else {
+      exportDataToCSV(response.data.data, `POSITIONS-EXCEL`);
+    }
+
     generateData.printing = !generateData.printModal;
-    exportDataToCSV(response.data.data, `MRF-EXCEL`);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -97,11 +108,38 @@ const generateExcel = async () => {
   isLoading.value = false;
 };
 
+const approveMRF = async () => {
+  try {
+    const response = await mrfStore.approveMRF(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+};
+
 const dialog = reactive({
   show: false,
   action: printMRF,
   icon: "print",
   title: "Print this MRF?",
+  label: "Confirm",
+});
+
+const approve_dialog = reactive({
+  show: false,
+  action: approveMRF,
+  icon: "recommend",
+  title: "Are you sure you want to Approve this MRF?",
   label: "Confirm",
 });
 
@@ -113,6 +151,11 @@ const excel_dialog = reactive({
   title: "Generate Excel?",
   label: "Confirm",
 });
+
+const confirmApproval = (id) => {
+  approve_dialog.show = true;
+  row_id.value = id;
+};
 
 const confirmExcel = () => {
   excel_dialog.show = true;
@@ -135,7 +178,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -146,7 +189,7 @@ onMounted(async () => {
       :dense="$q.screen.lt.md"
       :rows="rows"
       :columns="columns"
-      row-key="id"
+      row-key="rsno"
       :filter="filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
@@ -160,7 +203,26 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Entry
+          </q-tooltip>
+        </q-btn>
+
+        <q-btn
+          v-if="is_hr == 1"
+          color="indigo-14 q-pl-md"
+          dense
+          flat
+          icon="autorenew"
+          align="center"
+          label="Generate Excel"
+          @click="confirmExcel"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -170,6 +232,11 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab
+            :ripple="{ color: 'indigo-14' }"
+            name="5"
+            label="For Approval"
+          />
           <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Sourcing" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Interview" />
           <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Pool" />
@@ -181,18 +248,7 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
         </q-tabs>
         <q-space />
-        <q-btn
-          v-if="is_hr == 1"
-          class="bg-indigo-14 text-white"
-          flat
-          align="center"
-          @click="confirmExcel"
-          >Generate Excel
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-space />
+
         <q-input
           borderless
           dense
@@ -215,6 +271,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="+props.row.status === 5 || is_hr == 1"
             dense
             round
             flat
@@ -239,6 +296,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
+            v-if="+props.row.status !== 5"
             dense
             round
             flat
@@ -250,14 +308,26 @@ onMounted(async () => {
               Applicant Monitoring
             </q-tooltip>
           </q-btn>
+          <q-btn
+            v-if="+props.row.status === 5 && is_hr == 1"
+            dense
+            round
+            flat
+            icon="recommend"
+            align="center"
+            @click="confirmApproval(props.row.rsno)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Approve MRF
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
     <ExtractorDialog :dialog="excel_dialog" />
     <FormDialog :dialog="dialog" />
+    <FormDialog :dialog="approve_dialog" />
     <PrintForm :data="print_data" :printData="printData" />
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

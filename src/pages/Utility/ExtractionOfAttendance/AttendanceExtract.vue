@@ -7,6 +7,8 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
+import loadingGif from "../../../assets/snail_loading.gif";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
 const attendanceStore = useAttendanceStore();
@@ -17,7 +19,7 @@ const isLoading = ref(false);
 
 const initialValue = {
   pay_month: "",
-  pay_year: "",
+  pay_year: new Date().getFullYear(),
   UserID: emp_id,
 };
 
@@ -125,8 +127,6 @@ const extractDTR = async () => {
       :isSubmitting="isSubmitting"
     />
 
-    <q-inner-loading :showing="isLoading">
-      <q-spinner-hourglass size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

@@ -5,30 +5,33 @@ const storeName = "coe-store";
 
 export const useCOEStore = defineStore(storeName, () => {
   const saveCOE = async (formData) => {
-    const response = await api.post(`/api/coe-application/save`, formData);
+    const response = await api.post(
+      `/api/employee/coe-application/save`,
+      formData
+    );
     return response;
   };
 
   const updateCOE = async (formData, id) => {
     const response = await api.patch(
-      `api/coe-application/update/${id}`,
+      `api/employee/coe-application/update/${id}`,
       formData
     );
     return response;
   };
 
   const getCOEDetails = async (id) => {
-    const response = await api.get(`/api/coe-application/${id}`);
+    const response = await api.get(`/api/employee/coe-application/${id}`);
     return response;
   };
 
   const printCOE = async (id) => {
-    const response = await api.get(`/api/coe-application/print/${id}`);
+    const response = await api.get(`/api/employee/coe-application/print/${id}`);
     return response;
   };
 
   const getAllCOE = async () => {
-    const response = await api.get(`/api/coe-application`);
+    const response = await api.get(`/api/employee/coe-application`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -43,7 +46,9 @@ export const useCOEStore = defineStore(storeName, () => {
   };
 
   const getCOEByRequestor = async (id) => {
-    const response = await api.get(`/api/coe-application/requestor/${id}`);
+    const response = await api.get(
+      `/api/employee/coe-application/requestor/${id}`
+    );
     const { data } = response;
 
     if (data.length > 0) {

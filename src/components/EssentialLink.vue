@@ -3,6 +3,7 @@ import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 import { useAuthStore } from "src/stores/auth/auth-store";
+import LoadingComponent from "./LoadingComponent.vue";
 
 const loginStore = useAuthStore();
 
@@ -39,12 +40,13 @@ const populateMenus = () => {
 onMounted(async () => {
   populateMenus();
 
-  const employee_id = localStorage.getItem("loggedEmployeeID");
+  const employee_id = sessionStorage.getItem("hr_emp_id");
 
   if (employee_id == null && employee_id == undefined) {
     isLoading.value = false;
     menus_parent.value = [];
     users_menu.value = [];
+    window.location.reload();
     return;
   }
 
@@ -56,7 +58,7 @@ onMounted(async () => {
 
   if (response) {
     isLoading.value = false;
-    menu_list.value = response;
+    menu_list.value = [...response, { code: "200100" }];
 
     users_menu.value = menus.value.filter((item1) =>
       menu_list.value.some(
@@ -88,59 +90,59 @@ onMounted(async () => {
 </script>
 
 <template>
-  <q-inner-loading :showing="isLoading">
-    <q-spinner-hourglass size="150px" color="indigo-14" />
-  </q-inner-loading>
-  <q-list>
-    <q-item-label header> </q-item-label>
+  <LoadingComponent :isSubmitting="isLoading" />
+  <q-scroll-area style="height: 800px">
+    <q-list>
+      <q-item-label header> </q-item-label>
 
-    <div
-      target="_blank"
-      v-for="(menuTitle, index) in menus_parent"
-      :key="index"
-    >
-      <q-expansion-item
-        header-class="text-black"
-        :icon="menuTitle.icon"
-        expand-separator
-        :label="menuTitle.groupName"
+      <div
+        target="_blank"
+        v-for="(menuTitle, index) in menus_parent"
+        :key="index"
       >
-        <span v-for="menu in users_menu" :key="menu.index">
-          <span v-if="menu.meta.groupName == menuTitle.groupName">
-            <q-item
-              :to="{ name: menu.name }"
-              clickable
-              v-ripple
-              :active="currentRouteName == menu.name"
-              @click="setActiveRoute(menu.name)"
-              active-class="bg-blue-1 rounded-borders"
-              dense
-              class="rounded-borders"
-            >
-              <q-item-section class="q-pl-md" style="font-size: 1em">
-                <div class="q-pl-lg">
-                  <q-icon name="horizontal_rule" />
-                  {{ menu.meta.linkLabel }}
-                </div>
-              </q-item-section>
-            </q-item>
+        <q-expansion-item
+          header-class="text-black"
+          :icon="menuTitle.icon"
+          expand-separator
+          :label="menuTitle.groupName"
+        >
+          <span v-for="menu in users_menu" :key="menu.index">
+            <span v-if="menu.meta.groupName == menuTitle.groupName">
+              <q-item
+                :to="{ name: menu.name }"
+                clickable
+                v-ripple
+                :active="currentRouteName == menu.name"
+                @click="setActiveRoute(menu.name)"
+                active-class="bg-blue-1 rounded-borders"
+                dense
+                class="rounded-borders"
+              >
+                <q-item-section class="q-pl-md" style="font-size: 1em">
+                  <div class="q-pl-lg">
+                    <q-icon name="horizontal_rule" />
+                    {{ menu.meta.linkLabel }}
+                  </div>
+                </q-item-section>
+              </q-item>
+            </span>
           </span>
-        </span>
-      </q-expansion-item>
-    </div>
+        </q-expansion-item>
+      </div>
 
-    <div style="position: absolute; bottom: 0; width: 100%">
-      <q-separator width="100%" />
-      <q-card>
-        <q-card-section class="q-flex q-items-center">
-          <q-avatar size="15px">
-            <img src="../assets/copyright.png" />
-          </q-avatar>
-          <span class="text-caption text-bold text-size-sm">
-            Eternal Gardens MIS {{ new Date().getFullYear() }}
-          </span>
-        </q-card-section>
-      </q-card>
-    </div>
-  </q-list>
+      <div style="position: absolute; bottom: 0; width: 100%">
+        <q-separator width="100%" />
+        <q-card>
+          <q-card-section class="q-flex q-items-center">
+            <q-avatar size="15px">
+              <img src="../assets/copyright.png" />
+            </q-avatar>
+            <span class="text-caption text-bold text-size-sm">
+              Eternal Gardens MIS {{ new Date().getFullYear() }}
+            </span>
+          </q-card-section>
+        </q-card>
+      </div>
+    </q-list>
+  </q-scroll-area>
 </template>

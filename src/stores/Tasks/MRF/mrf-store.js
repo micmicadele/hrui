@@ -5,33 +5,37 @@ const storeName = "mrf-store";
 
 export const useMRFStore = defineStore(storeName, () => {
   const saveMRF = async (formData) => {
-    const response = await api.post(`/api/mrf/save`, formData);
+    const response = await api.post(`/api/tasks/mrf/save`, formData);
     return response;
   };
 
   const updateMRF = async (formData, id) => {
-    const response = await api.patch(`api/mrf/update/${id}`, formData);
+    const response = await api.patch(`/api/tasks/mrf/update/${id}`, formData);
+    return response;
+  };
+
+  const approveMRF = async (id) => {
+    const response = await api.get(`/api/tasks/mrf/approve/${id}`);
     return response;
   };
 
   const getMRFDetails = async (id) => {
-    const response = await api.get(`/api/mrf/${id}`);
+    const response = await api.get(`/api/tasks/mrf/${id}`);
     return response;
   };
 
   const printMRF = async (id) => {
-    const response = await api.get(`/api/mrf/print/${id}`);
+    const response = await api.get(`/api/tasks/mrf/print/${id}`);
     return response;
   };
 
   const getAllMRF = async () => {
-    const response = await api.get(`/api/mrf`);
+    const response = await api.get(`/api/tasks/mrf`);
     const { data } = response;
 
     if (data.length > 0) {
       const result = data.map((mrf, index) => ({
         no: index + 1,
-
         ...mrf,
       }));
 
@@ -41,13 +45,12 @@ export const useMRFStore = defineStore(storeName, () => {
   };
 
   const getMRFByRequestor = async (id) => {
-    const response = await api.get(`/api/mrf/requestor/${id}`);
+    const response = await api.get(`/api/tasks/mrf/requestor/${id}`);
     const { data } = response;
 
     if (data.length > 0) {
       const result = data.map((mrf, index) => ({
         no: index + 1,
-
         ...mrf,
       }));
 
@@ -57,8 +60,13 @@ export const useMRFStore = defineStore(storeName, () => {
   };
 
   const generateExcel = async (formData) => {
-    const response = await api.post(`/api/mrf/generate`, formData);
-    return response;
+    if (formData.type == "Applicants") {
+      const response = await api.post(`/api/tasks/mrf/generate`, formData);
+      return response;
+    } else {
+      const response = await api.get(`/api/tasks/mrf/extractPositions`);
+      return response;
+    }
   };
 
   return {
@@ -69,5 +77,6 @@ export const useMRFStore = defineStore(storeName, () => {
     printMRF,
     getMRFByRequestor,
     generateExcel,
+    approveMRF,
   };
 });

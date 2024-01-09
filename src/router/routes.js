@@ -3,11 +3,28 @@ import { tasks } from "./routes.tasks";
 import { utility } from "./routes.utility";
 import { employees } from "./routes.employee";
 import { reports } from "./routes.reports";
+import { others } from "./routes.others";
 const routes = [
   {
     path: "/",
     component: () => import("layouts/MainLayout.vue"),
-    children: [{ path: "", component: () => import("pages/IndexPage.vue") }],
+    children: [
+      {
+        path: "",
+        name: "route-dashboard",
+        component: () => import("pages/IndexPage.vue"),
+      },
+      {
+        path: "/login/:empid",
+        name: "route-login-index",
+
+        meta: {
+          show: false,
+          title: "Welcome",
+        },
+        component: () => import("pages/EntryPage.vue"),
+      },
+    ],
   },
 
   {
@@ -60,6 +77,8 @@ const routes = [
         },
         component: () => import("pages/UAC/MenuCreator/MenuCreatorPage.vue"),
       },
+      //Others
+      ...(others.others_routes ?? []),
     ],
   },
   // Always leave this as last one,

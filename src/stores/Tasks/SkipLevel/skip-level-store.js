@@ -4,12 +4,12 @@ import { api } from "src/boot/axios";
 const storeName = "skip-level-store";
 export const useSkipLevelStore = defineStore(storeName, () => {
   const saveSkipLevel = async (formData) => {
-    const response = await api.post(`/api/skip-level/save`, formData);
+    const response = await api.post(`/api/tasks/skip-level/save`, formData);
     return response;
   };
 
-  const getAllSkipLevel = async () => {
-    const response = await api.get(`/api/skip-level`);
+  const getAllSkipLevel = async (year) => {
+    const response = await api.get(`/api/tasks/skip-level/${year}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -27,7 +27,9 @@ export const useSkipLevelStore = defineStore(storeName, () => {
   };
 
   const getEvaluators = async (headid) => {
-    const response = await api.get(`/api/skip-level/evaluators/${headid}`);
+    const response = await api.get(
+      `/api/tasks/skip-level/evaluators/${headid}`
+    );
     const { data } = response;
 
     if (data.length > 0) {
@@ -42,12 +44,30 @@ export const useSkipLevelStore = defineStore(storeName, () => {
   };
 
   const getAssessmentDetails = async (headid, empid) => {
-    const response = await api.get(`/api/skip-level/show/${headid}/${empid}`);
+    const response = await api.get(
+      `/api/tasks/skip-level/show/${headid}/${empid}`
+    );
     return response;
   };
 
   const updateAssessment = async (formData, id) => {
     const response = await api.patch(`api/skip-level/update/${id}`, formData);
+    return response;
+  };
+  const printAssessment = async (id) => {
+    const response = await api.get(
+      `/api/tasks/skip-level/print/individual/${id}`
+    );
+    return response;
+  };
+
+  const printOverallAssessment = async (id) => {
+    const response = await api.get(`/api/tasks/skip-level/print/overall/${id}`);
+    return response;
+  };
+
+  const postAssessment = async (id) => {
+    const response = await api.patch(`/api/tasks/skip-level/post/${id}`);
     return response;
   };
 
@@ -57,5 +77,8 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     getEvaluators,
     getAssessmentDetails,
     updateAssessment,
+    printAssessment,
+    printOverallAssessment,
+    postAssessment,
   };
 });

@@ -3,31 +3,6 @@ import { ref } from "vue";
 import EssentialLink from "src/components/EssentialLink.vue";
 import hr_logo from "src/assets/hrv2_logo.png";
 import NotifBanner from "src/components/NotifBanner.vue";
-import HelpButton from "src/components/HelpButton.vue";
-// const name = SessionStorage.getItem("user_name");
-// const emp_id = SessionStorage.getItem("auth-store");
-
-// const employeeApi = ref("http://172.28.1.2/photo");
-// const userImage = ref("");
-
-// const checkUserImage = (imageSrc, good, bad) => {
-//   var img = new Image();
-//   img.onload = good;
-//   img.onerror = bad;
-//   img.src = imageSrc;
-// };
-
-// onMounted(() => {
-//   checkUserImage(
-//     `${employeeApi.value}/${emp_id}.jpg`,
-//     function () {
-//       userImage.value = `${employeeApi.value}/${emp_id}.jpg`;
-//     },
-//     function () {
-//       userImage.value = `${employeeApi.value}/${emp_id}.png`;
-//     }
-//   );
-// });
 
 const drawer = ref(false);
 </script>
@@ -44,7 +19,7 @@ const drawer = ref(false);
           icon="menu"
           class="text-white"
         />
-        <HelpButton />
+        <span class="text-weight-bold">HUMAN RESOURCES</span>
         <q-toolbar-title class="text-right">
           <NotifBanner />
         </q-toolbar-title>
@@ -58,17 +33,14 @@ const drawer = ref(false);
       :breakpoint="500"
       bordered
       class="bg-white"
+      style="
+        height: calc(100% - 150px);
+        margin-top: 150px;
+        border-right: 1px solid #ddd;
+      "
     >
-      <q-scroll-area
-        style="
-          height: calc(100% - 150px);
-          margin-top: 150px;
-          border-right: 1px solid #ddd;
-        "
-      >
-        <EssentialLink />
-      </q-scroll-area>
       <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
+      <EssentialLink />
     </q-drawer>
 
     <q-page-container>

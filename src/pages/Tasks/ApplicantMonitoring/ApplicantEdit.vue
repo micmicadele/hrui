@@ -7,6 +7,7 @@ import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import ApplicantForm from "./ApplicantForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -31,6 +32,8 @@ let initialValue = {
   applicationStatus: "",
   modifiedBy: emp_id,
   mrf_status: 0,
+  salary: 0,
+  remarks: "",
   status: 2,
 };
 
@@ -73,6 +76,8 @@ const getDetails = async () => {
       BIreport,
       targetHiringdate,
       dateHired,
+      salary,
+      remarks,
     } = data;
 
     details.mrfID = mrfID;
@@ -90,6 +95,8 @@ const getDetails = async () => {
     details.BIreport = BIreport;
     details.targetHiringdate = targetHiringdate;
     details.dateHired = dateHired;
+    details.remarks = remarks;
+    details.salary = salary;
   }
 
   pageLoaded.value = true;
@@ -140,7 +147,7 @@ const update = async () => {
     }
   }
   if (details.preEmpStatus) {
-    details.applicationStatus = e.preEmpStatus;
+    details.applicationStatus = details.preEmpStatus;
     details.status = 3;
   }
   if (details.targetHiringdate) {
@@ -201,12 +208,5 @@ const update = async () => {
       :isSubmitting="isSubmitting"
     />
   </PageWrapper>
-  <q-inner-loading
-    :showing="!pageLoaded"
-    label="Please wait..."
-    label-class="secondary"
-    label-style="font-size: 1.1em"
-  >
-    <q-spinner-cube size="150px" color="indigo-14" />
-  </q-inner-loading>
+  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

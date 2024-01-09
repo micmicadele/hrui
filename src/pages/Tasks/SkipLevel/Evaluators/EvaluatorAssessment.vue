@@ -2,13 +2,12 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import AssessmentForm from "src/pages/Tasks/SkipLevel/Evaluators/AssessmentForm.vue";
-import { redirect } from "./constants/route-names";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
-const link = redirect();
 const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
 const router = useRouter();
@@ -18,6 +17,7 @@ const empid = router.currentRoute.value.params.empid;
 const initialValue = {
   skip_level_head_id: headid,
   evaluator_name: "",
+  manager_name: "",
   empid: empid,
   G1Q1: "",
   G1Q2: "",
@@ -43,26 +43,30 @@ const dialog = reactive({
   icon: "save",
   title: "Save Assessment?",
   label: "Save",
+  posting_label: "Post",
+  posting_title: "Post Assessment?",
+  posting_icon: "publish",
+  is_posting: false,
 });
 
 const details = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  window.close();
+  router.push({ name: "hr-home-index" });
 };
 
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
     const response = await skipLevelStore.getAssessmentDetails(headid, empid);
-    console.log(response.status);
 
     const { data } = response;
 
     if (data) {
       const {
         evaluee_name,
+        manager_name,
         G1Q1,
         G1Q2,
         G1Q3,
@@ -82,6 +86,7 @@ const getDetails = async () => {
       } = data;
 
       details.evaluator_name = evaluee_name.trim();
+      details.manager_name = manager_name.trim();
       details.G1Q1 = G1Q1;
       details.G1Q2 = G1Q2;
       details.G1Q3 = G1Q3;
@@ -112,9 +117,8 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    is_posting: dialog.is_posting,
   };
-
-  console.log(formData);
 
   try {
     const response = await skipLevelStore.updateAssessment(formData, headid);
@@ -135,6 +139,7 @@ const storeData = async () => {
 };
 
 onMounted(async () => {
+  await sessionStorage.setItem("hr_emp_id", empid);
   await getDetails();
 });
 </script>
@@ -149,13 +154,6 @@ onMounted(async () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
-    <q-inner-loading
-      :showing="isSubmitting"
-      label="Please wait..."
-      label-class="secondary"
-      label-style="font-size: 1.1em"
-    >
-      <q-spinner-cube size="150px" color="indigo-14" />
-    </q-inner-loading>
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

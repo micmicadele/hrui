@@ -2,12 +2,15 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, watch } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import FormDialog from "src/components/FormDialog.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
+import PrintForm from "src/components/PrintForm.vue";
+import ChipStatus from "./components/ChipStatus.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -16,7 +19,9 @@ const filter = ref("");
 const skipLevelStore = useSkipLevelStore();
 const link = redirect();
 const router = useRouter();
-
+const row_id = ref("");
+const print_data = ref();
+const isLoading = ref(false);
 const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
@@ -24,6 +29,40 @@ const dump_val = ref([]);
 
 const getDetails = async () => {
   return await skipLevelStore.getEvaluators(headid);
+};
+
+const printData = reactive({
+  reportType: "Skip-Level-Assessment",
+  printing: false,
+});
+
+const printAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.printAssessment(row_id.value);
+    printData.printing = !printData.printModal;
+    print_data.value = response.data;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: printAssessment,
+  icon: "print",
+  title: "Print Assessment Result?",
+  label: "Confirm",
+});
+
+const confirmPrinting = (id) => {
+  dialog.show = true;
+  row_id.value = id;
 };
 
 watch(
@@ -38,7 +77,7 @@ watch(
 
 onMounted(async () => {
   rows.value = await getDetails();
-  dump_val.value = await getDetails();
+  dump_val.value = await rows.value;
   loading.value = false;
 });
 </script>
@@ -80,6 +119,11 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-status="props">
+        <q-td :props="props">
+          <ChipStatus :status="+props.row.posted" />
+        </q-td>
+      </template>
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
@@ -89,6 +133,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
+            @click="confirmPrinting(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -101,5 +146,8 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+    <FormDialog :dialog="dialog" />
+    <PrintForm :data="print_data" :printData="printData" />
+    <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

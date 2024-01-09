@@ -43,18 +43,6 @@ const redirectToParent = () => {
 const storeData = async () => {
   isSubmitting.value = true;
 
-  let arr = data.evaluators.map((value) => value.EmpID);
-  data.evaluator = arr.join(",");
-
-  const formData = {
-    evaluee: data.evaluee.EmpID,
-    evaluators: data.evaluators,
-    year: data.year,
-    period: data.period,
-    evaluator: data.evaluator,
-    created_by: data.created_by,
-  };
-
   if (data.period == "") {
     $q.notify({
       type: "negative",
@@ -81,6 +69,18 @@ const storeData = async () => {
 
     return;
   }
+
+  let arr = data.evaluators.map((value) => value.EmpID);
+  data.evaluator = arr.join(",");
+
+  const formData = {
+    evaluee: data.evaluee.EmpID,
+    evaluators: data.evaluators,
+    year: data.year,
+    period: data.period,
+    evaluator: data.evaluator,
+    created_by: data.created_by,
+  };
 
   try {
     const response = await skipLevelStore.saveSkipLevel(formData);

@@ -12,7 +12,7 @@ export const reports = {
         title: "Leave Ledger",
         MenuCode: "500100",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Reports/LeaveLedger/LedgerPage.vue"),
     },
     {
       path: "/reports/certificates",
