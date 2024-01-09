@@ -7,13 +7,22 @@ export const employees = {
         requiresAuth: true,
         groupName: "Employee",
         show: true,
-        linkLabel: "Information",
+        linkLabel: "Information Sheet",
         icon: "groups",
         title: "Employee Information",
         MenuCode: "200400",
       },
-      component: () =>
-        import("pages/Employee/EntryInterview/EntryInterviewPage.vue"),
+      component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
+    },
+    {
+      path: "/employee/information/:empid",
+      name: "r-route-employee-info-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Information",
+      },
+      component: () => import("pages/Employee/InfoSheet/InfoSheetEdit.vue"),
     },
     // COE
     {

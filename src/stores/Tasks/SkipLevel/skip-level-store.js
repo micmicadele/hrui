@@ -8,8 +8,8 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAllSkipLevel = async () => {
-    const response = await api.get(`/api/tasks/skip-level`);
+  const getAllSkipLevel = async (year) => {
+    const response = await api.get(`/api/tasks/skip-level/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

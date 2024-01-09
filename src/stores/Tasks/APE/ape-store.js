@@ -76,8 +76,8 @@ export const useAPEStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAllAPE = async () => {
-    const response = await api.get(`/api/tasks/annual-physical-exam`);
+  const getAllAPE = async (year) => {
+    const response = await api.get(`/api/tasks/annual-physical-exam/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

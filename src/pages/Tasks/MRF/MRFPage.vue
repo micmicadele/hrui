@@ -203,7 +203,26 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Entry
+          </q-tooltip>
+        </q-btn>
+
+        <q-btn
+          v-if="is_hr == 1"
+          color="indigo-14 q-pl-md"
+          dense
+          flat
+          icon="autorenew"
+          align="center"
+          label="Generate Excel"
+          @click="confirmExcel"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -229,18 +248,7 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
         </q-tabs>
         <q-space />
-        <q-btn
-          v-if="is_hr == 1"
-          class="bg-indigo-14 text-white"
-          flat
-          align="center"
-          @click="confirmExcel"
-          >Generate Excel
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-space />
+
         <q-input
           borderless
           dense

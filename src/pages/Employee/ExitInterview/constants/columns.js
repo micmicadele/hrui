@@ -26,7 +26,7 @@ export const columns = [
     name: "position",
     required: true,
     label: "Position",
-    align: "center",
+    align: "left",
     field: "position",
     format: (val) => `${val}`,
     sortable: true,

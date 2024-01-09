@@ -22,14 +22,15 @@ const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
 const printData = reactive({
   reportType: "Overall-Skip-Level-Assessment",
   printing: false,
 });
 
-const getDetails = async () => {
-  return await skipLevelStore.getAllSkipLevel();
+const getDetails = async (year) => {
+  return await skipLevelStore.getAllSkipLevel(year);
 };
 
 const printAssessment = async () => {
@@ -107,8 +108,21 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
+  rows.value = await getDetails(year.value);
   dump_val.value = await rows.value;
   loading.value = false;
 });
@@ -134,7 +148,11 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Entry
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -148,6 +166,27 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <!-- Search -->
         <q-input
           borderless
           dense

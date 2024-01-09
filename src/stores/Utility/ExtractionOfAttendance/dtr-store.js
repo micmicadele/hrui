@@ -9,8 +9,8 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getCutoffs = async () => {
-    const response = await api.get(`/api/utility/dtr/cutoff`);
+  const getCutoffs = async (year) => {
+    const response = await api.get(`/api/utility/dtr/cutoff/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

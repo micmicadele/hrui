@@ -46,7 +46,11 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Position
+          </q-tooltip>
+        </q-btn>
 
         <q-space />
 

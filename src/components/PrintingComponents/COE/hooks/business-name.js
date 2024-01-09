@@ -89,5 +89,11 @@ export const getBusinessName = (brName) => {
     return "Eternal Gardens Memorial Park Corporation - Opol, Misamis Oriental";
   } else if (branch == "Eternal Gardens - Pacol") {
     return "Eternal Gardens Memorial Park Corporation - Pacol";
+  } else if (branch == "Eternal Park Group - Pacol") {
+    return "Eternal Gardens Memorial Park Corporation - Pacol";
+  } else if (branch == "Eternal Park Group - Opol") {
+    return "Eternal Gardens Memorial Park Corporation - Opol, Misamis Oriental";
+  } else if (branch == "Eternal Park Group - Lipa") {
+    return "Eternal Gardens Memorial Park Corporation - Lipa";
   }
 };

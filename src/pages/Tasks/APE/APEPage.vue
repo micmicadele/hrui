@@ -20,7 +20,7 @@ const filter = ref("");
 const apeStore = useAPEStore();
 const link = redirect();
 const row_id = ref();
-
+const year = ref(new Date().getFullYear());
 const isLoading = ref(false);
 
 const tab = ref("");
@@ -36,8 +36,8 @@ const initialVal = {
 
 const data = reactive(initialVal);
 
-const getDetails = async () => {
-  return await apeStore.getAllAPE();
+const getDetails = async (year) => {
+  return await apeStore.getAllAPE(year);
 };
 
 const tagAPEasDone = async () => {
@@ -146,6 +146,7 @@ const confirmExcel = () => {
   excel_dialog.show = true;
 };
 
+//for type filter
 watch(
   () => tab.value,
   (newVal, oldVal) => {
@@ -156,8 +157,21 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
+  rows.value = await getDetails(year.value);
   dump_val.value = await rows.value;
   loading.value = false;
 });
@@ -183,8 +197,25 @@ onMounted(async () => {
           label="New"
           color="indigo-14"
           @click="link.add_page()"
-        />
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Entry
+          </q-tooltip>
+        </q-btn>
 
+        <q-btn
+          color="indigo-14 q-pl-md"
+          dense
+          flat
+          icon="autorenew"
+          align="center"
+          label="Generate Excel"
+          @click="confirmExcel"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -220,18 +251,29 @@ onMounted(async () => {
             label="Class D"
           />
         </q-tabs>
+
         <q-space />
-        <q-btn
-          class="bg-indigo-14 text-white"
-          flat
-          align="center"
-          @click="confirmExcel"
-          >Generate Excel
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <!-- Search -->
         <q-input
           borderless
           dense
