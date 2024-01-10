@@ -29,8 +29,8 @@ export const useHolidayProfilingStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAllHolidays = async () => {
-    const response = await api.get(`/api/libraries/holiday`);
+  const getAllHolidays = async (year) => {
+    const response = await api.get(`/api/libraries/holiday/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

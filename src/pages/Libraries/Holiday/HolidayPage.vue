@@ -20,9 +20,10 @@ const dump_val = ref([]);
 const row_id = ref("");
 const UserID = SessionStorage.getItem("auth-store");
 const isLoading = ref(false);
+const year = ref(new Date().getFullYear());
 
-const getDetails = async () => {
-  const response = await holidayStore.getAllHolidays();
+const getDetails = async (year) => {
+  const response = await holidayStore.getAllHolidays(year);
   return response;
 };
 
@@ -34,7 +35,7 @@ const loadHolidays = async () => {
       message: "Legal Holidays has been added.",
     });
     loading.value = true;
-    rows.value = await getDetails();
+    rows.value = await getDetails(year.value);
     dump_val.value = await rows.value;
     loading.value = false;
   } catch (error) {
@@ -54,7 +55,7 @@ const deleteHoliday = async () => {
       message: response.data.message,
     });
     loading.value = true;
-    rows.value = await getDetails();
+    rows.value = await getDetails(year.value);
     dump_val.value = await rows.value;
     loading.value = false;
   } catch (error) {
@@ -89,8 +90,21 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
+  rows.value = await getDetails(year.value);
   dump_val.value = await rows.value;
   loading.value = false;
 });
@@ -148,6 +162,26 @@ onMounted(async () => {
             Load Legal Holidays
           </q-tooltip>
         </q-btn>
+        <q-select
+          borderless
+          dense
+          class="col-2 q-px-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <q-input
           class="q-pl-md"
           borderless
