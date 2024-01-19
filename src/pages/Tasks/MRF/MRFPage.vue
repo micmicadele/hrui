@@ -64,6 +64,7 @@ const printMRF = async () => {
     printData.printing = !printData.printModal;
     print_data.value = response.data.data;
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `No Data`,

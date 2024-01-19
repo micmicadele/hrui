@@ -73,6 +73,22 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="console.log(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Sample tool
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
     </q-table>
 
     <LoadingComponent :isSubmitting="isLoading" />

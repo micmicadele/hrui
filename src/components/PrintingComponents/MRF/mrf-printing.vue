@@ -243,11 +243,7 @@ const { data, reportType } = toRefs(props);
           <div class="row justify-start">
             <div class="col-12 q-pt-xs q-pb-lg">
               <span class="text-weight-normal q-pa-md">{{
-                data?.workexp
-                  ? data.workexp
-                  : data?.contractual
-                  ? data.contractual
-                  : "NO DETAILS"
+                data?.workexp ? data.workexp : "NO DETAILS"
               }}</span>
               <span> <q-space /></span>
             </div>
@@ -273,14 +269,20 @@ const { data, reportType } = toRefs(props);
               <th class="text-center">
                 <div class="bg-grey-5">Requested By:</div>
                 <div class="q-pb-xl"><q-space /></div>
-                <div class="name">{{ data.requestby }}</div>
-                <div class="position">{{ data.req_by_pos }}</div>
+                <div class="name">
+                  {{ data?.requestby ? data.requestby : "" }}
+                </div>
+                <div class="position">
+                  {{ data?.requestby ? data.req_by_pos : "" }}
+                </div>
               </th>
               <th class="text-center">
                 <div class="bg-grey-5">Noted By:</div>
                 <div class="q-pb-xl"><q-space /></div>
-                <div class="name">{{ data.chkby }}</div>
-                <div class="position">{{ data.check_by_pos }}</div>
+                <div class="name">{{ data?.chkby ? data.chkby : "" }}</div>
+                <div class="position">
+                  {{ data?.chkby ? data.check_by_pos : "" }}
+                </div>
               </th>
               <th class="text-center">
                 <div class="bg-grey-5">Noted By:</div>
@@ -294,14 +296,18 @@ const { data, reportType } = toRefs(props);
               <th class="text-center">
                 <div><br /></div>
                 <div class="q-pb-xl"><q-space /></div>
-                <div class="name">{{ data.chkby1 }}</div>
-                <div class="position">{{ data.check_by1_pos }}</div>
+                <div class="name">{{ data?.chkby1 ? data.chkby1 : "" }}</div>
+                <div class="position">
+                  {{ data?.chckby1 ? data.check_by1_pos : "" }}
+                </div>
               </th>
               <th class="text-center">
                 <div class="bg-grey-5">Recommending Approval:</div>
                 <div class="q-pb-xl"><q-space /></div>
-                <div class="name">{{ data.recapp }}</div>
-                <div class="position">{{ data.recapp_pos }}</div>
+                <div class="name">{{ data?.recapp ? data.recapp : "" }}</div>
+                <div class="position">
+                  {{ data?.recapp ? data.recapp_pos : "" }}
+                </div>
               </th>
               <th class="text-center">
                 <div class="bg-grey-5">Approved By:</div>
