@@ -16,7 +16,7 @@ export const employees = {
     },
     {
       path: "/employee/information/:empid",
-      name: "r-route-employee-info-edit",
+      name: "hr-route-employee-info-edit",
       meta: {
         requiresAuth: false,
         show: false,
@@ -77,6 +77,18 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
+    },
+    {
+      path: "/employee/suspension-edit/:id",
+      name: "hr-route-suspension-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: false,
+        title: "Suspension Entry",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionEdit.vue"),
     },
     //Entry Interview
     {

@@ -1,10 +1,19 @@
 export const columns = [
   {
-    name: "no",
+    name: "empid",
     required: true,
-    label: "#",
+    label: "Employee ID",
     align: "left",
-    field: "no",
+    field: "empid",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "name",
     format: (val) => `${val}`,
     sortable: true,
   },

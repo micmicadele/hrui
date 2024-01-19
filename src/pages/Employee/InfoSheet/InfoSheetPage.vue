@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -17,10 +17,13 @@ const InfoSheetStore = useInfoSheetStore();
 const link = redirect();
 const isLoading = ref(false);
 const tab = ref("Active");
+const emp_id = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
+
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await InfoSheetStore.getAllEmployees();
+  return await InfoSheetStore.getAllEmployees(is_hr, emp_id);
 };
 
 watch(
@@ -92,6 +95,23 @@ onMounted(async () => {
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="props.row.status" />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit Employee Details
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>

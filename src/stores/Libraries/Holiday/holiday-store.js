@@ -15,7 +15,7 @@ export const useHolidayProfilingStore = defineStore(storeName, () => {
   };
 
   const getHoliday = async (id) => {
-    const response = await api.get(`/api/libraries/holiday/${id}`);
+    const response = await api.get(`/api/libraries/holiday/get-holiday/${id}`);
     return response;
   };
 

@@ -243,7 +243,11 @@ const { data, reportType } = toRefs(props);
           <div class="row justify-start">
             <div class="col-12 q-pt-xs q-pb-lg">
               <span class="text-weight-normal q-pa-md">{{
-                data?.contractual ? data.contractual : "NO DETAILS"
+                data?.workexp
+                  ? data.workexp
+                  : data?.contractual
+                  ? data.contractual
+                  : "NO DETAILS"
               }}</span>
               <span> <q-space /></span>
             </div>

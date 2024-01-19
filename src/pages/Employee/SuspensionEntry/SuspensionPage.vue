@@ -7,14 +7,25 @@ import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
 import { redirect } from "./constants/route-names";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
 
 const rows = ref([]);
+const suspensionEntryStore = useSuspensionEntryStore();
 const $q = useQuasar();
 const loading = ref(false);
 const filter = ref("");
 const link = redirect();
 const isLoading = ref(false);
 const tab = ref("0");
+
+const getDetails = async () => {
+  const response = await suspensionEntryStore.getEmployeesWithViolations();
+  return response;
+};
+
+onMounted(async () => {
+  rows.value = await getDetails();
+});
 </script>
 <template>
   <PageWrapper>
@@ -61,12 +72,6 @@ const tab = ref("0");
             <q-icon name="search" />
           </template>
         </q-input>
-      </template>
-
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <ChipStatus :status="+props.row.status" />
-        </q-td>
       </template>
     </q-table>
 
