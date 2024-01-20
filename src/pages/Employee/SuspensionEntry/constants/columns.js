@@ -25,3 +25,22 @@ export const columns = [
     align: "left",
   },
 ];
+
+export const suspension_table_columns = [
+  {
+    name: "date",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "date",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

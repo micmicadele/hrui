@@ -9,7 +9,7 @@ const drawer = ref(false);
 
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated class="bg-indigo-14">
+    <q-header elevated class="bg-primary">
       <q-toolbar>
         <q-btn
           flat

@@ -67,13 +67,9 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
+          <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="Active"
-            label="Active"
-          />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Inactive"
             label="Inactive"
           />

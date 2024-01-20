@@ -143,7 +143,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         />
         <q-space />
@@ -155,17 +155,17 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name=""
             label="All Applicants"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Interview"
             label="Interview Status"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Hired"
             label="Hired Applicants"
           />

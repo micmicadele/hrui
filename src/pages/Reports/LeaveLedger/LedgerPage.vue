@@ -65,21 +65,21 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Monthly"
             label="Monthly"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Semi-Monthly"
             label="Semi-Monthly"
           />
         </q-tabs>
         <q-space />
         <q-btn
-          class="bg-indigo-14 text-white"
+          class="bg-primary text-white"
           flat
           align="center"
           @click="console.log(';asd')"
@@ -116,7 +116,7 @@ onMounted(async () => {
           <q-td auto-width>
             <q-btn
               size="sm"
-              color="indigo-14"
+              color="primary"
               round
               dense
               @click="props.expand = !props.expand"

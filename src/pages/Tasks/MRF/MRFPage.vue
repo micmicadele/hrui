@@ -202,7 +202,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -212,7 +212,7 @@ onMounted(async () => {
 
         <q-btn
           v-if="is_hr == 1"
-          color="indigo-14 q-pl-md"
+          color="primary q-pl-md"
           dense
           flat
           icon="autorenew"
@@ -232,21 +232,17 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Pool" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="5"
-            label="For Approval"
-          />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Sourcing" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Interview" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Pool" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="3"
             label="Pre-Employment"
           />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
+          <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
         </q-tabs>
         <q-space />
 

@@ -12,7 +12,7 @@ const { dialog } = toRefs(props);
   <q-dialog v-model="dialog.show" persistent>
     <q-card>
       <q-card-section class="row items-center">
-        <q-avatar :icon="dialog.icon" color="indigo-14" text-color="white" />
+        <q-avatar :icon="dialog.icon" color="primary" text-color="white" />
         <span class="q-ml-sm">{{ dialog.title }}</span>
       </q-card-section>
 
@@ -29,7 +29,7 @@ const { dialog } = toRefs(props);
           dense
           flat
           label="Yes"
-          color="indigo-14"
+          color="primary"
           @click="dialog.action"
           v-close-popup
         />

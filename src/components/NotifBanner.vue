@@ -93,7 +93,7 @@ const handleRedirect = (type) => {
       dense
       round
       flat
-      class="self-end bg-indigo-14"
+      class="self-end bg-primary"
     >
       <q-badge v-if="counter > 0" color="red" floating rounded>{{
         counter
@@ -113,12 +113,12 @@ const handleRedirect = (type) => {
           >
             <q-item-section side class="text-weight-bolder">
               <div>
-                <q-icon color="indigo-14" name="info" />
+                <q-icon color="primary" name="info" />
                 {{ data.count + " " + type[data.transaction_type] }}
               </div>
             </q-item-section>
             <q-item-section class="absolute-right">
-              <q-icon color="indigo-14" name="more_vert" />
+              <q-icon color="primary" name="more_vert" />
             </q-item-section>
           </q-item>
           <q-item clickable v-ripple @click="markAllAsRead()">

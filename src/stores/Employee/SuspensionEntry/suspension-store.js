@@ -5,6 +5,22 @@ const storeName = "suspension-entry-store";
 
 export const useSuspensionEntryStore = defineStore(storeName, () => {
   const getEmployeesWithViolations = async () => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/employees-with-violations`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        no: index + 1,
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getSuspensionsForApproval = async () => {
     const response = await api.get(`/api/employee/suspension-entry/`);
     const { data } = response;
 
@@ -18,5 +34,24 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return [];
   };
 
-  return { getEmployeesWithViolations };
+  const getViolationsWithSuspensions = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/fetch-suspensions/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  return {
+    getEmployeesWithViolations,
+    getViolationsWithSuspensions,
+    getSuspensionsForApproval,
+  };
 });

@@ -272,7 +272,7 @@ const showDialog = (stat) => {
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog(false)"
           :loading="submitting"
         />

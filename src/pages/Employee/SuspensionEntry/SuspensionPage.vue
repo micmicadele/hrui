@@ -19,7 +19,7 @@ const isLoading = ref(false);
 const tab = ref("0");
 
 const getDetails = async () => {
-  const response = await suspensionEntryStore.getEmployeesWithViolations();
+  const response = await suspensionEntryStore.getSuspensionsForApproval();
   return response;
 };
 
@@ -46,7 +46,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         />
         <q-space />
@@ -57,8 +57,8 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Done" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
         </q-tabs>
         <q-space />
         <q-input
@@ -79,12 +79,12 @@ onMounted(async () => {
             dense
             round
             flat
-            icon="edit"
+            icon="visibility"
             align="center"
             @click="console.log(props.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Sample tool
+              View Details
             </q-tooltip>
           </q-btn>
         </q-td>
