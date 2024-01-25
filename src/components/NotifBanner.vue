@@ -55,8 +55,11 @@ function countByType(objList) {
 }
 
 onMounted(async () => {
-  emp_id.value = await SessionStorage.getItem("auth-store");
-  if (emp_id.value !== "" && emp_id.value !== null) {
+  emp_id.value = await SessionStorage.getItem("hr_emp_id");
+  if (emp_id.value == null && emp_id.value == undefined) {
+    window.location.reload();
+    return;
+  } else {
     rows.value = await getNotifications();
     counter.value = rows.value.length;
   }
@@ -95,9 +98,7 @@ const handleRedirect = (type) => {
       flat
       class="self-end bg-primary"
     >
-      <q-badge v-if="counter > 0" color="red" floating rounded>{{
-        counter
-      }}</q-badge>
+      <q-badge color="red" floating rounded>{{ counter }}</q-badge>
       <q-menu transition-show="flip-right" transition-hide="flip-left">
         <q-list
           v-if="counter > 0"

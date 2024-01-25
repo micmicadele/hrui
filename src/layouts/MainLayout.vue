@@ -3,7 +3,7 @@ import { ref } from "vue";
 import EssentialLink from "src/components/EssentialLink.vue";
 import hr_logo from "src/assets/hrv2_logo.png";
 import NotifBanner from "src/components/NotifBanner.vue";
-
+import SelectRoute from "src/components/Selectors/SelectRoute.vue";
 const drawer = ref(false);
 </script>
 
@@ -20,6 +20,9 @@ const drawer = ref(false);
           class="text-white"
         />
         <span class="text-weight-bold">HUMAN RESOURCES</span>
+        <q-space />
+        <SelectRoute />
+        <q-space />
         <q-toolbar-title class="text-right">
           <NotifBanner />
         </q-toolbar-title>

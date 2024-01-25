@@ -49,9 +49,18 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return [];
   };
 
+  const saveSuspensions = async (formData) => {
+    const response = await api.post(
+      `/api/employee/suspension-entry/save-suspensions`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
     getSuspensionsForApproval,
+    saveSuspensions,
   };
 });

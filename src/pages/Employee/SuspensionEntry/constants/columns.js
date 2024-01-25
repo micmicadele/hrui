@@ -1,23 +1,33 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
-    name: "empid",
+    name: "EmpID",
     required: true,
     label: "Employee ID",
     align: "left",
-    field: "empid",
+    field: "EmpID",
     format: (val) => `${val}`,
     sortable: true,
   },
   {
-    name: "name",
+    name: "Full_name",
     required: true,
     label: "Name",
     align: "left",
-    field: "name",
+    field: "Full_name",
     format: (val) => `${val}`,
     sortable: true,
   },
-
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
   {
     name: "action",
     required: true,
@@ -33,7 +43,7 @@ export const suspension_table_columns = [
     label: "Date",
     align: "left",
     field: "date",
-    format: (val) => `${val}`,
+    format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
 

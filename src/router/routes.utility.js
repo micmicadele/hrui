@@ -27,6 +27,23 @@ export const utility = {
       component: () =>
         import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
     },
+
+    //managers attendance
+    {
+      path: "/utilities/manager-attendance-summary",
+      name: "hr-route-manager-attendance-summary-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Utility",
+        show: true,
+        linkLabel: "Manager's Attendance",
+        icon: "folder_special",
+        title: "Extraction of Manager's Attendance",
+        MenuCode: "800200",
+      },
+      component: () =>
+        import("pages/Utility/ManagersAttendance/AttendancePage.vue"),
+    },
     //yearly attendance
     {
       path: "/utilities/attendance-yearly-summary",

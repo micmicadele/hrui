@@ -73,6 +73,11 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
+      <template v-slot:body-cell-status="props">
+        <q-td :props="props">
+          <ChipStatus :status="+props.row.status" />
+        </q-td>
+      </template>
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
