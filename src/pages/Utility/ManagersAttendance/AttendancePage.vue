@@ -141,15 +141,15 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            dense
+            dens
             round
             flat
-            icon="print"
+            icon="view"
             align="center"
-            @click="showDialog(props.row)"
+            @click="console.log(props.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print DTR
+              View DTR
             </q-tooltip>
           </q-btn>
         </q-td>

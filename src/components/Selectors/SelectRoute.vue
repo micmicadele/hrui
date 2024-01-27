@@ -86,10 +86,11 @@ onMounted(async () => {
 <template>
   <q-select
     use-input
-    color="find"
-    bg-color="primary"
-    dense
-    class="q-pa-sm col-4t"
+    color="black"
+    rounded
+    bg-color="white"
+    outlined
+    class="q-pa-sm col-4"
     :options="options"
     v-model="model"
     hide-selected

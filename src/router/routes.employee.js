@@ -10,7 +10,7 @@ export const employees = {
         linkLabel: "Information Sheet",
         icon: "groups",
         title: "Employee Information",
-        MenuCode: "200400",
+        MenuCode: "200000",
       },
       component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
     },
