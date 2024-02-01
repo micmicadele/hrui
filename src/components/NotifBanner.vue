@@ -4,6 +4,7 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { type } from "src/hooks/notif-types";
 import { SessionStorage, useQuasar } from "quasar";
+import HelpButton from "src/components/HelpButton.vue";
 
 const $q = useQuasar();
 const rows = ref([]);
@@ -90,6 +91,8 @@ const handleRedirect = (type) => {
 
 <template>
   <div class="q-py-sm q-px-sm">
+    <HelpButton />
+    <!-- Notif -->
     <q-btn
       title="Notifications"
       icon="notifications"

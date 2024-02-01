@@ -2,16 +2,15 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
-import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
+import { reactive, ref } from "vue";
+import { useManagerAttendance } from "../../../stores/Utility/ManagersAttendance/manager-dtr-store";
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
-import loadingGif from "../../../assets/snail_loading.gif";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
-const attendanceStore = useAttendanceStore();
+const managersAttendanceStore = useManagerAttendance();
 const isSubmitting = ref(false);
 const router = useRouter();
 const emp_id = SessionStorage.getItem("auth-store");
@@ -36,13 +35,12 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-route-attendance-summary-dashboard" });
+  router.push({ name: "hr-route-manager-attendance-summary-dashboard" });
 };
 
 const extractDTR = async () => {
   isSubmitting.value = true;
   const formData = {
-    division: data.Branches,
     ...data,
   };
 
@@ -64,37 +62,15 @@ const extractDTR = async () => {
     return;
   }
 
-  if (data.Branches == "" || data.Branches == undefined) {
-    $q.notify({
-      type: "negative",
-      message: `Branch is Required`,
-    });
-
-    return;
-  }
   isLoading.value = true;
   try {
-    const response = await attendanceStore.extractDTR(formData);
+    const response = await managersAttendanceStore.extractDTR(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
-
-    // OPEN EXTRACTED
-    // MONTHLIES
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${formData.pay_month}&pay_year=${formData.pay_year}&division=${formData.division}`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
-    // SEMI
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${formData.pay_month}&pay_year=${formData.pay_year}&division=${formData.division}`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
-
+    return console.log(response.data);
     redirectToParent();
   } catch (error) {
     $q.notify({

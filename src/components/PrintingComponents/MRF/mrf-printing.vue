@@ -8,6 +8,13 @@ const props = defineProps({
 });
 
 const { data, reportType } = toRefs(props);
+
+const levels = {
+  1: "Executive",
+  2: "Manager",
+  3: "Supervisor",
+  4: "Rank & File",
+};
 </script>
 
 <template>
@@ -109,11 +116,22 @@ const { data, reportType } = toRefs(props);
             ><span class="text-weight-bolder">: {{ data.nature }}</span></span
           >
         </div>
+        <!-- Rank -->
+        <div class="col-2 q-pt-xs text-left">
+          <span class="text-bold">Level of Position </span>
+        </div>
+        <div class="col-10 q-pt-xs">
+          <span class="text-weight-normal"
+            ><span class="text-weight-bolder"
+              >: {{ levels[data.levelID] }}</span
+            ></span
+          >
+        </div>
       </div>
     </div>
 
     <!-- General Information -->
-    <div class="q-px-md q-pt-md col-12">
+    <div class="q-px-md q-pt-xs col-12">
       <div class="row justify-start">
         <div class="col-4 bg-grey-7 q-pa-sm text-center">
           <span class="text-bold">GENERAL INFORMATION </span>

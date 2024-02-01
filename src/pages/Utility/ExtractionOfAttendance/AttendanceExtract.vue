@@ -7,7 +7,6 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
-import loadingGif from "../../../assets/snail_loading.gif";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();

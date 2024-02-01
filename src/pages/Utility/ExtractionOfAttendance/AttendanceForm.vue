@@ -3,7 +3,7 @@ import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
-import { monthChoices, years } from "./constants/choices";
+import { monthChoices } from "../../../hooks/choices";
 
 const props = defineProps({
   data: Object,
@@ -80,3 +80,4 @@ const showDialog = () => {
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>
+../ManagersAttendance/constants/choices
