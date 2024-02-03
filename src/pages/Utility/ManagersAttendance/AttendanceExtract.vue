@@ -70,7 +70,7 @@ const extractDTR = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    return console.log(response.data);
+
     redirectToParent();
   } catch (error) {
     $q.notify({

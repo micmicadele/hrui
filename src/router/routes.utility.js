@@ -6,7 +6,7 @@ export const utility = {
       name: "hr-route-attendance-summary-dashboard",
       meta: {
         requiresAuth: true,
-        groupName: "Utility",
+        groupName: "Timekeeping",
         show: true,
         linkLabel: "Attendance",
         icon: "folder_special",
@@ -34,7 +34,7 @@ export const utility = {
       name: "hr-route-manager-attendance-summary-dashboard",
       meta: {
         requiresAuth: true,
-        groupName: "Utility",
+        groupName: "Timekeeping",
         show: true,
         linkLabel: "Manager's Attendance",
         icon: "folder_special",
@@ -61,7 +61,7 @@ export const utility = {
       name: "hr-route-attendance-yearly-summary-dashboard",
       meta: {
         requiresAuth: true,
-        groupName: "Utility",
+        groupName: "Timekeeping",
         show: true,
         linkLabel: "Yearly Attendance",
         icon: "folder_special",

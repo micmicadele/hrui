@@ -27,8 +27,23 @@ export const useManagerAttendance = defineStore(storeName, () => {
     return [];
   };
 
+  const getCutoffs = async (year) => {
+    const response = await api.get(`/api/utility/dtr/manager/cutoffs/${year}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((cutoffs, index) => ({
+        no: index + 1,
+        ...cutoffs,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     extractDTR,
     getDetails,
+    getCutoffs,
   };
 });

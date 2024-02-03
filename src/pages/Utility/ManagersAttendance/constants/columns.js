@@ -8,15 +8,7 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
-  {
-    name: "payfreq",
-    required: true,
-    label: "Pay Frequency",
-    align: "left",
-    field: "pay_freq",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
+
   {
     name: "month",
     required: true,
@@ -35,15 +27,7 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
-  {
-    name: "division",
-    required: true,
-    label: "Division",
-    align: "left",
-    field: "division",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
+
   {
     name: "action",
     required: true,
