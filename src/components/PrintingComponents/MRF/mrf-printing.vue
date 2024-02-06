@@ -306,7 +306,7 @@ const levels = {
                 <div class="bg-grey-5">Noted By:</div>
                 <div class="q-pb-xl"><q-space /></div>
                 <div class="name">MOJICA, EVAN ROJALES</div>
-                <div class="position">HRMD MANAGER</div>
+                <div class="position">AVP - HRMD</div>
               </th>
             </tr>
 

@@ -18,7 +18,7 @@ const hr_emp_id = SessionStorage.getItem("hr_emp_id");
 const $q = useQuasar();
 
 const initialValues = {
-  EmpID: "",
+  EmpID: is_hr == 1 ? "" : hr_emp_id,
   ViolationID: "",
   SuspensionDates: [],
   is_hr: is_hr == 1 ? true : false,

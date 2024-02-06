@@ -4,7 +4,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeWithSuspensions from "src/pages/Employee/SuspensionEntry/components/EmployeeWithSuspensions.vue";
 import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
 import { suspension_table_columns } from "./constants/columns";
-import { ref, toRefs, watch } from "vue";
+import { onMounted, ref, toRefs, watch } from "vue";
 import { getNumbersFromString, makeid } from "src/hooks/utilities";
 import moment from "moment";
 import { useQuasar } from "quasar";
@@ -110,6 +110,12 @@ const removeRow = async (id) => {
     }
   );
 };
+
+onMounted(() => {
+  if (data.value.is_hr == false) {
+    handleEmployeeChange(data.value.EmpID);
+  }
+});
 //HI AKO PO SI RMs
 </script>
 <template>
@@ -117,10 +123,11 @@ const removeRow = async (id) => {
     <CardContainer>
       <p class="text-subtitle2">Suspension Information</p>
       <div class="row">
-        <EmployeeWithSuspensions :data="data" />
+        <EmployeeWithSuspensions v-if="data.is_hr == true" :data="data" />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-bind:class="data.is_hr == true ? 'col-md-6' : 'col-md-12'"
+          class="col-xs-12 q-py-md q-px-md"
           :options="violations"
           label="Violation"
           v-model="data.ViolationID"

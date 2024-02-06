@@ -54,3 +54,15 @@ export const suspension_table_columns = [
     align: "left",
   },
 ];
+
+export const suspension_details_columns = [
+  {
+    name: "date",
+    required: true,
+    label: "Date",
+    align: "center",
+    field: "date",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+];
