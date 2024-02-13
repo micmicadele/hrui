@@ -7,5 +7,9 @@ export const redirect = () => {
     return router.push({ name: "hr-route-information-extractor-dashboard" });
   };
 
-  return { dashboard_page };
+  const extract_page = () => {
+    return router.push({ name: "hr-route-information-extractor-info" });
+  };
+
+  return { dashboard_page, extract_page };
 };

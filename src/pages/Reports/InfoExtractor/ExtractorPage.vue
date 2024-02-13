@@ -1,77 +1,101 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
+import { useQuasar } from "quasar";
+import { onMounted, ref, watch } from "vue";
 import { redirect } from "./constants/route-names";
 import { useInfoExtractor } from "../../../stores/Reports/InfoExtractor/info-extractor-store";
-import ExtractorForm from "./ExtractorForm.vue";
-import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { columns } from "./constants/columns";
 
 const $q = useQuasar();
-const isSubmitting = ref(false);
-const empid = SessionStorage.getItem("auth-store");
+const link = redirect();
+const loading = ref(true);
+const filter = ref("");
+const rows = ref([]);
+const tab = ref("");
+const dump_val = ref([]);
+
 const extractorStore = useInfoExtractor();
-const initialValues = {
-  EmpID: empid,
+
+const getDetails = async () => {
+  const response = await extractorStore.getDashboardInfo();
+  return response;
 };
 
-const data = reactive(initialValues);
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal == "Active") {
+      rows.value = rows.value.filter((row) => row.Separate_Date == newVal);
+    } else if (newVal == "Inactive") {
+      rows.value = rows.value.filter((row) => row.Separate_Date != "Active");
+    }
+  }
+);
 
-const dialog = reactive({
-  show: false,
-  action: null,
-  icon: "running_with_errors",
-  title: "Extract Data ?",
-  label: "Extract",
+onMounted(async () => {
+  rows.value = await getDetails();
+  dump_val.value = await rows.value;
+  loading.value = false;
 });
-
-const extractData = async () => {
-  isSubmitting.value = true;
-
-  if (data.Branches == "") {
-    $q.notify({
-      type: "negative",
-      message: `Division is required.`,
-    });
-
-    return;
-  }
-
-  const formData = {
-    ...data,
-  };
-
-  try {
-    const response = await extractorStore.getInformation(formData);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-
-    exportDataToCSV(
-      response.data.data,
-      "Employees Information for " + data.Branches
-    );
-    data.Branches = "";
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-  isSubmitting.value = false;
-};
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <ExtractorForm
-      :data="data"
-      :action="extractData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:top>
+        <q-btn
+          class="q-pr-md"
+          dense
+          flat
+          icon="running_with_errors"
+          label="Extract"
+          color="primary"
+          @click="link.extract_page()"
+        />
+        <q-space />
+
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Inactive"
+            label="Inactive"
+          />
+        </q-tabs>
+        <q-space />
+
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+    </q-table>
   </PageWrapper>
 </template>
