@@ -183,5 +183,48 @@ export const employees = {
           "pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"
         ),
     },
+    //employee status
+    {
+      path: "/employee/employee-status",
+      name: "hr-route-employee-status-dashboard",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Status",
+        icon: "groups",
+        title: "Employee Status Monitoring",
+        MenuCode: "200500",
+      },
+      component: () =>
+        import("pages/Employee/EmployeeStatus/EmpStatusPage.vue"),
+    },
+    //salary entry
+    {
+      path: "/employee/employee-salary-entry",
+      name: "hr-route-employee-salary-entry-dashboard",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Salary Entry",
+        icon: "groups",
+        title: "Salary Entry",
+        MenuCode: "200600",
+      },
+      component: () =>
+        import("src/pages/Employee/SalaryEntry/SalaryEntryPage.vue"),
+    },
+    {
+      path: "/employee/employee-salary-entry-edit/:id",
+      name: "hr-route-employee-salary-entry-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Salary Entry",
+      },
+      component: () =>
+        import("src/pages/Employee/SalaryEntry/SalaryEntryEdit.vue"),
+    },
   ],
 };

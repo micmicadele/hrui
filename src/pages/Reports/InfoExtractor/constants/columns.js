@@ -38,6 +38,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "Level",
+    required: true,
+    label: "Level",
+    align: "left",
+    field: "Level",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "Date_Hired",
     required: true,
     label: "Date Hired",
