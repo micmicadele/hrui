@@ -320,7 +320,7 @@ const levels = {
                 <div class="q-pb-xl"><q-space /></div>
                 <div class="name">{{ data?.chkby1 ? data.chkby1 : "" }}</div>
                 <div class="position">
-                  {{ data?.chckby1 ? data.check_by1_pos : "" }}
+                  {{ data?.chkby1 ? data.check_by1_pos : "" }}
                 </div>
               </th>
               <th class="text-center">

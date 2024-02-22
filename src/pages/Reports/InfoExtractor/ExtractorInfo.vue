@@ -7,6 +7,7 @@ import { redirect } from "./constants/route-names";
 import { useInfoExtractor } from "../../../stores/Reports/InfoExtractor/info-extractor-store";
 import ExtractorForm from "./ExtractorForm.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const $q = useQuasar();
 const link = redirect();
@@ -60,6 +61,8 @@ const extractData = async () => {
       "Employees Information for " + data.Branches
     );
     data.Branches = "";
+    isSubmitting.value = false;
+
     redirectToParent();
   } catch (error) {
     $q.notify({
@@ -91,4 +94,6 @@ const extractData = async () => {
       :isSubmitting="isSubmitting"
     />
   </PageWrapper>
+
+  <LoadingComponent :isSubmitting="isSubmitting" />
 </template>
