@@ -53,5 +53,33 @@ export const reports = {
       },
       component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
     },
+    {
+      path: "/reports/loan-ledger",
+      name: "hr-route-loan-ledger-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Loan Ledger",
+        icon: "inventory_2",
+        title: "Loan Ledger",
+        MenuCode: "500400",
+      },
+      component: () => import("pages/Reports/LoanLedger/LedgerPage.vue"),
+    },
+    {
+      path: "/reports/advances-ledger",
+      name: "hr-route-advances-ledger-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Advances Ledger",
+        icon: "inventory_2",
+        title: "Advances Ledger",
+        MenuCode: "500500",
+      },
+      component: () => import("pages/Reports/AdvancesLedger/LedgerPage.vue"),
+    },
   ],
 };

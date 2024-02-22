@@ -73,4 +73,22 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+  {
+    name: "TIN",
+    required: true,
+    label: "TIN",
+    align: "left",
+    field: "TIN",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "HAddr",
+    required: true,
+    label: "Home Address",
+    align: "left",
+    field: "HAddr",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
 ];
