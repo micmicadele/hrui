@@ -305,8 +305,12 @@ const levels = {
               <th class="text-center">
                 <div class="bg-grey-5">Noted By:</div>
                 <div class="q-pb-xl"><q-space /></div>
-                <div class="name">MOJICA, EVAN ROJALES</div>
-                <div class="position">AVP - HRMD</div>
+                <div class="name">
+                  {{ data?.noted_by ? data.noted_by : "" }}
+                </div>
+                <div class="position">
+                  {{ data?.noted_by ? data.noted_by_pos : "" }}
+                </div>
               </th>
             </tr>
 
