@@ -81,8 +81,8 @@ const printDetails = (data) => {
     <CardContainer>
       <EmployeeSelector
         :data="ledger"
-        :custom_css="'col-12'"
-        :custom_label="'Employee'"
+        :columnSize="0"
+        :customLabel="'Employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">
         <q-btn
@@ -150,5 +150,5 @@ const printDetails = (data) => {
     >
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
-  <FormDialog :data="show" />
+  <FormDialog :dialog="show" />
 </template>
