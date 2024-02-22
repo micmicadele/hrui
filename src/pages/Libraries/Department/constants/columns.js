@@ -1,0 +1,35 @@
+export const columns = [
+  {
+    name: "no",
+    required: true,
+    label: "No.",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "DeptName",
+    required: true,
+    label: "Department",
+    align: "left",
+    field: "DeptName",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "EGType",
+    required: true,
+    label: "Group",
+    align: "left",
+    field: "EGType",
+    format: (val) => `${val == 1 ? "GARDENS" : "CENTRAL"}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

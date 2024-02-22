@@ -28,6 +28,31 @@ export const reports = {
       },
       component: () => import("pages/IndexPage.vue"),
     },
+    //ee extractor
+    {
+      path: "/reports/information-extractor",
+      name: "hr-route-information-extractor-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Information Extractor",
+        icon: "inventory_2",
+        title: "Employee Information Extractor",
+        MenuCode: "500300",
+      },
+      component: () => import("pages/Reports/InfoExtractor/ExtractorPage.vue"),
+    },
+    {
+      path: "/reports/information-extractor",
+      name: "hr-route-information-extractor-info",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Employee Information Extractor",
+      },
+      component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
+    },
     {
       path: "/reports/loan-ledger",
       name: "hr-route-loan-ledger-dashboard",
