@@ -3,7 +3,7 @@ import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
-import { monthChoices, years } from "./constants/choices";
+import { monthChoices } from "../../../hooks/choices";
 
 const props = defineProps({
   data: Object,
@@ -62,14 +62,13 @@ const showDialog = () => {
               'Pay Year is Required',
           ]"
         />
-        <BranchSelector :data="data" :columnSize="0" />
       </div>
 
       <div align="right">
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog"
           :loading="submitting"
         />
@@ -80,3 +79,4 @@ const showDialog = () => {
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>
+./constants/choices

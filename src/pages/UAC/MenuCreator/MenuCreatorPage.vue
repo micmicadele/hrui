@@ -149,7 +149,7 @@ onMounted(async () => {
           dense
           icon="save"
           label="Save"
-          color="indigo-14"
+          color="primary"
           @click="saveMenu"
         />
         <q-space />

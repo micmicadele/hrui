@@ -44,7 +44,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         />
 

@@ -119,7 +119,7 @@ const options = [
             size="xs"
             v-model="data.G1Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -138,7 +138,7 @@ const options = [
             size="xs"
             v-model="data.G1Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -155,7 +155,7 @@ const options = [
             size="xs"
             v-model="data.G1Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -172,7 +172,7 @@ const options = [
             size="xs"
             v-model="data.G1Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -189,7 +189,7 @@ const options = [
             size="xs"
             v-model="data.G1Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -209,7 +209,7 @@ const options = [
             size="xs"
             v-model="data.G1Q6"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -241,7 +241,7 @@ const options = [
             size="xs"
             v-model="data.G2Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -258,7 +258,7 @@ const options = [
             size="xs"
             v-model="data.G2Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -275,7 +275,7 @@ const options = [
             size="xs"
             v-model="data.G2Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -292,7 +292,7 @@ const options = [
             size="xs"
             v-model="data.G2Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -312,7 +312,7 @@ const options = [
             size="xs"
             v-model="data.G2Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -345,7 +345,7 @@ const options = [
             size="xs"
             v-model="data.G3Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -362,7 +362,7 @@ const options = [
             size="xs"
             v-model="data.G3Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -379,7 +379,7 @@ const options = [
             size="xs"
             v-model="data.G3Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -396,7 +396,7 @@ const options = [
             size="xs"
             v-model="data.G3Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -413,7 +413,7 @@ const options = [
             size="xs"
             v-model="data.G3Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>

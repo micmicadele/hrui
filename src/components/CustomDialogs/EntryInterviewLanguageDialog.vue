@@ -61,7 +61,7 @@ const { dialog } = toRefs(props);
           dense
           flat
           label="Tagalog"
-          color="indigo-14"
+          color="primary"
           @click="dialog.action('tagalog')"
           v-close-popup
         />
@@ -69,7 +69,7 @@ const { dialog } = toRefs(props);
           dense
           flat
           label="English"
-          color="indigo-14"
+          color="primary"
           @click="dialog.action('english')"
           v-close-popup
         />

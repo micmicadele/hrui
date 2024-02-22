@@ -1,20 +1,22 @@
 <script setup>
-defineProps({ status: Number });
+defineProps({ status: String });
 </script>
 
 <template>
   <q-chip
-    color="orange"
+    color="red"
     size="12px"
     text-color="white"
-    v-show="status === 0 || status === null"
+    v-show="status == 'Inactive'"
   >
-    Pending
+    Inactive
   </q-chip>
-  <q-chip color="blue" size="12px" text-color="white" v-show="status === 1">
-    For-Interview
-  </q-chip>
-  <q-chip color="green" size="12px" text-color="white" v-show="status === 2">
-    Done
+  <q-chip
+    color="green"
+    size="12px"
+    text-color="white"
+    v-show="status == 'Active'"
+  >
+    Active
   </q-chip>
 </template>

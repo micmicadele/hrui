@@ -6,7 +6,7 @@ export const utility = {
       name: "hr-route-attendance-summary-dashboard",
       meta: {
         requiresAuth: true,
-        groupName: "Utility",
+        groupName: "Timekeeping",
         show: true,
         linkLabel: "Attendance",
         icon: "folder_special",
@@ -27,13 +27,41 @@ export const utility = {
       component: () =>
         import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
     },
+
+    //managers attendance
+    {
+      path: "/utilities/manager-attendance-summary",
+      name: "hr-route-manager-attendance-summary-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Timekeeping",
+        show: true,
+        linkLabel: "Manager's Attendance",
+        icon: "folder_special",
+        title: "Extraction of Manager's Attendance",
+        MenuCode: "800200",
+      },
+      component: () =>
+        import("pages/Utility/ManagersAttendance/AttendancePage.vue"),
+    },
+    {
+      path: "/utilities/manager-attendance-extraction",
+      name: "hr-route-manager-attendance-extraction",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Extraction of Manager's Attendance",
+      },
+      component: () =>
+        import("pages/Utility/ManagersAttendance/AttendanceExtract.vue"),
+    },
     //yearly attendance
     {
       path: "/utilities/attendance-yearly-summary",
       name: "hr-route-attendance-yearly-summary-dashboard",
       meta: {
         requiresAuth: true,
-        groupName: "Utility",
+        groupName: "Timekeeping",
         show: true,
         linkLabel: "Yearly Attendance",
         icon: "folder_special",

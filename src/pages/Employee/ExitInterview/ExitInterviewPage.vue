@@ -239,8 +239,8 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Done" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
         </q-tabs>
         <q-space />
         <q-input

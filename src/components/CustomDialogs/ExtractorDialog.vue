@@ -54,7 +54,7 @@ const groupOptions = [
           <q-option-group
             v-model="dialog.data.type"
             :options="groupOptions"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -115,7 +115,7 @@ const groupOptions = [
             dense
             flat
             label="Generate"
-            color="indigo-14"
+            color="primary"
             @click="dialog.action"
             v-close-popup
           />

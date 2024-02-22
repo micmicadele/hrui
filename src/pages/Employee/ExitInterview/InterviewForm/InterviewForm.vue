@@ -239,7 +239,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.check1"
                 :options="language == 'ENGLISH' ? ENGLISH : TAGALOG"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -386,7 +386,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio7"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -400,7 +400,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio8"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -414,7 +414,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio9"
                 :options="language == 'ENGLISH' ? ENG_CHOICES_2 : TAG_CHOICES_2"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -458,7 +458,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio11"
                 :options="language == 'ENGLISH' ? ENG_CHOICES_3 : TAG_CHOICES_3"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -472,7 +472,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio12"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -486,7 +486,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio13"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -500,7 +500,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio14"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -550,7 +550,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio17"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -582,7 +582,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio19"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -596,7 +596,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio20"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -622,7 +622,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio21"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -636,7 +636,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio22"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -680,7 +680,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio24"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -706,7 +706,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio25"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <div class="q-pa-sm text-weight-bold">
@@ -949,7 +949,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio26"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -963,7 +963,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio27"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -977,7 +977,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio28"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -1009,7 +1009,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio30"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -1023,7 +1023,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio31"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -1037,7 +1037,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio32"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -1099,7 +1099,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio35"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -1125,7 +1125,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio36"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -1151,7 +1151,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio37"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
@@ -1220,7 +1220,7 @@ const levels = {
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog(false)"
           :loading="submitting"
         />

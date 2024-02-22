@@ -4,5 +4,88 @@ import { api } from "src/boot/axios";
 const storeName = "suspension-entry-store";
 
 export const useSuspensionEntryStore = defineStore(storeName, () => {
-  return {};
+  const getEmployeesWithViolations = async () => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/employees-with-violations`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        no: index + 1,
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getSuspensionsForApproval = async () => {
+    const response = await api.get(`/api/employee/suspension-entry/`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        no: index + 1,
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getSuspensionsForApprovalNonHR = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/non-hr/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        no: index + 1,
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getViolationsWithSuspensions = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/fetch-suspensions/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((EE, index) => ({
+        ...EE,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const saveSuspensions = async (formData) => {
+    const response = await api.post(
+      `/api/employee/suspension-entry/save-suspensions`,
+      formData
+    );
+    return response;
+  };
+
+  const getSuspensionDetails = async (headuid) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/details/${headuid}`
+    );
+    return response;
+  };
+
+  return {
+    getEmployeesWithViolations,
+    getViolationsWithSuspensions,
+    getSuspensionsForApproval,
+    getSuspensionsForApprovalNonHR,
+    getSuspensionDetails,
+    saveSuspensions,
+  };
 });
