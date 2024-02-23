@@ -15,6 +15,7 @@
   "dependencies": {
     "@quasar/extras": "^1.16.4",
     "axios": "^1.2.1",
+    "date-fns": "^3.3.1",
     "export-from-json": "^1.7.3",
     "html2pdf.js": "^0.10.1",
     "moment": "^2.29.4",

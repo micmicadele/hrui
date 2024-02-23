@@ -10,7 +10,7 @@ const { mainFunction, subFunction } = toRefs(props);
 </script>
 
 <template>
-  <div class="bg-blue-7" style="border-radius: 4px">
+  <div class="bg-blue-7 q-mx-xs" style="border-radius: 4px">
     <q-btn-dropdown split @click="mainFunction" auto-close>
       <template v-slot:label>
         <div class="row items-center no-wrap">
