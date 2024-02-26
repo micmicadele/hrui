@@ -103,71 +103,135 @@ const onHide = () => {
       @update:model-value="onHide"
     >
       <template v-slot:header v-if="hide">
-        <q-img
-          class="q-ma-xs q-px-md q-py-xs"
-          :src="dp"
-          spinner-color="white"
-          style="border-radius: 300px; width: 50px; height: 50px"
-        />
-        <p class="q-ma-md q-px-md q-py-xs" style="font-size: small">
-          John Paul Salvador - 1463
-        </p>
-
-        <p
-          class="q-ma-md q-px-lg q-py-xs"
-          style="
-            background-color: rgb(28, 124, 153);
-            font-size: small;
-            color: black;
-            border-radius: 6px;
-          "
-        >
-          REST DAY
-        </p>
-        <p
-          class="q-ma-md q-px-lg q-py-xs"
-          style="
-            background-color: rgb(255, 237, 136);
-            font-size: small;
-            color: black;
-            border-radius: 6px;
-          "
-        >
-          HOLIDAY
-        </p>
-        <p
-          class="q-ma-md q-px-lg q-py-xs"
-          style="
-            background-color: rgb(255, 186, 140);
-            font-size: small;
-            color: black;
-            border-radius: 6px;
-          "
-        >
-          REST DAY + HOLIDAY
-        </p>
-        <p
-          class="q-ma-md q-px-lg q-py-xs"
-          style="
-            background-color: rgb(255, 93, 93);
-            font-size: small;
-            color: black;
-            border-radius: 6px;
-          "
-        >
-          WORK SUSPENSION
-        </p>
-        <p
-          class="q-ma-md q-px-lg q-py-xs"
-          style="
-            background-color: rgb(153, 255, 140);
-            font-size: small;
-            color: black;
-            border-radius: 6px;
-          "
-        >
-          OFFICIAL BUSINESS LUNCH
-        </p>
+        <table>
+          <tr>
+            <td>
+              <q-img
+                class="q-ma-sm"
+                :src="dp"
+                spinner-color="white"
+                style="border-radius: 300px; width: 50px; height: 50px"
+              />
+            </td>
+            <td>
+              <p style="font-size: small">John Paul Salvador - 1463</p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(13, 181, 223);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="sick" size="20px"></q-icon> SL CREDITS: 2
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(84, 146, 251);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="cottage" size="20px"></q-icon> VL CREDITS: 2
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(13, 181, 223);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="directions_walk" size="20px"></q-icon>FILED EL: 2
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(28, 124, 153);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="hotel" size="20px"></q-icon> REST DAY
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(255, 237, 136);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="redeem" size="20px"></q-icon> HOLIDAY
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(255, 186, 140);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="night_shelter" size="20px"></q-icon> REST DAY +
+                HOLIDAY
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(255, 93, 93);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="person_off" size="20px"></q-icon> WORK SUSPENSION
+              </p>
+            </td>
+            <td>
+              <p
+                class="q-ma-sm q-pa-sm"
+                style="
+                  background-color: rgb(153, 255, 140);
+                  font-size: small;
+                  color: black;
+                  font-weight: bold;
+                  border-radius: 5px;
+                "
+              >
+                <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
+                BUSINESS LUNCH
+              </p>
+            </td>
+          </tr>
+        </table>
       </template>
       <q-card>
         <q-card-section>
@@ -232,100 +296,207 @@ const onHide = () => {
               :subFunction="subClick"
             />
           </div>
-          <div class="row q-py-lg">
-            <q-img
-              class="col-xs-3 col-md-3"
-              :src="dp"
-              spinner-color="white"
-              style="height: 10%; max-width: 10%; border-radius: 300px"
-            />
-            <div class="col-xs-2 col-md-2">
-              <p style="font-weight: bold; font-size: medium">
-                John Paul Salvador
-              </p>
+          <div>
+            <table align="left" style="margin-top: 1%">
+              <tr>
+                <td rowspan="4">
+                  <q-img
+                    class="q-ma-xs q-px-md q-py-xs"
+                    :src="dp"
+                    spinner-color="white"
+                    style="border-radius: 300px; width: 150px; height: 150px"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight: bold; font-size: 120%">
+                  John Paul D. Salvador
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <span
+                    class="q-pa-sm"
+                    style="
+                      border-radius: 10%;
+                      background-color: black;
+                      color: white;
+                      font-size: 100%;
+                    "
+                    >1463</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight: bold; font-size: 120%">
+                  6 Months of Service
+                </td>
+              </tr>
+            </table>
+            <table
+              align="left"
+              style="height: 100%; margin-left: 15%; margin-top: 2%"
+            >
+              <tr>
+                <td style="font-weight: bold" align="center">
+                  <div
+                    class="q-mx-sm q-pa-sm"
+                    style="
+                      border-radius: 10%;
+                      background-color: rgb(13, 181, 223);
+                      color: white;
+                      font-size: 120%;
+                      width: 100%;
+                    "
+                  >
+                    <p><q-icon name="sick" size="20px"></q-icon></p>
+                    <u> SL CREDITS </u>
+                    <p align="center">2</p>
+                  </div>
+                </td>
+                <td style="font-weight: bold" align="center">
+                  <div
+                    class="q-mx-sm q-pa-sm"
+                    style="
+                      border-radius: 10%;
+                      background-color: rgb(84, 146, 251);
+                      color: white;
+                      font-size: 120%;
+                      width: 100%;
+                    "
+                  >
+                    <p><q-icon name="cottage" size="20px"></q-icon></p>
+                    <u> VL CREDITS </u>
+                    <p align="center">2</p>
+                  </div>
+                </td>
+                <td style="font-weight: bold" align="center">
+                  <div
+                    class="q-mx-sm q-pa-sm"
+                    style="
+                      border-radius: 10%;
+                      background-color: rgb(13, 181, 223);
+                      color: white;
+                      width: 125%;
+                      font-size: 120%;
+                    "
+                  >
+                    <p><q-icon name="directions_walk" size="20px"></q-icon></p>
+                    <u>FILED EL</u>
+                    <p align="center">2</p>
+                  </div>
+                </td>
+              </tr>
+            </table>
 
-              <p
-                style="
-                  font-weight: bold;
-                  font-size: 13px;
-                  background-color: black;
-                  width: 14%;
-                  border-radius: 4px;
-                  color: white;
-                "
-              >
-                1463
-              </p>
-
-              <p style="font-weight: bold; font-size: medium">
-                6 Months of Service
-              </p>
-            </div>
-            <!-- Seperator -->
-            <div class="col-xs-3 col-md-3">
-              <p style="font-weight: bold; font-size: medium">SL CREDITS: 0</p>
-
-              <p style="font-weight: bold; font-size: medium">VL CREDITS: 0</p>
-
-              <p style="font-weight: bold; font-size: medium">FILED EL: 0</p>
-            </div>
-            <div class="col-xs-3 col-md-3">
-              <p
-                class="col-xs-2 col-xs-2 q-my-xs q-pa-xs"
-                style="
-                  background-color: rgb(28, 124, 153);
-                  font-size: medium;
-                  text-align: center;
-                  border-radius: 6px;
-                "
-              >
-                REST DAY
-              </p>
-              <p
-                class="col-xs-2 col-xs-2 q-my-xs q-pa-xs"
-                style="
-                  background-color: rgb(255, 237, 136);
-                  font-size: medium;
-                  text-align: center;
-                  border-radius: 6px;
-                "
-              >
-                HOLIDAY
-              </p>
-              <p
-                class="col-xs-2 col-xs-2 q-my-xs q-pa-xs"
-                style="
-                  background-color: rgb(255, 186, 140);
-                  font-size: medium;
-                  text-align: center;
-                  border-radius: 6px;
-                "
-              >
-                REST DAY + HOLIDAY
-              </p>
-              <p
-                class="col-xs-2 col-xs-2 q-my-xs q-pa-xs"
-                style="
-                  background-color: rgb(255, 93, 93);
-                  font-size: medium;
-                  text-align: center;
-                  border-radius: 6px;
-                "
-              >
-                WORK SUSPENSION
-              </p>
-              <p
-                class="col-xs-2 col-xs-2 q-my-xs"
-                style="
-                  background-color: rgb(153, 255, 140);
-                  font-size: medium;
-                  text-align: center;
-                  border-radius: 6px;
-                "
-              >
-                OFFICIAL BUSINESS LUNCH
-              </p>
-            </div>
+            <table align="left" style="margin-left: 18%; margin-top: 2%">
+              <tr>
+                <td style="font-weight: bold">
+                  <p
+                    class="q-pa-xs"
+                    align="left"
+                    style="
+                      background-color: rgb(176, 224, 227);
+                      border-radius: 5%;
+                    "
+                  >
+                    <q-icon name="hotel" size="20px"></q-icon>
+                    REST DAY
+                  </p>
+                  <p
+                    class="q-pa-xs"
+                    align="left"
+                    style="
+                      background-color: rgb(253, 255, 223);
+                      border-radius: 5%;
+                    "
+                  >
+                    <q-icon name="redeem" size="20px"></q-icon>
+                    HOLIDAY
+                  </p>
+                  <p
+                    class="q-pa-xs"
+                    align="left"
+                    style="
+                      background-color: rgb(255, 218, 187);
+                      border-radius: 5%;
+                    "
+                  >
+                    <q-icon name="night_shelter" size="20px"></q-icon>
+                    REST DAY + HOLIDAY
+                  </p>
+                  <p
+                    class="q-pa-xs"
+                    align="left"
+                    style="
+                      background-color: rgb(235, 127, 125);
+                      border-radius: 5%;
+                    "
+                  >
+                    <q-icon name="person_off" size="20px"></q-icon> WORK
+                    SUSPENSION
+                  </p>
+                  <p
+                    class="q-pa-xs"
+                    align="left"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
+                    BUSINESS LUNCH
+                  </p>
+                </td>
+                <!-- <td>
+                  <p
+                    align="center"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    OFFICIAL BUSINESS LUNCH
+                  </p>
+                  <p
+                    align="center"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    OFFICIAL BUSINESS LUNCH
+                  </p>
+                  <p
+                    align="center"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    OFFICIAL BUSINESS LUNCH
+                  </p>
+                  <p
+                    align="center"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    OFFICIAL BUSINESS LUNCH
+                  </p>
+                  <p
+                    align="center"
+                    style="
+                      background-color: rgb(150, 248, 149);
+                      border-radius: 5%;
+                    "
+                  >
+                    OFFICIAL BUSINESS LUNCH
+                  </p>
+                </td> -->
+              </tr>
+            </table>
           </div>
         </q-card-section>
       </q-card>
@@ -340,23 +511,7 @@ const onHide = () => {
   >
     <template v-slot:body="props">
       <q-tr :props="props">
-        <q-td key="day" :props="props">
-          {{ formatDate(props.row.day) }}
-          <q-popup-edit v-model="props.row.day" v-slot="scope">
-            <q-date v-model="scope.value">
-              <div class="row items-center justify-end q-gutter-sm">
-                <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn
-                  label="OK"
-                  color="primary"
-                  flat
-                  @click="scope.set"
-                  v-close-popup
-                />
-              </div>
-            </q-date>
-          </q-popup-edit>
-        </q-td>
+        <q-td key="day" :props="props">{{ formatDate(props.row.day) }}</q-td>
         <q-td key="in" :props="props">
           {{ props.row.in }}
           <q-popup-edit v-model="props.row.in" v-slot="scope">
@@ -412,16 +567,14 @@ const onHide = () => {
           {{ props.row.out2 }}
           <q-popup-edit v-model="props.row.out2" v-slot="scope">
             <q-time v-model="scope.value" now-btn mask="h:mm A">
-              <div class="row items-center justify-end q-gutter-sm">
-                <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn
-                  label="OK"
-                  color="primary"
-                  flat
-                  @click="scope.set"
-                  v-close-popup
-                />
-              </div>
+              <q-btn label="Cancel" color="primary" flat v-close-popup />
+              <q-btn
+                label="OK"
+                color="primary"
+                flat
+                @click="scope.set"
+                v-close-popup
+              />
             </q-time>
           </q-popup-edit>
         </q-td>
@@ -439,7 +592,23 @@ const onHide = () => {
         <q-td key="pml" :props="props">{{ props.row.pml }}</q-td>
         <q-td key="el" :props="props">{{ props.row.el }}</q-td>
         <q-td key="wfh" :props="props">{{ props.row.wfh }}</q-td>
-        <q-td key="tid" :props="props">{{ props.row.tid }}</q-td>
+        <q-td key="tid" :props="props">
+          {{ props.row.tid }}
+          <q-popup-edit
+            v-model="props.row.tid"
+            buttons
+            persistent
+            v-slot="scope"
+          >
+            <q-input
+              type="number"
+              v-model="scope.value"
+              dense
+              autofocus
+              hint="Use buttons to close"
+            />
+          </q-popup-edit>
+        </q-td>
       </q-tr>
     </template>
   </q-table>
