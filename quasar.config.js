@@ -90,7 +90,7 @@ module.exports = configure(function (/* ctx */) {
           bodyClasses: true,
         },
         brand: {
-          primary: "#02315e",
+          primary: "#0060bf",
           secondary: "#2f70af",
           accent: "#806491",
 

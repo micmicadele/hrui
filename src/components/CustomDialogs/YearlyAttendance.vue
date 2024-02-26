@@ -67,7 +67,7 @@ const { dialog } = toRefs(props);
             dense
             flat
             label="Generate"
-            color="indigo-14"
+            color="primary"
             @click="dialog.action"
             v-close-popup
           />

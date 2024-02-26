@@ -5,51 +5,36 @@ import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import { useManagerAttendance } from "src/stores/Utility/ManagersAttendance/manager-dtr-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
 const link = redirect();
-const attendanceStore = useAttendanceStore();
+const attendanceStore = useManagerAttendance();
 const selectedRow = ref();
 const tab = ref("");
-const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
 const printDTR = async () => {
   // OPEN EXTRACTED
-  if (selectedRow.value.pay_freq == "Monthly") {
-    // MONTHLIES
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
-        selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
-  } else {
-    // SEMI
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${
-        selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
-  }
+
+  window.open(
+    `http://172.28.1.2/payroll/hrmd_summary_of_attendance_manager_printingv2.php?pay_month=${
+      selectedRow.value.month_order - 1
+    }&pay_year=${selectedRow.value.year}`,
+    "w1",
+    "status=1,toolbar=1,menubar=1"
+  );
 };
 
 const dialog = reactive({
   show: false,
   action: printDTR,
   icon: "print",
-  title: "Print the Attendance for this Branch?",
+  title: "Print the Attendance for this month?",
   label: "Print",
 });
 
@@ -58,24 +43,25 @@ const showDialog = (data) => {
   selectedRow.value = data;
 };
 
+const getDetails = async (year) => {
+  const response = await attendanceStore.getCutoffs(year);
+  return response;
+};
+
+// for year filter
 watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
+  () => year.value,
+  async (newVal, oldVal) => {
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.pay_freq == newVal);
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      loading.value = false;
     }
   }
 );
 
-const getDetails = async () => {
-  const response = await attendanceStore.getCutoffs();
-  return response;
-};
-
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+  rows.value = await getDetails(year.value);
   loading.value = false;
 });
 </script>
@@ -99,31 +85,34 @@ onMounted(async () => {
           flat
           icon="running_with_errors"
           label="Extract"
-          color="indigo-14"
+          color="primary"
           @click="link.extract_page()"
         />
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="Monthly"
-            label="Monthly"
-          />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="Semi-Monthly"
-            label="Semi-Monthly"
-          />
-        </q-tabs>
+
         <q-space />
 
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <!-- Search -->
         <q-input
           class="q-pl-md"
           borderless

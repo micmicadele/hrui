@@ -34,7 +34,7 @@ defineProps({ status: String });
     {{ status }}
   </q-chip>
   <q-chip
-    color="indigo-14"
+    color="primary"
     size="12px"
     text-color="white"
     v-show="

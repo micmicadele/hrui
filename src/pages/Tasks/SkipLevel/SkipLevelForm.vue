@@ -150,7 +150,7 @@ onMounted(async () => {
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog"
           :loading="submitting"
         />

@@ -58,7 +58,7 @@ onMounted(async () => {
 
   if (response) {
     isLoading.value = false;
-    menu_list.value = [...response, { code: "200100" }];
+    menu_list.value = [...response, { code: "200100" }, { code: "200200" }];
 
     users_menu.value = menus.value.filter((item1) =>
       menu_list.value.some(

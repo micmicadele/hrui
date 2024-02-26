@@ -7,7 +7,6 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
-import loadingGif from "../../../assets/snail_loading.gif";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
@@ -84,7 +83,11 @@ const extractDTR = async () => {
     // OPEN EXTRACTED
     // MONTHLIES
     window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${formData.pay_month}&pay_year=${formData.pay_year}&division=${formData.division}`,
+      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
+        formData.pay_month <= 1 ? 12 : formData.pay_month - 1
+      }&pay_year=${
+        formData.pay_year <= 1 ? formData.pay_year - 1 : formData.pay_year
+      }&division=${formData.division}`,
       "w1",
       "status=1,toolbar=1,menubar=1"
     );

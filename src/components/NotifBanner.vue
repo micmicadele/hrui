@@ -4,6 +4,7 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { type } from "src/hooks/notif-types";
 import { SessionStorage, useQuasar } from "quasar";
+import HelpButton from "src/components/HelpButton.vue";
 
 const $q = useQuasar();
 const rows = ref([]);
@@ -55,8 +56,11 @@ function countByType(objList) {
 }
 
 onMounted(async () => {
-  emp_id.value = await SessionStorage.getItem("auth-store");
-  if (emp_id.value !== "" && emp_id.value !== null) {
+  emp_id.value = await SessionStorage.getItem("hr_emp_id");
+  if (emp_id.value == null && emp_id.value == undefined) {
+    window.location.reload();
+    return;
+  } else {
     rows.value = await getNotifications();
     counter.value = rows.value.length;
   }
@@ -87,17 +91,17 @@ const handleRedirect = (type) => {
 
 <template>
   <div class="q-py-sm q-px-sm">
+    <HelpButton />
+    <!-- Notif -->
     <q-btn
       title="Notifications"
       icon="notifications"
       dense
       round
       flat
-      class="self-end bg-indigo-14"
+      class="self-end bg-primary"
     >
-      <q-badge v-if="counter > 0" color="red" floating rounded>{{
-        counter
-      }}</q-badge>
+      <q-badge color="red" floating rounded>{{ counter }}</q-badge>
       <q-menu transition-show="flip-right" transition-hide="flip-left">
         <q-list
           v-if="counter > 0"
@@ -113,12 +117,12 @@ const handleRedirect = (type) => {
           >
             <q-item-section side class="text-weight-bolder">
               <div>
-                <q-icon color="indigo-14" name="info" />
+                <q-icon color="primary" name="info" />
                 {{ data.count + " " + type[data.transaction_type] }}
               </div>
             </q-item-section>
             <q-item-section class="absolute-right">
-              <q-icon color="indigo-14" name="more_vert" />
+              <q-icon color="primary" name="more_vert" />
             </q-item-section>
           </q-item>
           <q-item clickable v-ripple @click="markAllAsRead()">

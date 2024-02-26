@@ -5,11 +5,11 @@ import {
 
 export const columns = [
   {
-    name: "no",
+    name: "EmpID",
     required: true,
-    label: "#",
+    label: "Employee ID",
     align: "left",
-    field: "no",
+    field: "EmpID",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -18,7 +18,25 @@ export const columns = [
     required: true,
     label: "Name",
     align: "left",
-    field: "wname",
+    field: "name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "position",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "position",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "division",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -31,42 +49,7 @@ export const columns = [
     format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
-  {
-    name: "interview_status",
-    required: true,
-    label: "Interview",
-    align: "left",
-    field: "interview_status",
-    format: (val) =>
-      `${
-        val == 1
-          ? "Zoom"
-          : val == 2
-          ? "Face to Face"
-          : val == 3
-          ? "Done"
-          : "N/A"
-      }`,
-    sortable: true,
-  },
-  {
-    name: "zoom_link",
-    required: true,
-    label: "Link",
-    align: "left",
-    field: "zoom_link",
-    format: (val) => `${val ? val : "N/A"}`,
-    sortable: true,
-  },
-  {
-    name: "interview_date_time",
-    required: true,
-    label: "Scheduled Interview",
-    align: "left",
-    field: "interview_date_time",
-    format: (val) => `${val ? makeDateTimeReadable(val) : "N/A"}`,
-    sortable: true,
-  },
+
   {
     name: "status",
     required: true,

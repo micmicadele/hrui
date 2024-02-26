@@ -195,7 +195,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -204,7 +204,7 @@ onMounted(async () => {
         </q-btn>
 
         <q-btn
-          color="indigo-14 q-pl-md"
+          color="primary q-pl-md"
           dense
           flat
           icon="autorenew"
@@ -224,29 +224,29 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Pending"
             label="Pending"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class A"
             label="Class A"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class B"
             label="Class B"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class C"
             label="Class C"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class D"
             label="Class D"
           />

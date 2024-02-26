@@ -6,7 +6,7 @@ const storeName = "manager-attendance-store";
 export const useManagerAttendance = defineStore(storeName, () => {
   const extractDTR = async (formData) => {
     const response = await api.post(
-      `/api/utility/dtr/finalizeYearlySummary`,
+      `/api/utility/dtr/finalizeManagersAttendance`,
       formData
     );
     return response;
@@ -27,38 +27,23 @@ export const useManagerAttendance = defineStore(storeName, () => {
     return [];
   };
 
-  const generateExcel = async (formData) => {
-    const response = await api.post(`/api/utility/dtr/generateExcel`, formData);
+  const getCutoffs = async (year) => {
+    const response = await api.get(`/api/utility/dtr/manager/cutoffs/${year}`);
     const { data } = response;
 
     if (data.length > 0) {
-      if (formData.pay_freq == "Monthly") {
-        const result = data.map((summ, index) => ({
-          EmpID: summ.EmpID,
-          name: summ.name,
-          payco: summ.payco,
-          basic_salary: summ.basic_salary,
-          division: summ.division,
-          pay_freq: summ.pay_freq,
-          absences: summ.absences,
-          total_suspensions: summ.total_suspensions,
-        }));
+      const result = data.map((cutoffs, index) => ({
+        no: index + 1,
+        ...cutoffs,
+      }));
 
-        return result;
-      } else {
-        const result = data.map((summ, index) => {
-          const { total_suspensions, absences, ...rest } = summ;
-          return rest;
-        });
-        return result;
-      }
+      return result;
     }
     return [];
   };
-
   return {
     extractDTR,
     getDetails,
-    generateExcel,
+    getCutoffs,
   };
 });
