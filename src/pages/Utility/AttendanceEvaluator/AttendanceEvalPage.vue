@@ -7,7 +7,6 @@ import {
   rowsData,
   months,
 } from "../AttendanceEvaluator/constants/columns";
-
 import placeholder from "src/assets/placeholder.png";
 
 import { formatDate } from "src/hooks/convertDateToDay";
@@ -15,7 +14,12 @@ import { fetchData, fetchAllPendings } from "./functions/fetching";
 import { SessionStorage } from "quasar";
 
 const { info, handleOnchangeBranch } = fetchData();
-const { info: pendingFilings, fetchPendings } = fetchAllPendings();
+const {
+  info: pendingFilings,
+  employee_info,
+  fetchPendings,
+  fetchEmployeeDetails,
+} = fetchAllPendings();
 
 const editNow = ref(false);
 const extractType = ref();
@@ -47,6 +51,7 @@ const onChangeOfBranch = async (e) => {
 
 const onChangeOfEmployee = async (e) => {
   fetchPendings(e.value, selectedMonth.value.value, selectedYear.value);
+  fetchEmployeeDetails(e.value);
 };
 
 const cols = ref([]);
@@ -110,7 +115,9 @@ const onHide = () => {
               />
             </td>
             <td>
-              <p style="font-size: small">John Paul Salvador - 1463</p>
+              <p style="font-size: small">
+                {{ employee_info?.Wname + " - " + employee_info?.EmpID }}
+              </p>
             </td>
             <td>
               <p
@@ -123,7 +130,8 @@ const onHide = () => {
                   border-radius: 5px;
                 "
               >
-                <q-icon name="sick" size="20px"></q-icon> SL CREDITS: 2
+                <q-icon name="sick" size="20px"></q-icon> SL CREDITS:
+                {{ employee_info.SL }}
               </p>
             </td>
             <td>
@@ -137,7 +145,8 @@ const onHide = () => {
                   border-radius: 5px;
                 "
               >
-                <q-icon name="cottage" size="20px"></q-icon> VL CREDITS: 2
+                <q-icon name="cottage" size="20px"></q-icon> VL CREDITS:
+                {{ employee_info.VL }}
               </p>
             </td>
             <td>
@@ -318,7 +327,7 @@ const onHide = () => {
               <tr class="q-pt-lg">
                 <td rowspan="3">
                   <span class="q-pa-sm q-ma-lg" style="font-size: 20px">{{
-                    currentEmployee?.Wname ? currentEmployee?.Wname : "-"
+                    employee_info?.Wname ? employee_info?.Wname : "-"
                   }}</span>
                   <q-space />
                   <span
@@ -329,12 +338,16 @@ const onHide = () => {
                       color: white;
                       font-size: 20px;
                     "
-                    >1347</span
+                    >{{
+                      employee_info?.EmpID ? employee_info?.EmpID : "-"
+                    }}</span
                   >
                   <q-space />
-                  <span class="q-pa-sm q-ma-lg" style="font-size: 20px"
-                    >1 YEAR IN SERVICE</span
-                  >
+                  <span class="q-pa-sm q-ma-lg" style="font-size: 20px">{{
+                    employee_info?.YearsInService
+                      ? employee_info?.YearsInService
+                      : "-"
+                  }}</span>
                 </td>
               </tr>
             </table>
@@ -351,7 +364,9 @@ const onHide = () => {
                     "
                   >
                     <p><q-icon name="sick" size="20px"></q-icon></p>
-                    <p align="center" style="font-size: 25px">...</p>
+                    <p align="center" style="font-size: 25px">
+                      {{ employee_info.SL }}
+                    </p>
                     <q-separator />
                     SL CREDITS
                   </div>
@@ -367,7 +382,9 @@ const onHide = () => {
                     "
                   >
                     <p><q-icon name="cottage" size="20px"></q-icon></p>
-                    <p align="center" style="font-size: 25px">...</p>
+                    <p align="center" style="font-size: 25px">
+                      {{ employee_info.VL }}
+                    </p>
                     <q-separator />
                     VL CREDITS
                   </div>

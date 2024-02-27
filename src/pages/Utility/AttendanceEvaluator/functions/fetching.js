@@ -64,7 +64,27 @@ export const fetchAllPendings = () => {
     pending_bl: [],
   };
 
+  const ee = {
+    EmpID: "",
+    Fname: "",
+    Lname: "",
+    Wname: "",
+    LevelID: "",
+    Division: "",
+    dHired: "",
+    eRem: "",
+    separateDate: "",
+    Sex: "",
+    TimeID: "",
+    PayFreq: "",
+    SL: "",
+    VL: "",
+    YearsInService: "",
+  };
+
   const info = reactive(data);
+
+  const employee_info = reactive(ee);
 
   const fetchPendings = async (EmpID, month, year) => {
     console.log(month, year);
@@ -102,5 +122,15 @@ export const fetchAllPendings = () => {
     );
   };
 
-  return { info, fetchPendings };
+  const fetchEmployeeDetails = async (EmpID) => {
+    const response = await utilityStore.getEmployeeInformation(EmpID);
+
+    for (const [key, value] of Object.entries(response.data)) {
+      employee_info[key] = value;
+    }
+
+    console.log(employee_info);
+  };
+
+  return { info, fetchPendings, employee_info, fetchEmployeeDetails };
 };
