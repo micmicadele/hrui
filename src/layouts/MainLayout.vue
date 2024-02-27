@@ -22,7 +22,7 @@ const drawer = ref(false);
         />
         <span class="text-weight-bold">HUMAN RESOURCES</span>
         <q-space />
-        <SelectRoute />
+        <SelectRoute v-bind:class="'mobile-hide'" />
         <q-space />
         <q-toolbar-title class="text-right">
           <NotifBanner />

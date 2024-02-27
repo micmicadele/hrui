@@ -26,7 +26,12 @@ watch(
 );
 </script>
 <template>
-  <q-btn @click="openDialog()" class="glossy" round color="primary" icon="help"
+  <q-btn
+    @click="openDialog()"
+    class="glossy mobile-hide"
+    round
+    color="primary"
+    icon="help"
     ><q-tooltip>User Guide</q-tooltip></q-btn
   >
 

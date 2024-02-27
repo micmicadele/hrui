@@ -1,81 +1,77 @@
 ;
 <script setup>
-import PageWrapper from "src/components/PageWrapper.vue";
-import PageTitle from "src/components/PageTitle.vue";
-
-import { reactive, onMounted, ref, watch } from "vue";
+import { onMounted, ref } from "vue";
 import ButtonSelection from "src/components/AttendanceEvaluator/ButtonSelection.vue";
 import {
   columns,
   rowsData,
   months,
 } from "../AttendanceEvaluator/constants/columns";
-import dp from "src/assets/sampledp.jpg";
+
+import placeholder from "src/assets/placeholder.png";
+
 import { formatDate } from "src/hooks/convertDateToDay";
-const chosenMode = ref();
+import { fetchData, fetchAllPendings } from "./functions/fetching";
+import { SessionStorage } from "quasar";
+
+const { info, handleOnchangeBranch } = fetchData();
+const { info: pendingFilings, fetchPendings } = fetchAllPendings();
+
 const editNow = ref(false);
 const extractType = ref();
 const pending = ref(false);
-const state = ref();
-const branch = ref();
-const emp = ref();
-const cols = ref([]);
+const employeePayFreq = ref("Monthly");
+const employeeStatus = ref("Active");
+const selectedBranch = ref();
+const selectedMonth = ref();
+const selectedYear = ref(new Date().getFullYear());
 
+const userLoggedIn = SessionStorage.getItem("auth-store");
+const selectedEmployee = ref();
+
+const currentEmployee = ref(null);
+
+const onChangeParams = async () => {
+  currentEmployee.value = null;
+  selectedEmployee.value = null;
+  selectedBranch.value = null;
+  info.employees = [];
+  info.employee_state = true;
+};
+
+const onChangeOfBranch = async (e) => {
+  currentEmployee.value = null;
+  selectedEmployee.value = null;
+  handleOnchangeBranch(employeeStatus.value, e, employeePayFreq.value);
+};
+
+const onChangeOfEmployee = async (e) => {
+  fetchPendings(e.value, selectedMonth.value.value, selectedYear.value);
+};
+
+const cols = ref([]);
 const rows = ref([]);
+
 const hide = ref(true);
+
 rows.value = rowsData;
 cols.value = columns;
-const Modes = ["Monthly", "Dailies"];
-const Status = ["Active", "Inactive"];
-const selectedMonth = ref();
-const Office = [
-  "Head Office",
-  "Baesa",
-  "Lipa",
-  "Concepcion",
-  "Cabuyao",
-  "Batangas",
-];
-const Employee = [
-  "Denmark Louie Louie Louie",
-  "Kerbz",
-  "Christian Na maginoo pero...",
-  "Jeypi",
-];
 
 const mainClick = () => {
-  //console.log(selectedMonth.value.short);
   cols.value[0].label = selectedMonth.value.short;
-  // const newLabel = "NOV ";
-  // const columnIndex = columns.filter((column) => column.name === "day");
-  // console.log(columns[0].label);
-  // if (columnIndex) {
-  //   // Update the label of the specific column
-
-  // }
 };
 
 const subClick = (type) => {
   pending.value = true;
   extractType.value = type;
-  console.log(extractType.value);
 };
 
 const editRow = (id) => {
-  console.log(id);
   editNow.value = true;
 };
+
 const onHide = () => {
-  if (hide.value == true) {
-    hide.value = false;
-    console.log("hidden");
-    return;
-  }
-  if (hide.value == false) {
-    hide.value = true;
-    console.log("showing");
-    return;
-  }
+  hide.value = !hide.value;
 };
 </script>
 <template>
@@ -108,7 +104,7 @@ const onHide = () => {
             <td>
               <q-img
                 class="q-ma-sm"
-                :src="dp"
+                :src="placeholder"
                 spinner-color="white"
                 style="border-radius: 300px; width: 50px; height: 50px"
               />
@@ -236,169 +232,174 @@ const onHide = () => {
       <q-card>
         <q-card-section>
           <div class="row justify-center">
-            <q-select
-              dense
-              outlined
-              class="col-xs-1 col-md-1 q-mx-sm"
-              :options="Modes"
-              label="Mode"
-              v-model="chosenMode"
-              option-label="label"
-              option-value="value"
-              emit-value
-            />
-            <q-select
-              dense
-              outlined
-              class="col-xs-1 col-md-1 q-mx-sm"
-              :options="Status"
-              label="Status"
-              v-model="state"
-              option-label="label"
-              option-value="value"
-              emit-value
-            />
-            <q-select
-              dense
-              outlined
-              class="col-xs-2 col-md-2 q-mx-sm"
-              :options="months"
-              label="Select Month"
-              v-model="selectedMonth"
-              option-label="label"
-              option-value="value"
-            />
-            <q-select
-              dense
-              outlined
-              class="col-xs-2 col-md-2 q-mx-sm"
-              :options="Office"
-              label="Select Branch"
-              v-model="branch"
-              option-label="label"
-              option-value="value"
-              emit-value
-            />
+            <div class="row col-xs-12">
+              <q-select
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="info.pay_freq"
+                label="Pay Frequency"
+                v-model="employeePayFreq"
+                @update:model-value="() => onChangeParams()"
+                option-label="label"
+                option-value="value"
+                emit-value
+              />
+              <q-select
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="info.eRem"
+                label="Employee Status"
+                v-model="employeeStatus"
+                @update:model-value="() => onChangeParams()"
+                option-label="label"
+                option-value="value"
+                emit-value
+              />
+              <q-select
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="months"
+                label="Select Month"
+                v-model="selectedMonth"
+                option-label="label"
+                option-value="value"
+              />
+              <q-select
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="info.branches"
+                label="Select Branch"
+                @update:model-value="(e) => onChangeOfBranch(e)"
+                v-model="selectedBranch"
+                option-label="label"
+                option-value="value"
+                emit-value
+              />
 
-            <q-select
-              dense
-              outlined
-              class="col-xs-3 col-md-3 q-mx-sm"
-              :options="Employee"
-              label="Select Employee"
-              v-model="emp"
-              option-label="label"
-              option-value="value"
-              emit-value
-            />
-            <ButtonSelection
-              :mainFunction="mainClick"
-              :subFunction="subClick"
-            />
+              <q-select
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="info.employees"
+                label="Select Employee"
+                v-model="selectedEmployee"
+                :readonly="info.employee_state"
+                option-label="label"
+                @update:model-value="(e) => onChangeOfEmployee(e)"
+                option-value="value"
+              />
+              <ButtonSelection
+                v-bind:class="'col-xs-12 col-lg-1 q-ma-sm'"
+                :data="pendingFilings"
+                :mainFunction="mainClick"
+                :subFunction="subClick"
+              />
+            </div>
           </div>
-          <div>
-            <table align="left" style="margin-top: 1%">
-              <tr>
-                <td rowspan="4">
+
+          <div class="row justify-center">
+            <table class="col-xs-12 col-sm-6 col-md-2 q-px-md" align="center">
+              <tr class="align-center">
+                <td>
                   <q-img
-                    class="q-ma-xs q-px-md q-py-xs"
-                    :src="dp"
+                    class="q-pa-xs"
+                    :src="placeholder"
                     spinner-color="white"
-                    style="border-radius: 300px; width: 150px; height: 150px"
+                    style="border-radius: 150px; width: 250px; height: 250px"
                   />
                 </td>
               </tr>
-              <tr>
-                <td style="font-weight: bold; font-size: 120%">
-                  John Paul D. Salvador
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2">
+            </table>
+            <table class="col-xs-12 col-sm-6 col-md-2 q-px-md" align="left">
+              <tr class="q-pt-lg">
+                <td rowspan="3">
+                  <span class="q-pa-sm q-ma-lg" style="font-size: 20px">{{
+                    currentEmployee?.Wname ? currentEmployee?.Wname : "-"
+                  }}</span>
+                  <q-space />
                   <span
-                    class="q-pa-sm"
+                    class="q-pa-sm q-ma-lg"
                     style="
                       border-radius: 10%;
                       background-color: black;
                       color: white;
-                      font-size: 100%;
+                      font-size: 20px;
                     "
-                    >1463</span
+                    >1347</span
+                  >
+                  <q-space />
+                  <span class="q-pa-sm q-ma-lg" style="font-size: 20px"
+                    >1 YEAR IN SERVICE</span
                   >
                 </td>
               </tr>
-              <tr>
-                <td style="font-weight: bold; font-size: 120%">
-                  6 Months of Service
-                </td>
-              </tr>
             </table>
-            <table
-              align="left"
-              style="height: 100%; margin-left: 15%; margin-top: 2%"
-            >
+            <table class="col-xs-12 col-sm-6 col-md-4 q-px-md" align="left">
               <tr>
                 <td style="font-weight: bold" align="center">
                   <div
-                    class="q-mx-sm q-pa-sm"
+                    class="q-mx-sm q-pa-xs"
                     style="
                       border-radius: 10%;
                       background-color: rgb(13, 181, 223);
                       color: white;
-                      font-size: 120%;
-                      width: 100%;
+                      font-size: 20px;
                     "
                   >
                     <p><q-icon name="sick" size="20px"></q-icon></p>
-                    <u> SL CREDITS </u>
-                    <p align="center">2</p>
+                    <p align="center" style="font-size: 25px">...</p>
+                    <q-separator />
+                    SL CREDITS
                   </div>
                 </td>
                 <td style="font-weight: bold" align="center">
                   <div
-                    class="q-mx-sm q-pa-sm"
+                    class="q-mx-sm q-pa-xs"
                     style="
                       border-radius: 10%;
                       background-color: rgb(84, 146, 251);
                       color: white;
-                      font-size: 120%;
-                      width: 100%;
+                      font-size: 20px;
                     "
                   >
                     <p><q-icon name="cottage" size="20px"></q-icon></p>
-                    <u> VL CREDITS </u>
-                    <p align="center">2</p>
+                    <p align="center" style="font-size: 25px">...</p>
+                    <q-separator />
+                    VL CREDITS
                   </div>
                 </td>
                 <td style="font-weight: bold" align="center">
                   <div
-                    class="q-mx-sm q-pa-sm"
+                    class="q-mx-sm q-pa-xs"
                     style="
                       border-radius: 10%;
                       background-color: rgb(13, 181, 223);
                       color: white;
-                      width: 125%;
-                      font-size: 120%;
+                      font-size: 20px;
                     "
                   >
-                    <p><q-icon name="directions_walk" size="20px"></q-icon></p>
-                    <u>FILED EL</u>
-                    <p align="center">2</p>
+                    <p>
+                      <q-icon name="directions_walk" size="20px"></q-icon>
+                    </p>
+                    <p align="center" style="font-size: 25px">...</p>
+                    <q-separator />
+                    FILED EL
                   </div>
                 </td>
               </tr>
             </table>
 
-            <table align="left" style="margin-left: 18%; margin-top: 2%">
+            <table class="col-xs-12 col-sm-6 col-md-4 q-px-md" align="left">
               <tr>
                 <td style="font-weight: bold">
                   <p
                     class="q-pa-xs"
                     align="left"
-                    style="
-                      background-color: rgb(176, 224, 227);
-                      border-radius: 5%;
-                    "
+                    style="background-color: rgb(176, 224, 227)"
                   >
                     <q-icon name="hotel" size="20px"></q-icon>
                     REST DAY
@@ -406,10 +407,7 @@ const onHide = () => {
                   <p
                     class="q-pa-xs"
                     align="left"
-                    style="
-                      background-color: rgb(253, 255, 223);
-                      border-radius: 5%;
-                    "
+                    style="background-color: rgb(253, 255, 223)"
                   >
                     <q-icon name="redeem" size="20px"></q-icon>
                     HOLIDAY
@@ -417,10 +415,7 @@ const onHide = () => {
                   <p
                     class="q-pa-xs"
                     align="left"
-                    style="
-                      background-color: rgb(255, 218, 187);
-                      border-radius: 5%;
-                    "
+                    style="background-color: rgb(255, 218, 187)"
                   >
                     <q-icon name="night_shelter" size="20px"></q-icon>
                     REST DAY + HOLIDAY
@@ -428,10 +423,7 @@ const onHide = () => {
                   <p
                     class="q-pa-xs"
                     align="left"
-                    style="
-                      background-color: rgb(235, 127, 125);
-                      border-radius: 5%;
-                    "
+                    style="background-color: rgb(235, 127, 125)"
                   >
                     <q-icon name="person_off" size="20px"></q-icon> WORK
                     SUSPENSION
@@ -439,62 +431,12 @@ const onHide = () => {
                   <p
                     class="q-pa-xs"
                     align="left"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
+                    style="background-color: rgb(150, 248, 149)"
                   >
                     <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
                     BUSINESS LUNCH
                   </p>
                 </td>
-                <!-- <td>
-                  <p
-                    align="center"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
-                  >
-                    OFFICIAL BUSINESS LUNCH
-                  </p>
-                  <p
-                    align="center"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
-                  >
-                    OFFICIAL BUSINESS LUNCH
-                  </p>
-                  <p
-                    align="center"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
-                  >
-                    OFFICIAL BUSINESS LUNCH
-                  </p>
-                  <p
-                    align="center"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
-                  >
-                    OFFICIAL BUSINESS LUNCH
-                  </p>
-                  <p
-                    align="center"
-                    style="
-                      background-color: rgb(150, 248, 149);
-                      border-radius: 5%;
-                    "
-                  >
-                    OFFICIAL BUSINESS LUNCH
-                  </p>
-                </td> -->
               </tr>
             </table>
           </div>
