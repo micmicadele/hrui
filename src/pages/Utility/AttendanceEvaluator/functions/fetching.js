@@ -1,0 +1,136 @@
+import { employees } from "src/router/routes.employee";
+import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
+import { reactive, onMounted } from "vue";
+
+const utilityStore = useEvalDataFetch();
+
+export const fetchData = () => {
+  const data = {
+    employees: [],
+    employee_state: true,
+    branches: [],
+    pay_freq: [
+      { label: "Monthly", value: "Monthly" },
+      { label: "Semi-Monthly", value: "Semi-Monthly" },
+    ],
+    eRem: [
+      { label: "Active", value: "Active" },
+      { label: "Inactive", value: "Inactive" },
+    ],
+  };
+
+  const info = reactive(data);
+
+  const fetchBranches = async () => {
+    const response = await utilityStore.getAllBranches();
+
+    info.employees = [];
+    info.branches = response;
+  };
+
+  const fetchEmployees = async (status, division, freq) => {
+    const response = await utilityStore.getBranchEmployees(
+      status,
+      division,
+      freq
+    );
+    info.employee_state = false;
+    return response;
+  };
+
+  onMounted(() => {
+    fetchBranches();
+  });
+
+  const handleOnchangeBranch = async (status, e, freq) => {
+    info.employees = await fetchEmployees(status, e, freq);
+
+    if (info.employees.length == 0) {
+      info.employee_state = true;
+    }
+  };
+
+  return { info, handleOnchangeBranch };
+};
+
+export const fetchAllPendings = () => {
+  const data = {
+    pending_ob: [],
+    unedited_ob: [],
+    pending_vl: [],
+    pending_sl: [],
+    pending_pml: [],
+    pending_el: [],
+    pending_bl: [],
+  };
+
+  const ee = {
+    EmpID: "",
+    Fname: "",
+    Lname: "",
+    Wname: "",
+    LevelID: "",
+    Division: "",
+    dHired: "",
+    eRem: "",
+    separateDate: "",
+    Sex: "",
+    TimeID: "",
+    PayFreq: "",
+    SL: "",
+    VL: "",
+    YearsInService: "",
+  };
+
+  const info = reactive(data);
+
+  const employee_info = reactive(ee);
+
+  const fetchPendings = async (EmpID, month, year) => {
+    console.log(month, year);
+    info.pending_ob = await utilityStore.getPendingOBT(EmpID, month, year);
+    info.unedited_ob = await utilityStore.getUneditedOBT(EmpID, month, year);
+    info.pending_vl = await utilityStore.getPendingLV(
+      EmpID,
+      month,
+      year,
+      "VACATION"
+    );
+    info.pending_sl = await utilityStore.getPendingLV(
+      EmpID,
+      month,
+      year,
+      "SICK"
+    );
+    info.pending_pml = await utilityStore.getPendingLV(
+      EmpID,
+      month,
+      year,
+      "ATERNITY"
+    );
+    info.pending_el = await utilityStore.getPendingLV(
+      EmpID,
+      month,
+      year,
+      "EMERGENCY"
+    );
+    info.pending_bl = await utilityStore.getPendingLV(
+      EmpID,
+      month,
+      year,
+      "BEREAVEMENT"
+    );
+  };
+
+  const fetchEmployeeDetails = async (EmpID) => {
+    const response = await utilityStore.getEmployeeInformation(EmpID);
+
+    for (const [key, value] of Object.entries(response.data)) {
+      employee_info[key] = value;
+    }
+
+    console.log(employee_info);
+  };
+
+  return { info, fetchPendings, employee_info, fetchEmployeeDetails };
+};

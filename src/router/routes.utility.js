@@ -95,10 +95,11 @@ export const utility = {
       component: () =>
         import("pages/Utility/ThirtheenthMonthAttendance/AttendanceEdit.vue"),
     },
+
     //////Jipi Attendance Evaluator
     {
       path: "/utilities/attendance-evaluator",
-      name: "hr-route-attendance-evaluator-dashboard",
+      name: "tk-route-attendance-evaluator-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Timekeeping",
@@ -106,7 +107,7 @@ export const utility = {
         linkLabel: "Attendance Evaluator",
         icon: "folder_special",
         title: "Attendance Evaluator",
-        MenuCode: "800200",
+        MenuCode: "800300",
       },
       component: () =>
         import("pages/Utility/AttendanceEvaluator/AttendanceEvalPage.vue"),

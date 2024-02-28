@@ -7,14 +7,17 @@ const checkImage = (imageSrc, onSuccess, onError) => {
   img.src = imageSrc;
 };
 
-const setImageSrc = (extension, EmpID) => {
-  return `${employeeApi}/${EmpID}.${extension}`;
+const setImageSrc = (EmpID, extension) => {
+  imageSrc = `${employeeApi}/${EmpID}.${extension}`;
+  return;
 };
 
 export const returnImage = async (EmpID) => {
-  return await checkImage(
+  const response = await checkImage(
     `${employeeApi}/${EmpID}.png`,
     setImageSrc(EmpID, "png"),
     setImageSrc(EmpID, "jpg")
   );
+
+  return imageSrc;
 };

@@ -1,25 +1,35 @@
 <script setup>
 import PageWrapper from "../PageWrapper.vue";
 import { toRefs, onMounted, ref } from "vue";
+
 const props = defineProps({
+  data: Object,
   mainFunction: Function,
   subFunction: Function,
 });
 
-const { mainFunction, subFunction } = toRefs(props);
+const { data, mainFunction, subFunction } = toRefs(props);
 </script>
 
 <template>
-  <div class="bg-blue-7 q-mx-xs" style="border-radius: 4px">
-    <q-btn-dropdown split @click="mainFunction" auto-close>
+  <div style="border-radius: 4px">
+    <q-btn-dropdown
+      class="bg-blue-7 q-mx-xs"
+      split
+      @click="mainFunction"
+      auto-close
+    >
       <template v-slot:label>
         <div class="row items-center no-wrap">
           <div class="text-center">Extract</div>
         </div>
       </template>
 
-      <q-list>
+      <q-list class="q-pa-sm" align="left" style="font-size: medium">
         <q-item clickable @click="subFunction('OB')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_ob.length + data.unedited_ob.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar icon="commute" color="blue" text-color="white" />
           </q-item-section>
@@ -29,6 +39,9 @@ const { mainFunction, subFunction } = toRefs(props);
         </q-item>
 
         <q-item clickable @click="subFunction('BL')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_bl.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar icon="synagogue" color="blue" text-color="white" />
           </q-item-section>
@@ -37,6 +50,9 @@ const { mainFunction, subFunction } = toRefs(props);
           </q-item-section>
         </q-item>
         <q-item clickable @click="subFunction('PL')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_pml.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar
               icon="baby_changing_station"
@@ -49,6 +65,9 @@ const { mainFunction, subFunction } = toRefs(props);
           </q-item-section>
         </q-item>
         <q-item clickable @click="subFunction('EL')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_el.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar icon="directions_walk" color="blue" text-color="white" />
           </q-item-section>
@@ -57,6 +76,9 @@ const { mainFunction, subFunction } = toRefs(props);
           </q-item-section>
         </q-item>
         <q-item clickable @click="subFunction('SL')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_sl.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar icon="sick" color="blue" text-color="white" />
           </q-item-section>
@@ -65,6 +87,9 @@ const { mainFunction, subFunction } = toRefs(props);
           </q-item-section>
         </q-item>
         <q-item clickable @click="subFunction('VL')">
+          <q-badge class="q-my-lg q-mx-sm" color="red" floating rounded>{{
+            data.pending_vl.length
+          }}</q-badge>
           <q-item-section avatar>
             <q-avatar icon="cottage" color="blue" text-color="white" />
           </q-item-section>
