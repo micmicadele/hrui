@@ -9,6 +9,7 @@ export const fetchData = () => {
     employees: [],
     employee_state: true,
     branches: [],
+    timeid: [],
     pay_freq: [
       { label: "Monthly", value: "Monthly" },
       { label: "Semi-Monthly", value: "Semi-Monthly" },
@@ -28,6 +29,10 @@ export const fetchData = () => {
     info.branches = response;
   };
 
+  const fetchTimeIds = async () => {
+    const response = await utilityStore.getAllTimeIds();
+    info.timeid = response;
+  };
   const fetchEmployees = async (status, division, freq) => {
     const response = await utilityStore.getBranchEmployees(
       status,
@@ -40,6 +45,7 @@ export const fetchData = () => {
 
   onMounted(() => {
     fetchBranches();
+    fetchTimeIds();
   });
 
   const handleOnchangeBranch = async (status, e, freq) => {
@@ -50,7 +56,7 @@ export const fetchData = () => {
     }
   };
 
-  return { info, handleOnchangeBranch };
+  return { info, handleOnchangeBranch, fetchBranches, fetchTimeIds };
 };
 
 export const fetchAllPendings = () => {
@@ -79,6 +85,7 @@ export const fetchAllPendings = () => {
     PayFreq: "",
     SL: "",
     VL: "",
+    EL: "",
     YearsInService: "",
   };
 
@@ -132,5 +139,10 @@ export const fetchAllPendings = () => {
     console.log(employee_info);
   };
 
-  return { info, fetchPendings, employee_info, fetchEmployeeDetails };
+  return {
+    info,
+    fetchPendings,
+    employee_info,
+    fetchEmployeeDetails,
+  };
 };
