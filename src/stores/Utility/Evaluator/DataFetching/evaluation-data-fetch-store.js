@@ -19,6 +19,21 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
+  const getAllTimeIds = async () => {
+    const response = await api.get(`/api/utility/libraries/time-schedules`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((tid) => ({
+        value: tid.timeid,
+        label: tid.timeid + " - " + tid.description,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   // Employee Info
   const getEmployeeInformation = async (EmpID) => {
     const response = await api.get(
@@ -119,5 +134,6 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     getUneditedOBT,
     getPendingLV,
     getAllBranches,
+    getAllTimeIds,
   };
 });
