@@ -158,9 +158,11 @@ if (coe.type == 2 || coe.type == 3) {
     </div>
   </div>
   <div class="q-pr-xl q-pt-md" align="right">
-    <p class="q-pr-xl text-bold text-uppercase">MS. EVAN ROJALES-MOJICA</p>
+    <p class="q-pr-xl text-bold text-uppercase">
+      MS. {{ employee.hrmd.trim() }}
+    </p>
     <div class="q-pr-xl">
-      <p class="q-pr-xl">HRMD MANAGER</p>
+      <p class="q-pr-xl">{{ employee.hrmd_pos.trim() }}</p>
     </div>
   </div>
 </template>
