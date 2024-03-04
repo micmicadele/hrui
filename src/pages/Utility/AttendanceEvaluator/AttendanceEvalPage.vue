@@ -20,7 +20,7 @@ import { fetchData, fetchAllPendings } from "./functions/fetching";
 import { SessionStorage } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { returnImage } from "src/hooks/checkImage";
+
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
   info: pendingFilings,
@@ -40,13 +40,12 @@ const pending = ref(false);
 const employeePayFreq = ref("Monthly");
 const employeeStatus = ref("Active");
 const timeIdSearch = ref([]);
-////
 
-///
 const selectedBranch = ref();
 const selectedTimeId = ref([]);
 const loading = ref(false);
 const imgload = ref(false);
+
 const selectedMonth = ref(
   months[parseFloat(new Date().getMonth().toLocaleString()).toLocaleString()]
 );
@@ -65,6 +64,7 @@ const empImg = ref(placeholder);
 const currentEmployee = ref(null);
 
 const TimeIdRange = ref({ date_from: "", date_to: "" });
+
 const InputedRange = ref();
 const onChangeParams = async () => {
   currentEmployee.value = null;
@@ -74,13 +74,6 @@ const onChangeParams = async () => {
 
   info.employee_state = true;
 };
-
-// const editTimeID = () => {
-//   extractType.value = "TID";
-//   subCols.value = timeIDCols;
-//   subRows.value = timeIData;
-//   pending.value = true;
-// };
 
 const changeTimeID = () => {
   if (editTime.value == false) {
@@ -101,10 +94,6 @@ const onChangeOfBranch = async (e) => {
   selectedEmployee.value = null;
   await handleOnchangeBranch(employeeStatus.value, e, employeePayFreq.value);
   empSearch.value = info.employees;
-  console.log(info.employees);
-  setTimeout(() => {
-    loading.value = false;
-  }, 1000);
 };
 
 const onChangeOfEmployee = async (e) => {
@@ -115,9 +104,8 @@ rows.value = rowsData;
 cols.value = columns;
 
 const mainClick = async () => {
-  // state.value = true;
   isLoading.value = true;
-  // state.value = false;
+
   cols.value[0].label = selectedMonth.value.short;
   await fetchPendings(
     selectedEmployee.value,
@@ -127,7 +115,6 @@ const mainClick = async () => {
   );
   await fetchEmployeeDetails(selectedEmployee.value);
 
-  console.log(await fetchEmployeeDetails(selectedEmployee.value));
   const url = "http://172.28.1.2/photo/" + selectedEmployee.value + ".png";
 
   const filetype = [".png", ".jpg", ".jpeg"];
@@ -143,73 +130,77 @@ const mainClick = async () => {
 
     img.onerror = function () {};
   });
+
   isLoading.value = false;
 };
 
 const subClick = async (type) => {
   extractType.value = type;
 
-  if (extractType.value == "OB") {
-    subOBRows.value = pendingFilings.pending_ob;
-    subCols.value = uneditObCols;
-    subRows.value = pendingFilings.unedited_ob;
+  switch (extractType.value) {
+    case "OB":
+      subOBRows.value = pendingFilings.pending_ob;
+      subCols.value = uneditObCols;
+      subRows.value = pendingFilings.unedited_ob;
+      break;
+    case "BL":
+      subCols.value = pendLeave;
+      subRows.value = pendingFilings.pending_bl;
+      break;
+    case "PL":
+    case "ML":
+      subCols.value = pendLeave;
+      subRows.value = pendingFilings.pending_pml;
+      break;
+    case "EL":
+      subCols.value = pendLeave;
+      subRows.value = pendingFilings.pending_el;
+      break;
+    case "SL":
+      subCols.value = pendLeave;
+      subRows.value = pendingFilings.pending_sl;
+      break;
+    case "VL":
+      subCols.value = pendLeave;
+      subRows.value = pendingFilings.pending_vl;
+      break;
+    case "TID":
+      subCols.value = timeIDCols;
+      subRows.value = timeIData;
+      break;
+    default:
+      break;
   }
-  if (extractType.value == "BL") {
-    subCols.value = pendLeave;
-    subRows.value = pendingFilings.pending_bl;
-  }
-  if (extractType.value == "PL" || extractType.value == "ML") {
-    subCols.value = pendLeave;
-    subRows.value = pendingFilings.pending_pml;
-  }
-  if (extractType.value == "EL") {
-    subCols.value = pendLeave;
-    subRows.value = pendingFilings.pending_el;
-  }
-  if (extractType.value == "SL") {
-    subCols.value = pendLeave;
-    subRows.value = pendingFilings.pending_sl;
-  }
-  if (extractType.value == "VL") {
-    subCols.value = pendLeave;
-    subRows.value = pendingFilings.pending_vl;
-  }
-  if (extractType.value == "TID") {
-    subCols.value = timeIDCols;
-    subRows.value = timeIData;
-  }
+
   pending.value = true;
 };
 
-const filterFn = (val, update, abort) => {
+const filterFn = (val, update, abort, type) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    info.employees = empSearch.value.filter(
-      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
-    );
+    switch (type) {
+      case "employees":
+        info.employees = empSearch.value.filter(
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      case "branches":
+        info.branches = brSearch.value.filter(
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      case "timeid":
+        info.timeid = timeIdSearch.value.filter(
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      default:
+        break;
+    }
   });
 };
 
-const filterBr = (val, update, abort) => {
-  update(() => {
-    const needle = val.toLocaleLowerCase();
-
-    info.branches = brSearch.value.filter(
-      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
-    );
-  });
-};
-
-const filterTiD = (val, update, abort) => {
-  update(() => {
-    const needle = val.toLocaleLowerCase();
-
-    info.timeid = timeIdSearch.value.filter(
-      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
-    );
-  });
-};
 const editRow = (id) => {
   editNow.value = true;
 };
@@ -219,8 +210,6 @@ const onHide = () => {
 };
 
 const getRange = () => {
-  console.log(TimeIdRange.value);
-
   InputedRange.value = TimeIdRange.value.from + " - " + TimeIdRange.value.to;
 };
 
@@ -576,7 +565,10 @@ onMounted(async () => {
                   hide-selected
                   fill-input
                   v-model="selectedBranch"
-                  @filter="filterBr"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'branches')
+                  "
                   option-label="label"
                   option-value="value"
                   emit-value
@@ -603,7 +595,10 @@ onMounted(async () => {
                   fill-input
                   v-model="selectedEmployee"
                   @update:model-value="onChangeOfEmployee()"
-                  @filter="filterFn"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'employees')
+                  "
                   option-label="label"
                   option-value="value"
                   emit-value
@@ -917,7 +912,9 @@ onMounted(async () => {
                 hide-selected
                 fill-input
                 v-model="scope.value"
-                @filter="filterTiD"
+                @filter="
+                  (val, update, abort) => filterFn(val, update, abort, 'timeid')
+                "
                 option-label="label"
                 option-value="value"
                 emit-value
