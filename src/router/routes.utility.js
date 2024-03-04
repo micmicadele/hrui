@@ -66,7 +66,7 @@ export const utility = {
         linkLabel: "Yearly Attendance",
         icon: "folder_special",
         title: "Extraction of Yearly Attendance",
-        MenuCode: "800200",
+        MenuCode: "800300",
       },
       component: () =>
         import("pages/Utility/ThirtheenthMonthAttendance/AttendancePage.vue"),
@@ -107,7 +107,7 @@ export const utility = {
         linkLabel: "Attendance Evaluator",
         icon: "folder_special",
         title: "Attendance Evaluator",
-        MenuCode: "800300",
+        MenuCode: "800400",
       },
       component: () =>
         import("pages/Utility/AttendanceEvaluator/AttendanceEvalPage.vue"),
