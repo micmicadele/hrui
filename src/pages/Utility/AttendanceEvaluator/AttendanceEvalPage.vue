@@ -10,13 +10,14 @@ import {
   pendLeave,
   uneditObCols,
   timeIDCols,
-  rowsData,
   timeIData,
+  dataColumns,
+  dataSample,
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
 import { subColsDy } from "src/hooks/dynamicColums";
 import { formatDate } from "src/hooks/convertDateToDay";
-import { fetchData, fetchAllPendings } from "./functions/fetching";
+import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
 import { SessionStorage } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
@@ -35,8 +36,12 @@ const empSearch = ref([]);
 const brSearch = ref([]);
 const disbExtract = ref(true);
 const editTime = ref(true);
+const editRemarks = ref(false);
+const remarksVal = ref("");
 const extractType = ref();
+const colSel = ref();
 const pending = ref(false);
+const editTable = ref(false);
 const employeePayFreq = ref("Monthly");
 const employeeStatus = ref("Active");
 const timeIdSearch = ref([]);
@@ -100,12 +105,19 @@ const onChangeOfEmployee = async (e) => {
   disbExtract.value = false;
 };
 
-rows.value = rowsData;
+//rows.value = rowsData;
 cols.value = columns;
 
 const mainClick = async () => {
   isLoading.value = true;
+  const extractedDtr = await fetchDTR(
+    selectedEmployee.value,
+    selectedMonth.value.value,
+    selectedYear.value
+  );
 
+  rows.value = extractedDtr;
+  console.log(rows.value);
   cols.value[0].label = selectedMonth.value.short;
   await fetchPendings(
     selectedEmployee.value,
@@ -211,6 +223,33 @@ const onHide = () => {
 
 const getRange = () => {
   InputedRange.value = TimeIdRange.value.from + " - " + TimeIdRange.value.to;
+};
+
+const showData = (columnSelected) => {
+  if (columnSelected == "OT") {
+    colSel.value = "Overtime";
+  }
+  if (columnSelected == "SUS") {
+    colSel.value = "Suspension";
+  }
+  if (columnSelected == "OB") {
+    colSel.value = "Official Business Trip";
+  }
+  if (columnSelected == "WFH") {
+    colSel.value = "Work From Home";
+  }
+  editTable.value = true;
+};
+
+const viewRemarks = (remarks) => {
+  editRemarks.value = true;
+  if (remarks == null) {
+    remarksVal.value = "";
+  } else {
+    remarksVal.value = remarks;
+  }
+
+  console.log(remarks);
 };
 
 onMounted(async () => {
@@ -336,6 +375,45 @@ onMounted(async () => {
             </q-select>
             <q-btn flat label="Change" color="primary" @click="changeTimeID" />
           </div>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+    <q-dialog v-model="editTable">
+      <q-card style="width: 100%">
+        <q-card-section>
+          Filed {{ colSel }}
+          <q-table
+            hide-bottom
+            :rows="dataSample"
+            :columns="dataColumns"
+          ></q-table>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="editRemarks">
+      <q-card style="width: 100%">
+        <q-card-section v-if="remarksVal != '' || remarksVal == null">
+          <q-input
+            outlined
+            type="text"
+            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+            label="Remarks"
+            v-model="remarksVal"
+          />
+          <div align="right"><q-btn label="Update" color="primary" /></div>
+        </q-card-section>
+        <q-card-section v-else>
+          <q-input
+            outlined
+            type="text"
+            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+            label="Remarks"
+            v-model="remarksVal"
+          />
+          <div align="right"><q-btn label="Save" color="primary" /></div>
+
+          <!-- // Remarks {{ remarksVal }} Save -->
         </q-card-section>
       </q-card>
     </q-dialog>
@@ -817,9 +895,14 @@ onMounted(async () => {
     >
       <template v-slot:body="props">
         <q-tr :props="props">
-          <q-td key="day" :props="props">{{ formatDate(props.row.day) }}</q-td>
+          <q-td
+            key="trdate"
+            :props="props"
+            @click="viewRemarks(props.row.Remarks)"
+            >{{ formatDate(props.row.trdate) }}</q-td
+          >
           <q-td key="in" :props="props">
-            {{ props.row.in }}
+            {{ props.row?.in ? props.row.in : "--:--" }}
             <q-popup-edit v-model="props.row.in" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -836,7 +919,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="out" :props="props">
-            {{ props.row.out }}
+            {{ props.row?.out ? props.row.out : "--:--" }}
             <q-popup-edit v-model="props.row.out" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -853,7 +936,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="in2" :props="props">
-            {{ props.row.in2 }}
+            {{ props.row?.in2 ? props.row.in2 : "--:--" }}
             <q-popup-edit v-model="props.row.in2" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -870,7 +953,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="out2" :props="props">
-            {{ props.row.out2 }}
+            {{ props.row?.out2 ? props.row.out2 : "--:--" }}
             <q-popup-edit v-model="props.row.out2" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <q-btn label="Cancel" color="primary" flat v-close-popup />
@@ -884,24 +967,81 @@ onMounted(async () => {
               </q-time>
             </q-popup-edit>
           </q-td>
-          <q-td key="late" :props="props">{{ props.row.late }}</q-td>
-          <q-td key="ut" :props="props">{{ props.row.ut }}</q-td>
-          <q-td key="awop" :props="props">{{ props.row.awop }}</q-td>
-          <q-td key="sus" :props="props">{{ props.row.sus }}</q-td>
-          <q-td key="ob" :props="props">{{ props.row.ob }}</q-td>
-          <q-td key="ot" :props="props">{{ props.row.ot }}</q-td>
-          <q-td key="code" :props="props">{{ props.row.code }}</q-td>
-          <q-td key="nd" :props="props">{{ props.row.nd }}</q-td>
-          <q-td key="sl" :props="props">{{ props.row.sl }}</q-td>
-          <q-td key="vl" :props="props">{{ props.row.vl }}</q-td>
-          <q-td key="bl" :props="props">{{ props.row.bl }}</q-td>
-          <q-td key="pml" :props="props">{{ props.row.pml }}</q-td>
-          <q-td key="el" :props="props">{{ props.row.el }}</q-td>
-          <q-td key="wfh" :props="props">{{ props.row.wfh }}</q-td>
-          <q-td key="tid" :props="props">
-            {{ props.row.tid }}
-            <q-popup-edit v-model="props.row.tid" v-slot="scope">
-              {{ makeDateReadable(props.row.day) }}
+
+          <q-td key="late" :props="props">{{
+            props.row?.late ? props.row.late : "-"
+          }}</q-td>
+
+          <q-td key="ut" :props="props">{{
+            props.row?.ut ? props.row.ut : "-"
+          }}</q-td>
+
+          <q-td key="absent" :props="props">{{
+            props.row?.absent ? props.row.absent : "-"
+          }}</q-td>
+
+          <q-td
+            key="sus"
+            :props="props"
+            v-if="props.row.sus != '-'"
+            @click="showData('SUS')"
+            >{{ props.row?.sus ? props.row.sus : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.sus ? props.row.sus : "-" }}</q-td>
+
+          <q-td
+            key="ob"
+            :props="props"
+            v-if="props.row.ob != '-'"
+            @click="showData('OB')"
+            >{{ props.row?.ob ? props.row.ob : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.ob ? props.row.ob : "-" }}</q-td>
+
+          <q-td
+            key="ot"
+            :props="props"
+            v-if="props.row.ot != '-'"
+            @click="showData('OT')"
+            >{{ props.row?.ot ? props.row.ot : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.ot ? props.row.ot : "-" }}</q-td>
+
+          <q-td key="otcode" :props="props">{{
+            props.row?.otcode ? props.row.otcode : "-"
+          }}</q-td>
+          <q-td key="nd" :props="props">{{
+            props.row?.nd ? props.row.nd : "-"
+          }}</q-td>
+          <q-td key="sl" :props="props">{{
+            props.row?.sl ? props.row.sl : "-"
+          }}</q-td>
+          <q-td key="vl" :props="props">{{
+            props.row?.vl ? props.row.vl : "-"
+          }}</q-td>
+          <q-td key="bl" :props="props">{{
+            props.row?.bl ? props.row.bl : "-"
+          }}</q-td>
+          <q-td key="pml" :props="props">{{
+            props.row?.pml ? props.row.pml : "-"
+          }}</q-td>
+          <q-td key="el" :props="props">{{
+            props.row?.el ? props.row.el : "-"
+          }}</q-td>
+
+          <q-td
+            key="wfh"
+            :props="props"
+            v-if="props.row.wfh != '-'"
+            @click="showData('WFH')"
+            >{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td>
+
+          <q-td key="timeid" :props="props">
+            {{ props.row?.timeid ? props.row.timeid : "-" }}
+            <q-popup-edit v-model="props.row.timeid" v-slot="scope">
+              {{ makeDateReadable(props.row.trdate) }}
               <q-select
                 use-input
                 label="Select Time ID"

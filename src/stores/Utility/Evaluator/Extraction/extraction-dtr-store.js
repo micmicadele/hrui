@@ -1,0 +1,27 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+const storeName = "extraction-dtr-fetching-store";
+
+export const useExtractDtrFetch = defineStore(storeName, () => {
+  const extractDtr = async (EmpID, month, year) => {
+    const response = await api.get(
+      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt) => ({
+        ...dt,
+        pml: dt.pl + dt.ml,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  return {
+    extractDtr,
+  };
+});

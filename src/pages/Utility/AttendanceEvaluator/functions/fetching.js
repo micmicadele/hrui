@@ -1,9 +1,10 @@
 import { employees } from "src/router/routes.employee";
 import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
+import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import { reactive, onMounted } from "vue";
 
 const utilityStore = useEvalDataFetch();
-
+const extractStore = useExtractDtrFetch();
 export const fetchData = () => {
   const data = {
     employees: [],
@@ -145,4 +146,9 @@ export const fetchAllPendings = () => {
     employee_info,
     fetchEmployeeDetails,
   };
+};
+
+export const fetchDTR = async (EmpID, month, year) => {
+  const response = await extractStore.extractDtr(EmpID, month, year);
+  return response;
 };
