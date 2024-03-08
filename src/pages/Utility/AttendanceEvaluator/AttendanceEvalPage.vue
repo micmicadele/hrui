@@ -16,9 +16,10 @@ import {
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
 import { styles } from "./constants/colors";
+
 import { formatDate } from "src/hooks/convertDateToDay";
 import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
-import { SessionStorage } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 
@@ -31,7 +32,7 @@ const {
 } = fetchAllPendings();
 
 const editNow = ref(false);
-
+const $q = useQuasar();
 const empSearch = ref([]);
 const brSearch = ref([]);
 const disbExtract = ref(true);
@@ -110,26 +111,25 @@ cols.value = columns;
 
 const mainClick = async () => {
   isLoading.value = true;
-  const extractedDtr = await fetchDTR(
-    selectedEmployee.value,
-    selectedMonth.value.value,
-    selectedYear.value
-  );
-  // try {
-  //   const extractedDtr = await fetchDTR(
-  //     selectedEmployee.value,
-  //     selectedMonth.value.value,
-  //     selectedYear.value
-  //   );
-  //   if (extractedDtr.status === 200) {
-  //     rows.value = extractedDtr;
-  //     console.log("asd");
-  //   }
-  // } catch (error) {
-  //   //$q;
-  // }
-  rows.value = extractedDtr;
-  console.log(rows.value);
+
+  try {
+    const extractedDtr = await fetchDTR(
+      selectedEmployee.value,
+      selectedMonth.value.value,
+      selectedYear.value
+    );
+    if (extractedDtr.length > 0) {
+      rows.value = extractedDtr;
+      console.log("asd");
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error}`,
+    });
+  }
+  // rows.value = extractedDtr;
+
   cols.value[0].label = selectedMonth.value.short;
   await fetchPendings(
     selectedEmployee.value,
@@ -137,6 +137,7 @@ const mainClick = async () => {
     selectedYear.value,
     extractType.value
   );
+
   await fetchEmployeeDetails(selectedEmployee.value);
 
   const url = "http://172.28.1.2/photo/" + selectedEmployee.value + ".png";
@@ -998,7 +999,7 @@ onMounted(async () => {
           <q-td
             key="sus"
             :props="props"
-            v-if="props.row.sus != '-'"
+            v-if="props.row.sus != 0"
             @click="showData('SUS')"
             >{{ props.row?.sus ? props.row.sus : "-" }}</q-td
           >
@@ -1007,7 +1008,7 @@ onMounted(async () => {
           <q-td
             key="ob"
             :props="props"
-            v-if="props.row.ob != '-'"
+            v-if="props.row.ob != 0"
             @click="showData('OB')"
             >{{ props.row?.ob ? props.row.ob : "-" }}</q-td
           >
@@ -1016,7 +1017,7 @@ onMounted(async () => {
           <q-td
             key="ot"
             :props="props"
-            v-if="props.row.ot != '-'"
+            v-if="props.row.ot != 0"
             @click="showData('OT')"
             >{{ props.row?.ot ? props.row.ot : "-" }}</q-td
           >
@@ -1032,7 +1033,7 @@ onMounted(async () => {
           <q-td
             key="sl"
             :props="props"
-            v-if="props.row.sl != '-'"
+            v-if="props.row.sl != 0"
             @click="showData('SL')"
             >{{ props.row?.sl ? props.row.sl : "-" }}</q-td
           >
@@ -1041,7 +1042,7 @@ onMounted(async () => {
           <q-td
             key="vl"
             :props="props"
-            v-if="props.row.vl != '-'"
+            v-if="props.row.vl != 0"
             @click="showData('VL')"
             >{{ props.row?.VL ? props.row.vl : "-" }}</q-td
           >
@@ -1057,7 +1058,7 @@ onMounted(async () => {
           <q-td
             key="el"
             :props="props"
-            v-if="props.row.el != '-'"
+            v-if="props.row.el != 0"
             @click="showData('EL')"
             >{{ props.row?.el ? props.row.el : "-" }}</q-td
           >
@@ -1066,7 +1067,7 @@ onMounted(async () => {
           <q-td
             key="wfh"
             :props="props"
-            v-if="props.row.wfh != '-'"
+            v-if="props.row.wfh != 0"
             @click="showData('WFH')"
             >{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td
           >
