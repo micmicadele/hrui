@@ -15,7 +15,7 @@ import {
   dataSample,
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
-import { subColsDy } from "src/hooks/dynamicColums";
+import { styles } from "./constants/colors";
 import { formatDate } from "src/hooks/convertDateToDay";
 import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
 import { SessionStorage } from "quasar";
@@ -906,7 +906,7 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:body="props">
-        <q-tr :props="props">
+        <q-tr :style="styles(props.row)" :props="props">
           <q-td
             key="trdate"
             :props="props"
@@ -914,7 +914,7 @@ onMounted(async () => {
             >{{ formatDate(props.row.trdate) }}</q-td
           >
           <q-td key="in" :props="props">
-            {{ props.row?.in ? props.row.in : "--:--" }}
+            {{ props.row?.in1 ? props.row.in1 : "--:--" }}
             <q-popup-edit v-model="props.row.in" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -931,7 +931,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="out" :props="props">
-            {{ props.row?.out ? props.row.out : "--:--" }}
+            {{ props.row?.out1 ? props.row.out1 : "--:--" }}
             <q-popup-edit v-model="props.row.out" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -988,9 +988,12 @@ onMounted(async () => {
             props.row?.ut ? props.row.ut : "-"
           }}</q-td>
 
-          <q-td key="absent" :props="props">{{
-            props.row?.absent ? props.row.absent : "-"
-          }}</q-td>
+          <q-td
+            class="text-red text-weight-bolder"
+            key="absent"
+            :props="props"
+            >{{ props.row?.absent ? props.row.absent : "-" }}</q-td
+          >
 
           <q-td
             key="sus"
