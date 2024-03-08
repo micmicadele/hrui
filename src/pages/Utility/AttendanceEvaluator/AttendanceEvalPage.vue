@@ -123,6 +123,7 @@ const mainClick = async () => {
       console.log("asd");
     }
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error}`,
@@ -1044,7 +1045,7 @@ onMounted(async () => {
             :props="props"
             v-if="props.row.vl != 0"
             @click="showData('VL')"
-            >{{ props.row?.VL ? props.row.vl : "-" }}</q-td
+            >{{ props.row?.vl ? props.row.vl : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.vl ? props.row.vl : "-" }}</q-td>
 
