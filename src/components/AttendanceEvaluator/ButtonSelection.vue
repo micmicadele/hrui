@@ -6,14 +6,16 @@ const props = defineProps({
   data: Object,
   mainFunction: Function,
   subFunction: Function,
+  state: Boolean,
 });
 
-const { data, mainFunction, subFunction } = toRefs(props);
+const { data, mainFunction, subFunction, state } = toRefs(props);
 </script>
 
 <template>
   <div style="border-radius: 4px">
     <q-btn-dropdown
+      :disable="state"
       class="bg-blue-7 q-mx-xs"
       split
       @click="mainFunction"
@@ -95,6 +97,15 @@ const { data, mainFunction, subFunction } = toRefs(props);
           </q-item-section>
           <q-item-section>
             <q-item-label>Vacation Leave</q-item-label>
+          </q-item-section>
+        </q-item>
+        <q-separator horizontal inset class="q-px-xl" />
+        <q-item clickable @click="subFunction('TID')">
+          <q-item-section avatar>
+            <q-avatar icon="schedule" color="blue" text-color="white" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>Edit Time ID</q-item-label>
           </q-item-section>
         </q-item>
       </q-list>

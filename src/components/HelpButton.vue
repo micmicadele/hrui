@@ -27,6 +27,7 @@ watch(
 </script>
 <template>
   <q-btn
+    disable
     @click="openDialog()"
     class="glossy mobile-hide"
     round
