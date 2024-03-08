@@ -115,7 +115,19 @@ const mainClick = async () => {
     selectedMonth.value.value,
     selectedYear.value
   );
-
+  // try {
+  //   const extractedDtr = await fetchDTR(
+  //     selectedEmployee.value,
+  //     selectedMonth.value.value,
+  //     selectedYear.value
+  //   );
+  //   if (extractedDtr.status === 200) {
+  //     rows.value = extractedDtr;
+  //     console.log("asd");
+  //   }
+  // } catch (error) {
+  //   //$q;
+  // }
   rows.value = extractedDtr;
   console.log(rows.value);
   cols.value[0].label = selectedMonth.value.short;
@@ -1013,21 +1025,40 @@ onMounted(async () => {
           <q-td key="nd" :props="props">{{
             props.row?.nd ? props.row.nd : "-"
           }}</q-td>
-          <q-td key="sl" :props="props">{{
-            props.row?.sl ? props.row.sl : "-"
-          }}</q-td>
-          <q-td key="vl" :props="props">{{
-            props.row?.vl ? props.row.vl : "-"
-          }}</q-td>
+
+          <q-td
+            key="sl"
+            :props="props"
+            v-if="props.row.sl != '-'"
+            @click="showData('SL')"
+            >{{ props.row?.sl ? props.row.sl : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.sl ? props.row.sl : "-" }}</q-td>
+
+          <q-td
+            key="vl"
+            :props="props"
+            v-if="props.row.vl != '-'"
+            @click="showData('VL')"
+            >{{ props.row?.VL ? props.row.vl : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.vl ? props.row.vl : "-" }}</q-td>
+
           <q-td key="bl" :props="props">{{
             props.row?.bl ? props.row.bl : "-"
           }}</q-td>
           <q-td key="pml" :props="props">{{
             props.row?.pml ? props.row.pml : "-"
           }}</q-td>
-          <q-td key="el" :props="props">{{
-            props.row?.el ? props.row.el : "-"
-          }}</q-td>
+
+          <q-td
+            key="el"
+            :props="props"
+            v-if="props.row.el != '-'"
+            @click="showData('EL')"
+            >{{ props.row?.el ? props.row.el : "-" }}</q-td
+          >
+          <q-td v-else>{{ props.row?.el ? props.row.el : "-" }}</q-td>
 
           <q-td
             key="wfh"
