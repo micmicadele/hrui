@@ -95,39 +95,19 @@ export const fetchAllPendings = () => {
   const employee_info = reactive(ee);
 
   const fetchPendings = async (EmpID, month, year) => {
-    console.log(month, year);
     info.pending_ob = await utilityStore.getPendingOBT(EmpID, month, year);
     info.unedited_ob = await utilityStore.getUneditedOBT(EmpID, month, year);
-    info.pending_vl = await utilityStore.getPendingLV(
-      EmpID,
-      month,
-      year,
-      "VACATION"
-    );
-    info.pending_sl = await utilityStore.getPendingLV(
-      EmpID,
-      month,
-      year,
-      "SICK"
-    );
+    info.pending_vl = await utilityStore.getPendingLV(EmpID, month, year, "VL");
+    info.pending_sl = await utilityStore.getPendingLV(EmpID, month, year, "SL");
     info.pending_pml = await utilityStore.getPendingLV(
       EmpID,
       month,
       year,
       "ATERNITY"
     );
-    info.pending_el = await utilityStore.getPendingLV(
-      EmpID,
-      month,
-      year,
-      "EMERGENCY"
-    );
-    info.pending_bl = await utilityStore.getPendingLV(
-      EmpID,
-      month,
-      year,
-      "BEREAVEMENT"
-    );
+    info.pending_el = await utilityStore.getPendingLV(EmpID, month, year, "EL");
+    info.pending_bl = await utilityStore.getPendingLV(EmpID, month, year, "BL");
+    console.log(info.pending_vl);
   };
 
   const fetchEmployeeDetails = async (EmpID) => {
