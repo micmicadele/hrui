@@ -47,3 +47,7 @@ export const makeDateTimeReadable = (date_time) => {
 export const newFormatDate = (date_time) => {
   return moment(date_time).format("h:mm a, Do of MMM YYYY");
 };
+
+export const newDateTime = (date_time) => {
+  return moment(date_time).format("h:mm a,");
+};

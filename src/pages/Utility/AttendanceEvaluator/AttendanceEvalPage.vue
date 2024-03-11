@@ -11,8 +11,9 @@ import {
   uneditObCols,
   timeIDCols,
   timeIData,
-  dataColumns,
-  dataSample,
+  leaveColumns,
+  obDataColumns,
+  otColumns,
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
 import { styles } from "./constants/colors";
@@ -35,6 +36,8 @@ const editNow = ref(false);
 const $q = useQuasar();
 const empSearch = ref([]);
 const brSearch = ref([]);
+const leaveData = ref([]);
+const fileColumns = ref([]);
 const disbExtract = ref(true);
 const editTime = ref(true);
 const editRemarks = ref(false);
@@ -120,7 +123,7 @@ const mainClick = async () => {
     );
     if (extractedDtr.length > 0) {
       rows.value = extractedDtr;
-      console.log("asd");
+      console.log(extractedDtr);
     }
   } catch (error) {
     console.log(error);
@@ -239,18 +242,42 @@ const getRange = () => {
   InputedRange.value = TimeIdRange.value.from + " - " + TimeIdRange.value.to;
 };
 
-const showData = (columnSelected) => {
+const showData = (columnSelected, tbData) => {
   if (columnSelected == "OT") {
     colSel.value = "Overtime";
+    fileColumns.value = otColumns;
+    leaveData.value = tbData;
   }
   if (columnSelected == "SUS") {
     colSel.value = "Suspension";
   }
   if (columnSelected == "OB") {
     colSel.value = "Official Business Trip";
+    fileColumns.value = obDataColumns;
+    leaveData.value = tbData;
   }
   if (columnSelected == "WFH") {
     colSel.value = "Work From Home";
+    fileColumns.value = leaveColumns;
+    leaveData.value = tbData;
+  }
+  if (columnSelected == "SL") {
+    colSel.value = "Sick Leave";
+    fileColumns.value = leaveColumns;
+    leaveData.value = tbData;
+  }
+  if (columnSelected == "VL") {
+    colSel.value = "Vacation Leave";
+    fileColumns.value = leaveColumns;
+    leaveData.value = tbData;
+  }
+  if (columnSelected == "BL") {
+    colSel.value = "Bereavement Leave";
+    leaveData.value = tbData;
+  }
+  if (columnSelected == "EL") {
+    colSel.value = "Emergency Leave";
+    leaveData.value = tbData;
   }
   editTable.value = true;
 };
@@ -262,8 +289,6 @@ const viewRemarks = (remarks) => {
   } else {
     remarksVal.value = remarks;
   }
-
-  console.log(remarks);
 };
 
 onMounted(async () => {
@@ -393,13 +418,13 @@ onMounted(async () => {
       </q-card>
     </q-dialog>
     <q-dialog v-model="editTable">
-      <q-card style="width: 100%">
+      <q-card style="max-width: 100%">
         <q-card-section>
           Filed {{ colSel }}
           <q-table
             hide-bottom
-            :rows="dataSample"
-            :columns="dataColumns"
+            :rows="leaveData"
+            :columns="fileColumns"
           ></q-table>
         </q-card-section>
       </q-card>
@@ -1010,7 +1035,7 @@ onMounted(async () => {
             key="ob"
             :props="props"
             v-if="props.row.ob != 0"
-            @click="showData('OB')"
+            @click="showData('OB', props.row.obInfo)"
             >{{ props.row?.ob ? props.row.ob : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.ob ? props.row.ob : "-" }}</q-td>
@@ -1019,7 +1044,7 @@ onMounted(async () => {
             key="ot"
             :props="props"
             v-if="props.row.ot != 0"
-            @click="showData('OT')"
+            @click="showData('OT', props.row.otInfo)"
             >{{ props.row?.ot ? props.row.ot : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.ot ? props.row.ot : "-" }}</q-td>
@@ -1035,7 +1060,7 @@ onMounted(async () => {
             key="sl"
             :props="props"
             v-if="props.row.sl != 0"
-            @click="showData('SL')"
+            @click="showData('SL', props.row.slInfo)"
             >{{ props.row?.sl ? props.row.sl : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.sl ? props.row.sl : "-" }}</q-td>
@@ -1044,7 +1069,7 @@ onMounted(async () => {
             key="vl"
             :props="props"
             v-if="props.row.vl != 0"
-            @click="showData('VL')"
+            @click="showData('VL', props.row.vlInfo)"
             >{{ props.row?.vl ? props.row.vl : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.vl ? props.row.vl : "-" }}</q-td>
@@ -1060,7 +1085,7 @@ onMounted(async () => {
             key="el"
             :props="props"
             v-if="props.row.el != 0"
-            @click="showData('EL')"
+            @click="showData('EL', props.row.elInfo)"
             >{{ props.row?.el ? props.row.el : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.el ? props.row.el : "-" }}</q-td>
@@ -1069,7 +1094,7 @@ onMounted(async () => {
             key="wfh"
             :props="props"
             v-if="props.row.wfh != 0"
-            @click="showData('WFH')"
+            @click="showData('WFH', props.row.wfhInfo)"
             >{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td
           >
           <q-td v-else>{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td>
