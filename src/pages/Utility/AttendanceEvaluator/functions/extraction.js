@@ -1,11 +1,29 @@
-import { employees } from "src/router/routes.employee";
-import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
-import { reactive, onMounted } from "vue";
+import { useQuasar } from "quasar";
+import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 
-const utilityStore = useEvalDataFetch();
+const extractStore = useExtractDtrFetch();
+const $q = useQuasar();
 
 export const extraction = () => {
-  const extractEmployee = async () => {};
+  const saveOrUpdateRemarks = async (data) => {
+    const formData = {
+      ...data,
+    };
 
-  return { extractEmployee };
+    try {
+      const response = await extractStore.updateRemarks(formData);
+
+      $q.notify({
+        type: "positive",
+        message: `${response.data.message}`,
+      });
+    } catch (error) {
+      $q.notify({
+        type: "negative",
+        message: `${error.response.data.message}`,
+      });
+    }
+  };
+
+  return { saveOrUpdateRemarks };
 };

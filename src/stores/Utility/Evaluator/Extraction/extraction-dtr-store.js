@@ -21,7 +21,16 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return [];
   };
 
+  const updateRemarks = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/update-remarks`,
+      formData
+    );
+    return response;
+  };
+
   return {
     extractDtr,
+    updateRemarks,
   };
 });

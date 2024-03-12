@@ -1,4 +1,3 @@
-import { employees } from "src/router/routes.employee";
 import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import { reactive, onMounted } from "vue";
@@ -107,7 +106,6 @@ export const fetchAllPendings = () => {
     );
     info.pending_el = await utilityStore.getPendingLV(EmpID, month, year, "EL");
     info.pending_bl = await utilityStore.getPendingLV(EmpID, month, year, "BL");
-    console.log(info.pending_vl);
   };
 
   const fetchEmployeeDetails = async (EmpID) => {
@@ -116,8 +114,6 @@ export const fetchAllPendings = () => {
     for (const [key, value] of Object.entries(response.data)) {
       employee_info[key] = value;
     }
-
-    console.log(employee_info);
   };
 
   return {
