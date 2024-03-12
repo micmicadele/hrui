@@ -1,5 +1,9 @@
 import { formatDate } from "src/hooks/convertDateToDay";
-import { newFormatDate } from "src/hooks/dateTimeFormatter";
+import {
+  newFormatDate,
+  newDateTime,
+  makeDateReadable,
+} from "src/hooks/dateTimeFormatter";
 export const columns = [
   {
     name: "trdate",
@@ -8,7 +12,7 @@ export const columns = [
     align: "left",
     field: "trdate",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "in",
@@ -17,7 +21,7 @@ export const columns = [
     align: "left",
     field: "in",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
 
   {
@@ -27,7 +31,7 @@ export const columns = [
     align: "left",
     field: "out",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "in2",
@@ -36,7 +40,7 @@ export const columns = [
     align: "left",
     field: "in2",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "out2",
@@ -45,7 +49,7 @@ export const columns = [
     align: "left",
     field: "out2",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "late",
@@ -54,7 +58,7 @@ export const columns = [
     align: "left",
     field: "late",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "ut",
@@ -63,7 +67,7 @@ export const columns = [
     align: "left",
     field: "ut",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "absent",
@@ -72,7 +76,7 @@ export const columns = [
     align: "left",
     field: "absent",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "sus",
@@ -81,7 +85,7 @@ export const columns = [
     align: "left",
     field: "sus",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "ob",
@@ -90,7 +94,7 @@ export const columns = [
     align: "left",
     field: "ob",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "ot",
@@ -99,7 +103,7 @@ export const columns = [
     align: "left",
     field: "ot",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "otcode",
@@ -108,7 +112,7 @@ export const columns = [
     align: "left",
     field: "otcode",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "nd",
@@ -117,7 +121,7 @@ export const columns = [
     align: "left",
     field: "nd",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "sl",
@@ -126,7 +130,7 @@ export const columns = [
     align: "left",
     field: "sl",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "vl",
@@ -135,7 +139,7 @@ export const columns = [
     align: "left",
     field: "vl",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "bl",
@@ -144,7 +148,7 @@ export const columns = [
     align: "left",
     field: "bl",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "pml",
@@ -153,7 +157,7 @@ export const columns = [
     align: "left",
     field: "pml",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "el",
@@ -162,7 +166,7 @@ export const columns = [
     align: "left",
     field: "el",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "wfh",
@@ -171,7 +175,7 @@ export const columns = [
     align: "left",
     field: "wfh",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
   {
     name: "timeid",
@@ -180,7 +184,7 @@ export const columns = [
     align: "left",
     field: "timeid",
     format: (val) => `${val}`,
-    sortable: true,
+    sortable: false,
   },
 ];
 
@@ -395,40 +399,110 @@ export const months = [
   },
 ];
 
-export const dataColumns = [
+export const leaveColumns = [
   {
-    name: "From",
+    name: "dFrom",
     required: true,
     label: "From",
     align: "left",
-    field: "From",
+    field: "dFrom",
     format: (val) => `${newFormatDate(val)}`,
   },
   {
-    name: "To",
+    name: "dTo",
     required: true,
     label: "To",
     align: "left",
-    field: "To",
+    field: "dTo",
     format: (val) => `${newFormatDate(val)}`,
   },
   {
-    name: "Reason",
+    name: "Description",
     required: true,
     label: "Reason",
     align: "left",
-    field: "Reason",
+    field: "Description",
     format: (val) => `${val}`,
   },
 ];
 
-export const dataSample = [
+export const otColumns = [
   {
-    From: "2023-12-19 06:00:00.000",
-    To: "2023-12-19 10:00:00.000",
-    Reason: "Para sa Pera",
+    name: "tFrom",
+    required: true,
+    label: "From",
+    align: "left",
+    field: "tFrom",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "tTo",
+    required: true,
+    label: "To",
+    align: "left",
+    field: "tTo",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "OvPurpose",
+    required: true,
+    label: "Reason",
+    align: "left",
+    field: "OvPurpose",
+    format: (val) => `${val}`,
   },
 ];
+
+export const obDataColumns = [
+  {
+    name: "dDepDate",
+    required: true,
+    label: "Departure Date",
+    align: "left",
+    field: "dDepDate",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "dDepTime",
+    required: true,
+    label: "Departure Time",
+    align: "left",
+    field: "dDepTime",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "dArvDate",
+    required: true,
+    label: "Arrival Date",
+    align: "left",
+    field: "dArvDate",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "dArvTime",
+    required: true,
+    label: "Arrival Time",
+    align: "left",
+    field: "dArvTime",
+    format: (val) => `${newFormatDate(val)}`,
+  },
+  {
+    name: "Description",
+    required: true,
+    label: "Reason",
+    align: "left",
+    field: "Description",
+    format: (val) => `${val}`,
+  },
+];
+
+// export const dataSample = [
+//   {
+//     From: "2023-12-19 06:00:00.000",
+//     To: "2023-12-19 10:00:00.000",
+//     Reason: "Para sa Pera",
+//   },
+// ];
 
 // export const rowsData = [
 //   {
