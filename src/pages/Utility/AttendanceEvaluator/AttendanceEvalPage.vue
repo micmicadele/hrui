@@ -17,12 +17,12 @@ import {
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
 import { styles } from "./constants/colors";
-
 import { formatDate } from "src/hooks/convertDateToDay";
 import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
+import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -31,6 +31,8 @@ const {
   fetchPendings,
   fetchEmployeeDetails,
 } = fetchAllPendings();
+
+const extractStore = useExtractDtrFetch();
 
 const editNow = ref(false);
 const $q = useQuasar();
@@ -41,7 +43,7 @@ const fileColumns = ref([]);
 const disbExtract = ref(true);
 const editTime = ref(true);
 const editRemarks = ref(false);
-const remarksVal = ref("");
+
 const extractType = ref();
 const colSel = ref();
 const pending = ref(false);
@@ -49,11 +51,13 @@ const editTable = ref(false);
 const employeePayFreq = ref("Monthly");
 const employeeStatus = ref("Active");
 const timeIdSearch = ref([]);
-
 const selectedBranch = ref();
 const selectedTimeId = ref([]);
 const loading = ref(false);
 const imgload = ref(false);
+
+const selectedRow = ref(null);
+const currentTimeID = ref(0);
 
 const selectedMonth = ref(
   months[parseFloat(new Date().getMonth().toLocaleString()).toLocaleString()]
@@ -71,8 +75,16 @@ const userLoggedIn = SessionStorage.getItem("auth-store");
 const selectedEmployee = ref();
 const empImg = ref(placeholder);
 const currentEmployee = ref(null);
-
 const TimeIdRange = ref({ date_from: "", date_to: "" });
+
+const data = {
+  UserID: userLoggedIn,
+  EmpID: "",
+  trdate: "",
+  Remarks: "",
+};
+
+const updateRemarks = reactive(data);
 
 const InputedRange = ref();
 const onChangeParams = async () => {
@@ -82,6 +94,81 @@ const onChangeParams = async () => {
   info.employees = [];
 
   info.employee_state = true;
+};
+
+const saveOrUpdateRemarks = async (data) => {
+  isLoading.value = true;
+  const formData = {
+    ...data,
+  };
+
+  try {
+    const response = await extractStore.updateRemarks(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    const index = rows.value.findIndex((dtr) => dtr.trdate == formData.trdate);
+
+    rows.value[index]["Remarks"] = formData.Remarks;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
+const updateTimeID = async (data, type) => {
+  isLoading.value = true;
+
+  const formData = {
+    TimeID: currentTimeID.value,
+    EmpID: data.empid,
+    UserID: userLoggedIn,
+  };
+
+  try {
+    let response;
+
+    if (type == "Range") {
+      response = await extractStore.updateRangeTimeID({
+        ...formData,
+        date_from: "",
+        date_to: "",
+      });
+    } else if (type == "Single") {
+      response = await extractStore.updateSingleTimeID({
+        ...formData,
+        trdate: data.trdate,
+      });
+    }
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data.message}`,
+    });
+
+    const extractedDtr = await fetchDTR(
+      selectedEmployee.value,
+      selectedMonth.value.value,
+      selectedYear.value
+    );
+    if (extractedDtr.length > 0) {
+      rows.value = extractedDtr;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
 };
 
 const changeTimeID = () => {
@@ -282,12 +369,15 @@ const showData = (columnSelected, tbData) => {
   editTable.value = true;
 };
 
-const viewRemarks = (remarks) => {
-  editRemarks.value = true;
-  if (remarks == null) {
-    remarksVal.value = "";
-  } else {
-    remarksVal.value = remarks;
+const selectRowAction = (props, type) => {
+  //add val to selected row
+  selectedRow.value = props;
+
+  if (type == "Remarks") {
+    editRemarks.value = true;
+    updateRemarks.Remarks = props.Remarks;
+    updateRemarks.EmpID = props.empid;
+    updateRemarks.trdate = props.trdate;
   }
 };
 
@@ -432,15 +522,26 @@ onMounted(async () => {
 
     <q-dialog v-model="editRemarks">
       <q-card style="width: 100%">
-        <q-card-section v-if="remarksVal != '' || remarksVal == null">
+        <div class="q-px-md q-pt-md q-mx-md text-bold">
+          Remarks for {{ makeDateReadable(selectedRow.trdate) }}
+        </div>
+        <q-card-section
+          v-if="selectedRow.Remarks == '' || selectedRow.Remarks == null"
+        >
           <q-input
             outlined
             type="text"
             class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
             label="Remarks"
-            v-model="remarksVal"
+            v-model="updateRemarks.Remarks"
           />
-          <div align="right"><q-btn label="Update" color="primary" /></div>
+          <div align="right">
+            <q-btn
+              label="Save"
+              @click="saveOrUpdateRemarks(updateRemarks)"
+              color="primary"
+            />
+          </div>
         </q-card-section>
         <q-card-section v-else>
           <q-input
@@ -448,11 +549,15 @@ onMounted(async () => {
             type="text"
             class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
             label="Remarks"
-            v-model="remarksVal"
+            v-model="updateRemarks.Remarks"
           />
-          <div align="right"><q-btn label="Save" color="primary" /></div>
-
-          <!-- // Remarks {{ remarksVal }} Save -->
+          <div align="right">
+            <q-btn
+              label="Update"
+              @click="saveOrUpdateRemarks(updateRemarks, rows)"
+              color="primary"
+            />
+          </div>
         </q-card-section>
       </q-card>
     </q-dialog>
@@ -540,9 +645,8 @@ onMounted(async () => {
             <tr>
               <td>
                 <p
-                  class="q-ma-sm q-pa-sm"
+                  class="q-ma-sm q-pa-sm bg-blue"
                   style="
-                    background-color: rgb(28, 124, 153);
                     font-size: small;
                     color: black;
                     font-weight: bold;
@@ -554,9 +658,8 @@ onMounted(async () => {
               </td>
               <td>
                 <p
-                  class="q-ma-sm q-pa-sm"
+                  class="q-ma-sm q-pa-sm bg-yellow"
                   style="
-                    background-color: rgb(255, 237, 136);
                     font-size: small;
                     color: black;
                     font-weight: bold;
@@ -568,9 +671,8 @@ onMounted(async () => {
               </td>
               <td>
                 <p
-                  class="q-ma-sm q-pa-sm"
+                  class="q-ma-sm q-pa-sm bg-orange"
                   style="
-                    background-color: rgb(255, 186, 140);
                     font-size: small;
                     color: black;
                     font-weight: bold;
@@ -583,9 +685,8 @@ onMounted(async () => {
               </td>
               <td>
                 <p
-                  class="q-ma-sm q-pa-sm"
+                  class="q-ma-sm q-pa-sm bg-red"
                   style="
-                    background-color: rgb(255, 93, 93);
                     font-size: small;
                     color: black;
                     font-weight: bold;
@@ -598,9 +699,8 @@ onMounted(async () => {
               </td>
               <td>
                 <p
-                  class="q-ma-sm q-pa-sm"
+                  class="q-ma-sm q-pa-sm bg-green"
                   style="
-                    background-color: rgb(153, 255, 140);
                     font-size: small;
                     color: black;
                     font-weight: bold;
@@ -670,7 +770,6 @@ onMounted(async () => {
                   emit-value
                   map-options
                 />
-
                 <q-select
                   use-input
                   label="Select Branch"
@@ -877,43 +976,23 @@ onMounted(async () => {
               <table class="col-xs-12 col-sm-6 col-md-3">
                 <tr>
                   <td style="font-weight: bold">
-                    <p
-                      class="q-pa-xs"
-                      align="left"
-                      style="background-color: rgb(176, 224, 227)"
-                    >
+                    <p class="q-pa-xs bg-blue" align="left">
                       <q-icon name="hotel" size="20px"></q-icon>
                       REST DAY
                     </p>
-                    <p
-                      class="q-pa-xs"
-                      align="left"
-                      style="background-color: rgb(253, 255, 223)"
-                    >
+                    <p class="q-pa-xs bg-yellow" align="left">
                       <q-icon name="redeem" size="20px"></q-icon>
                       HOLIDAY
                     </p>
-                    <p
-                      class="q-pa-xs"
-                      align="left"
-                      style="background-color: rgb(255, 218, 187)"
-                    >
+                    <p class="q-pa-xs bg-orange" align="left">
                       <q-icon name="night_shelter" size="20px"></q-icon>
                       REST DAY + HOLIDAY
                     </p>
-                    <p
-                      class="q-pa-xs"
-                      align="left"
-                      style="background-color: rgb(235, 127, 125)"
-                    >
+                    <p class="q-pa-xs bg-red" align="left">
                       <q-icon name="person_off" size="20px"></q-icon> WORK
                       SUSPENSION
                     </p>
-                    <p
-                      class="q-pa-xs"
-                      align="left"
-                      style="background-color: rgb(150, 248, 149)"
-                    >
+                    <p class="q-pa-xs bg-green" align="left">
                       <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
                       BUSINESS LUNCH
                     </p>
@@ -933,13 +1012,25 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:body="props">
-        <q-tr :style="styles(props.row)" :props="props">
+        <q-tr :props="props" :class="styles(props.row)">
           <q-td
             key="trdate"
             :props="props"
-            @click="viewRemarks(props.row.Remarks)"
-            >{{ formatDate(props.row.trdate) }}</q-td
+            @click="selectRowAction(props.row, 'Remarks')"
           >
+            <div class="row">
+              <div class="q-mx-sm">
+                {{ formatDate(props.row.trdate) }}
+              </div>
+              <div
+                v-if="props.row.Remarks !== null && props.row.Remarks !== ''"
+              >
+                <q-badge color="black">
+                  <q-icon name="chat_bubble" color="white" />
+                </q-badge>
+              </div>
+            </div>
+          </q-td>
           <q-td key="in" :props="props">
             {{ props.row?.in1 ? props.row.in1 : "--:--" }}
             <q-popup-edit v-model="props.row.in" v-slot="scope">
@@ -1008,18 +1099,18 @@ onMounted(async () => {
           </q-td>
 
           <q-td key="late" :props="props">{{
-            props.row?.late ? props.row.late : "-"
+            props.row?.late ? props.row.late + "m" : "-"
           }}</q-td>
 
           <q-td key="ut" :props="props">{{
-            props.row?.ut ? props.row.ut : "-"
+            props.row?.ut ? props.row.ut + "m" : "-"
           }}</q-td>
 
           <q-td
             class="text-red text-weight-bolder"
             key="absent"
             :props="props"
-            >{{ props.row?.absent ? props.row.absent : "-" }}</q-td
+            >{{ props.row?.absent ? props.row.absent + "d" : "-" }}</q-td
           >
 
           <q-td
@@ -1029,31 +1120,31 @@ onMounted(async () => {
             @click="showData('SUS')"
             >{{ props.row?.sus ? props.row.sus : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.sus ? props.row.sus : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
 
           <q-td
             key="ob"
             :props="props"
             v-if="props.row.ob != 0"
             @click="showData('OB', props.row.obInfo)"
-            >{{ props.row?.ob ? props.row.ob : "-" }}</q-td
+            >{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.ob ? props.row.ob : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td>
 
           <q-td
             key="ot"
             :props="props"
             v-if="props.row.ot != 0"
             @click="showData('OT', props.row.otInfo)"
-            >{{ props.row?.ot ? props.row.ot : "-" }}</q-td
+            >{{ props.row?.ot ? props.row.ot + "m" : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.ot ? props.row.ot : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.ot ? props.row.ot + "m" : "-" }}</q-td>
 
           <q-td key="otcode" :props="props">{{
             props.row?.otcode ? props.row.otcode : "-"
           }}</q-td>
           <q-td key="nd" :props="props">{{
-            props.row?.nd ? props.row.nd : "-"
+            props.row?.nd ? props.row.nd + "m" : "-"
           }}</q-td>
 
           <q-td
@@ -1061,9 +1152,9 @@ onMounted(async () => {
             :props="props"
             v-if="props.row.sl != 0"
             @click="showData('SL', props.row.slInfo)"
-            >{{ props.row?.sl ? props.row.sl : "-" }}</q-td
+            >{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.sl ? props.row.sl : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
 
           <q-td
             key="vl"
@@ -1072,13 +1163,13 @@ onMounted(async () => {
             @click="showData('VL', props.row.vlInfo)"
             >{{ props.row?.vl ? props.row.vl : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.vl ? props.row.vl : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
           <q-td key="bl" :props="props">{{
-            props.row?.bl ? props.row.bl : "-"
+            props.row?.bl ? props.row.bl + "d" : "-"
           }}</q-td>
           <q-td key="pml" :props="props">{{
-            props.row?.pml ? props.row.pml : "-"
+            props.row?.pml ? props.row.pml + "d" : "-"
           }}</q-td>
 
           <q-td
@@ -1086,22 +1177,25 @@ onMounted(async () => {
             :props="props"
             v-if="props.row.el != 0"
             @click="showData('EL', props.row.elInfo)"
-            >{{ props.row?.el ? props.row.el : "-" }}</q-td
+            >{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.el ? props.row.el : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
 
           <q-td
             key="wfh"
             :props="props"
             v-if="props.row.wfh != 0"
             @click="showData('WFH', props.row.wfhInfo)"
-            >{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td
+            >{{ props.row?.wfh ? props.row.wfh + "d" : "-" }}</q-td
           >
-          <q-td v-else>{{ props.row?.wfh ? props.row.wfh : "-" }}</q-td>
+          <q-td v-else>{{ props.row?.wfh ? props.row.wfh + "d" : "-" }}</q-td>
 
           <q-td key="timeid" :props="props">
-            {{ props.row?.timeid ? props.row.timeid : "-" }}
-            <q-popup-edit v-model="props.row.timeid" v-slot="scope">
+            <q-badge color="positive">
+              {{ props.row?.timeid ? props.row.timeid : "-" }}
+            </q-badge>
+
+            <q-popup-edit v-model="currentTimeID">
               {{ makeDateReadable(props.row.trdate) }}
               <q-select
                 use-input
@@ -1112,7 +1206,7 @@ onMounted(async () => {
                 :options="info.timeid"
                 hide-selected
                 fill-input
-                v-model="scope.value"
+                v-model="currentTimeID"
                 @filter="
                   (val, update, abort) => filterFn(val, update, abort, 'timeid')
                 "
@@ -1121,7 +1215,6 @@ onMounted(async () => {
                 emit-value
                 map-options
               >
-                <!-- @update:model-value="(e) => onChangeOfBranch(e)" -->
                 <template v-slot:no-option>
                   <q-item>
                     <q-item-section class="text-black">
@@ -1130,7 +1223,12 @@ onMounted(async () => {
                   </q-item>
                 </template>
               </q-select>
-              <q-btn flat label="Change" color="primary" @click="scope.set" />
+              <q-btn
+                flat
+                label="Change"
+                color="primary"
+                @click="updateTimeID(props.row, 'Single')"
+              />
               <q-btn label="Cancel" color="primary" flat v-close-popup />
             </q-popup-edit>
           </q-td>
