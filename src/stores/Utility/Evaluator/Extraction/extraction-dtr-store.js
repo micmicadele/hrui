@@ -29,8 +29,26 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const updateSingleTimeID = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/update-single-time-id`,
+      formData
+    );
+    return response;
+  };
+
+  const updateRangeTimeID = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/update-range-time-id`,
+      formData
+    );
+    return response;
+  };
+
   return {
     extractDtr,
     updateRemarks,
+    updateSingleTimeID,
+    updateRangeTimeID,
   };
 });

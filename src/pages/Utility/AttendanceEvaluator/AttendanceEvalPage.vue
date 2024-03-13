@@ -19,10 +19,10 @@ import placeholder from "src/assets/placeholder.png";
 import { styles } from "./constants/colors";
 import { formatDate } from "src/hooks/convertDateToDay";
 import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
-import { extraction } from "./functions/extraction";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
+import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -32,7 +32,7 @@ const {
   fetchEmployeeDetails,
 } = fetchAllPendings();
 
-const { saveOrUpdateRemarks } = extraction();
+const extractStore = useExtractDtrFetch();
 
 const editNow = ref(false);
 const $q = useQuasar();
@@ -57,6 +57,7 @@ const loading = ref(false);
 const imgload = ref(false);
 
 const selectedRow = ref(null);
+const currentTimeID = ref(0);
 
 const selectedMonth = ref(
   months[parseFloat(new Date().getMonth().toLocaleString()).toLocaleString()]
@@ -93,6 +94,81 @@ const onChangeParams = async () => {
   info.employees = [];
 
   info.employee_state = true;
+};
+
+const saveOrUpdateRemarks = async (data) => {
+  isLoading.value = true;
+  const formData = {
+    ...data,
+  };
+
+  try {
+    const response = await extractStore.updateRemarks(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    const index = rows.value.findIndex((dtr) => dtr.trdate == formData.trdate);
+
+    rows.value[index]["Remarks"] = formData.Remarks;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
+const updateTimeID = async (data, type) => {
+  isLoading.value = true;
+
+  const formData = {
+    TimeID: currentTimeID.value,
+    EmpID: data.empid,
+    UserID: userLoggedIn,
+  };
+
+  try {
+    let response;
+
+    if (type == "Range") {
+      response = await extractStore.updateRangeTimeID({
+        ...formData,
+        date_from: "",
+        date_to: "",
+      });
+    } else if (type == "Single") {
+      response = await extractStore.updateSingleTimeID({
+        ...formData,
+        trdate: data.trdate,
+      });
+    }
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data.message}`,
+    });
+
+    const extractedDtr = await fetchDTR(
+      selectedEmployee.value,
+      selectedMonth.value.value,
+      selectedYear.value
+    );
+    if (extractedDtr.length > 0) {
+      rows.value = extractedDtr;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
 };
 
 const changeTimeID = () => {
@@ -478,7 +554,7 @@ onMounted(async () => {
           <div align="right">
             <q-btn
               label="Update"
-              @click="saveOrUpdateRemarks(updateRemarks)"
+              @click="saveOrUpdateRemarks(updateRemarks, rows)"
               color="primary"
             />
           </div>
@@ -694,7 +770,6 @@ onMounted(async () => {
                   emit-value
                   map-options
                 />
-
                 <q-select
                   use-input
                   label="Select Branch"
@@ -1120,7 +1195,7 @@ onMounted(async () => {
               {{ props.row?.timeid ? props.row.timeid : "-" }}
             </q-badge>
 
-            <q-popup-edit v-model="props.row.timeid" v-slot="scope">
+            <q-popup-edit v-model="currentTimeID">
               {{ makeDateReadable(props.row.trdate) }}
               <q-select
                 use-input
@@ -1131,7 +1206,7 @@ onMounted(async () => {
                 :options="info.timeid"
                 hide-selected
                 fill-input
-                v-model="scope.value"
+                v-model="currentTimeID"
                 @filter="
                   (val, update, abort) => filterFn(val, update, abort, 'timeid')
                 "
@@ -1148,7 +1223,12 @@ onMounted(async () => {
                   </q-item>
                 </template>
               </q-select>
-              <q-btn flat label="Change" color="primary" @click="scope.set" />
+              <q-btn
+                flat
+                label="Change"
+                color="primary"
+                @click="updateTimeID(props.row, 'Single')"
+              />
               <q-btn label="Cancel" color="primary" flat v-close-popup />
             </q-popup-edit>
           </q-td>
