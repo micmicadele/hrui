@@ -157,7 +157,7 @@ const updateTimeID = async (data, type) => {
     $q.notify({
       type: "positive",
       message: `${
-        response?.data.message + " " + " Re-Extracting Data, Please Wait..."
+        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
       }`,
     });
 
@@ -188,13 +188,19 @@ const onChangeOfBranch = async (e) => {
   selectedEmployee.value = null;
   await handleOnchangeBranch(employeeStatus.value, e, employeePayFreq.value);
   empSearch.value = info.employees;
+
+  if (info.employees.length == 0) {
+    $q.notify({
+      type: "negative",
+      message: `No Employees Found.`,
+    });
+  }
 };
 
 const onChangeOfEmployee = async (e) => {
   disbExtract.value = false;
 };
 
-//rows.value = rowsData;
 cols.value = columns;
 
 const mainClick = async () => {

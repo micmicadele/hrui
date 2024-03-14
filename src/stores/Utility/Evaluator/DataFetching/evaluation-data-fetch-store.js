@@ -59,9 +59,9 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
-  const getBranchEmployees = async (eRem, Div, Freq) => {
+  const getBranchEmployees = async (eRem, Div, Freq, EmpID) => {
     const response = await api.get(
-      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}`
+      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}/${EmpID}`
     );
     const { data } = response;
 
