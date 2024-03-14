@@ -1,6 +1,6 @@
 ;
 <script setup>
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import { makeDateReadable, newDateTime } from "src/hooks/dateTimeFormatter";
 import { onMounted, ref, reactive } from "vue";
 import ButtonSelection from "src/components/AttendanceEvaluator/ButtonSelection.vue";
 import {
@@ -1039,7 +1039,7 @@ onMounted(async () => {
             </div>
           </q-td>
           <q-td key="in" :props="props">
-            {{ props.row?.in1 ? props.row.in1 : "--:--" }}
+            {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
             <q-popup-edit v-model="props.row.in" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -1056,7 +1056,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="out" :props="props">
-            {{ props.row?.out1 ? props.row.out1 : "--:--" }}
+            {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
             <q-popup-edit v-model="props.row.out" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -1073,7 +1073,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="in2" :props="props">
-            {{ props.row?.in2 ? props.row.in2 : "--:--" }}
+            {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
             <q-popup-edit v-model="props.row.in2" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <div class="row items-center justify-end q-gutter-sm">
@@ -1090,7 +1090,7 @@ onMounted(async () => {
             </q-popup-edit>
           </q-td>
           <q-td key="out2" :props="props">
-            {{ props.row?.out2 ? props.row.out2 : "--:--" }}
+            {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
             <q-popup-edit v-model="props.row.out2" v-slot="scope">
               <q-time v-model="scope.value" now-btn mask="h:mm A">
                 <q-btn label="Cancel" color="primary" flat v-close-popup />

@@ -49,5 +49,5 @@ export const newFormatDate = (date_time) => {
 };
 
 export const newDateTime = (date_time) => {
-  return moment(date_time).format("h:mm a,");
+  return moment(date_time).format("HH:mm A");
 };
