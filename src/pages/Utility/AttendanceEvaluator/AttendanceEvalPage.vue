@@ -1120,14 +1120,7 @@ onMounted(async () => {
             >{{ props.row?.absent ? props.row.absent + "d" : "-" }}</q-td
           >
 
-          <q-td
-            key="sus"
-            :props="props"
-            v-if="props.row.sus != 0"
-            @click="showData('SUS')"
-            >{{ props.row?.sus ? props.row.sus : "-" }}</q-td
-          >
-          <q-td v-else>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
+          <q-td>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
 
           <q-td
             key="ob"
