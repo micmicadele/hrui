@@ -110,6 +110,10 @@ export const fetchAllPendings = () => {
     );
     info.pending_el = await utilityStore.getPendingLV(EmpID, month, year, "EL");
     info.pending_bl = await utilityStore.getPendingLV(EmpID, month, year, "BL");
+
+    let totalEL = await utilityStore.getTotalEL(EmpID, month, year);
+
+    employee_info["EL"] = totalEL;
   };
 
   const fetchEmployeeDetails = async (EmpID) => {

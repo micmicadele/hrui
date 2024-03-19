@@ -29,6 +29,14 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const updateLogs = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/update-logs`,
+      formData
+    );
+    return response;
+  };
+
   const updateSingleTimeID = async (formData) => {
     const response = await api.post(
       `/api/utility/libraries/update-single-time-id`,
@@ -49,6 +57,7 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     extractDtr,
     updateRemarks,
     updateSingleTimeID,
+    updateLogs,
     updateRangeTimeID,
   };
 });
