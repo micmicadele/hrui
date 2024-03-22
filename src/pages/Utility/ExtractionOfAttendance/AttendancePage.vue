@@ -24,23 +24,19 @@ const printDTR = async () => {
   if (selectedRow.value.pay_freq == "Monthly") {
     // MONTHLIES
     window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
         selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
+      }/${selectedRow.value.year}/${selectedRow.value.division}/Monthly`,
       "w1",
       "status=1,toolbar=1,menubar=1"
     );
   } else {
     // SEMI
     window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
         selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
-      "w2",
+      }/${selectedRow.value.year}/${selectedRow.value.division}/Semi-Monthly`,
+      "w1",
       "status=1,toolbar=1,menubar=1"
     );
   }

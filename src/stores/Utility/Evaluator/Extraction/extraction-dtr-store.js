@@ -53,11 +53,20 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const finalizeDTR = async (formData) => {
+    const response = await api.post(
+      `/api/utility/dtr-extraction/finalize-dtr`,
+      formData
+    );
+    return response;
+  };
+
   return {
     extractDtr,
     updateRemarks,
     updateSingleTimeID,
     updateLogs,
     updateRangeTimeID,
+    finalizeDTR,
   };
 });

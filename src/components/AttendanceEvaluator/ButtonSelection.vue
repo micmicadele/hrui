@@ -108,6 +108,15 @@ const { data, mainFunction, subFunction, state } = toRefs(props);
             <q-item-label>Edit Time ID</q-item-label>
           </q-item-section>
         </q-item>
+
+        <q-item clickable @click="subFunction('Finalize')">
+          <q-item-section avatar>
+            <q-avatar icon="verified" color="blue" text-color="white" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>Finalize DTR</q-item-label>
+          </q-item-section>
+        </q-item>
       </q-list>
     </q-btn-dropdown>
   </div>

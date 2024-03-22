@@ -94,7 +94,8 @@ const onChangeParams = async () => {
   selectedEmployee.value = null;
   selectedBranch.value = null;
   info.employees = [];
-
+  rows.value = [];
+  empImg.value = "";
   info.employee_state = true;
 };
 
@@ -176,6 +177,7 @@ const updateTimeID = async (data, type) => {
     selectedRow.value = null;
     selectedType.value = "";
     pending.value = false;
+    employee_info = [];
     InputedRange.value = "";
     currentTimeID.value = "";
     editTime.value = false;
@@ -449,6 +451,58 @@ const print = async () => {
   );
 };
 
+const finalizeDTR = async () => {
+  const formData = {
+    division: selectedBranch.value,
+    month: selectedMonth.value.value,
+    year: selectedYear.value,
+  };
+
+  try {
+    isLoading.value = true;
+    pending.value = false;
+
+    await extractStore.finalizeDTR(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `DTR for ${formData.division} has been Finalized.`,
+    });
+
+    employee_info = {
+      EmpID: "",
+      Fname: "",
+      Lname: "",
+      Wname: "",
+      LevelID: "",
+      Division: "",
+      dHired: "",
+      eRem: "",
+      separateDate: "",
+      Sex: "",
+      TimeID: "",
+      PayFreq: "",
+      SL: "",
+      VL: "",
+      EL: "",
+      YearsInService: "",
+    };
+    currentEmployee.value = null;
+    selectedEmployee.value = null;
+    selectedBranch.value = null;
+    info.employees = [];
+    rows.value = [];
+    empImg.value = "";
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
 onMounted(async () => {
   await fetchBranches();
   await fetchTimeIds();
@@ -530,20 +584,20 @@ onMounted(async () => {
       <q-card style="width: 100%">
         <q-card-section
           v-if="extractType == 'OB'"
-          class="q-pt-none"
+          class="q-pa-lg"
           style="font-weight: bold"
         >
           <div class="row">
             Pending {{ extractType }}
             <q-table
-              class="col-md-12 col-xs-12 q-ma-sm"
+              class="col-md-12 col-xs-12 q-mt-sm q-mb-md"
               :rows="subOBRows"
               :columns="obCols"
             >
             </q-table>
             Unedited {{ extractType }}
             <q-table
-              class="col-md-12 col-xs-12 q-ma-sm"
+              class="col-md-12 col-xs-12 q-mt-sm"
               :rows="subRows"
               :columns="subCols"
             >
@@ -555,8 +609,12 @@ onMounted(async () => {
         </q-card-section>
 
         <q-card-section
-          v-if="extractType != 'OB' && extractType != 'TID'"
-          class="q-pt-none"
+          v-if="
+            extractType != 'OB' &&
+            extractType != 'TID' &&
+            extractType != 'Finalize'
+          "
+          class="q-pa-lg"
           style="font-weight: bold"
         >
           Pending {{ extractType }}
@@ -566,7 +624,11 @@ onMounted(async () => {
           </q-card-actions>
         </q-card-section>
 
-        <q-card-section v-else class="q-pa-md" style="font-weight: bold">
+        <q-card-section
+          v-else-if="extractType == 'TID'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
           <div class="q-px-sm">Change Time ID Details</div>
           <div>
             <q-input
@@ -640,6 +702,21 @@ onMounted(async () => {
                 )
               "
             />
+          </div>
+        </q-card-section>
+        <!-- finalize -->
+        <q-card-section
+          v-else-if="extractType == 'Finalize'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
+          <div class="q-pa-sm">
+            Are you sure you want to finalize the DTR of
+            {{ selectedBranch }} for {{ selectedMonth.label }}?
+          </div>
+          <div align="right">
+            <q-btn flat label="Cancel" color="red" @click="pending = false" />
+            <q-btn flat label="Finalize" color="primary" @click="finalizeDTR" />
           </div>
         </q-card-section>
       </q-card>
