@@ -241,8 +241,6 @@ const mainClick = async () => {
 
   await fetchEmployeeDetails(selectedEmployee.value);
 
-  const url = "http://172.28.1.2/photo/" + selectedEmployee.value + ".png";
-
   const filetype = [".png", ".jpg", ".jpeg"];
 
   filetype.forEach((type) => {
@@ -252,6 +250,7 @@ const mainClick = async () => {
 
     img.onload = function () {
       empImg.value = sample;
+      return;
     };
 
     img.onerror = function () {};
@@ -393,22 +392,17 @@ const selectRowAction = (props, type) => {
     selectedType.value = type;
     updateRemarks.EmpID = props.empid;
     updateRemarks.trdate = props.trdate;
+    editingOfDateTime.value = props[selectedType.value];
   }
 };
 
 const updateDateAndTime = async () => {
-  if (editingOfDateTime.value == "" || editingOfDateTime.value == null) {
-    $q.notify({
-      type: "negative",
-      message: `Please specify new log.`,
-    });
-
-    return;
-  }
-
   const formData = {
     ...updateRemarks,
-    new_log: selectedRow.value["trdate"] + " " + editingOfDateTime.value,
+    new_log:
+      editingOfDateTime.value == "" || editingOfDateTime.value == null
+        ? null
+        : editingOfDateTime.value,
     old_log: selectedRow.value[selectedType.value],
     column: selectedType.value,
   };
@@ -423,7 +417,10 @@ const updateDateAndTime = async () => {
         response?.data.message + " " + "Re-Extracting Data, Please Wait..."
       }`,
     });
-
+    editingOfDateTime.value = "";
+    selectedRow.value = null;
+    selectedType.value = "";
+    editLogs.value = false;
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
@@ -433,10 +430,6 @@ const updateDateAndTime = async () => {
     if (extractedDtr.length > 0) {
       rows.value = extractedDtr;
     }
-    editingOfDateTime.value = "";
-    selectedRow.value = null;
-    selectedType.value = "";
-    editLogs.value = false;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -449,7 +442,7 @@ const updateDateAndTime = async () => {
 
 const print = async () => {
   window.open(
-    `http://172.28.1.16:8181/hr-rest-api/api/utility/printing/dtr/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
+    `http://172.28.1.16:8181/hr-rest-api/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
     "Printing of Daily Time Record",
     "w1",
     "status=1,toolbar=1,menubar=1"
@@ -475,20 +468,39 @@ onMounted(async () => {
           </div>
           <div class="col-12 q-pa-md">
             <q-input
-              outlined
-              label="Time"
+              outline
+              :label="'Date and Time'"
               v-model="editingOfDateTime"
-              mask="time"
-              :rules="['time']"
             >
               <template v-slot:prepend>
+                <q-icon name="event" class="cursor-pointer">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-date v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
+                      <div class="row items-center justify-end">
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
+                      </div>
+                    </q-date>
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+
+              <template v-slot:append>
                 <q-icon name="access_time" class="cursor-pointer">
                   <q-popup-proxy
                     cover
                     transition-show="scale"
                     transition-hide="scale"
                   >
-                    <q-time v-model="editingOfDateTime">
+                    <q-time v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
                       <div class="row items-center justify-end">
                         <q-btn
                           v-close-popup
@@ -1252,6 +1264,19 @@ onMounted(async () => {
             @click="showData('SL', props.row.slInfo)"
             >{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noSL == 1"
+            @click="showData('SL', props.row.slInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted SL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
 
           <q-td
@@ -1261,6 +1286,19 @@ onMounted(async () => {
             @click="showData('VL', props.row.vlInfo)"
             >{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noVL == 1"
+            @click="showData('VL', props.row.vlInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted VL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
           <q-td key="bl" :props="props">{{
@@ -1277,6 +1315,19 @@ onMounted(async () => {
             @click="showData('EL', props.row.elInfo)"
             >{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noEL == 1"
+            @click="showData('EL', props.row.elInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted EL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
 
           <q-td
