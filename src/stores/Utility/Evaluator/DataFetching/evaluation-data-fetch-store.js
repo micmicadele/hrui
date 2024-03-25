@@ -1,3 +1,4 @@
+import moment from "moment";
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 
@@ -59,9 +60,9 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
-  const getBranchEmployees = async (eRem, Div, Freq) => {
+  const getBranchEmployees = async (eRem, Div, Freq, EmpID) => {
     const response = await api.get(
-      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}`
+      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}/${EmpID}`
     );
     const { data } = response;
 
@@ -126,8 +127,20 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
+  const getTotalEL = async (EmpID, month, year) => {
+    let formattedDate = moment(year + "-" + month + "-01").format("YYYY-MM-DD");
+
+    const response = await api.get(
+      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}`
+    );
+
+    const { data } = response;
+    return data;
+  };
+
   return {
     getAllEmployees,
+    getTotalEL,
     getBranchEmployees,
     getEmployeeInformation,
     getPendingOBT,

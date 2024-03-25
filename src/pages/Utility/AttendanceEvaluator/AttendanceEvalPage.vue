@@ -1,6 +1,6 @@
 ;
 <script setup>
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import { makeDateReadable, newDateTime } from "src/hooks/dateTimeFormatter";
 import { onMounted, ref, reactive } from "vue";
 import ButtonSelection from "src/components/AttendanceEvaluator/ButtonSelection.vue";
 import {
@@ -34,7 +34,7 @@ const {
 
 const extractStore = useExtractDtrFetch();
 
-const editNow = ref(false);
+const editLogs = ref(false);
 const $q = useQuasar();
 const empSearch = ref([]);
 const brSearch = ref([]);
@@ -43,7 +43,7 @@ const fileColumns = ref([]);
 const disbExtract = ref(true);
 const editTime = ref(true);
 const editRemarks = ref(false);
-
+const editingOfDateTime = ref("");
 const extractType = ref();
 const colSel = ref();
 const pending = ref(false);
@@ -52,11 +52,12 @@ const employeePayFreq = ref("Monthly");
 const employeeStatus = ref("Active");
 const timeIdSearch = ref([]);
 const selectedBranch = ref();
-const selectedTimeId = ref([]);
 const loading = ref(false);
 const imgload = ref(false);
 
 const selectedRow = ref(null);
+const selectedType = ref("");
+
 const currentTimeID = ref(0);
 
 const selectedMonth = ref(
@@ -87,12 +88,14 @@ const data = {
 const updateRemarks = reactive(data);
 
 const InputedRange = ref();
+
 const onChangeParams = async () => {
   currentEmployee.value = null;
   selectedEmployee.value = null;
   selectedBranch.value = null;
   info.employees = [];
-
+  rows.value = [];
+  empImg.value = "";
   info.employee_state = true;
 };
 
@@ -113,6 +116,7 @@ const saveOrUpdateRemarks = async (data) => {
     const index = rows.value.findIndex((dtr) => dtr.trdate == formData.trdate);
 
     rows.value[index]["Remarks"] = formData.Remarks;
+    editRemarks.value = false;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -134,12 +138,17 @@ const updateTimeID = async (data, type) => {
 
   try {
     let response;
-
     if (type == "Range") {
       response = await extractStore.updateRangeTimeID({
         ...formData,
-        date_from: "",
-        date_to: "",
+        date_from:
+          typeof TimeIdRange.value === "object"
+            ? TimeIdRange.value.from
+            : TimeIdRange.value,
+        date_to:
+          typeof TimeIdRange.value === "object"
+            ? TimeIdRange.value.to
+            : TimeIdRange.value,
       });
     } else if (type == "Single") {
       response = await extractStore.updateSingleTimeID({
@@ -150,7 +159,9 @@ const updateTimeID = async (data, type) => {
 
     $q.notify({
       type: "positive",
-      message: `${response?.data.message}`,
+      message: `${
+        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
+      }`,
     });
 
     const extractedDtr = await fetchDTR(
@@ -158,9 +169,18 @@ const updateTimeID = async (data, type) => {
       selectedMonth.value.value,
       selectedYear.value
     );
+
     if (extractedDtr.length > 0) {
       rows.value = extractedDtr;
     }
+
+    selectedRow.value = null;
+    selectedType.value = "";
+    pending.value = false;
+    employee_info = [];
+    InputedRange.value = "";
+    currentTimeID.value = "";
+    editTime.value = false;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -171,32 +191,25 @@ const updateTimeID = async (data, type) => {
   isLoading.value = false;
 };
 
-const changeTimeID = () => {
-  if (editTime.value == false) {
-    editTime.value = true;
-    console.log(editTime.value);
-    return;
-  }
-  if (editTime.value == true) {
-    editTime.value = false;
-    console.log(editTime.value);
-    return;
-  }
-};
-
 const onChangeOfBranch = async (e) => {
   loading.value = true;
   currentEmployee.value = null;
   selectedEmployee.value = null;
   await handleOnchangeBranch(employeeStatus.value, e, employeePayFreq.value);
   empSearch.value = info.employees;
+
+  if (info.employees.length == 0) {
+    $q.notify({
+      type: "negative",
+      message: `No Employees Found.`,
+    });
+  }
 };
 
 const onChangeOfEmployee = async (e) => {
   disbExtract.value = false;
 };
 
-//rows.value = rowsData;
 cols.value = columns;
 
 const mainClick = async () => {
@@ -210,7 +223,6 @@ const mainClick = async () => {
     );
     if (extractedDtr.length > 0) {
       rows.value = extractedDtr;
-      console.log(extractedDtr);
     }
   } catch (error) {
     console.log(error);
@@ -218,8 +230,8 @@ const mainClick = async () => {
       type: "negative",
       message: `${error}`,
     });
+    rows.value = [];
   }
-  // rows.value = extractedDtr;
 
   cols.value[0].label = selectedMonth.value.short;
   await fetchPendings(
@@ -231,8 +243,6 @@ const mainClick = async () => {
 
   await fetchEmployeeDetails(selectedEmployee.value);
 
-  const url = "http://172.28.1.2/photo/" + selectedEmployee.value + ".png";
-
   const filetype = [".png", ".jpg", ".jpeg"];
 
   filetype.forEach((type) => {
@@ -242,6 +252,7 @@ const mainClick = async () => {
 
     img.onload = function () {
       empImg.value = sample;
+      return;
     };
 
     img.onerror = function () {};
@@ -317,16 +328,16 @@ const filterFn = (val, update, abort, type) => {
   });
 };
 
-const editRow = (id) => {
-  editNow.value = true;
-};
-
 const onHide = () => {
   hide.value = !hide.value;
 };
 
 const getRange = () => {
-  InputedRange.value = TimeIdRange.value.from + " - " + TimeIdRange.value.to;
+  if (typeof TimeIdRange.value === "object") {
+    InputedRange.value = TimeIdRange.value.from + " - " + TimeIdRange.value.to;
+  } else {
+    InputedRange.value = TimeIdRange.value;
+  }
 };
 
 const showData = (columnSelected, tbData) => {
@@ -378,7 +389,118 @@ const selectRowAction = (props, type) => {
     updateRemarks.Remarks = props.Remarks;
     updateRemarks.EmpID = props.empid;
     updateRemarks.trdate = props.trdate;
+  } else {
+    editLogs.value = true;
+    selectedType.value = type;
+    updateRemarks.EmpID = props.empid;
+    updateRemarks.trdate = props.trdate;
+    editingOfDateTime.value = props[selectedType.value];
   }
+};
+
+const updateDateAndTime = async () => {
+  const formData = {
+    ...updateRemarks,
+    new_log:
+      editingOfDateTime.value == "" || editingOfDateTime.value == null
+        ? null
+        : editingOfDateTime.value,
+    old_log: selectedRow.value[selectedType.value],
+    column: selectedType.value,
+  };
+
+  try {
+    isLoading.value = true;
+    let response = await extractStore.updateLogs(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
+      }`,
+    });
+    editingOfDateTime.value = "";
+    selectedRow.value = null;
+    selectedType.value = "";
+    editLogs.value = false;
+    const extractedDtr = await fetchDTR(
+      selectedEmployee.value,
+      selectedMonth.value.value,
+      selectedYear.value
+    );
+
+    if (extractedDtr.length > 0) {
+      rows.value = extractedDtr;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
+const print = async () => {
+  window.open(
+    `http://172.28.1.16:8181/hr-rest-api/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
+    "Printing of Daily Time Record",
+    "w1",
+    "status=1,toolbar=1,menubar=1"
+  );
+};
+
+const finalizeDTR = async () => {
+  const formData = {
+    division: selectedBranch.value,
+    month: selectedMonth.value.value,
+    year: selectedYear.value,
+  };
+
+  try {
+    isLoading.value = true;
+    pending.value = false;
+
+    await extractStore.finalizeDTR(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `DTR for ${formData.division} has been Finalized.`,
+    });
+
+    employee_info = {
+      EmpID: "",
+      Fname: "",
+      Lname: "",
+      Wname: "",
+      LevelID: "",
+      Division: "",
+      dHired: "",
+      eRem: "",
+      separateDate: "",
+      Sex: "",
+      TimeID: "",
+      PayFreq: "",
+      SL: "",
+      VL: "",
+      EL: "",
+      YearsInService: "",
+    };
+    currentEmployee.value = null;
+    selectedEmployee.value = null;
+    selectedBranch.value = null;
+    info.employees = [];
+    rows.value = [];
+    empImg.value = "";
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data}`,
+    });
+  }
+
+  isLoading.value = false;
 };
 
 onMounted(async () => {
@@ -391,24 +513,91 @@ onMounted(async () => {
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
   <PageWrapper>
+    <!-- for editing of time logs -->
+    <q-dialog v-model="editLogs">
+      <q-card style="width: 100%">
+        <div class="row q-pa-sm">
+          <div class="col-12 q-pa-md text-bold">
+            Editing of Log for {{ makeDateReadable(selectedRow.trdate) }}
+          </div>
+          <div class="col-12 q-pa-md">
+            <q-input
+              outline
+              :label="'Date and Time'"
+              v-model="editingOfDateTime"
+            >
+              <template v-slot:prepend>
+                <q-icon name="event" class="cursor-pointer">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-date v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
+                      <div class="row items-center justify-end">
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
+                      </div>
+                    </q-date>
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+
+              <template v-slot:append>
+                <q-icon name="access_time" class="cursor-pointer">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-time v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
+                      <div class="row items-center justify-end">
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
+                      </div>
+                    </q-time>
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+            </q-input>
+          </div>
+        </div>
+        <div class="q-pa-lg" align="right">
+          <q-btn
+            label="Update Log"
+            color="primary"
+            @click="updateDateAndTime()"
+          />
+        </div>
+      </q-card>
+    </q-dialog>
+    <!-- end -->
     <q-dialog v-model="pending">
       <q-card style="width: 100%">
         <q-card-section
           v-if="extractType == 'OB'"
-          class="q-pt-none"
+          class="q-pa-lg"
           style="font-weight: bold"
         >
           <div class="row">
             Pending {{ extractType }}
             <q-table
-              class="col-md-12 col-xs-12 q-ma-sm"
+              class="col-md-12 col-xs-12 q-mt-sm q-mb-md"
               :rows="subOBRows"
               :columns="obCols"
             >
             </q-table>
             Unedited {{ extractType }}
             <q-table
-              class="col-md-12 col-xs-12 q-ma-sm"
+              class="col-md-12 col-xs-12 q-mt-sm"
               :rows="subRows"
               :columns="subCols"
             >
@@ -420,8 +609,12 @@ onMounted(async () => {
         </q-card-section>
 
         <q-card-section
-          v-if="extractType != 'OB' && extractType != 'TID'"
-          class="q-pt-none"
+          v-if="
+            extractType != 'OB' &&
+            extractType != 'TID' &&
+            extractType != 'Finalize'
+          "
+          class="q-pa-lg"
           style="font-weight: bold"
         >
           Pending {{ extractType }}
@@ -431,23 +624,16 @@ onMounted(async () => {
           </q-card-actions>
         </q-card-section>
 
-        <q-card-section v-else class="q-pt-none" style="font-weight: bold">
-          Time ID Details
-          <div v-if="editTime">
-            <q-table :rows="subRows" :columns="subCols"> </q-table>
-            <q-card-actions align="right">
-              <q-btn
-                flat
-                label="Change"
-                color="primary"
-                @click="changeTimeID"
-              />
-            </q-card-actions>
-          </div>
-          <div v-else>
-            Change Here
+        <q-card-section
+          v-else-if="extractType == 'TID'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
+          <div class="q-px-sm">Change Time ID Details</div>
+          <div>
             <q-input
               outlined
+              label="Select Date Range"
               dense
               v-model="InputedRange"
               class="col-xs-12 col-lg-2 q-ma-sm"
@@ -486,14 +672,15 @@ onMounted(async () => {
               :options="info.timeid"
               hide-selected
               fill-input
-              v-model="selectedTimeId"
-              @filter="filterTiD"
+              v-model="currentTimeID"
+              @filter="
+                (val, update, abort) => filterFn(val, update, abort, 'timeid')
+              "
               option-label="label"
               option-value="value"
               emit-value
               map-options
             >
-              <!-- @update:model-value="(e) => onChangeOfBranch(e)" -->
               <template v-slot:no-option>
                 <q-item>
                   <q-item-section class="text-black">
@@ -502,7 +689,34 @@ onMounted(async () => {
                 </q-item>
               </template>
             </q-select>
-            <q-btn flat label="Change" color="primary" @click="changeTimeID" />
+            <q-btn
+              flat
+              label="Change"
+              color="primary"
+              @click="
+                updateTimeID(
+                  {
+                    empid: selectedEmployee,
+                  },
+                  'Range'
+                )
+              "
+            />
+          </div>
+        </q-card-section>
+        <!-- finalize -->
+        <q-card-section
+          v-else-if="extractType == 'Finalize'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
+          <div class="q-pa-sm">
+            Are you sure you want to finalize the DTR of
+            {{ selectedBranch }} for {{ selectedMonth.label }}?
+          </div>
+          <div align="right">
+            <q-btn flat label="Cancel" color="red" @click="pending = false" />
+            <q-btn flat label="Finalize" color="primary" @click="finalizeDTR" />
           </div>
         </q-card-section>
       </q-card>
@@ -554,7 +768,7 @@ onMounted(async () => {
           <div align="right">
             <q-btn
               label="Update"
-              @click="saveOrUpdateRemarks(updateRemarks, rows)"
+              @click="saveOrUpdateRemarks(updateRemarks)"
               color="primary"
             />
           </div>
@@ -1011,6 +1225,21 @@ onMounted(async () => {
       :rows-per-page-options="[0, 0]"
       no-data-label="No Records Available."
     >
+      <template v-slot:top>
+        <q-btn
+          v-if="rows.length > 0"
+          dense
+          flat
+          icon="print"
+          label="Print"
+          color="primary"
+          @click="print()"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Print DTR
+          </q-tooltip>
+        </q-btn>
+      </template>
       <template v-slot:body="props">
         <q-tr :props="props" :class="styles(props.row)">
           <q-td
@@ -1019,10 +1248,11 @@ onMounted(async () => {
             @click="selectRowAction(props.row, 'Remarks')"
           >
             <div class="row">
-              <div class="q-mx-sm">
+              <div class="col-4 q-mx-sm">
                 {{ formatDate(props.row.trdate) }}
               </div>
               <div
+                class="col-4"
                 v-if="props.row.Remarks !== null && props.row.Remarks !== ''"
               >
                 <q-badge color="black">
@@ -1031,73 +1261,36 @@ onMounted(async () => {
               </div>
             </div>
           </q-td>
-          <q-td key="in" :props="props">
-            {{ props.row?.in1 ? props.row.in1 : "--:--" }}
-            <q-popup-edit v-model="props.row.in" v-slot="scope">
-              <q-time v-model="scope.value" now-btn mask="h:mm A">
-                <div class="row items-center justify-end q-gutter-sm">
-                  <q-btn label="Cancel" color="primary" flat v-close-popup />
-                  <q-btn
-                    label="OK"
-                    color="primary"
-                    flat
-                    @click="scope.set"
-                    v-close-popup
-                  />
-                </div>
-              </q-time>
-            </q-popup-edit>
+          <!-- TIME LOGS START -->
+          <q-td
+            :props="props"
+            key="in"
+            @click="selectRowAction(props.row, 'in1')"
+          >
+            {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
           </q-td>
-          <q-td key="out" :props="props">
-            {{ props.row?.out1 ? props.row.out1 : "--:--" }}
-            <q-popup-edit v-model="props.row.out" v-slot="scope">
-              <q-time v-model="scope.value" now-btn mask="h:mm A">
-                <div class="row items-center justify-end q-gutter-sm">
-                  <q-btn label="Cancel" color="primary" flat v-close-popup />
-                  <q-btn
-                    label="OK"
-                    color="primary"
-                    flat
-                    @click="scope.set"
-                    v-close-popup
-                  />
-                </div>
-              </q-time>
-            </q-popup-edit>
+          <q-td
+            key="out"
+            :props="props"
+            @click="selectRowAction(props.row, 'out1')"
+          >
+            {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
           </q-td>
-          <q-td key="in2" :props="props">
-            {{ props.row?.in2 ? props.row.in2 : "--:--" }}
-            <q-popup-edit v-model="props.row.in2" v-slot="scope">
-              <q-time v-model="scope.value" now-btn mask="h:mm A">
-                <div class="row items-center justify-end q-gutter-sm">
-                  <q-btn label="Cancel" color="primary" flat v-close-popup />
-                  <q-btn
-                    label="OK"
-                    color="primary"
-                    flat
-                    @click="scope.set"
-                    v-close-popup
-                  />
-                </div>
-              </q-time>
-            </q-popup-edit>
+          <q-td
+            key="in2"
+            :props="props"
+            @click="selectRowAction(props.row, 'in2')"
+          >
+            {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
           </q-td>
-          <q-td key="out2" :props="props">
-            {{ props.row?.out2 ? props.row.out2 : "--:--" }}
-            <q-popup-edit v-model="props.row.out2" v-slot="scope">
-              <q-time v-model="scope.value" now-btn mask="h:mm A">
-                <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn
-                  label="OK"
-                  color="primary"
-                  flat
-                  @click="scope.set"
-                  v-close-popup
-                />
-              </q-time>
-            </q-popup-edit>
+          <q-td
+            key="out2"
+            :props="props"
+            @click="selectRowAction(props.row, 'out2')"
+          >
+            {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
           </q-td>
-
+          <!-- TIME LOGS END -->
           <q-td key="late" :props="props">{{
             props.row?.late ? props.row.late + "m" : "-"
           }}</q-td>
@@ -1107,20 +1300,14 @@ onMounted(async () => {
           }}</q-td>
 
           <q-td
-            class="text-red text-weight-bolder"
+            class="text-weight-bolder"
+            v-bind:class="props.row?.absent ? 'text-red' : 'text-black'"
             key="absent"
             :props="props"
             >{{ props.row?.absent ? props.row.absent + "d" : "-" }}</q-td
           >
 
-          <q-td
-            key="sus"
-            :props="props"
-            v-if="props.row.sus != 0"
-            @click="showData('SUS')"
-            >{{ props.row?.sus ? props.row.sus : "-" }}</q-td
-          >
-          <q-td v-else>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
+          <q-td>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
 
           <q-td
             key="ob"
@@ -1154,6 +1341,19 @@ onMounted(async () => {
             @click="showData('SL', props.row.slInfo)"
             >{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noSL == 1"
+            @click="showData('SL', props.row.slInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted SL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
 
           <q-td
@@ -1161,8 +1361,21 @@ onMounted(async () => {
             :props="props"
             v-if="props.row.vl != 0"
             @click="showData('VL', props.row.vlInfo)"
-            >{{ props.row?.vl ? props.row.vl : "-" }}</q-td
+            >{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noVL == 1"
+            @click="showData('VL', props.row.vlInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted VL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
           <q-td key="bl" :props="props">{{
@@ -1179,6 +1392,19 @@ onMounted(async () => {
             @click="showData('EL', props.row.elInfo)"
             >{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td
           >
+          <q-td
+            v-else-if="props.row.noEL == 1"
+            @click="showData('EL', props.row.elInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted EL </q-tooltip></q-avatar
+            >
+          </q-td>
           <q-td v-else>{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
 
           <q-td

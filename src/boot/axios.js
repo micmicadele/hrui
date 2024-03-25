@@ -11,7 +11,6 @@ const APIUrl = PRODUCTION_MODE == true ? PRODUCTION_HOST : DEV_HOST;
 axios.defaults.withCredentials = false;
 
 const api = axios.create({ baseURL: APIUrl });
-
 export default boot(({ app }) => {
   app.config.globalProperties.$axios = axios;
 

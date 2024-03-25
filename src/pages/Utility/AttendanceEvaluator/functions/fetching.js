@@ -1,9 +1,12 @@
+import { SessionStorage } from "quasar";
 import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import { reactive, onMounted } from "vue";
 
 const utilityStore = useEvalDataFetch();
 const extractStore = useExtractDtrFetch();
+const currentLoggedUser = SessionStorage.getItem("auth-store");
+
 export const fetchData = () => {
   const data = {
     employees: [],
@@ -37,7 +40,8 @@ export const fetchData = () => {
     const response = await utilityStore.getBranchEmployees(
       status,
       division,
-      freq
+      freq,
+      currentLoggedUser
     );
     info.employee_state = false;
     return response;
@@ -106,6 +110,10 @@ export const fetchAllPendings = () => {
     );
     info.pending_el = await utilityStore.getPendingLV(EmpID, month, year, "EL");
     info.pending_bl = await utilityStore.getPendingLV(EmpID, month, year, "BL");
+
+    let totalEL = await utilityStore.getTotalEL(EmpID, month, year);
+
+    employee_info["EL"] = totalEL;
   };
 
   const fetchEmployeeDetails = async (EmpID) => {

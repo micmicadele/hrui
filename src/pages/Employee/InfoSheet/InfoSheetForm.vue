@@ -3,7 +3,6 @@ import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, toRefs, reactive } from "vue";
 import { useAddress } from "src/hooks/addressAPI";
-import { returnImage } from "src/hooks/checkImage";
 
 const props = defineProps({
   data: Object,
