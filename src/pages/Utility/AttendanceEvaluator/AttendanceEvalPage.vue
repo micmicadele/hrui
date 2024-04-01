@@ -1,6 +1,10 @@
 ;
 <script setup>
-import { makeDateReadable, newDateTime } from "src/hooks/dateTimeFormatter";
+import {
+  shortenDate,
+  makeDateReadable,
+  newDateTime,
+} from "src/hooks/dateTimeFormatter";
 import { onMounted, ref, reactive } from "vue";
 import ButtonSelection from "src/components/AttendanceEvaluator/ButtonSelection.vue";
 import {
@@ -44,7 +48,9 @@ const disbExtract = ref(true);
 const editTime = ref(true);
 const editRemarks = ref(false);
 const editingOfDateTime = ref("");
+const editType = ref("");
 const extractType = ref();
+const confirm = ref(false);
 const colSel = ref();
 const pending = ref(false);
 const editTable = ref(false);
@@ -54,7 +60,7 @@ const timeIdSearch = ref([]);
 const selectedBranch = ref();
 const loading = ref(false);
 const imgload = ref(false);
-
+const currEmp = ref([]);
 const selectedRow = ref(null);
 const selectedType = ref("");
 
@@ -104,7 +110,7 @@ const saveOrUpdateRemarks = async (data) => {
   const formData = {
     ...data,
   };
-
+  editRemarks.value = false;
   try {
     const response = await extractStore.updateRemarks(formData);
 
@@ -129,7 +135,7 @@ const saveOrUpdateRemarks = async (data) => {
 
 const updateTimeID = async (data, type) => {
   isLoading.value = true;
-
+  pending.value = false;
   const formData = {
     TimeID: currentTimeID.value,
     EmpID: data.empid,
@@ -177,14 +183,33 @@ const updateTimeID = async (data, type) => {
     selectedRow.value = null;
     selectedType.value = "";
     pending.value = false;
-    employee_info = [];
+    //employee_info = [];
+
+    employee_info.EmpID = "";
+    employee_info.Fname = "";
+    employee_info.Lname = "";
+    employee_info.Wname = "";
+    employee_info.LevelID = "";
+    employee_info.Division = "";
+    employee_info.dHired = "";
+    employee_info.eRem = "";
+    employee_info.separateDate = "";
+    employee_info.Sex = "";
+    employee_info.TimeID = "";
+    employee_info.PayFreq = "";
+    employee_info.SL = "";
+    employee_info.VL = "";
+    employee_info.EL = "";
+    employee_info.YearsInService = "";
+
+    ///
     InputedRange.value = "";
     currentTimeID.value = "";
     editTime.value = false;
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${error}`,
     });
   }
 
@@ -411,6 +436,7 @@ const updateDateAndTime = async () => {
 
   try {
     isLoading.value = true;
+    editLogs.value = false;
     let response = await extractStore.updateLogs(formData);
 
     $q.notify({
@@ -469,24 +495,23 @@ const finalizeDTR = async () => {
       message: `DTR for ${formData.division} has been Finalized.`,
     });
 
-    employee_info = {
-      EmpID: "",
-      Fname: "",
-      Lname: "",
-      Wname: "",
-      LevelID: "",
-      Division: "",
-      dHired: "",
-      eRem: "",
-      separateDate: "",
-      Sex: "",
-      TimeID: "",
-      PayFreq: "",
-      SL: "",
-      VL: "",
-      EL: "",
-      YearsInService: "",
-    };
+    employee_info.EmpID = "";
+    employee_info.Fname = "";
+    employee_info.Lname = "";
+    employee_info.Wname = "";
+    employee_info.LevelID = "";
+    employee_info.Division = "";
+    employee_info.dHired = "";
+    employee_info.eRem = "";
+    employee_info.separateDate = "";
+    employee_info.Sex = "";
+    employee_info.TimeID = "";
+    employee_info.PayFreq = "";
+    employee_info.SL = "";
+    employee_info.VL = "";
+    employee_info.EL = "";
+    employee_info.YearsInService = "";
+
     currentEmployee.value = null;
     selectedEmployee.value = null;
     selectedBranch.value = null;
@@ -496,7 +521,7 @@ const finalizeDTR = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error?.response?.data}`,
+      message: `${error}`,
     });
   }
 
@@ -509,6 +534,13 @@ onMounted(async () => {
   brSearch.value = info.branches;
   timeIdSearch.value = info.timeid;
 });
+
+const showConfirm = (modalType, data) => {
+  // console.log(editType);
+  editType.value = modalType;
+  confirm.value = true;
+  currEmp.value = data;
+};
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
@@ -574,7 +606,7 @@ onMounted(async () => {
           <q-btn
             label="Update Log"
             color="primary"
-            @click="updateDateAndTime()"
+            @click="showConfirm('TimeLogs')"
           />
         </div>
       </q-card>
@@ -693,14 +725,7 @@ onMounted(async () => {
               flat
               label="Change"
               color="primary"
-              @click="
-                updateTimeID(
-                  {
-                    empid: selectedEmployee,
-                  },
-                  'Range'
-                )
-              "
+              @click="showConfirm('BatchTimeId')"
             />
           </div>
         </q-card-section>
@@ -752,7 +777,7 @@ onMounted(async () => {
           <div align="right">
             <q-btn
               label="Save"
-              @click="saveOrUpdateRemarks(updateRemarks)"
+              @click="showConfirm('Remarks')"
               color="primary"
             />
           </div>
@@ -768,14 +793,115 @@ onMounted(async () => {
           <div align="right">
             <q-btn
               label="Update"
-              @click="saveOrUpdateRemarks(updateRemarks)"
+              @click="showConfirm('Remarks')"
               color="primary"
             />
           </div>
         </q-card-section>
       </q-card>
     </q-dialog>
+    <!-- Confirmation -->
 
+    <q-dialog v-model="confirm" persistent>
+      <!-- Remarks -->
+      <q-card v-if="editType == 'Remarks'">
+        <q-card-section class="row items-center">
+          <q-avatar icon="help" color="primary" text-color="white" />
+          <span class="q-ml-sm"
+            >Are you sure you want to update remarks ?.</span
+          >
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="Cancel" color="red" v-close-popup />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="saveOrUpdateRemarks(updateRemarks)"
+          />
+        </q-card-actions>
+      </q-card>
+
+      <!-- TimeID Batch -->
+      <q-card v-if="editType == 'BatchTimeId'">
+        <q-card-section class="row items-center">
+          <q-avatar icon="help" color="primary" text-color="white" />
+          <span class="q-ml-sm"
+            >Are you sure you want to update all time ID in range of
+            {{
+              "(" +
+              shortenDate(TimeIdRange.from) +
+              ") To (" +
+              shortenDate(TimeIdRange.to) +
+              ")"
+            }}
+            ?.</span
+          >
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="Cancel" color="red" v-close-popup />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="
+              updateTimeID(
+                {
+                  empid: selectedEmployee,
+                },
+                'Range'
+              )
+            "
+          />
+        </q-card-actions>
+      </q-card>
+      <!-- TimeLogs -->
+      <q-card v-if="editType == 'TimeLogs'">
+        <q-card-section class="row items-center">
+          <q-avatar icon="help" color="primary" text-color="white" />
+          <span class="q-ml-sm"
+            >Are you sure you want to update time logs ?.</span
+          >
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="Cancel" color="red" v-close-popup />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="updateDateAndTime()"
+          />
+        </q-card-actions>
+      </q-card>
+      <!-- Time Id Individual -->
+      <q-card v-if="editType == 'TimeIdIndi'">
+        <q-card-section class="row items-center">
+          <q-avatar icon="help" color="primary" text-color="white" />
+          <span class="q-ml-sm"
+            >Are you sure you want to update time ID ?.</span
+          >
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="Cancel" color="red" v-close-popup />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="updateTimeID(currEmp, 'Single')"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Confirmation -->
     <div class="q-py-xs" style="max-width: 100%">
       <q-expansion-item
         dense
@@ -1453,8 +1579,14 @@ onMounted(async () => {
                 flat
                 label="Change"
                 color="primary"
-                @click="updateTimeID(props.row, 'Single')"
+                @click="showConfirm('TimeIdIndi', props.row)"
               />
+              <!-- <q-btn
+                flat
+                label="Change"
+                color="primary"
+                @click="updateTimeID(props.row, 'Single')"
+              /> -->
               <q-btn label="Cancel" color="primary" flat v-close-popup />
             </q-popup-edit>
           </q-td>

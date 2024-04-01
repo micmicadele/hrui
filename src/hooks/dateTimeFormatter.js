@@ -51,3 +51,7 @@ export const newFormatDate = (date_time) => {
 export const newDateTime = (date_time) => {
   return moment(date_time).format("hh:mm A");
 };
+
+export const shortenDate = (date_time) => {
+  return moment(date_time).format("MMMM DD YYYY");
+};
