@@ -112,6 +112,8 @@ const initialValue = {
   forwardto: "",
   separation: "",
   language: "",
+  email: "",
+  contact_number: "",
 };
 
 const dialog = reactive({
@@ -130,13 +132,24 @@ const details = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
+  router.push({ name: "hr-route-exit-interview-dashboard" });
 };
 
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
     return redirectToParent();
   }
+
+  if (languageDialog.email == "" && languageDialog.contact_number == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate Email and Contact Number.`,
+    });
+    return redirectToParent();
+  }
+
+  details.email = languageDialog.email;
+  details.contact_number = languageDialog.contact_number;
   details.language = lang.toUpperCase();
   chosen.value = true;
 };

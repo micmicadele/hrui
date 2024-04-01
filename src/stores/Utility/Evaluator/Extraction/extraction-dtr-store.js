@@ -36,6 +36,13 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     );
     return response;
   };
+  const updateMassLogs = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/update-mass-logs`,
+      formData
+    );
+    return response;
+  };
 
   const updateSingleTimeID = async (formData) => {
     const response = await api.post(
@@ -67,6 +74,7 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     updateSingleTimeID,
     updateLogs,
     updateRangeTimeID,
+    updateMassLogs,
     finalizeDTR,
   };
 });
