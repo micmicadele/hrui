@@ -60,7 +60,7 @@ export const useMRFStore = defineStore(storeName, () => {
   };
 
   const generateExcel = async (formData) => {
-    if (formData.type == "Applicants") {
+    if (formData.type == "Applicants" || formData.type == "Status") {
       const response = await api.post(`/api/tasks/mrf/generate`, formData);
       return response;
     } else {

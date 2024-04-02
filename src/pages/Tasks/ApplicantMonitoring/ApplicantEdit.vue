@@ -60,43 +60,9 @@ const getDetails = async () => {
   const { data } = response;
 
   if (data) {
-    const {
-      mrfID,
-      firstName,
-      middleName,
-      lastName,
-      statusOfEmployment,
-      hrInterview,
-      deptHeadInterview,
-      deptHeadInterviewDate,
-      interviewDate,
-      presidentApprovalDate,
-      preEmpDate,
-      preEmpStatus,
-      BIreport,
-      targetHiringdate,
-      dateHired,
-      salary,
-      remarks,
-    } = data;
-
-    details.mrfID = mrfID;
-    details.firstName = firstName;
-    details.middleName = middleName;
-    details.lastName = lastName;
-    details.statusOfEmployment = statusOfEmployment;
-    details.hrInterview = hrInterview;
-    details.deptHeadInterview = deptHeadInterview;
-    details.deptHeadInterviewDate = deptHeadInterviewDate;
-    details.interviewDate = interviewDate;
-    details.presidentApprovalDate = presidentApprovalDate;
-    details.preEmpDate = preEmpDate;
-    details.preEmpStatus = preEmpStatus;
-    details.BIreport = BIreport;
-    details.targetHiringdate = targetHiringdate;
-    details.dateHired = dateHired;
-    details.remarks = remarks;
-    details.salary = salary;
+    for (const key in data) {
+      details[key] = data[key];
+    }
   }
 
   pageLoaded.value = true;
@@ -124,6 +90,7 @@ const update = async () => {
       details.status = 0;
     }
   }
+
   if (details.deptHeadInterview) {
     details.applicationStatus =
       "Dept Head Interview " + details.deptHeadInterview;
@@ -133,11 +100,13 @@ const update = async () => {
       details.status = 0;
     }
   }
+
   if (details.presidentApprovalDate) {
     details.applicationStatus = "Approved By President/COO";
 
     details.status = 1;
   }
+
   if (details.BIreport) {
     details.applicationStatus = "Investigation " + details.BIreport;
     if (details.deptHeadInterview == "W/Findings") {
@@ -146,15 +115,18 @@ const update = async () => {
       details.status = 2;
     }
   }
+
   if (details.preEmpStatus) {
     details.applicationStatus = details.preEmpStatus;
     details.status = 3;
   }
+
   if (details.targetHiringdate) {
     details.applicationStatus =
       "Target Hiring Date was set to " + details.targetHiringdate;
     details.status = 3;
   }
+
   if (details.dateHired) {
     details.applicationStatus = "Hired";
     details.status = 4;

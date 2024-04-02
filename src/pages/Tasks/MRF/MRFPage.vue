@@ -32,6 +32,7 @@ const initialVal = {
   branch: "",
   position: "",
   company: "",
+  status: "",
   type: "Applicants",
 };
 
@@ -86,11 +87,22 @@ const generateExcel = async () => {
       return;
     }
   }
-
+  if (data.type == "Status") {
+    if (data.status == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please select a status.`,
+      });
+      isLoading.value = false;
+      return;
+    }
+  }
   try {
     const response = await mrfStore.generateExcel(data);
     if (data.type == "Applicants") {
       exportDataToCSV(response.data.data, `MRF-EXCEL`);
+    } else if (data.type == "Status") {
+      exportDataToCSV(response.data.data, `STATUS-EXCEL`);
     } else {
       exportDataToCSV(response.data.data, `POSITIONS-EXCEL`);
     }
@@ -106,6 +118,7 @@ const generateExcel = async () => {
   data.branch = "";
   data.company = "";
   data.position = "";
+  data.status = "";
   isLoading.value = false;
 };
 

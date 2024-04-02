@@ -246,8 +246,36 @@ const mainClick = async () => {
       selectedMonth.value.value,
       selectedYear.value
     );
+
     if (extractedDtr.length > 0) {
       rows.value = extractedDtr;
+      cols.value[0].label = selectedMonth.value.short;
+      await fetchPendings(
+        selectedEmployee.value,
+        selectedMonth.value.value,
+        selectedYear.value,
+        extractType.value
+      );
+
+      await fetchEmployeeDetails(selectedEmployee.value);
+
+      const filetype = [".png", ".jpg", ".jpeg"];
+
+      filetype.forEach((type) => {
+        const sample =
+          "http://172.28.1.2/photo/" + selectedEmployee.value + type;
+        const img = new Image();
+        img.src = sample;
+
+        img.onload = function () {
+          empImg.value = sample;
+          return;
+        };
+
+        img.onerror = function () {};
+      });
+
+      isLoading.value = false;
     }
   } catch (error) {
     console.log(error);
@@ -257,33 +285,6 @@ const mainClick = async () => {
     });
     rows.value = [];
   }
-
-  cols.value[0].label = selectedMonth.value.short;
-  await fetchPendings(
-    selectedEmployee.value,
-    selectedMonth.value.value,
-    selectedYear.value,
-    extractType.value
-  );
-
-  await fetchEmployeeDetails(selectedEmployee.value);
-
-  const filetype = [".png", ".jpg", ".jpeg"];
-
-  filetype.forEach((type) => {
-    const sample = "http://172.28.1.2/photo/" + selectedEmployee.value + type;
-    const img = new Image();
-    img.src = sample;
-
-    img.onload = function () {
-      empImg.value = sample;
-      return;
-    };
-
-    img.onerror = function () {};
-  });
-
-  isLoading.value = false;
 };
 
 const subClick = async (type) => {

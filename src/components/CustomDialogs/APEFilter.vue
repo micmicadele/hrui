@@ -1,0 +1,149 @@
+<script setup>
+import CardContainer from "../CardContainer.vue";
+import { toRefs, onMounted, ref } from "vue";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { medicalAssessment } from "src/pages/Tasks/APE/constants/options";
+
+const props = defineProps({
+  dialog: Object,
+});
+
+const { dialog } = toRefs(props);
+
+const branches = ref([]);
+const options = ref([]);
+const employees = ref([]);
+
+const utilityStore = useUtilityStore();
+
+const getEmployees = async () => {
+  const response = await utilityStore.getActiveEmployees();
+  return response;
+};
+const getBranches = async () => {
+  const response = await utilityStore.getAllBranches();
+  return response;
+};
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options.value = employees.value.filter(
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
+onMounted(async () => {
+  branches.value = await getBranches();
+  options.value = await getEmployees();
+  employees.value = await getEmployees();
+});
+
+const groupOptions = [
+  {
+    label: "Filter by Year",
+    value: "year",
+  },
+  {
+    label: "Filter by Employee",
+    value: "employee",
+  },
+  {
+    label: "Filter by Division",
+    value: "division",
+  },
+];
+</script>
+<template>
+  <!--Confirmation Dialog-->
+  <q-dialog v-model="dialog.show" persistent>
+    <CardContainer>
+      <div class="row">
+        <q-card-section class="row items-center">
+          <q-avatar :icon="dialog.icon" text-color="black" />
+          <span class="q-ml-sm">{{ dialog.title }}</span>
+        </q-card-section>
+        <div class="col-12 text-center q-pa-lg">
+          <q-option-group
+            v-model="dialog.data.type"
+            :options="groupOptions"
+            color="primary"
+            inline
+          />
+        </div>
+        <q-select
+          v-if="dialog.data.type == 'year'"
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="[
+            { label: +dialog.data.year - 1, value: +dialog.data.year - 1 },
+            { label: +dialog.data.year, value: +dialog.data.year },
+            { label: +dialog.data.year + 1, value: +dialog.data.year + 1 },
+          ]"
+          label="Year"
+          v-model="dialog.data.year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-select
+          v-if="dialog.data.type == 'division'"
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="branches"
+          label="Select Division"
+          v-model="dialog.data.division"
+          option-label="brloc"
+          option-value="brloc"
+          emit-value
+          map-options
+        />
+        <q-select
+          v-if="dialog.data.type == 'employee'"
+          use-input
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="options"
+          hide-selected
+          fill-input
+          label="Select Employee"
+          v-model="dialog.data.empId"
+          @filter="filterFn"
+          option-label="wname"
+          option-value="EmpID"
+          emit-value
+          map-options
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+        <!-- Year -->
+
+        <q-card-actions>
+          <q-btn
+            dense
+            flat
+            label="No"
+            color="red"
+            v-close-popup
+            @click="() => (dialog.show = !dialog.show)"
+          />
+          <q-btn
+            dense
+            flat
+            label="Filter"
+            color="primary"
+            @click="dialog.action"
+            v-close-popup
+          />
+        </q-card-actions>
+      </div>
+    </CardContainer>
+  </q-dialog>
+</template>

@@ -10,18 +10,24 @@ import OverallResult from "./PrintingComponents/Skiplevel/overall-result.vue";
 import EntryInterview from "./PrintingComponents/EntryInterview/entry-interview.vue";
 import ExitInterview from "./PrintingComponents/ExitInterview/exit-interview.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   data: Object,
   printData: Object,
 });
-
+const $q = useQuasar();
 const { data, printData } = toRefs(props);
 const isLoading = ref(false);
 
 const runDate = ref(moment().format("LL"));
 const print = async (orientation = "portrait") => {
   isLoading.value = true;
+
+  $q.notify({
+    type: "positive",
+    message: `Downloading Document, Please wait ...`,
+  });
 
   await html2pdf(document.getElementById("print_form"), {
     filename: `Print-${printData.value.reportType}_${runDate.value}.pdf`,
@@ -133,6 +139,6 @@ const print = async (orientation = "portrait") => {
       </div>
     </q-card>
   </q-dialog>
-
-  <LoadingComponent :printing="isLoading" />
 </template>
+
+<LoadingComponent :printing="isLoading" />
