@@ -2,84 +2,83 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns } from "./constants/columns";
-import { redirect } from "./constants/route-names";
-import { useALStore } from "../../../stores/Tasks/AL/al-store";
+import { ref, reactive } from "vue";
+import ALForm from "./ALForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
-const rows = ref([]);
-const $q = useQuasar();
-const loading = ref(true);
-const filter = ref("");
-const acknowledgementStore = useALStore();
-const link = redirect();
+const isSubmitting = ref(false);
 
-const getDetails = async () => {
-  const response = await acknowledgementStore.getAllALs();
-  return response;
+const initialValue = {
+  empId: "",
+  type: "",
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
-  loading.value = false;
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "print",
+  title: "Print Clearance Forms?",
+  label: "Print",
 });
+
+const data = reactive(initialValue);
+
+const $q = useQuasar();
+
+const storeData = async () => {
+  if (data.empId == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose an employee!`,
+    });
+    return;
+  }
+
+  if (data.type == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose a language!`,
+    });
+    return;
+  }
+
+  isSubmitting.value = true;
+
+  try {
+    window.open(
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-acknowledgement-letter/${data.empId}/${data.type}`,
+      "w1",
+      "status=1,toolbar=1,menubar=1"
+    );
+
+    window.open(
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-clearance-forms/${data.empId}`,
+      "w2",
+      "status=1,toolbar=1,menubar=1"
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `Printing ...`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Something went wrong!`,
+    });
+  }
+  isSubmitting.value = false;
+};
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn
-          class="q-pr-md"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
-
-        <q-space />
-
-        <q-input
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-
-      <template v-slot:body-cell-action="props">
-        <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.empId)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-        </q-td>
-      </template>
-    </q-table>
+    <ALForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
+  <LoadingComponent :isSubmitting="isSubmitting" />
 </template>
