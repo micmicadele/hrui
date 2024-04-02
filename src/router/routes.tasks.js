@@ -173,26 +173,7 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/AcknowledgementLetter/ALPage.vue"),
     },
-    {
-      path: "/tasks/acknowledgement-letter-add",
-      name: "hr-route-acknowledgement-letter-add",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Acknowledgement Letter",
-      },
-      component: () => import("pages/Tasks/AcknowledgementLetter/ALAdd.vue"),
-    },
-    {
-      path: "/tasks/acknowledgement-letter/:id",
-      name: "hr-route-acknowledgement-letter-edit",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Acknowledgement Letter",
-      },
-      component: () => import("pages/Tasks/AcknowledgementLetter/ALEdit.vue"),
-    },
+
     //SKIP LEVEL
     {
       path: "/tasks/skip-level",

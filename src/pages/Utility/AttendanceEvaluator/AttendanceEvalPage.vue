@@ -27,6 +27,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
+import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -92,6 +93,16 @@ const data = {
 };
 
 const updateRemarks = reactive(data);
+
+const editLogsInit = {
+  rows: [],
+  show: false,
+  employee: employee_info.EmpID,
+  month: selectedMonth.value.value,
+  year: selectedYear.value,
+};
+
+const massEditOfLogs = reactive(editLogsInit);
 
 const InputedRange = ref();
 
@@ -248,6 +259,8 @@ const mainClick = async () => {
     );
 
     if (extractedDtr.length > 0) {
+      //add ee id
+      massEditOfLogs.employee = selectedEmployee.value;
       rows.value = extractedDtr;
       cols.value[0].label = selectedMonth.value.short;
       await fetchPendings(
@@ -321,11 +334,25 @@ const subClick = async (type) => {
       subCols.value = timeIDCols;
       subRows.value = timeIData;
       break;
+    case "Logs":
+      massEditOfLogs.show = true;
+      massEditOfLogs.rows = rows.value.map((i) => ({
+        empid: i.empid,
+        in1: i.in1,
+        out1: i.out1,
+        in2: i.in2,
+        out2: i.out2,
+        trdate: i.trdate,
+      }));
+
+      break;
     default:
       break;
   }
 
-  pending.value = true;
+  if (extractType.value != "Logs") {
+    pending.value = true;
+  }
 };
 
 const filterFn = (val, update, abort, type) => {
@@ -545,6 +572,7 @@ const showConfirm = (modalType, data) => {
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
+  <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
   <PageWrapper>
     <!-- for editing of time logs -->
     <q-dialog v-model="editLogs">
@@ -645,7 +673,8 @@ const showConfirm = (modalType, data) => {
           v-if="
             extractType != 'OB' &&
             extractType != 'TID' &&
-            extractType != 'Finalize'
+            extractType != 'Finalize' &&
+            extractType != 'Logs'
           "
           class="q-pa-lg"
           style="font-weight: bold"

@@ -47,9 +47,9 @@ export const fetchData = () => {
     return response;
   };
 
-  onMounted(() => {
-    fetchBranches();
-    fetchTimeIds();
+  onMounted(async () => {
+    await fetchBranches();
+    await fetchTimeIds();
   });
 
   const handleOnchangeBranch = async (status, e, freq) => {
