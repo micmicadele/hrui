@@ -40,6 +40,7 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     const response = await api.get(
       `/api/utility/employee-information/get-employee-information/${EmpID}`
     );
+
     return response;
   };
 
