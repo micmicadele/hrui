@@ -7,7 +7,7 @@ export const columns = [
   {
     name: "trdate",
     required: true,
-    label: "",
+    label: "Date",
     align: "left",
     field: "trdate",
     format: (val) => `${val}`,

@@ -100,6 +100,7 @@ const { data, mainFunction, subFunction, state } = toRefs(props);
           </q-item-section>
         </q-item>
         <q-separator horizontal inset class="q-px-xl" />
+
         <q-item clickable @click="subFunction('TID')">
           <q-item-section avatar>
             <q-avatar icon="schedule" color="blue" text-color="white" />
@@ -108,7 +109,14 @@ const { data, mainFunction, subFunction, state } = toRefs(props);
             <q-item-label>Edit Time ID</q-item-label>
           </q-item-section>
         </q-item>
-
+        <q-item clickable @click="subFunction('Logs')">
+          <q-item-section avatar>
+            <q-avatar icon="work_history" color="blue" text-color="white" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>Edit All Logs</q-item-label>
+          </q-item-section>
+        </q-item>
         <q-item clickable @click="subFunction('Finalize')">
           <q-item-section avatar>
             <q-avatar icon="verified" color="blue" text-color="white" />

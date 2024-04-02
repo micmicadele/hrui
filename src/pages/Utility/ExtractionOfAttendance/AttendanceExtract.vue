@@ -94,7 +94,7 @@ const extractDTR = async () => {
       `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
         formData.pay_month - 1
       }/${formData.pay_year}/${formData.division}/Semi-Monthly`,
-      "w1",
+      "w2",
       "status=1,toolbar=1,menubar=1"
     );
 
