@@ -122,6 +122,7 @@ export const fetchAllPendings = () => {
     for (const [key, value] of Object.entries(response.data)) {
       employee_info[key] = value;
     }
+    return response;
   };
 
   return {

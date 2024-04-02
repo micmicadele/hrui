@@ -53,5 +53,5 @@ export const newDateTime = (date_time) => {
 };
 
 export const shortenDate = (date_time) => {
-  return moment(date_time).format("MMMM DD YYYY");
+  return moment(date_time).format("MMMM DD, YYYY");
 };
