@@ -1306,7 +1306,7 @@ const showConfirm = (modalType, data) => {
                       class="row items-start example-container"
                     >
                       {{
-                        shortenDate(employee_info?.dHired)
+                        employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
                           : "-"
                       }}
@@ -1317,7 +1317,7 @@ const showConfirm = (modalType, data) => {
                       style="font-size: 16px"
                     >
                       {{
-                        shortenDate(employee_info?.dHired)
+                        employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
                           : "-"
                       }}
