@@ -36,7 +36,7 @@ const printDTR = async () => {
       `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
         selectedRow.value.month_order - 1
       }/${selectedRow.value.year}/${selectedRow.value.division}/Semi-Monthly`,
-      "w1",
+      "w2",
       "status=1,toolbar=1,menubar=1"
     );
   }

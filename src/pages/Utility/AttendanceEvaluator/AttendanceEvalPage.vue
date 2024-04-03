@@ -27,6 +27,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
+import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -92,6 +93,16 @@ const data = {
 };
 
 const updateRemarks = reactive(data);
+
+const editLogsInit = {
+  rows: [],
+  show: false,
+  employee: employee_info.EmpID,
+  month: selectedMonth.value.value,
+  year: selectedYear.value,
+};
+
+const massEditOfLogs = reactive(editLogsInit);
 
 const InputedRange = ref();
 
@@ -248,6 +259,8 @@ const mainClick = async () => {
     );
 
     if (extractedDtr.length > 0) {
+      //add ee id
+      massEditOfLogs.employee = selectedEmployee.value;
       rows.value = extractedDtr;
       cols.value[0].label = selectedMonth.value.short;
       await fetchPendings(
@@ -257,7 +270,7 @@ const mainClick = async () => {
         extractType.value
       );
 
-      await fetchEmployeeDetails(selectedEmployee.value);
+      const employee = await fetchEmployeeDetails(selectedEmployee.value);
 
       const filetype = [".png", ".jpg", ".jpeg"];
 
@@ -321,11 +334,25 @@ const subClick = async (type) => {
       subCols.value = timeIDCols;
       subRows.value = timeIData;
       break;
+    case "Logs":
+      massEditOfLogs.show = true;
+      massEditOfLogs.rows = rows.value.map((i) => ({
+        empid: i.empid,
+        in1: i.in1,
+        out1: i.out1,
+        in2: i.in2,
+        out2: i.out2,
+        trdate: i.trdate,
+      }));
+
+      break;
     default:
       break;
   }
 
-  pending.value = true;
+  if (extractType.value != "Logs") {
+    pending.value = true;
+  }
 };
 
 const filterFn = (val, update, abort, type) => {
@@ -545,6 +572,7 @@ const showConfirm = (modalType, data) => {
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
+  <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
   <PageWrapper>
     <!-- for editing of time logs -->
     <q-dialog v-model="editLogs">
@@ -645,7 +673,8 @@ const showConfirm = (modalType, data) => {
           v-if="
             extractType != 'OB' &&
             extractType != 'TID' &&
-            extractType != 'Finalize'
+            extractType != 'Finalize' &&
+            extractType != 'Logs'
           "
           class="q-pa-lg"
           style="font-weight: bold"
@@ -1194,62 +1223,128 @@ const showConfirm = (modalType, data) => {
                 </tr>
               </table>
               <table class="col-xs-12 col-sm-6 col-md-3" align="left">
-                <tr class="q-pt-lg">
-                  <td v-if="$q.screen.gt.md">
-                    <span class="q-pa-sm q-ma-lg" style="font-size: 18px">{{
-                      employee_info?.Wname ? employee_info?.Wname : "-"
-                    }}</span>
-                  </td>
-                  <td v-else align="center">
-                    <span class="q-pa-sm q-ma-lg" style="font-size: 18px">{{
-                      employee_info?.Wname ? employee_info?.Wname : "-"
-                    }}</span>
-                  </td>
-                </tr>
                 <tr>
-                  <td v-if="$q.screen.gt.md">
-                    <span
-                      class="q-pa-sm q-ma-lg"
-                      style="
-                        border-radius: 10%;
-                        background-color: black;
-                        color: white;
-                        font-size: 20px;
-                      "
-                      >{{
-                        employee_info?.EmpID ? employee_info?.EmpID : "-"
-                      }}</span
+                  <td>
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
                     >
-                  </td>
-                  <td v-else align="center">
-                    <span
-                      class="q-pa-sm q-ma-lg"
-                      style="
-                        border-radius: 10%;
-                        background-color: black;
-                        color: white;
-                        font-size: 20px;
-                      "
-                      >{{
-                        employee_info?.EmpID ? employee_info?.EmpID : "-"
-                      }}</span
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
+                          font-size: 14px;
+                          border-radius: 10%;
+                          background-color: black;
+                          color: white;
+                        "
+                      >
+                        {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
+                      </div>
+                      &nbsp;
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
+                        {{
+                          employee_info?.Wname
+                            ? " - " + employee_info?.Wname
+                            : "-"
+                        }}
+                      </div>
+                    </div>
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
                     >
-                  </td>
-                </tr>
-                <tr>
-                  <td v-if="$q.screen.gt.md">
-                    <span class="q-pa-sm q-ma-lg" style="font-size: 20px">{{
-                      employee_info?.YearsInService
-                        ? employee_info?.YearsInService
-                        : "-"
-                    }}</span>
-                  </td>
-                  <td v-else align="center">
-                    <span class="q-pa-sm q-ma-lg" style="font-size: 20px">{{
-                      employee_info?.YearsInService
-                        ? employee_info?.YearsInService
-                        : "-"
-                    }}</span>
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
+                          font-size: 14px;
+                          border-radius: 10%;
+                          background-color: black;
+                          color: white;
+                        "
+                      >
+                        {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
+                      </div>
+                      &nbsp;
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
+                        {{
+                          employee_info?.Wname
+                            ? " - " + employee_info?.Wname
+                            : "-"
+                        }}
+                      </div>
+                    </div>
+                    <br />
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
+                      style="font-size: 14px"
+                    >
+                      {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
+                    </div>
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
+                      {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
+                    </div>
+                    <br />
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 16px"
+                      class="row items-start example-container"
+                    >
+                      {{
+                        employee_info?.dHired
+                          ? shortenDate(employee_info?.dHired)
+                          : "-"
+                      }}
+                    </div>
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
+                      {{
+                        employee_info?.dHired
+                          ? shortenDate(employee_info?.dHired)
+                          : "-"
+                      }}
+                    </div>
+                    <br />
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 14px"
+                      class="text-weight-bold row items-start example-container"
+                    >
+                      {{
+                        employee_info?.YearsInService
+                          ? employee_info?.YearsInService
+                          : "-"
+                      }}
+                    </div>
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
+                      {{
+                        employee_info?.YearsInService
+                          ? employee_info?.YearsInService
+                          : "-"
+                      }}
+                    </div>
                   </td>
                 </tr>
               </table>

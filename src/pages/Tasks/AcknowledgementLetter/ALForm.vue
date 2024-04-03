@@ -42,19 +42,19 @@ onMounted(async () => {
 
 const groupOptions = [
   {
-    label: "Online Interview",
-    value: 1,
+    label: "Tagalog",
+    value: "tagalog",
   },
   {
-    label: "Face to Face Interview",
-    value: 2,
+    label: "English",
+    value: "english",
   },
 ];
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Transaction Information</p>
+      <p class="text-subtitle2">Employee Information</p>
       <div class="row">
         <q-select
           use-input
@@ -82,67 +82,13 @@ const groupOptions = [
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="groupOptions"
-          label="Interview Type"
+          label="Language"
           v-model="data.type"
           option-label="label"
           option-value="value"
           emit-value
           map-options
         />
-        <q-input
-          :readonly="
-            data.type == 1 || data.type == 'Online Interview' ? false : true
-          "
-          outlined
-          type="text"
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          label="Meeting ID *"
-          v-model="data.meetingId"
-        />
-        <q-input
-          label="Interview Date and Time"
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          v-model="data.interviewDateTime"
-        >
-          <template v-slot:prepend>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="data.interviewDateTime"
-                  mask="YYYY-MM-DD HH:mm"
-                >
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-
-          <template v-slot:append>
-            <q-icon name="access_time" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-time
-                  v-model="data.interviewDateTime"
-                  mask="YYYY-MM-DD HH:mm"
-                >
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-time>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
       </div>
 
       <div align="right">
