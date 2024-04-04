@@ -84,6 +84,7 @@ const selectedEmployee = ref();
 const empImg = ref(placeholder);
 const currentEmployee = ref(null);
 const TimeIdRange = ref({ date_from: "", date_to: "" });
+const is_finalized = ref(0);
 
 const data = {
   UserID: userLoggedIn,
@@ -187,8 +188,9 @@ const updateTimeID = async (data, type) => {
       selectedYear.value
     );
 
-    if (extractedDtr.length > 0) {
-      rows.value = extractedDtr;
+    if (extractedDtr.rows.length > 0) {
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
     }
 
     selectedRow.value = null;
@@ -228,6 +230,7 @@ const updateTimeID = async (data, type) => {
 };
 
 const onChangeOfBranch = async (e) => {
+  is_finalized.value = 0;
   loading.value = true;
   currentEmployee.value = null;
   selectedEmployee.value = null;
@@ -257,11 +260,12 @@ const mainClick = async () => {
       selectedMonth.value.value,
       selectedYear.value
     );
-
-    if (extractedDtr.length > 0) {
+    console.log(extractedDtr);
+    if (extractedDtr.rows.length > 0) {
       //add ee id
       massEditOfLogs.employee = selectedEmployee.value;
-      rows.value = extractedDtr;
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
       cols.value[0].label = selectedMonth.value.short;
       await fetchPendings(
         selectedEmployee.value,
@@ -483,8 +487,9 @@ const updateDateAndTime = async () => {
       selectedYear.value
     );
 
-    if (extractedDtr.length > 0) {
-      rows.value = extractedDtr;
+    if (extractedDtr.rows.length > 0) {
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
     }
   } catch (error) {
     $q.notify({
@@ -540,7 +545,7 @@ const finalizeDTR = async () => {
     employee_info.VL = "";
     employee_info.EL = "";
     employee_info.YearsInService = "";
-
+    is_finalized.value = 0;
     currentEmployee.value = null;
     selectedEmployee.value = null;
     selectedBranch.value = null;
@@ -1206,6 +1211,7 @@ const showConfirm = (modalType, data) => {
                   :data="pendingFilings"
                   :mainFunction="mainClick"
                   :subFunction="subClick"
+                  :is_finalized="is_finalized"
                 />
               </div>
             </div>

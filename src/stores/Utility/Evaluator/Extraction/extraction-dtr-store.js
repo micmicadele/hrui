@@ -10,15 +10,15 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     );
     const { data } = response;
 
-    if (data.length > 0) {
-      const result = data.map((dt) => ({
+    if (data.rows.length > 0) {
+      const result = data.rows.map((dt) => ({
         ...dt,
         pml: dt.pl + dt.ml,
       }));
 
-      return result;
+      return { rows: result, is_finalized: data.is_finalized };
     }
-    return [];
+    return { rows: [], is_finalized: 0 };
   };
 
   const updateRemarks = async (formData) => {

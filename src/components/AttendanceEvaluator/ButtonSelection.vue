@@ -7,9 +7,10 @@ const props = defineProps({
   mainFunction: Function,
   subFunction: Function,
   state: Boolean,
+  is_finalized: Number,
 });
 
-const { data, mainFunction, subFunction, state } = toRefs(props);
+const { data, mainFunction, subFunction, state, is_finalized } = toRefs(props);
 </script>
 
 <template>
@@ -117,12 +118,22 @@ const { data, mainFunction, subFunction, state } = toRefs(props);
             <q-item-label>Edit All Logs</q-item-label>
           </q-item-section>
         </q-item>
-        <q-item clickable @click="subFunction('Finalize')">
+        <q-item
+          clickable
+          @click="subFunction('Finalize')"
+          :disable="is_finalized == 1"
+        >
           <q-item-section avatar>
-            <q-avatar icon="verified" color="blue" text-color="white" />
+            <q-avatar
+              icon="verified"
+              :color="is_finalized == 0 ? 'blue' : 'green'"
+              text-color="white"
+            />
           </q-item-section>
           <q-item-section>
-            <q-item-label>Finalize DTR</q-item-label>
+            <q-item-label>{{
+              is_finalized == 0 ? "Finalize DTR" : "DTR is Finalized"
+            }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-list>
