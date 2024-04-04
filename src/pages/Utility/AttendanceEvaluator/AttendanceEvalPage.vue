@@ -510,6 +510,7 @@ const finalizeDTR = async () => {
     division: selectedBranch.value,
     month: selectedMonth.value.value,
     year: selectedYear.value,
+    PayFreq: employeePayFreq.value,
   };
 
   try {

@@ -82,18 +82,14 @@ const extractDTR = async () => {
 
     // OPEN EXTRACTED
     window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
-        formData.pay_month - 1
-      }/${formData.pay_year}/${formData.division}/Monthly`,
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Monthly`,
       "w1",
       "status=1,toolbar=1,menubar=1"
     );
 
     // SEMI
     window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${
-        formData.pay_month - 1
-      }/${formData.pay_year}/${formData.division}/Semi-Monthly`,
+      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Semi-Monthly`,
       "w2",
       "status=1,toolbar=1,menubar=1"
     );
