@@ -28,6 +28,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
+import UnextractedEmployees from "src/components/AttendanceEvaluator/UnextractedEmployees.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -104,6 +105,11 @@ const editLogsInit = {
 };
 
 const massEditOfLogs = reactive(editLogsInit);
+
+const showUnExtracted = reactive({
+  show: false,
+  rows: [],
+});
 
 const InputedRange = ref();
 
@@ -522,6 +528,18 @@ const finalizeDTR = async () => {
     isLoading.value = true;
     pending.value = false;
 
+    const response = await extractStore.checkDTR(formData);
+    if (response) {
+      $q.notify({
+        type: "negative",
+        message: response?.data.message,
+      });
+      showUnExtracted.show = true;
+      showUnExtracted.rows = response?.data.employees;
+      isLoading.value = false;
+      return;
+    }
+
     await extractStore.finalizeDTR(formData);
 
     $q.notify({
@@ -579,6 +597,7 @@ const showConfirm = (modalType, data) => {
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
   <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
+  <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
     <!-- for editing of time logs -->
     <q-dialog v-model="editLogs">
