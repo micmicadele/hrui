@@ -68,6 +68,14 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const checkDTR = async (formData) => {
+    const response = await api.post(
+      `/api/utility/dtr-extraction/check-unextracted-dtr`,
+      formData
+    );
+    return response;
+  };
+
   return {
     extractDtr,
     updateRemarks,
@@ -76,5 +84,6 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     updateRangeTimeID,
     updateMassLogs,
     finalizeDTR,
+    checkDTR,
   };
 });

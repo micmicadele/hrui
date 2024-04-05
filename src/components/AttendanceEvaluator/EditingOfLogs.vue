@@ -1,5 +1,5 @@
 <script setup>
-import { toRefs, ref } from "vue";
+import { toRefs, ref, onMounted } from "vue";
 
 import { SessionStorage, useQuasar } from "quasar";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
@@ -9,6 +9,7 @@ import moment from "moment";
 const props = defineProps({
   data: Object,
   rows: Array,
+  mainClick: Function,
 });
 
 const { data, rows } = toRefs(props);
@@ -44,6 +45,11 @@ const saveNewLog = async () => {
   currentColumn.value = "";
   currentRow.value = "";
 };
+
+const highlightInput = (edit) => {
+  data.value.rows[edit].edited = true;
+  console.log(data.value.rows[edit].edited);
+};
 </script>
 <template>
   <q-dialog v-model="data.show" persistent full-width>
@@ -72,188 +78,46 @@ const saveNewLog = async () => {
           <div class="col q-pa-xs" align="center">OUT</div>
         </div>
 
-        <div class="row q-pa-xs" v-for="row in data.rows" :key="row.trdate">
+        <div class="row q-pa-xs" v-for="(row, index) in data.rows" :key="index">
           <div class="col-1 q-pa-xs text-black text-weight-bolder" align="left">
             <span>{{ moment(row.trdate).format("Do ddd") }}</span>
           </div>
           <div class="col q-pa-xs">
-            <q-input outlined label="IN" v-model="row.in1">
-              <template v-slot:prepend>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date v-model="row.in1" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-
-              <template v-slot:append>
-                <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-time v-model="row.in1" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-time>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
+            <q-input
+              outlined
+              :class="{ edited: row.edited }"
+              label="IN"
+              v-model="row.in1"
+              mask="####-##-## NN:NN AA"
+              @keydown.enter="highlightInput(index)"
+            >
             </q-input>
           </div>
           <div class="col q-pa-xs">
-            <q-input outlined label="OUT" v-model="row.out1">
-              <template v-slot:prepend>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date v-model="row.out1" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-
-              <template v-slot:append>
-                <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-time v-model="row.out1" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-time>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
+            <q-input
+              outlined
+              label="OUT"
+              v-model="row.out1"
+              mask="####-##-## NN:NN AA"
+            >
             </q-input>
           </div>
           <div class="col q-pa-xs">
-            <q-input outlined label="IN" v-model="row.in2">
-              <template v-slot:prepend>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date v-model="row.in2" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-
-              <template v-slot:append>
-                <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-time v-model="row.in2" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-time>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
+            <q-input
+              outlined
+              label="IN"
+              v-model="row.in2"
+              mask="####-##-## NN:NN AA"
+            >
             </q-input>
           </div>
           <div class="col q-pa-xs">
-            <q-input outlined label="OUT" v-model="row.out2">
-              <template v-slot:prepend>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date v-model="row.out2" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-
-              <template v-slot:append>
-                <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-time v-model="row.out2" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-time>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
+            <q-input
+              outlined
+              label="OUT"
+              v-model="row.out2"
+              mask="####-##-## NN:NN AA"
+            >
             </q-input>
           </div>
         </div>
@@ -271,3 +135,13 @@ const saveNewLog = async () => {
     </q-inner-loading>
   </q-dialog>
 </template>
+<style scoped>
+.edited {
+  background-color: rgba(
+    0,
+    255,
+    106,
+    0.63
+  ); /* Change to whatever color you want */
+}
+</style>

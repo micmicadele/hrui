@@ -15,6 +15,17 @@ export const reports = {
       component: () => import("pages/Reports/LeaveLedger/LedgerPage.vue"),
     },
     {
+      path: "/reports/leave-ledger/extract",
+      name: "hr-route-leave-ledger-extract",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Leave Ledger",
+      },
+      component: () => import("pages/Reports/LeaveLedger/LedgerExtract.vue"),
+    },
+    //cert
+    {
       path: "/reports/certificates",
       name: "hr-route-certificates-dashboard",
       meta: {

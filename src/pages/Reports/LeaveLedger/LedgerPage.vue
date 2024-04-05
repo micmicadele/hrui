@@ -6,6 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -16,6 +17,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
 const tab = ref("");
+const year = ref(new Date().getFullYear());
 const dump_val = ref([]);
 
 watch(
@@ -30,9 +32,41 @@ watch(
 
 const getDetails = async () => {
   if (is_hr == 0) {
-    return await useLedgerStore.getEmployeeLeave(emp_id);
+    return await useLedgerStore.getEmployeeLeave(emp_id, year.value);
   } else if (is_hr == 1) {
-    return await useLedgerStore.getAllLeave();
+    return await useLedgerStore.getAllLeave(year.value);
+  }
+};
+
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      loading.value = true;
+      rows.value = [];
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
+const generateExcel = async () => {
+  if (rows.value.length > 0) {
+    exportDataToCSV(rows.value, "LEAVE-CREDITS-OF-EMPLOYEES");
+    $q.notify({
+      type: "positive",
+      message: `Downloading excel file please wait...`,
+    });
+    return;
+  } else {
+    $q.notify({
+      type: "negative",
+      message: `No Data!`,
+    });
+    return;
   }
 };
 
@@ -56,6 +90,15 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn
+          v-if="is_hr == 1"
+          dense
+          flat
+          icon="cached"
+          label="Extract Data"
+          color="primary"
+          @click="link.extract_page()"
+        />
         <q-space />
         <q-tabs
           v-if="is_hr == 1"
@@ -82,13 +125,33 @@ onMounted(async () => {
           class="bg-primary text-white"
           flat
           align="center"
-          @click="console.log(';asd')"
+          @click="generateExcel"
           >Generate Excel
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate Excel
           </q-tooltip>
         </q-btn>
         <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <q-input
           v-if="is_hr == 1"
           class="q-pl-md"

@@ -1,5 +1,6 @@
 ;
 <script setup>
+import moment from "moment";
 import {
   shortenDate,
   makeDateReadable,
@@ -28,6 +29,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
+import UnextractedEmployees from "src/components/AttendanceEvaluator/UnextractedEmployees.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -104,6 +106,11 @@ const editLogsInit = {
 };
 
 const massEditOfLogs = reactive(editLogsInit);
+
+const showUnExtracted = reactive({
+  show: false,
+  rows: [],
+});
 
 const InputedRange = ref();
 
@@ -342,13 +349,21 @@ const subClick = async (type) => {
       massEditOfLogs.show = true;
       massEditOfLogs.rows = rows.value.map((i) => ({
         empid: i.empid,
-        in1: i.in1,
-        out1: i.out1,
-        in2: i.in2,
-        out2: i.out2,
+        in1: i.in1
+          ? moment(i.in1).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        out1: i.out1
+          ? moment(i.out1).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        in2: i.in2
+          ? moment(i.in2).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        out2: i.out2
+          ? moment(i.out2).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
         trdate: i.trdate,
+        edited: false,
       }));
-
       break;
     default:
       break;
@@ -522,6 +537,18 @@ const finalizeDTR = async () => {
     isLoading.value = true;
     pending.value = false;
 
+    const response = await extractStore.checkDTR(formData);
+    if (response?.data.employees.length >= 1) {
+      $q.notify({
+        type: "negative",
+        message: response?.data.message,
+      });
+      showUnExtracted.show = true;
+      showUnExtracted.rows = response?.data.employees;
+      isLoading.value = false;
+      return;
+    }
+
     await extractStore.finalizeDTR(formData);
 
     $q.notify({
@@ -567,6 +594,7 @@ onMounted(async () => {
   await fetchTimeIds();
   brSearch.value = info.branches;
   timeIdSearch.value = info.timeid;
+  massEditOfLogs.show = false;
 });
 
 const showConfirm = (modalType, data) => {
@@ -579,6 +607,7 @@ const showConfirm = (modalType, data) => {
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
   <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
+  <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
     <!-- for editing of time logs -->
     <q-dialog v-model="editLogs">

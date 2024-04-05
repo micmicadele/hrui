@@ -221,5 +221,21 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/SkipLevel/Evaluators/EvaluatorAssessment.vue"),
     },
+
+    //org chart
+    {
+      path: "/tasks/organizational-chart",
+      name: "hr-route-organizational-chart-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Org Chart",
+        icon: "assignment_ind",
+        title: "Organizational Chart",
+        MenuCode: "600900",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartPage.vue"),
+    },
   ],
 };
