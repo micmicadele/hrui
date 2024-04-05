@@ -529,7 +529,7 @@ const finalizeDTR = async () => {
     pending.value = false;
 
     const response = await extractStore.checkDTR(formData);
-    if (response) {
+    if (response?.data.employees.length > 0) {
       $q.notify({
         type: "negative",
         message: response?.data.message,

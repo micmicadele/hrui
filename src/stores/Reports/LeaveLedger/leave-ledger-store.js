@@ -4,8 +4,8 @@ import { api } from "src/boot/axios";
 const storeName = "leave-ledger-store";
 
 export const useLeaveLedgerStore = defineStore(storeName, () => {
-  const getAllLeave = async () => {
-    const response = await api.get(`/api/reports/leave-ledger`);
+  const getAllLeave = async (year) => {
+    const response = await api.get(`/api/reports/leave-ledger/${year}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -34,8 +34,26 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
     return [];
   };
 
+  const extractLeave = async (formData, type) => {
+    if (type == 1) {
+      const response = await api.post(
+        `/api/reports/leave-ledger/generate-new-ee-credits`,
+        formData
+      );
+      return response;
+    } else if (type == 2) {
+      const response = await api.post(
+        `/api/reports/leave-ledger/generate-all-ee-credits`,
+        formData
+      );
+      return response;
+    }
+  };
+
   return {
     getAllLeave,
+
+    extractLeave,
     getEmployeeLeave,
   };
 });

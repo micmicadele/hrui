@@ -4,8 +4,12 @@ export const redirect = () => {
   const router = useRouter();
 
   const dashboard_page = () => {
-    return router.push({ name: "hr-route-attendance-summary-dashboard" });
+    return router.push({ name: "hr-route-leave-ledger-dashboard" });
   };
 
-  return { dashboard_page };
+  const extract_page = () => {
+    return router.push({ name: "hr-route-leave-ledger-extract" });
+  };
+
+  return { dashboard_page, extract_page };
 };

@@ -4,13 +4,18 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
 import { ref, reactive } from "vue";
 import ALForm from "./ALForm.vue";
+import { useALStore } from "../../../stores/Tasks/AL/al-store.js";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const isSubmitting = ref(false);
-
+const ALStore = useALStore();
 const initialValue = {
-  empId: "",
-  type: "",
+  empid: "",
+  language: "",
+  interview_type: 0,
+  interview_date: "",
+  meeting_id: "",
+  meeting_passcode: "",
 };
 
 const dialog = reactive({
@@ -25,8 +30,8 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
-const storeData = async () => {
-  if (data.empId == "") {
+const printAL = async () => {
+  if (data.empid == "") {
     $q.notify({
       type: "negative",
       message: `Please choose an employee!`,
@@ -34,7 +39,7 @@ const storeData = async () => {
     return;
   }
 
-  if (data.type == "") {
+  if (data.language == "") {
     $q.notify({
       type: "negative",
       message: `Please choose a language!`,
@@ -42,20 +47,45 @@ const storeData = async () => {
     return;
   }
 
+  if (data.interview_date == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose a date!`,
+    });
+    return;
+  }
+
+  if (data.interview_type == 1) {
+    if (data.meeting_id == "" || data.meeting_passcode == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please indicate zoom credentials!`,
+      });
+      return;
+    }
+  } else {
+    data.meeting_id = "";
+    data.meeting_passcode = "";
+  }
+
   isSubmitting.value = true;
 
+  const formData = {
+    ...data,
+  };
   try {
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-acknowledgement-letter/${data.empId}/${data.type}`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
+    const ALresponse = await ALStore.printLetter(formData);
 
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-clearance-forms/${data.empId}`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
+    const { responseURL: ALResponse } = ALresponse?.request;
+    //Ack letter
+    window.open(ALResponse, "w1", "status=1,toolbar=1,menubar=1");
+
+    const ClearanceResponse = await ALStore.printClearance(formData.empid);
+
+    const { responseURL: clResponse } = ClearanceResponse?.request;
+
+    //clearance forms
+    window.open(clResponse, "w2", "status=1,toolbar=1,menubar=1");
 
     $q.notify({
       type: "positive",
@@ -75,7 +105,7 @@ const storeData = async () => {
     <PageTitle />
     <ALForm
       :data="data"
-      :action="storeData"
+      :action="printAL"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />

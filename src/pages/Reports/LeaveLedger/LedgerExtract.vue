@@ -1,0 +1,86 @@
+<script setup>
+import PageWrapper from "src/components/PageWrapper.vue";
+import PageTitle from "src/components/PageTitle.vue";
+import { redirect } from "./constants/route-names";
+import { reactive, ref } from "vue";
+import { useQuasar } from "quasar";
+import LedgerForm from "./LedgerForm.vue";
+import { useLeaveLedgerStore } from "src/stores/Reports/LeaveLedger/leave-ledger-store";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+
+const link = redirect();
+const ledgerStore = useLeaveLedgerStore();
+const isSubmitting = ref(false);
+
+const initialValue = {
+  year: new Date().getFullYear(),
+  type: 1,
+};
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "download_for_offline",
+  title: "Extract Data?",
+  label: "Extract",
+});
+
+const details = reactive(initialValue);
+
+const $q = useQuasar();
+
+const storeData = async () => {
+  isSubmitting.value = true;
+
+  const formData = {
+    year: details.year,
+    type: details.type,
+  };
+
+  try {
+    const response = await ledgerStore.extractLeave(formData, formData.type);
+
+    const { data } = response;
+    exportDataToCSV(
+      data,
+      formData.type == 1
+        ? "NEW-EMPLOYEES"
+        : "ALL-EMPLOYEES" + `-LEAVE-CREDITS-EXCEL-FOR-YEAR` + formData.year
+    );
+    $q.notify({
+      type: "positive",
+      message: `Downloading excel file please wait...`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error}`,
+    });
+  }
+  isSubmitting.value = false;
+};
+</script>
+<template>
+  <PageWrapper>
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
+      <PageTitle />
+    </div>
+    <LedgerForm
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
+  </PageWrapper>
+  <LoadingComponent :isSubmitting="isSubmitting" />
+</template>
