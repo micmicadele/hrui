@@ -10,15 +10,15 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     );
     const { data } = response;
 
-    if (data.length > 0) {
-      const result = data.map((dt) => ({
+    if (data.rows.length > 0) {
+      const result = data.rows.map((dt) => ({
         ...dt,
         pml: dt.pl + dt.ml,
       }));
 
-      return result;
+      return { rows: result, is_finalized: data.is_finalized };
     }
-    return [];
+    return { rows: [], is_finalized: 0 };
   };
 
   const updateRemarks = async (formData) => {
@@ -68,6 +68,14 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const checkDTR = async (formData) => {
+    const response = await api.post(
+      `/api/utility/dtr-extraction/check-unextracted-dtr`,
+      formData
+    );
+    return response;
+  };
+
   return {
     extractDtr,
     updateRemarks,
@@ -76,5 +84,6 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     updateRangeTimeID,
     updateMassLogs,
     finalizeDTR,
+    checkDTR,
   };
 });

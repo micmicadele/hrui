@@ -29,6 +29,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
+import UnextractedEmployees from "src/components/AttendanceEvaluator/UnextractedEmployees.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -85,6 +86,7 @@ const selectedEmployee = ref();
 const empImg = ref(placeholder);
 const currentEmployee = ref(null);
 const TimeIdRange = ref({ date_from: "", date_to: "" });
+const is_finalized = ref(0);
 
 const data = {
   UserID: userLoggedIn,
@@ -104,6 +106,11 @@ const editLogsInit = {
 };
 
 const massEditOfLogs = reactive(editLogsInit);
+
+const showUnExtracted = reactive({
+  show: false,
+  rows: [],
+});
 
 const InputedRange = ref();
 
@@ -188,8 +195,9 @@ const updateTimeID = async (data, type) => {
       selectedYear.value
     );
 
-    if (extractedDtr.length > 0) {
-      rows.value = extractedDtr;
+    if (extractedDtr.rows.length > 0) {
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
     }
 
     selectedRow.value = null;
@@ -229,6 +237,7 @@ const updateTimeID = async (data, type) => {
 };
 
 const onChangeOfBranch = async (e) => {
+  is_finalized.value = 0;
   loading.value = true;
   currentEmployee.value = null;
   selectedEmployee.value = null;
@@ -258,11 +267,12 @@ const mainClick = async () => {
       selectedMonth.value.value,
       selectedYear.value
     );
-
-    if (extractedDtr.length > 0) {
+    console.log(extractedDtr);
+    if (extractedDtr.rows.length > 0) {
       //add ee id
       massEditOfLogs.employee = selectedEmployee.value;
-      rows.value = extractedDtr;
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
       cols.value[0].label = selectedMonth.value.short;
       await fetchPendings(
         selectedEmployee.value,
@@ -492,8 +502,9 @@ const updateDateAndTime = async () => {
       selectedYear.value
     );
 
-    if (extractedDtr.length > 0) {
-      rows.value = extractedDtr;
+    if (extractedDtr.rows.length > 0) {
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
     }
   } catch (error) {
     $q.notify({
@@ -519,11 +530,24 @@ const finalizeDTR = async () => {
     division: selectedBranch.value,
     month: selectedMonth.value.value,
     year: selectedYear.value,
+    PayFreq: employeePayFreq.value,
   };
 
   try {
     isLoading.value = true;
     pending.value = false;
+
+    const response = await extractStore.checkDTR(formData);
+    if (response?.data.employees.length > 0) {
+      $q.notify({
+        type: "negative",
+        message: response?.data.message,
+      });
+      showUnExtracted.show = true;
+      showUnExtracted.rows = response?.data.employees;
+      isLoading.value = false;
+      return;
+    }
 
     await extractStore.finalizeDTR(formData);
 
@@ -548,7 +572,7 @@ const finalizeDTR = async () => {
     employee_info.VL = "";
     employee_info.EL = "";
     employee_info.YearsInService = "";
-
+    is_finalized.value = 0;
     currentEmployee.value = null;
     selectedEmployee.value = null;
     selectedBranch.value = null;
@@ -582,7 +606,8 @@ const showConfirm = (modalType, data) => {
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
-  <EditingOfLogs :data="massEditOfLogs" :rows="rows" :mainClick="mainClick" />
+  <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
+  <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
     <!-- for editing of time logs -->
     <q-dialog v-model="editLogs">
@@ -1215,6 +1240,7 @@ const showConfirm = (modalType, data) => {
                   :data="pendingFilings"
                   :mainFunction="mainClick"
                   :subFunction="subClick"
+                  :is_finalized="is_finalized"
                 />
               </div>
             </div>

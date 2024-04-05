@@ -7,6 +7,7 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -18,24 +19,27 @@ const selectedRow = ref();
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const isSubmitting = ref(false);
 
 const printDTR = async () => {
+  isSubmitting.value = true;
+
   // OPEN EXTRACTED
-  if (selectedRow.value.pay_freq == "Monthly") {
-    // MONTHLIES
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${selectedRow.value.month_order}/${selectedRow.value.year}/${selectedRow.value.division}/Monthly`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
-  } else {
-    // SEMI
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${selectedRow.value.month_order}/${selectedRow.value.year}/${selectedRow.value.division}/Semi-Monthly`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
-  }
+  const formData = {
+    month: selectedRow.value.month_order,
+    year: selectedRow.value.year,
+    division: selectedRow.value.division,
+    pay_freq: selectedRow.value.pay_freq,
+  };
+
+  const response = await attendanceStore.printAttendance(formData);
+
+  const { responseURL } = response?.request;
+
+  // forms
+  window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+
+  isSubmitting.value = false;
 };
 
 const dialog = reactive({
@@ -189,4 +193,5 @@ onMounted(async () => {
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
   </PageWrapper>
+  <LoadingComponent :isSubmitting="isSubmitting" />
 </template>
