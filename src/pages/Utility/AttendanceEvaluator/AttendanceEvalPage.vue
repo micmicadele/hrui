@@ -1,5 +1,6 @@
 ;
 <script setup>
+import moment from "moment";
 import {
   shortenDate,
   makeDateReadable,
@@ -348,13 +349,21 @@ const subClick = async (type) => {
       massEditOfLogs.show = true;
       massEditOfLogs.rows = rows.value.map((i) => ({
         empid: i.empid,
-        in1: i.in1,
-        out1: i.out1,
-        in2: i.in2,
-        out2: i.out2,
+        in1: i.in1
+          ? moment(i.in1).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        out1: i.out1
+          ? moment(i.out1).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        in2: i.in2
+          ? moment(i.in2).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
+        out2: i.out2
+          ? moment(i.out2).format("YYYY-MM-DD hh:mm A")
+          : i.trdate + "hh:mm xm",
         trdate: i.trdate,
+        edited: false,
       }));
-
       break;
     default:
       break;
@@ -585,6 +594,7 @@ onMounted(async () => {
   await fetchTimeIds();
   brSearch.value = info.branches;
   timeIdSearch.value = info.timeid;
+  massEditOfLogs.show = false;
 });
 
 const showConfirm = (modalType, data) => {
