@@ -80,19 +80,18 @@ const extractDTR = async () => {
       message: `${response.data.message}`,
     });
 
-    // OPEN EXTRACTED
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Monthly`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
+    const monthlyResponse = await attendanceStore.printMonthlies(formData);
 
+    const { responseURL: monthlyURL } = monthlyResponse?.request;
+
+    // OPEN EXTRACTED
+    window.open(monthlyURL, "w1", "status=1,toolbar=1,menubar=1");
+
+    const semiResponse = await attendanceStore.printSemi(formData);
+
+    const { responseURL: semiURL } = semiResponse?.request;
     // SEMI
-    window.open(
-      `http://172.28.1.16:8181/hr-rest-api/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Semi-Monthly`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
+    window.open(semiURL, "w2", "status=1,toolbar=1,menubar=1");
 
     redirectToParent();
   } catch (error) {

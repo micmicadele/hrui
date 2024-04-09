@@ -3,7 +3,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
-import { columns } from "./constants/columns";
+import { columns, expandedColumn } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
@@ -195,9 +195,9 @@ onMounted(async () => {
             <div class="text-left">
               <q-table
                 :dense="$q.screen.lt.md"
-                :rows="rows"
-                :columns="columns"
-                row-key="EmpID"
+                :rows="props.row.adj"
+                :columns="expandedColumn"
+                row-key="adjnumber"
                 :hide-pagination="true"
                 :rows-per-page-options="[0]"
                 no-data-label="No Records Available."

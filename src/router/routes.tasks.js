@@ -237,5 +237,25 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartPage.vue"),
     },
+    {
+      path: "/tasks/organizational-chart/add",
+      name: "hr-route-organizational-chart-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartEntry.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart/:id",
+      name: "hr-route-organizational-chart-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
+    },
   ],
 };
