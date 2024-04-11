@@ -99,3 +99,42 @@ export const columns = [
     field: "action",
   },
 ];
+
+export const expandedColumn = [
+  {
+    name: "Type",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "adjid",
+    format: (val) => `${val == 6 ? "VL" : "SL"}`,
+    sortable: true,
+  },
+  {
+    name: "total",
+    required: true,
+    label: "Total Credits Used",
+    align: "left",
+    field: "total",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "descript",
+    required: true,
+    label: "Description",
+    align: "left",
+    field: "descript",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "date",
+    required: true,
+    label: "Pay Period",
+    align: "left",
+    field: "date",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
