@@ -24,6 +24,7 @@ const initialValue = {
   status: 0,
   UserID: empid,
   id: uniqueid,
+  is_editing: true,
 };
 
 const dialog = reactive({
@@ -42,25 +43,25 @@ const redirectToParent = () => {
 };
 
 const getDetails = async () => {
+  isSubmitting.value = true;
   const response = await branchAssignment.get(uniqueid);
 
   const { data } = response;
-
+  console.log(data);
   if (data) {
     const { EmpID, Division, From, To, Remarks } = data;
 
     details.EmpID = EmpID;
     details.Division = Division;
     details.Remarks = Remarks;
-    details.From = moment(From).format("YYYY-MM-DD");
-    details.To = moment(To).format("YYYY-MM-DD");
+    details.From = From;
+    details.To = To;
   }
 
-  isSubmitting.value = true;
+  isSubmitting.value = false;
 };
 
 onMounted(async () => {
-  isSubmitting.value = false;
   await getDetails();
 });
 
@@ -68,7 +69,7 @@ const saveData = async () => {
   isSubmitting.value = true;
 
   const formData = {
-    ...data,
+    ...details,
   };
 
   try {
@@ -104,7 +105,7 @@ const saveData = async () => {
       <PageTitle />
     </div>
     <BranchAssignmentForm
-      :data="data"
+      :data="details"
       :action="saveData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"

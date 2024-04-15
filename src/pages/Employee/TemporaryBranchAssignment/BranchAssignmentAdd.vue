@@ -22,6 +22,7 @@ const initialValue = {
   Remarks: "",
   status: 0,
   UserID: empid,
+  is_editing: false,
 };
 
 const dialog = reactive({

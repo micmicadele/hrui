@@ -7,6 +7,8 @@ import { useTimeScheduleStore } from "src/stores/Libraries/TimeSchedule/time-sch
 import { useRouter } from "vue-router";
 import TimeScheduleForm from "./TimeScheduleForm.vue";
 import { useQuasar, SessionStorage } from "quasar";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import moment from "moment";
 
 const link = redirect();
 const timeSchedStore = useTimeScheduleStore();
@@ -20,40 +22,40 @@ const initialValue = {
   isFlexi: false,
   descript: "",
   remarks: "",
-  timein1: "",
-  timeout1: "",
-  timein2: "",
-  timeout2: "",
+  timein1: null,
+  timeout1: null,
+  timein2: null,
+  timeout2: null,
   //tuesday
-  timeintue1: "",
-  timeouttue1: "",
-  timeintue2: "",
-  timeouttue2: "",
+  timeintue1: null,
+  timeouttue1: null,
+  timeintue2: null,
+  timeouttue2: null,
   //wednesday
-  timeinwed1: "",
-  timeoutwed1: "",
-  timeinwed2: "",
-  timeoutwed2: "",
+  timeinwed1: null,
+  timeoutwed1: null,
+  timeinwed2: null,
+  timeoutwed2: null,
   //thursday
-  timeinthu1: "",
-  timeoutthu1: "",
-  timeinthu2: "",
-  timeoutthu2: "",
+  timeinthu1: null,
+  timeoutthu1: null,
+  timeinthu2: null,
+  timeoutthu2: null,
   //friday
-  timeinfri1: "",
-  timeoutfri1: "",
-  timeinfri2: "",
-  timeoutfri2: "",
+  timeinfri1: null,
+  timeoutfri1: null,
+  timeinfri2: null,
+  timeoutfri2: null,
   //saturday
-  timeinsat1: "",
-  timeoutsat1: "",
-  timeinsat2: "",
-  timeoutsat2: "",
+  timeinsat1: null,
+  timeoutsat1: null,
+  timeinsat2: null,
+  timeoutsat2: null,
   //sunday
-  timeinsun1: "",
-  timeoutsun1: "",
-  timeinsun2: "",
-  timeoutsun2: "",
+  timeinsun1: null,
+  timeoutsun1: null,
+  timeinsun2: null,
+  timeoutsun2: null,
 };
 
 const dialog = reactive({
@@ -71,6 +73,7 @@ const redirectToParent = () => {
 };
 
 const getDetails = async () => {
+  isSubmitting.value = true;
   const response = await timeSchedStore.getTimeSchedule(timeid);
 
   const { data } = response;
@@ -79,9 +82,23 @@ const getDetails = async () => {
     for (const key in details) {
       details[key] = data[key];
     }
+
+    for (let key in details) {
+      if (
+        data.hasOwnProperty(key) &&
+        (key.startsWith("timein") || key.startsWith("timeout"))
+      ) {
+        if (data[key] !== null) {
+          details[key] = moment(data[key]).format("HH:mm");
+        }
+      }
+    }
+
+    details.NextDayLogOut = data.NextDayLogOut == 0 ? false : true;
+    details.isFlexi = data.isFlexi == 0 ? false : true;
   }
 
-  isSubmitting.value = true;
+  isSubmitting.value = false;
 };
 
 onMounted(async () => {
@@ -90,12 +107,6 @@ onMounted(async () => {
 });
 
 const storeData = async () => {
-  isSubmitting.value = true;
-
-  const formData = {
-    ...details,
-  };
-
   if (details.descript == "") {
     $q.notify({
       type: "negative",
@@ -104,6 +115,24 @@ const storeData = async () => {
 
     return;
   }
+
+  const formData = {
+    ...details,
+  };
+
+  //add date to start to prevent default datetime from entering
+  for (let prop in details) {
+    if (
+      details.hasOwnProperty(prop) &&
+      (prop.startsWith("timein") || prop.startsWith("timeout"))
+    ) {
+      if (details[prop] !== null) {
+        formData[prop] = "2024-01-01 " + details[prop];
+      }
+    }
+  }
+
+  //start
 
   try {
     const response = await timeSchedStore.updateTimeSchedule(formData, timeid);
@@ -138,10 +167,11 @@ const storeData = async () => {
       <PageTitle />
     </div>
     <TimeScheduleForm
-      :data="data"
+      :data="details"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

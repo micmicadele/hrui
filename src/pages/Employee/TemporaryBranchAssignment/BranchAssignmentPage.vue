@@ -32,7 +32,6 @@ const deleteDetails = async () => {
     const response = await branchAssignment.deleteData(row_id.value);
 
     row_id.value = "";
-    row_emp_id.value = "";
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
@@ -50,7 +49,31 @@ const deleteDetails = async () => {
   isLoading.value = false;
 };
 
-const delete_dialog = reactive({
+const tagAsDone = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await branchAssignment.tagData(row_id.value);
+
+    row_id.value = "";
+
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const dialog = reactive({
   show: false,
   action: deleteDetails,
   icon: "question_mark",
@@ -58,8 +81,18 @@ const delete_dialog = reactive({
   label: "Confirm",
 });
 
-const confirm_delete = (id) => {
-  delete_dialog.show = true;
+const confirm_action = (id, type) => {
+  switch (type) {
+    case "delete":
+      dialog.title = "Are you sure you want to delete this data?";
+      dialog.action = deleteDetails;
+      break;
+    case "tag":
+      dialog.title = "Are you sure you want to tag this as done?";
+      dialog.action = tagAsDone;
+      break;
+  }
+  dialog.show = true;
   row_id.value = id;
 };
 
@@ -142,6 +175,19 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="check"
+            align="center"
+            @click="confirm_action(props.row.id, 'tag')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Tag as Done
+            </q-tooltip>
+          </q-btn>
+          <q-btn
             :disable="props.row.status == 1 ? true : false"
             dense
             round
@@ -151,18 +197,22 @@ onMounted(async () => {
             @click="link.edit_page(props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{ "Edit Details" }}
+              {{
+                props.row.status == 1
+                  ? "Unable to Edit, already tagged as done."
+                  : "Edit Details"
+              }}
             </q-tooltip>
           </q-btn>
 
           <q-btn
-            v-if="props.row.status !== 1"
+            v-if="props.row.status == 0"
             dense
             round
             flat
             icon="delete"
             align="center"
-            @click="confirm_delete(props.row.id)"
+            @click="confirm_action(props.row.id, 'delete')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete
@@ -173,11 +223,7 @@ onMounted(async () => {
     </q-table>
     <!-- Printing -->
     <FormDialog :dialog="dialog" />
-    <!-- Tagging -->
-    <FormDialog :dialog="tagging_dialog" />
-    <!-- Interview date Set -->
-    <InterviewDialog :dialog="zoom_dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
+
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

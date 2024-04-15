@@ -25,7 +25,7 @@ export const columns = [
   {
     name: "division",
     required: true,
-    label: "Division",
+    label: "Assigned Division",
     align: "left",
     field: "Division",
     format: (val) => `${val}`,

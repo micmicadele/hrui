@@ -7,8 +7,7 @@ import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { useQuasar } from "quasar";
-import { useLoanLedgerStore } from "src/stores/Reports/LoanLedger/loan-ledger-store";
-import ChipStatus from "./components/ChipStatus.vue";
+import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const InitialValues = {
@@ -18,10 +17,11 @@ const InitialValues = {
 const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
-const loanStore = useLoanLedgerStore();
+const finalizedDtrStore = useFinalizedDTRStore();
 const rows = ref([]);
 
-const ledger = reactive(InitialValues);
+const data = reactive(InitialValues);
+
 const show = reactive({
   show: false,
   action: null,
@@ -31,7 +31,7 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
-  rows.value = await loanStore.getLoans(ledger.Employee);
+  rows.value = await finalizedDtrStore.getCutoff(data.Employee);
   if (rows.value.length == 0) {
     $q.notify({
       type: "negative",
@@ -46,12 +46,12 @@ const showDialog = (action) => {
   if (valid) {
     show.show = true;
     show.action = action;
-    show.title = "Extract Loans for this Employee?";
+    show.title = "Extract Cutoffs for this Employee?";
   }
 };
 
 const validator = () => {
-  if (ledger.Employee == "") {
+  if (data.Employee == "") {
     $q.notify({
       type: "negative",
       message: `Employee is required!`,
@@ -61,7 +61,30 @@ const validator = () => {
   return true;
 };
 
-const printDetails = (data) => {};
+const printDetails = async (details) => {
+  fetching.value = true;
+
+  const formData = {
+    empid: data.Employee,
+    month: details.month,
+    year: details.year,
+  };
+
+  try {
+    const response = await finalizedDtrStore.print(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Printing has failed.`,
+    });
+  }
+  fetching.value = false;
+};
 </script>
 
 <template>
@@ -69,7 +92,7 @@ const printDetails = (data) => {};
     <PageTitle />
     <CardContainer>
       <EmployeeSelector
-        :data="ledger"
+        :data="data"
         :columnSize="0"
         :customLabel="'Employee'"
       />
