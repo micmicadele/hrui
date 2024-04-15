@@ -64,6 +64,7 @@ export const reports = {
       },
       component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
     },
+    //advances
     {
       path: "/reports/loan-ledger",
       name: "hr-route-loan-ledger-dashboard",
@@ -78,6 +79,7 @@ export const reports = {
       },
       component: () => import("pages/Reports/LoanLedger/LedgerPage.vue"),
     },
+    //advances
     {
       path: "/reports/advances-ledger",
       name: "hr-route-advances-ledger-dashboard",
@@ -91,6 +93,21 @@ export const reports = {
         MenuCode: "500500",
       },
       component: () => import("pages/Reports/AdvancesLedger/LedgerPage.vue"),
+    },
+    //finalized logs
+    {
+      path: "/reports/finalized-dtr",
+      name: "hr-route-finalized-dtr-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Finalized DTR",
+        icon: "inventory_2",
+        title: "Finalized Daily Time Record",
+        MenuCode: "500600",
+      },
+      component: () => import("pages/Reports/TimeLogs/FinalizedDTR.vue"),
     },
   ],
 };

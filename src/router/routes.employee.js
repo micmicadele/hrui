@@ -226,5 +226,50 @@ export const employees = {
       component: () =>
         import("src/pages/Employee/SalaryEntry/SalaryEntryEdit.vue"),
     },
+    //tempo branch
+
+    {
+      path: "/employee/temporary-branch-assignment",
+      name: "hr-route-temporary-branch-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Branch Assignment",
+        icon: "groups",
+        title: "Temporary Branch Assignment",
+        MenuCode: "200700",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentPage.vue"
+        ),
+    },
+    {
+      path: "/employee/temporary-branch-assignment",
+      name: "hr-route-temporary-branch-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Temporary Branch Assignment",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentAdd.vue"
+        ),
+    },
+    {
+      path: "/employee/temporary-branch-assignment/:id",
+      name: "hr-route-temporary-branch-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Temporary Branch Assignment",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
+        ),
+    },
   ],
 };

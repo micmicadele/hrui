@@ -60,7 +60,7 @@ const sampleCol = ref([
     col: "col4",
     name: "Lovely C. Reyes",
     empid: "1483",
-    position: "Senior System Analyst",
+    position: "Senior Business Analyst",
   },
   {
     row: "body2",
