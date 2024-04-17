@@ -61,6 +61,7 @@ const postAssessment = async () => {
       message: `${response.data.message}`,
     });
     rows.value = await getDetails();
+    dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
       type: "negative",

@@ -152,5 +152,43 @@ export const library = {
       component: () =>
         import("pages/Libraries/TimeSchedule/TimeScheduleEdit.vue"),
     },
+
+    //trainor
+    {
+      path: "/libraries/trainors",
+      name: "hr-route-trainors-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Trainors",
+        icon: "event_available",
+        title: "Trainors Profiling",
+        MenuCode: "900500",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsPage.vue"),
+    },
+    {
+      path: "/libraries/trainors-profiling",
+      name: "hr-route-trainors-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Trainors",
+        title: "Trainors Profiling",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsAdd.vue"),
+    },
+    {
+      path: "/libraries/trainors-profiling/:id",
+      name: "hr-route-trainors-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Trainors",
+        title: "Trainors Profiling",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsEdit.vue"),
+    },
   ],
 };

@@ -24,14 +24,15 @@ const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("0");
 const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
 const printData = reactive({
   reportType: "Exit-Interview-Result",
   printing: false,
 });
 
-const getDetails = async () => {
-  return await exitInterviewStore.getAllExitInterview();
+const getDetails = async (year) => {
+  return await exitInterviewStore.getAllExitInterview(year);
 };
 
 const printAssessment = async () => {
@@ -150,7 +151,7 @@ const tagAsDone = async () => {
     row_id.value = "";
     row_emp_id.value = "";
 
-    dump_val.value = await getDetails();
+    dump_val.value = await getDetails(year.value);
     rows.value = await dump_val.value;
     rows.value = await rows.value.filter((row) => row.status == "0");
 
@@ -208,8 +209,20 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      dump_val.value = await getDetails(year.value);
+      rows.value = await dump_val.value;
+      rows.value = await rows.value.filter((row) => row.status == tab.value);
+    }
+  }
+);
+
 onMounted(async () => {
-  dump_val.value = await getDetails();
+  dump_val.value = await getDetails(year.value);
 
   rows.value = await dump_val.value;
   rows.value = await rows.value.filter((row) => row.status == tab.value);
@@ -243,6 +256,26 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
         </q-tabs>
         <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <q-input
           borderless
           dense

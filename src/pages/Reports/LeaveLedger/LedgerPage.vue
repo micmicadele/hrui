@@ -174,6 +174,7 @@ onMounted(async () => {
           </q-th>
         </q-tr>
       </template>
+
       <template v-slot:body="props">
         <q-tr :props="props">
           <q-td auto-width>
