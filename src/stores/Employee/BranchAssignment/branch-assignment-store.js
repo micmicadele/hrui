@@ -34,6 +34,13 @@ export const useBranchAssignmentStore = defineStore(storeName, () => {
     return response;
   };
 
+  const tagData = async (id) => {
+    const response = await api.patch(
+      `/api/employee/temporary-branch-assignment/tag-data/${id}`
+    );
+    return response;
+  };
+
   const getAll = async () => {
     const response = await api.get(`/api/employee/temporary-branch-assignment`);
     const { data } = response;
@@ -54,6 +61,7 @@ export const useBranchAssignmentStore = defineStore(storeName, () => {
     save,
     update,
     getAll,
+    tagData,
     deleteData,
   };
 });

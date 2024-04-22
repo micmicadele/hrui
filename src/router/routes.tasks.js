@@ -257,5 +257,69 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
     },
+    //training
+    {
+      path: "/tasks/training-and-evaluation",
+      name: "hr-route-training-and-evaluation-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Trainings",
+        icon: "assignment_ind",
+        title: "Trainings",
+        MenuCode: "601000",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalPage.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation-add",
+      name: "hr-route-training-and-evaluation-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalAdd.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation/:eventid",
+      name: "hr-route-training-and-evaluation-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalEdit.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation-evaluator/:eventid",
+      name: "hr-route-training-and-evaluation-evaluator-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Evaluation",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorPage.vue"
+        ),
+    },
+    {
+      path: "/tasks/training-and-evaluation-assessment/:eventid/:empid",
+      name: "hr-route-training-and-evaluation-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Feedback Form",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorAssessment.vue"
+        ),
+    },
   ],
 };

@@ -33,18 +33,18 @@ const getBranches = async () => {
   return response;
 };
 
-const filterFn = (val, update, abort) => {
+const filterFn = (val, update, abort, type) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
     switch (type) {
       case "employees":
-        employee_options.value = employees.value.filter(
+        employees.value = employee_options.value.filter(
           (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
       case "branches":
-        branch_options.value = branch.value.filter(
-          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+        branch.value = branch_options.value.filter(
+          (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
       default:
@@ -128,7 +128,7 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.From">
+                <q-date v-model="data.From" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -152,7 +152,7 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.To">
+                <q-date v-model="data.To" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>

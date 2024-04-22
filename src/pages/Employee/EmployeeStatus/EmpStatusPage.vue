@@ -6,6 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns, emp_status } from "./constants/columns";
 import { useEmployeeStatusStore } from "src/stores/Employee/Status/employee-status-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import ChipStatus from "./components/ChipStatus.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -117,7 +118,11 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-
+      <template v-slot:body-cell-eRem="props">
+        <q-td :props="props">
+          <ChipStatus :status="props.row.eRem" />
+        </q-td>
+      </template>
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
