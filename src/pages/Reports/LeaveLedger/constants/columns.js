@@ -91,13 +91,6 @@ export const columns = [
     format: (val) => `${fixDecimal(val)}`,
     sortable: true,
   },
-  {
-    name: "action",
-    required: true,
-    label: "Actions",
-    align: "left",
-    field: "action",
-  },
 ];
 
 export const expandedColumn = [

@@ -66,11 +66,10 @@ onMounted(async () => {
       <p class="text-subtitle2">Employee Details</p>
       <div class="row">
         <q-select
-          v-if="data.is_editing == false"
           use-input
           label="Select Employee"
           outlined
-          class="col q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="employees"
           hide-selected
           fill-input
@@ -93,7 +92,7 @@ onMounted(async () => {
           use-input
           label="Select Division"
           outlined
-          class="col q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="branch"
           hide-selected
           fill-input

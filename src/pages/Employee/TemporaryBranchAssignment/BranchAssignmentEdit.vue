@@ -51,7 +51,7 @@ const getDetails = async () => {
   if (data) {
     const { EmpID, Division, From, To, Remarks } = data;
 
-    details.EmpID = EmpID;
+    details.EmpID = +EmpID;
     details.Division = Division;
     details.Remarks = Remarks;
     details.From = From;
