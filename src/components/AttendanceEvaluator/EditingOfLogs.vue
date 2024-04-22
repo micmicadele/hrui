@@ -28,6 +28,9 @@ const saveNewLog = async () => {
     UserID: userLoggedIn,
   };
 
+  console.log(formData.logs);
+  isLoading.value = false;
+  return;
   try {
     const response = await evaluatorStore.updateMassLogs(formData);
 
@@ -88,7 +91,7 @@ const highlightInput = (edit) => {
               :class="{ edited: row.edited }"
               label="IN"
               v-model="row.in1"
-              mask="####-##-## NN:NN AA"
+              mask="####-##-## xx:xx xm"
               @keydown.enter="highlightInput(index)"
             >
             </q-input>
@@ -98,7 +101,7 @@ const highlightInput = (edit) => {
               outlined
               label="OUT"
               v-model="row.out1"
-              mask="####-##-## NN:NN AA"
+              mask="####-##-## xx:xx xm"
             >
             </q-input>
           </div>
@@ -107,7 +110,7 @@ const highlightInput = (edit) => {
               outlined
               label="IN"
               v-model="row.in2"
-              mask="####-##-## NN:NN AA"
+              mask="####-##-## xx:xx xm"
             >
             </q-input>
           </div>
@@ -116,7 +119,7 @@ const highlightInput = (edit) => {
               outlined
               label="OUT"
               v-model="row.out2"
-              mask="####-##-## NN:NN AA"
+              mask="####-##-## xx:xx xm"
             >
             </q-input>
           </div>

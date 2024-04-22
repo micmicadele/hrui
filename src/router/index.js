@@ -55,7 +55,7 @@ export default route(async function (/* { store, ssrContext } */) {
 
           if (result.length > 0) {
             next();
-          } else if (to.fullPath === "/hr") {
+          } else if (to.fullPath === "/human-resource") {
             next();
           } else {
             //back to the current page if you access the route that not is assigned to current account
