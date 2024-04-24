@@ -9,6 +9,7 @@ import moment from "moment";
 const props = defineProps({
   data: Object,
   rows: Array,
+  is_finalized: Number,
   mainClick: Function,
 });
 
@@ -16,42 +17,179 @@ const { data, rows } = toRefs(props);
 const evaluatorStore = useExtractDtrFetch();
 const $q = useQuasar();
 const userLoggedIn = SessionStorage.getItem("auth-store");
-
+const disabled = ref(false);
+const loadingState = ref(false);
 const isLoading = ref(false);
 const currentRow = ref("");
 const currentColumn = ref("");
 
-const saveNewLog = async () => {
-  isLoading.value = true;
-  const formData = {
-    logs: data.value.rows,
-    UserID: userLoggedIn,
-  };
+// const saveNewLog = async () => {
+//   isLoading.value = true;
+//   const formData = {
+//     logs: data.value.rows,
+//     UserID: userLoggedIn,
+//   };
 
-  console.log(formData.logs);
-  isLoading.value = false;
-  return;
-  try {
-    const response = await evaluatorStore.updateMassLogs(formData);
+//   console.log(formData.logs);
+//   isLoading.value = false;
+//   return;
+//   try {
+//     const response = await evaluatorStore.updateMassLogs(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-  isLoading.value = false;
-  currentColumn.value = "";
-  currentRow.value = "";
+//     $q.notify({
+//       type: "positive",
+//       message: `${response.data.message}`,
+//     });
+//   } catch (error) {
+//     $q.notify({
+//       type: "negative",
+//       message: `${error.response.data.message}`,
+//     });
+//   }
+//   isLoading.value = false;
+//   currentColumn.value = "";
+//   currentRow.value = "";
+// };
+
+// const extractedDtr = await fetchDTR(
+//         data.value.rows[edit].empid,
+//         data.value.rows[edit].month,
+//         data.value.rows[edit].year
+//       );
+// if (extractedDtr.rows.length > 0) {
+//         rows.value = extractedDtr.rows;
+//         is_finalized.value = extractedDtr.is_finalized;
+//       }
+
+const OldTimeLog = ref();
+const registerTime = (timekey, label) => {
+  OldTimeLog.value = data.value.rows[timekey].in1;
 };
 
-const highlightInput = (edit) => {
-  data.value.rows[edit].edited = true;
-  console.log(data.value.rows[edit].edited);
+const highlightInput = async (edit, label) => {
+  loadingState.value = true;
+  disabled.value = true;
+
+  if (label == "In1") {
+    const formData = {
+      EmpID: data.value.rows[edit].empid,
+      UserID: data.value.rows[edit].UserID,
+      trdate: data.value.rows[edit].trdate,
+      new_log:
+        data.value.rows[edit].in1 == "" ||
+        data.value.rows[edit].in1 == null ||
+        data.value.rows[edit].in1.substr(10, 2) == "hh"
+          ? null
+          : data.value.rows[edit].in1,
+      old_log:
+        OldTimeLog.value == "" ||
+        OldTimeLog.value == null ||
+        OldTimeLog.value.substr(10, 2) == "hh"
+          ? null
+          : OldTimeLog.value,
+      column: "in1",
+    };
+
+    try {
+      const response = await evaluatorStore.updateLogs(formData);
+      console.log(response);
+      loadingState.value = false;
+      disabled.value = false;
+      data.value.rows[edit].editedin1 = true;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  if (label == "Out1") {
+    const formData = {
+      EmpID: data.value.rows[edit].empid,
+      UserID: data.value.rows[edit].UserID,
+      trdate: data.value.rows[edit].trdate,
+      new_log:
+        data.value.rows[edit].out1 == "" ||
+        data.value.rows[edit].out1 == null ||
+        data.value.rows[edit].out1.substr(10, 2) == "hh"
+          ? null
+          : data.value.rows[edit].out1,
+      old_log:
+        OldTimeLog.value == "" ||
+        OldTimeLog.value == null ||
+        OldTimeLog.value.substr(10, 2) == "hh"
+          ? null
+          : OldTimeLog.value,
+      column: "out1",
+    };
+
+    try {
+      const response = await evaluatorStore.updateLogs(formData);
+      console.log(response);
+      loadingState.value = false;
+      disabled.value = false;
+      data.value.rows[edit].editedout1 = true;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  if (label == "In2") {
+    const formData = {
+      EmpID: data.value.rows[edit].empid,
+      UserID: data.value.rows[edit].UserID,
+      trdate: data.value.rows[edit].trdate,
+      new_log:
+        data.value.rows[edit].in2 == "" ||
+        data.value.rows[edit].in2 == null ||
+        data.value.rows[edit].in2.substr(10, 2) == "hh"
+          ? null
+          : data.value.rows[edit].in2,
+      old_log:
+        OldTimeLog.value == "" ||
+        OldTimeLog.value == null ||
+        OldTimeLog.value.substr(10, 2) == "hh"
+          ? null
+          : OldTimeLog.value,
+      column: "in2",
+    };
+
+    try {
+      const response = await evaluatorStore.updateLogs(formData);
+      console.log(response);
+      loadingState.value = false;
+      disabled.value = false;
+      data.value.rows[edit].editedin2 = true;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  if (label == "Out2") {
+    const formData = {
+      EmpID: data.value.rows[edit].empid,
+      UserID: data.value.rows[edit].UserID,
+      trdate: data.value.rows[edit].trdate,
+      new_log:
+        data.value.rows[edit].out2 == "" ||
+        data.value.rows[edit].out2 == null ||
+        data.value.rows[edit].out2.substr(10, 2) == "hh"
+          ? null
+          : data.value.rows[edit].out2,
+      old_log:
+        OldTimeLog.value == "" ||
+        OldTimeLog.value == null ||
+        OldTimeLog.value.substr(10, 2) == "hh"
+          ? null
+          : OldTimeLog.value,
+      column: "out2",
+    };
+
+    try {
+      const response = await evaluatorStore.updateLogs(formData);
+      console.log(response);
+      loadingState.value = false;
+      disabled.value = false;
+      data.value.rows[edit].editedout2 = true;
+    } catch (error) {
+      console.log(error);
+    }
+  }
 };
 </script>
 <template>
@@ -88,11 +226,14 @@ const highlightInput = (edit) => {
           <div class="col q-pa-xs">
             <q-input
               outlined
-              :class="{ edited: row.edited }"
+              :class="{ edited: row.editedin1 }"
               label="IN"
+              :loading="loadingState"
+              :disable="disabled"
               v-model="row.in1"
-              mask="####-##-## xx:xx xm"
-              @keydown.enter="highlightInput(index)"
+              mask="####-##-## xx:xx XM"
+              @focus="registerTime(index, 'In1')"
+              @keydown.enter="highlightInput(index, 'In1')"
             >
             </q-input>
           </div>
@@ -100,8 +241,12 @@ const highlightInput = (edit) => {
             <q-input
               outlined
               label="OUT"
+              :loading="loadingState"
+              :disable="disabled"
+              :class="{ edited: row.editedout1 }"
               v-model="row.out1"
-              mask="####-##-## xx:xx xm"
+              mask="####-##-## xx:xx XM"
+              @keydown.enter="highlightInput(index, 'Out1')"
             >
             </q-input>
           </div>
@@ -109,8 +254,12 @@ const highlightInput = (edit) => {
             <q-input
               outlined
               label="IN"
+              :loading="loadingState"
+              :disable="disabled"
+              :class="{ edited: row.editedin2 }"
               v-model="row.in2"
-              mask="####-##-## xx:xx xm"
+              mask="####-##-## xx:xx XM"
+              @keydown.enter="highlightInput(index, 'In2')"
             >
             </q-input>
           </div>
@@ -118,16 +267,20 @@ const highlightInput = (edit) => {
             <q-input
               outlined
               label="OUT"
+              :loading="loadingState"
+              :disable="disabled"
+              :class="{ edited: row.editedout2 }"
               v-model="row.out2"
-              mask="####-##-## xx:xx xm"
+              mask="####-##-## xx:xx XM"
+              @keydown.enter="highlightInput(index, 'Out2')"
             >
             </q-input>
           </div>
         </div>
       </q-card-section>
-      <div class="q-pa-md text-bold text-h6" align="right">
+      <!-- <div class="q-pa-md text-bold text-h6" align="right">
         <q-btn color="primary" icon="save" @click="saveNewLog">Save</q-btn>
-      </div>
+      </div> -->
     </q-card>
     <q-inner-loading :showing="isLoading">
       <q-img
