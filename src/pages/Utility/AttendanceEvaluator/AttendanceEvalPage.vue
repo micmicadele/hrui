@@ -377,6 +377,7 @@ const subClick = async (type) => {
     case "Logs":
       massEditOfLogs.show = true;
       massEditOfLogs.rows = rows.value.map((i) => ({
+        UserID: userLoggedIn,
         empid: i.empid,
         in1: i.in1
           ? moment(i.in1).format("YYYY-MM-DD hh:mm A")
@@ -391,7 +392,12 @@ const subClick = async (type) => {
           ? moment(i.out2).format("YYYY-MM-DD hh:mm A")
           : i.trdate + "hh:mm xm",
         trdate: i.trdate,
-        edited: false,
+        editedin1: false,
+        editedout1: false,
+        editedin2: false,
+        editedout2: false,
+        month: selectedMonth.value.value,
+        year: selectedYear.value,
       }));
       break;
     default:
@@ -635,7 +641,11 @@ const showConfirm = (modalType, data) => {
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
-  <EditingOfLogs :data="massEditOfLogs" :rows="rows" />
+  <EditingOfLogs
+    :data="massEditOfLogs"
+    :rows="rows"
+    :is_finalized="is_finalized"
+  />
   <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
     <!-- for editing of time logs -->
