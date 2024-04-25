@@ -19,6 +19,8 @@ const initialValue = {
   evaluator_name: "",
   manager_name: "",
   empid: empid,
+  year: "",
+  period: "",
   G1Q1: "",
   G1Q2: "",
   G1Q3: "",
@@ -67,6 +69,8 @@ const getDetails = async () => {
       const {
         evaluee_name,
         manager_name,
+        year,
+        period,
         G1Q1,
         G1Q2,
         G1Q3,
@@ -85,6 +89,8 @@ const getDetails = async () => {
         G3Q5,
       } = data;
 
+      details.year = year;
+      details.period = period;
       details.evaluator_name = evaluee_name.trim();
       details.manager_name = manager_name.trim();
       details.G1Q1 = G1Q1;
