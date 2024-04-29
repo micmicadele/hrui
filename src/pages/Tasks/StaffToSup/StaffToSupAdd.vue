@@ -4,12 +4,12 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
+import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
-import SkipLevelForm from "./SkipLevelForm.vue";
+import StaffToSupForm from "./StaffToSupForm.vue";
 
 const link = redirect();
-const skipLevelStore = useSkipLevelStore();
+const staffToSupStore = useStaffToSupStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
@@ -29,7 +29,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New Skip Level Assessment?",
+  title: "Save New Staff to Supervisor Assessment?",
   label: "Save",
 });
 
@@ -37,7 +37,7 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const redirectToParent = () => {
-  router.push({ name: "hr-route-skip-level-dashboard" });
+  router.push({ name: "hr-route-staff-to-supervisor-dashboard" });
 };
 
 const storeData = async () => {
@@ -55,7 +55,7 @@ const storeData = async () => {
   if (data.evaluee == "") {
     $q.notify({
       type: "negative",
-      message: `The 'Manager' field is required.`,
+      message: `The 'Supervisor' field is required.`,
     });
 
     return;
@@ -80,10 +80,11 @@ const storeData = async () => {
     period: data.period,
     evaluator: data.evaluator,
     created_by: data.created_by,
+    status: data.status,
   };
 
   try {
-    const response = await skipLevelStore.saveSkipLevel(formData);
+    const response = await staffToSupStore.saveStaffToSup(formData);
 
     $q.notify({
       type: "positive",
@@ -114,7 +115,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <SkipLevelForm
+    <StaffToSupForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

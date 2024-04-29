@@ -6,10 +6,11 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { useRouter } from "vue-router";
 import ChartForm from "./ChartForm.vue";
-import { useChartStore } from "../../../stores/Tasks/OrgChart/org-chart-store";
+import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
 
 const link = redirect();
 const $q = useQuasar();
+const router = useRouter();
 const chartStore = useChartStore();
 const isSubmitting = ref(false);
 const empid = SessionStorage.getItem("auth-store");
@@ -21,19 +22,15 @@ const initialValue = {
   division: "",
   org_name: "",
   Department: "",
+  UserID: empid,
+  is_hr: is_hr == 1 ? true : false,
 };
 
-const dialog = reactive({
-  show: false,
-  action: null,
-  icon: "save",
-  title: "Save?",
-  label: "Save",
-});
+const redirectToParent = () => {
+  router.push({ name: "hr-route-organizational-chart-dashboard" });
+};
 
 const data = reactive(initialValue);
-
-const clearForm = () => {};
 
 const storeData = async () => {
   isSubmitting.value = true;
@@ -43,8 +40,7 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-
-    clearForm();
+    redirectToParent();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -53,6 +49,14 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
+
+const dialog = reactive({
+  show: false,
+  action: storeData,
+  icon: "save",
+  title: "Save?",
+  label: "Save",
+});
 </script>
 <template>
   <PageWrapper>

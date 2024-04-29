@@ -7,44 +7,39 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
-import PrintForm from "src/components/PrintForm.vue";
+import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { truncateData } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const skipLevelStore = useSkipLevelStore();
+const staffToSupStore = useStaffToSupStore();
 const link = redirect();
 const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
 
-const printData = reactive({
-  reportType: "Overall-Skip-Level-Assessment",
-  printing: false,
-});
-
 const getDetails = async (year) => {
-  return await skipLevelStore.getAllSkipLevel(year);
+  return await staffToSupStore.getAllStaffToSup(year);
 };
 
 const printAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await skipLevelStore.printOverallAssessment(row_id.value);
+    const response = await staffToSupStore.printOverallAssessment(row_id.value);
+    const { responseURL } = response?.request;
 
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    // forms
+    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `Failed to print, please try again.`,
     });
   }
   isLoading.value = false;
@@ -54,7 +49,7 @@ const postAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await skipLevelStore.postAssessment(row_id.value);
+    const response = await staffToSupStore.postAssessment(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -200,7 +195,18 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-
+      <template v-slot:body-cell-not_posted="props">
+        <q-td :props="props">
+          {{
+            props.row.not_posted
+              ? truncateData(props.row.not_posted, 24)
+              : "COMPLETED"
+          }}
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            {{ props.row.not_posted }}
+          </q-tooltip>
+        </q-td>
+      </template>
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
@@ -256,7 +262,6 @@ onMounted(async () => {
     </q-table>
     <FormDialog :dialog="dialog" />
     <FormDialog :dialog="postDialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

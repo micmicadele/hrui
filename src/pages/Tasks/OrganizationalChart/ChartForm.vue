@@ -1,140 +1,260 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, ref, toRefs } from "vue";
-import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import FormDialog from "src/components/FormDialog.vue";
+import { ref, toRefs, onMounted, watch, reactive } from "vue";
+import { formOptions } from "./constants/options";
+import { useUtilityStore } from "src/stores/Others/Utilities/utility-store";
+import { useQuasar } from "quasar";
+import { makeid } from "src/hooks/dataManipulation";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+
+const signStore = useSignatoryProfilingStore();
+const $q = useQuasar();
+const utilityStore = useUtilityStore();
+const fieldName = ref("");
+const pageLoaded = ref(true);
+const isHidden = ref({
+  field: true,
+  addBtn: false,
+});
+
+const employees = reactive({
+  isFetched: false,
+  employeeOptions: [],
+  employees: [],
+});
 
 const props = defineProps({
   data: Object,
   action: Function,
   dialog: Object,
-  submitting: Boolean,
+  isSubmitting: Boolean,
 });
 
-const { data, action, dialog, submitting } = toRefs(props);
-const options = ref([]);
-const employees = ref([]);
-const branches = ref([]);
-const division = ref("");
-const is_selected = ref(false);
-const utilityStore = useUtilityStore();
+const { data, action, dialog, isSubmitting } = toRefs(props);
 
 const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
 };
 
-const getDetails = async () => {
-  const response = await utilityStore.getActiveEmployees();
-  return response;
+const getEmployees = async () => {
+  pageLoaded.value = false;
+  employees.employees = await utilityStore.getActiveEmployees();
+  employees.employeeOptions = await employees.employees;
+  employees.isFetched = true;
+  pageLoaded.value = true;
 };
 
-const getEmployeesOfBranch = async (branch) => {
-  const formData = {
-    branch: branch,
-    year: data.value.year,
-  };
-  const response = await utilityStore.getEmployeeBranch(formData);
-  if (response.length > 0) {
-    is_selected.value = true;
+const handleInput = () => {
+  fieldName.value = fieldName.value
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+const handleRemoveFieldOnClick = async (no) => {
+  data.value.signatories = await data.value.signatories.filter((obj) => {
+    return obj.no !== no;
+  });
+
+  isHidden.value.addBtn = true;
+};
+
+const handleAddFieldOnClick = async () => {
+  isHidden.value.field = true;
+  isHidden.value.addBtn = false;
+  fieldName.value = "";
+};
+
+const handleFieldOnSelect = async (row) => {
+  if (isHidden.value.addBtn == false && isHidden.value.field == false) {
+    isHidden.value.addBtn = !isHidden.value.addBtn;
   }
-  employees.value = response;
-  options.value = response;
-  return;
+
+  row.position = row.signatory.Positn;
 };
 
-const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
-  return response;
+const handleAddFieldNameOnClick = async () => {
+  if (fieldName.value !== `` || fieldName.value !== "Prepared By") {
+    data.value.signatories.push({
+      no: makeid(3),
+      signatoryfield: fieldName.value,
+    });
+
+    isHidden.value.field = false;
+  } else {
+    $q.notify({
+      type: "negative",
+      message: `Field Name is required.`,
+    });
+  }
 };
 
-const handleBranchOnchange = async (e) => {
-  is_selected.value = false;
-  getEmployeesOfBranch(e);
+const handlePrintingFormOnSelect = async () => {
+  pageLoaded.value = false;
+  data.value.signatories = [];
+
+  const response = await signStore.getSignatoryById(
+    data.value.brcode,
+    data.value.printingform
+  );
+
+  if (response.data) {
+    const { printingform } = response.data;
+    console.log(response.data);
+    data.value.printingform = printingform ?? data.value.printingform;
+    data.value.signatories = response.data.map((sign) => ({
+      no: makeid(3),
+      ...sign,
+    }));
+  }
+  isHidden.value.field = true;
+  pageLoaded.value = true;
 };
 
 const filterFn = (val, update, abort) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    options.value = employees.value.filter(
+    employees.employees = employees.employeeOptions.filter(
       (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
-
 onMounted(async () => {
-  employees.value = await getDetails();
-  options.value = await employees.value;
-  branches.value = await getBranches();
+  await getEmployees();
 });
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Organizational Chart</p>
-      <div class="row">
+      <p class="text-subtitle2">{{ data.printingform }} Signatory</p>
+      <div class="row justify-center">
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="branches"
-          label="Select Division"
-          v-model="division"
-          option-label="brloc"
-          option-value="brloc"
+          class="q-py-md q-mx-md col-sm-12 col-md-8"
+          :options="formOptions"
+          label="Printing Form"
+          v-model="data.printingform"
+          option-label="form"
+          option-value="form"
+          @update:model-value="handlePrintingFormOnSelect"
           emit-value
-          map-options
-          @update:model-value="handleBranchOnchange"
+          lazy-rules
+          :rules="[
+            (val) =>
+              (val !== null && val !== undefined && val !== '') ||
+              'Printing Form is Required',
+          ]"
         />
-        <q-select
-          :readonly="is_selected == false"
-          use-input
-          label="Select Employee"
+      </div>
+      <hr class="q-mx-md" />
+      <div class="row" align="right">
+        <q-btn
+          label="Add Signatory"
+          v-show="isHidden.addBtn"
+          class="q-mx-md q-my-md q-py-md"
+          icon="add"
+          color="black"
+          @click="handleAddFieldOnClick"
+        />
+      </div>
+      <div class="row justify-center">
+        <div class="col" v-for="row in data.signatories" :key="row.no">
+          <q-select
+            use-input
+            outlined
+            :class="{
+              'q-py-md': true,
+              'q-mx-md': true,
+            }"
+            :readonly="
+              row.signatoryfield == `Prepared By` ||
+              row.signatoryfield == `Prepare By`
+            "
+            :options="employees.employees"
+            hide-selected
+            fill-input
+            :label="row.signatoryfield"
+            v-model="row.signatory"
+            @update:modelValue="handleFieldOnSelect(row)"
+            @filter="filterFn"
+            option-label="wname"
+            option-value="obj"
+            emit-value
+            map-options
+          >
+            <template v-slot:after>
+              <q-btn
+                class="text-black"
+                flat
+                round
+                dense
+                size="18px"
+                icon="close"
+                @click.stop="handleRemoveFieldOnClick(row.no)"
+              >
+                <q-tooltip>Remove</q-tooltip>
+              </q-btn>
+            </template>
+
+            <template v-slot:no-option>
+              <q-item>
+                <q-item-section class="text-black"> No results </q-item-section>
+              </q-item>
+            </template>
+          </q-select>
+          <div class="hint">
+            {{ row.position }}
+          </div>
+        </div>
+        <q-input
           outlined
-          v-bind:class="data.action == 'save' ? 'col-md-6' : 'col-md-12'"
-          class="col-xs-12 q-py-md q-px-md"
-          :options="options"
-          hide-selected
-          fill-input
-          v-model="data.empId"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
+          label="Add Field Name"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-show="isHidden.field"
+          v-model="fieldName"
+          @change="handleInput"
         >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+          <template v-slot:after>
+            <q-btn
+              flat
+              round
+              dense
+              size="18px"
+              icon="add"
+              class="text-black"
+              @click.stop="handleAddFieldNameOnClick"
+            >
+              <q-tooltip>Enter</q-tooltip>
+            </q-btn>
+          </template></q-input
+        >
       </div>
 
-      <div>
-        <div
-          id="parent"
-          class="q-px-md text-weight-bold text-h6"
-          align="center"
-          v-for="(row, index) in rows"
-          :key="index + 1"
-        >
-          <hr />
-          {{ row.title }}
-          <div class="row justify-center"></div>
-        </div>
-      </div>
+      <hr />
       <div align="right">
         <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
+          class="q-mx-md q-my-md q-py-sm"
+          icon="save"
+          label="Save"
+          color="black"
           @click="showDialog"
-          :loading="submitting"
+          :loading="isSubmitting"
         />
       </div>
     </CardContainer>
-    <!--Dialog Component-->
+
     <FormDialog :dialog="dialog" />
   </q-form>
+  <LoadingComponent :isLoading="!pageLoaded" />
 </template>
+
+<style scoped>
+.hint {
+  margin-left: 24px;
+  font-size: 12px;
+  color: #666;
+  margin-top: 0px;
+}
+</style>

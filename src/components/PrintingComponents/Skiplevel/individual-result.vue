@@ -73,7 +73,9 @@ const options = [
     <!-- HEADER -->
     <div class="text-center col-12">
       <p class="header text-h5">SKIP LEVEL ASSESSMENT</p>
-      <p class="sub-header text-subtitle2">First Half of 2023</p>
+      <p class="sub-header text-subtitle2">
+        {{ data.period }} of {{ data.year }}
+      </p>
     </div>
     <div class="col-6" align="left">
       <div style="text-align: center; text-justify: inter-word">

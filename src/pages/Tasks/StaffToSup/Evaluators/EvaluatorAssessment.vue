@@ -1,42 +1,51 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import AssessmentForm from "src/pages/Tasks/SkipLevel/Evaluators/AssessmentForm.vue";
+import AssessmentForm from "src/pages/Tasks/StaffToSup/Evaluators/AssessmentForm.vue";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
-import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
+import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
-const skipLevelStore = useSkipLevelStore();
+const staffToSupStore = useStaffToSupStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
 
 const initialValue = {
-  skip_level_head_id: headid,
+  staff_to_sup_head_id: headid,
   evaluator_name: "",
-  manager_name: "",
+  supervisor_name: "",
   empid: empid,
   year: "",
   period: "",
-  G1Q1: "",
-  G1Q2: "",
-  G1Q3: "",
-  G1Q4: "",
-  G1Q5: "",
-  G1Q6: "",
-  G2Q1: "",
-  G2Q2: "",
-  G2Q3: "",
-  G2Q4: "",
-  G2Q5: "",
-  G3Q1: "",
-  G3Q2: "",
-  G3Q3: "",
-  G3Q4: "",
-  G3Q5: "",
+  G1Q1: "0",
+  G1Q2: "0",
+  G1Q3: "0",
+  G1Q4: "0",
+  G1Q5: "0",
+  G2Q1: "0",
+  G2Q2: "0",
+  G2Q3: "0",
+  G2Q4: "0",
+  G3Q1: "0",
+  G3Q2: "0",
+  G3Q3: "0",
+  G3Q4: "0",
+  G3Q5: "0",
+  G3Q6: "0",
+  G4Q1: "0",
+  G4Q2: "0",
+  G4Q3: "0",
+  G4Q4: "0",
+  G5Q1: "0",
+  G5Q2: "0",
+  G5Q3: "0",
+  G5Q4: "0",
+  G5Q5: "0",
+  G5Q6: "0",
 };
 
 const dialog = reactive({
@@ -61,14 +70,14 @@ const redirectToParent = () => {
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await skipLevelStore.getAssessmentDetails(headid, empid);
+    const response = await staffToSupStore.getAssessmentDetails(headid, empid);
 
     const { data } = response;
 
     if (data) {
       const {
         evaluee_name,
-        manager_name,
+        supervisor_name,
         year,
         period,
         G1Q1,
@@ -76,39 +85,61 @@ const getDetails = async () => {
         G1Q3,
         G1Q4,
         G1Q5,
-        G1Q6,
         G2Q1,
         G2Q2,
         G2Q3,
         G2Q4,
-        G2Q5,
         G3Q1,
         G3Q2,
         G3Q3,
         G3Q4,
         G3Q5,
+        G3Q6,
+        G4Q1,
+        G4Q2,
+        G4Q3,
+        G4Q4,
+        G5Q1,
+        G5Q2,
+        G5Q3,
+        G5Q4,
+        G5Q5,
+        G5Q6,
       } = data;
 
       details.year = year;
       details.period = period;
       details.evaluator_name = evaluee_name.trim();
-      details.manager_name = manager_name.trim();
+      details.supervisor_name = supervisor_name.trim();
       details.G1Q1 = G1Q1;
       details.G1Q2 = G1Q2;
       details.G1Q3 = G1Q3;
       details.G1Q4 = G1Q4;
       details.G1Q5 = G1Q5;
-      details.G1Q6 = G1Q6;
+
       details.G2Q1 = G2Q1;
       details.G2Q2 = G2Q2;
       details.G2Q3 = G2Q3;
       details.G2Q4 = G2Q4;
-      details.G2Q5 = G2Q5;
+
       details.G3Q1 = G3Q1;
       details.G3Q2 = G3Q2;
       details.G3Q3 = G3Q3;
       details.G3Q4 = G3Q4;
       details.G3Q5 = G3Q5;
+      details.G3Q6 = G3Q6;
+
+      details.G4Q1 = G4Q1;
+      details.G4Q2 = G4Q2;
+      details.G4Q3 = G4Q3;
+      details.G4Q4 = G4Q4;
+
+      details.G5Q1 = G5Q1;
+      details.G5Q2 = G5Q2;
+      details.G5Q3 = G5Q3;
+      details.G5Q4 = G5Q4;
+      details.G5Q5 = G5Q5;
+      details.G5Q6 = G5Q6;
     }
   } catch (error) {
     redirectToParent();
@@ -127,7 +158,7 @@ const storeData = async () => {
   };
 
   try {
-    const response = await skipLevelStore.updateAssessment(formData, headid);
+    const response = await staffToSupStore.updateAssessment(formData, headid);
 
     $q.notify({
       type: "positive",
