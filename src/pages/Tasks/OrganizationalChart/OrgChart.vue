@@ -11,41 +11,7 @@ const sampleRow = [
   { row: "body1", title: "Team Leads" },
   { row: "body2", title: "Team Members" },
 ];
-const expanded = ref(["Satisfied customers (with avatar)", "Good food (with icon)"]);
 
-const simple = [
-  {
-    label: "Satisfied customers (with avatar)",
-    avatar: "https://cdn.quasar.dev/img/boy-avatar.png",
-    children: [
-      {
-        label: "Good food (with icon)",
-        icon: "restaurant_menu",
-        children: [{ label: "Quality ingredients" }, { label: "Good recipe" }],
-      },
-      {
-        label: "Good service (disabled node with icon)",
-        icon: "room_service",
-        children: [
-          { label: "Prompt attention" },
-          { label: "Professional waiter" },
-        ],
-      },
-      {
-        label: "Pleasant surroundings (with icon)",
-        icon: "photo",
-        children: [
-          {
-            label: "Happy atmosphere (with image)",
-            img: "https://cdn.quasar.dev/img/logo_calendar_128px.png",
-          },
-          { label: "Good table presentation" },
-          { label: "Pleasing decor" },
-        ],
-      },
-    ],
-  },
-];
 const sampleCol = ref([
   {
     row: "head",
@@ -54,20 +20,7 @@ const sampleCol = ref([
     empid: "274",
     position: "AVP - MIS",
   },
-  {
-    row: "body1",
-    col: "col5",
-    name: "Mark Anthony Fontelo",
-    empid: "814",
-    position: "Network Specialist",
-  },
-  {
-    row: "body1",
-    col: "col5",
-    name: "Ismael Balaba",
-    empid: "210",
-    position: "Network Specialist",
-  },
+
   {
     row: "body1",
     col: "col2",
@@ -98,7 +51,7 @@ const sampleCol = ref([
   },
   {
     row: "body2",
-    col: "col1",
+    col: "col2",
     name: "John Paul D. Salvador",
     empid: "1463",
     position: "Jr. Full-stack Developer",
@@ -119,7 +72,7 @@ const sampleCol = ref([
   },
   {
     row: "body2",
-    col: "col2",
+    col: "col1",
     name: "Kerby Marcelino",
     empid: "1462",
     position: "Jr. Full-stack Developer",
@@ -145,11 +98,24 @@ const sampleCol = ref([
     empid: "1366",
     position: "System Support",
   },
+  {
+    row: "body1",
+    col: "col5",
+    name: "Ismael C. Balaba",
+    empid: "1348",
+    position: "Tech",
+  },
+  {
+    row: "body1",
+    col: "col6",
+    name: "Mark Anthony Fontelo",
+    empid: "1347",
+    position: "Tech",
+  },
 ]);
 
 const dialog = reactive({
   show: false,
-
   icon: "help",
   title: "View this employee's Job Description?",
   label: "Confirm",
@@ -160,6 +126,10 @@ const confirmAction = (empid) => {
   console.log(empid);
 };
 
+//get unique columns from the column array
+const uniqueCols = Array.from(new Set(sampleCol.value.map((col) => col.col)));
+
+//get image (check all formats)
 const getImage = (empid) => {
   return new Promise((resolve, reject) => {
     const filetype = [".png", ".jpg", ".jpeg"];
@@ -196,6 +166,7 @@ const getImage = (empid) => {
   });
 };
 
+//returns the images and pushes them into an array to be dynamically called below in html
 const returnImage = async () => {
   try {
     for (let i = 0; i < sampleCol.value.length; i++) {
@@ -208,70 +179,81 @@ const returnImage = async () => {
   }
 };
 
+//load images upon opening
 onMounted(async () => {
   await returnImage();
 });
 
-const filteredSampleCol = (row) => {
-  return sampleCol.value.filter((col) => col.row === row);
+//filter Columns
+const filteredColumns = (row, col) => {
+  return sampleCol.value.filter(
+    (colItem) => colItem.row === row && colItem.col === col
+  );
 };
 </script>
 <template>
   <JDPopup :dialog="dialog" />
   <PageWrapper>
     <PageTitle />
-    <q-tree
-      :nodes="simple"
-      accordion
-      node-key="label"
-      v-model:expanded="expanded"
-    />
-    <div
-      id="parent"
-      class="q-px-md text-weight-bold text-h6"
-      align="center"
-      v-for="(row, index) in sampleRow"
-      :key="index + 1"
-    >
-      <hr />
-      {{ row.title }}
-      <div class="row justify-center">
-        <div
-          class="q-pa-md"
-          v-for="(col, colIndex) in filteredSampleCol(row.row)"
-          :key="colIndex + 1"
-        >
-          <div class="col" align="center">
-            <q-item v-ripple clickable @click="confirmAction(col.empid)">
-              <q-item-section side>
-                <q-btn round readonly>
-                  <q-avatar size="84px">
-                    <img :src="imageURLS[col.empid]" /> </q-avatar
-                ></q-btn>
-              </q-item-section>
-              <q-item-section align="left">
-                <q-item-label>
-                  <span
-                    class="text-subtitle text-green text-weight-bolder q-px-sm"
-                  >
-                    {{ col.name }}</span
-                  ></q-item-label
+    <div id="parent" class="q-px-md text-weight-bold text-h6" align="center">
+      <!-- Loop through each row -->
+      <template v-for="(row, rowIndex) in sampleRow" :key="rowIndex">
+        <div>
+          <hr v-if="rowIndex > 0" />
+          {{ row.title }}
+          <div class="row justify-center">
+            <!-- Loop through each unique col value -->
+            <template v-for="col in uniqueCols">
+              <!-- Filter sampleCol for columns with the current col value and row -->
+              <div
+                v-if="filteredColumns(row.row, col).length > 0"
+                class="q-pa-md"
+                :key="col"
+              >
+                <!-- Loop through filtered columns and display them horizontally -->
+                <template
+                  v-for="(colItem, colIndex) in filteredColumns(row.row, col)"
+                  :key="colIndex"
                 >
-                <q-item-label>
-                  <q-chip
-                    class="text-weight-bolder q-px-sm"
-                    color="blue"
-                    text-color="white"
-                    style="font-size: small"
-                  >
-                    {{ col.position }}
-                  </q-chip>
-                </q-item-label>
-              </q-item-section>
-            </q-item>
+                  <div class="col" align="center">
+                    <q-item
+                      v-ripple
+                      clickable
+                      @click="confirmAction(colItem.empid)"
+                    >
+                      <q-item-section side>
+                        <q-btn round readonly>
+                          <q-avatar size="84px">
+                            <img :src="imageURLS[colItem.empid]" />
+                          </q-avatar>
+                        </q-btn>
+                      </q-item-section>
+                      <q-item-section align="left">
+                        <q-item-label>
+                          <span
+                            class="text-subtitle text-green text-weight-bolder q-px-sm"
+                            >{{ colItem.name }}</span
+                          >
+                        </q-item-label>
+                        <q-item-label>
+                          <q-chip
+                            class="text-weight-bolder q-px-sm"
+                            color="blue"
+                            text-color="white"
+                            style="font-size: small"
+                          >
+                            {{ colItem.position }}
+                          </q-chip>
+                        </q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </div>
+                </template>
+              </div>
+            </template>
           </div>
         </div>
-      </div>
+      </template>
     </div>
   </PageWrapper>
 </template>
