@@ -221,6 +221,53 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/SkipLevel/Evaluators/EvaluatorAssessment.vue"),
     },
+    //Staff to Supervisor
+    {
+      path: "/tasks/staff-to-supervisor",
+      name: "hr-route-staff-to-supervisor-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Staff to Supervisor",
+        icon: "assignment_ind",
+        title: "Staff to Supervisor",
+        MenuCode: "600900",
+      },
+      component: () => import("pages/Tasks/StaffToSup/StaffToSupPage.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-add",
+      name: "hr-route-staff-to-supervisor-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Staff to Supervisor",
+      },
+      component: () => import("pages/Tasks/StaffToSup/StaffToSupAdd.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-evaluator/:headid",
+      name: "hr-route-staff-to-supervisor-evaluatee-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Evaluators",
+      },
+      component: () =>
+        import("pages/Tasks/StaffToSup/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-assessment/:headid/:empid",
+      name: "hr-route-staff-to-supervisor-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/StaffToSup/Evaluators/EvaluatorAssessment.vue"),
+    },
 
     //org chart
     {
@@ -233,7 +280,7 @@ export const tasks = {
         linkLabel: "Org Chart",
         icon: "assignment_ind",
         title: "Organizational Chart",
-        MenuCode: "600900",
+        MenuCode: "601000",
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartPage.vue"),
     },
@@ -257,6 +304,16 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
     },
+    {
+      path: "/tasks/organizational-chart-view/:id",
+      name: "hr-route-organizational-chart-view",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/OrgChart.vue"),
+    },
     //training
     {
       path: "/tasks/training-and-evaluation",
@@ -268,7 +325,7 @@ export const tasks = {
         linkLabel: "Trainings",
         icon: "assignment_ind",
         title: "Trainings",
-        MenuCode: "601000",
+        MenuCode: "601100",
       },
       component: () =>
         import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalPage.vue"),

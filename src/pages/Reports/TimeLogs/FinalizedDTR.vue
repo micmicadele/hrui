@@ -80,7 +80,7 @@ const printDetails = async (details) => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `Printing has failed.`,
+      message: `${error.response.data.message}.`,
     });
   }
   fetching.value = false;

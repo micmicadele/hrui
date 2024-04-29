@@ -6,9 +6,8 @@ import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
+import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
-import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
@@ -16,11 +15,10 @@ const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const skipLevelStore = useSkipLevelStore();
+const staffToSupStore = useStaffToSupStore();
 const link = redirect();
 const router = useRouter();
 const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
 const headid = router.currentRoute.value.params.headid;
 
@@ -28,25 +26,22 @@ const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await skipLevelStore.getEvaluators(headid);
+  return await staffToSupStore.getEvaluators(headid);
 };
-
-const printData = reactive({
-  reportType: "Skip-Level-Assessment",
-  printing: false,
-});
 
 const printAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await skipLevelStore.printAssessment(row_id.value);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    const response = await staffToSupStore.printAssessment(row_id.value);
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(responseURL, "w2", "status=1,toolbar=1,menubar=1");
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `Failed to print, please try again.`,
     });
   }
   isLoading.value = false;
@@ -147,7 +142,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

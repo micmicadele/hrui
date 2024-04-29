@@ -8,12 +8,22 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+
   {
     name: "Division",
     required: true,
     label: "Division",
     align: "left",
-    field: "Division",
+    field: "division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Department",
+    required: true,
+    label: "Department",
+    align: "left",
+    field: "Department",
     format: (val) => `${val}`,
     sortable: true,
   },

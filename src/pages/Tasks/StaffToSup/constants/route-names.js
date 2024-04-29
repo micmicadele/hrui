@@ -4,16 +4,16 @@ export const redirect = () => {
   const router = useRouter();
 
   const dashboard_page = () => {
-    return router.push({ name: "hr-route-skip-level-dashboard" });
+    return router.push({ name: "hr-route-staff-to-supervisor-dashboard" });
   };
 
   const add_page = () => {
-    return router.push({ name: "hr-route-skip-level-add" });
+    return router.push({ name: "hr-route-staff-to-supervisor-add" });
   };
 
   const evaluators_page = (headid) => {
     return router.push({
-      name: "hr-route-skip-level-evaluator-dashboard",
+      name: "hr-route-staff-to-supervisor-evaluatee-dashboard",
       params: { headid: headid },
     });
   };

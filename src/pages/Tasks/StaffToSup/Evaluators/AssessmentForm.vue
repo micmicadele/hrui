@@ -25,16 +25,20 @@ const showDialog = (stat) => {
 
 const options = [
   {
-    label: "A",
-    value: "A",
+    label: "4",
+    value: "4",
   },
   {
-    label: "B",
-    value: "B",
+    label: "3",
+    value: "3",
   },
   {
-    label: "C",
-    value: "C",
+    label: "2",
+    value: "2",
+  },
+  {
+    label: "1",
+    value: "1",
   },
 ];
 </script>
@@ -98,9 +102,9 @@ const options = [
           >
           <q-space />
           <span class="instructions">
-            Please select the checkbox that best represents your Supervisor
-            {{ data.manager_name }}. Please answer based on your OWN assessment,
-            not on the collective opinion of your peers.</span
+            Please select the score that best represents your supervisor Mr/Ms
+            {{ data.supervisor_name }}. Please answer based on your OWN
+            assessment, not on the collective opinion of your peers.</span
           >
         </div>
 
@@ -110,14 +114,21 @@ const options = [
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>Supervisory Functions</span> <q-space />
               <span
-                >A - Does this very well. &nbsp; B - Being done. &nbsp; C -
-                Needs more of this.</span
+                >4 - Excellent. &nbsp; 3 - Above Average. &nbsp; 2 - Average.
+                &nbsp; 1 - Needs Improvement.</span
               >
             </div>
           </div>
           <!-- GROUP 1 -->
           <div class="row justify-start">
             <!-- Question 1 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>Promotes teamwork and good working relationships.</span>
+            </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -128,17 +139,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 2 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">1.</span>
-              <span
-                >Communicates clearly what i should do and what is
-                expected.</span
-              >
+              <span class="text-weght-bold">2.</span>
+              <span>Recognizes and addresses concerns in a timely manner.</span>
             </div>
-            <!-- 2 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -149,14 +157,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 3-->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">2.</span>
-              <span>Does not over delegate or under delegate.</span>
+              <span class="text-weght-bold">3.</span>
+              <span>Delegates authority appropriately</span>
             </div>
-            <!-- 3-->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -167,14 +175,17 @@ const options = [
                 inline
               />
             </div>
+            <!-- 4 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">3.</span>
-              <span>Meets us regularly and runs meetings productively.</span>
+              <span class="text-weght-bold">4.</span>
+              <span
+                >Encourages and supports my involvement in training and
+                development.</span
+              >
             </div>
-            <!-- 4 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -186,13 +197,18 @@ const options = [
               />
             </div>
 
+            <!-- 5 -->
+
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">4.</span>
-              <span>Asks for our opinion and concerns on our job.</span>
+              <span class="text-weght-bold">5.</span>
+              <span
+                >Provides a clear sense of purpose and direction, roles and
+                responsibilities, for me individually and for our
+                department.</span
+              >
             </div>
-            <!-- 5 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -203,50 +219,29 @@ const options = [
                 inline
               />
             </div>
-
-            <div
-              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
-            >
-              <span class="text-weght-bold">5.</span>
-              <span
-                >Rewards good performance and points out bad performance as it
-                is.</span
-              >
-            </div>
-            <!--6 -->
-            <div
-              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
-            >
-              <q-option-group
-                v-model="data.G1Q6"
-                :options="options"
-                color="primary"
-                inline
-              />
-            </div>
-
-            <div
-              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
-            >
-              <span class="text-weght-bold">6.</span>
-              <span>Decisive in making decisions.</span>
-            </div>
           </div>
         </div>
         <!-- part 2 -->
         <div class="q-px-md q-pt-sm col-12">
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
-              <span>As a Leader</span> <q-space />
+              <span>Effective Communication</span> <q-space />
               <span
-                >A - Does this very well. &nbsp; B - Being done. &nbsp; C -
-                Needs more of this.</span
+                >4 - Excellent. &nbsp; 3 - Above Average. &nbsp; 2 - Average.
+                &nbsp; 1 - Needs Improvement.</span
               >
             </div>
           </div>
           <!-- GROUP 2 -->
           <div class="row justify-start">
             <!-- Question 1 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>Seeks input and new ideas from all team members.</span>
+            </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -257,14 +252,17 @@ const options = [
                 inline
               />
             </div>
+            <!-- 2 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">1.</span>
-              <span>His/her style or method motivates me to perform well.</span>
+              <span class="text-weght-bold">2.</span>
+              <span
+                >Keeps me informed on the status of my work and updates in the
+                organization.</span
+              >
             </div>
-            <!-- 2 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -276,15 +274,17 @@ const options = [
               />
             </div>
 
+            <!-- 3-->
+
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">2.</span>
+              <span class="text-weght-bold">3.</span>
               <span
-                >Checks every now and then on how I am doing as a person.</span
+                >Communicates openly and honesty with peers, staff and
+                administration.</span
               >
             </div>
-            <!-- 3-->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -295,14 +295,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 4 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">3.</span>
-              <span>Ensures good relationships among team members.</span>
+              <span class="text-weght-bold">4.</span>
+              <span>Provides open and constructive feedback.</span>
             </div>
-            <!-- 4 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -313,34 +313,6 @@ const options = [
                 inline
               />
             </div>
-
-            <div
-              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
-            >
-              <span class="text-weght-bold">4.</span>
-              <span
-                >Shares personal growth experience or strategies for our
-                growth.</span
-              >
-            </div>
-            <!-- 5 -->
-            <div
-              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
-            >
-              <q-option-group
-                v-model="data.G2Q5"
-                :options="options"
-                color="primary"
-                inline
-              />
-            </div>
-
-            <div
-              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
-            >
-              <span class="text-weght-bold">5.</span>
-              <span>An example of a hard working employee.</span>
-            </div>
           </div>
         </div>
 
@@ -348,16 +320,26 @@ const options = [
         <div class="q-px-md q-pt-sm col-12">
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
-              <span>As a Person</span> <q-space />
+              <span>Maintains Positive Work Environment</span> <q-space />
               <span
-                >A - Does this very well. &nbsp; B - Being done. &nbsp; C -
-                Needs more of this.</span
+                >4 - Excellent. &nbsp; 3 - Above Average. &nbsp; 2 - Average.
+                &nbsp; 1 - Needs Improvement.</span
               >
             </div>
           </div>
-          <!-- GROUP 1 -->
+          <!-- GROUP 3 -->
           <div class="row justify-start">
             <!-- Question 1 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span
+                >Recognizes and rewards team-supportive actions and
+                behaviors.</span
+              >
+            </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -368,16 +350,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 2 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">1.</span>
-              <span
-                >Considerate of employees personal concerns/situations.</span
-              >
+              <span class="text-weght-bold">2.</span>
+              <span>Positively motivates employees.</span>
             </div>
-            <!-- 2 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -388,14 +368,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 3-->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">2.</span>
-              <span>Fair in dealing with each employee.</span>
+              <span class="text-weght-bold">3.</span>
+              <span>Provides a comfortable yet efficient work atmosphere.</span>
             </div>
-            <!-- 3-->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -406,14 +386,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 4 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">3.</span>
-              <span>Can be approached for personal concerns.</span>
+              <span class="text-weght-bold">4.</span>
+              <span>Supports me and helps me achieve results.</span>
             </div>
-            <!-- 4 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -424,14 +404,14 @@ const options = [
                 inline
               />
             </div>
+            <!-- 5 -->
 
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
-              <span class="text-weght-bold">4.</span>
-              <span>Likeable, mingles with us employees.</span>
+              <span class="text-weght-bold">5.</span>
+              <span>Encourages initiative and innovation.</span>
             </div>
-            <!-- 5 -->
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
             >
@@ -443,11 +423,239 @@ const options = [
               />
             </div>
 
+            <!-- 6 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">6.</span>
+              <span>Effectively deals with conflict.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G3Q6"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- group 4d -->
+        <div class="q-px-md q-pt-sm col-12">
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>Knows the Operations of the Department</span> <q-space />
+              <span
+                >4 - Excellent. &nbsp; 3 - Above Average. &nbsp; 2 - Average.
+                &nbsp; 1 - Needs Improvement.</span
+              >
+            </div>
+          </div>
+          <!-- GROUP 4 -->
+          <div class="row justify-start">
+            <!-- Question 1 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>Understands employee workload.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G4Q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 2 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">2.</span>
+              <span>Is alert to potential problems within the department.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G4Q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 3-->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">3.</span>
+              <span>Ensures that department activities are inclusive.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G4Q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 4 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">4.</span>
+              <span>Is a role model for continuous improvement.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G4Q4"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- group 5 -->
+        <div class="q-px-md q-pt-sm col-12">
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>Work Habits</span> <q-space />
+              <span
+                >4 - Excellent. &nbsp; 3 - Above Average. &nbsp; 2 - Average.
+                &nbsp; 1 - Needs Improvement.</span
+              >
+            </div>
+          </div>
+          <!-- GROUP 5 -->
+          <div class="row justify-start">
+            <!-- Question 1 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>Acknowledges own limitations and mistakes.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 2 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">2.</span>
+              <span
+                >Uses actions and behaviors that are consistent with his or her
+                words.</span
+              >
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 3-->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">3.</span>
+              <span>Is tactful and considerate.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 4 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">4.</span>
+              <span>Maintains positive work attitude.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q4"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+            <!-- 5 -->
+
             <div
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">5.</span>
-              <span>Treats us with respect.</span>
+              <span>Uses time efficiently and effectively.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q5"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+
+            <!-- 6 -->
+
+            <div
+              class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+            >
+              <span class="text-weght-bold">6.</span>
+              <span>Demonstrates a good work ethic.</span>
+            </div>
+            <div
+              class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+            >
+              <q-option-group
+                v-model="data.G5Q6"
+                :options="options"
+                color="primary"
+                inline
+              />
             </div>
           </div>
         </div>

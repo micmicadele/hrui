@@ -4,26 +4,26 @@ export const redirect = () => {
   const router = useRouter();
 
   const dashboard_page = () => {
-    return router.push({ name: "hr-route-manpower-request-dashboard" });
+    return router.push({ name: "hr-route-organizational-chart-dashboard" });
   };
 
   const add_page = () => {
-    return router.push({ name: "hr-route-manpower-request-add" });
+    return router.push({ name: "hr-route-organizational-chart-add" });
   };
 
   const edit_page = (id) => {
     return router.push({
-      name: "hr-route-manpower-request-edit",
+      name: "hr-route-organizational-chart-edit",
       params: { id: id },
     });
   };
 
-  const see_applicants = (mrfid) => {
+  const view_page = (id) => {
     return router.push({
-      name: "hr-route-applicant-monitoring-dashboard",
-      params: { mrfid: mrfid },
+      name: "hr-route-organizational-chart-view",
+      params: { id: id },
     });
   };
 
-  return { dashboard_page, add_page, edit_page, see_applicants };
+  return { dashboard_page, add_page, edit_page, view_page };
 };

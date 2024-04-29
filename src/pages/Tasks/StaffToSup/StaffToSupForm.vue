@@ -13,9 +13,9 @@ const props = defineProps({
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
-const ManagersOptions = ref([]);
+const SupervisorOptions = ref([]);
 const EvaluatorsOptions = ref([]);
-const managers = ref([]);
+const staff = ref([]);
 const supervisors = ref([]);
 const utilityStore = useUtilityStore();
 
@@ -24,49 +24,48 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const getManagers = async () => {
-  const response = await utilityStore.getManagersAndUp();
+const getSupervisors = async () => {
+  const response = await utilityStore.getSupervisoryEmployees();
   return response;
 };
 
-const getSupervisors = async (empid) => {
-  const response = await utilityStore.getSupervisors(empid);
+const getStaff = async (empid) => {
+  const response = await utilityStore.getStaff(empid);
   return response;
 };
 
-const filterManagers = (val, update, abort) => {
+const filterFn = (val, update, abort, type) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    ManagersOptions.value = managers.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
-    );
+    switch (type) {
+      case "Supervisor":
+        SupervisorOptions.value = supervisors.value.filter(
+          (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      case "Staff":
+        EvaluatorsOptions.value = staff.value.filter(
+          (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+    }
   });
 };
 
-const filterSupervisors = (val, update, abort) => {
-  update(() => {
-    const needle = val.toLocaleLowerCase();
-
-    EvaluatorsOptions.value = supervisors.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
-    );
-  });
-};
-
-const onChangeManager = async (data) => {
+const onChangeSupervisor = async (data) => {
   if (data) {
-    supervisors.value = await getSupervisors(data.EmpID);
-    EvaluatorsOptions.value = await getSupervisors(data.EmpID);
+    staff.value = await getStaff(data.EmpID);
+    EvaluatorsOptions.value = await staff.value;
   } else {
-    supervisors.value = [];
+    staff.value = [];
     EvaluatorsOptions.value = [];
   }
 };
 
 onMounted(async () => {
-  ManagersOptions.value = await getManagers();
-  managers.value = await getManagers();
+  supervisors.value = await getSupervisors();
+  SupervisorOptions.value = await supervisors.value;
 });
 </script>
 <template>
@@ -104,13 +103,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="ManagersOptions"
+          :options="SupervisorOptions"
           label="Select Evaluatee"
           v-model="data.evaluee"
           option-label="wname"
           option-value="empid"
-          @filter="filterManagers"
-          @update:model-value="onChangeManager"
+          @filter="
+            (val, update, abort) => filterFn(val, update, abort, 'Supervisor')
+          "
+          @update:model-value="onChangeSupervisor"
           use-input
           emit-value
           map-options
@@ -127,7 +128,9 @@ onMounted(async () => {
           outlined
           use-chips
           stack-label
-          @filter="filterSupervisors"
+          @filter="
+            (val, update, abort) => filterFn(val, update, abort, 'Staff')
+          "
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="EvaluatorsOptions"
           label="Select Evaluators"

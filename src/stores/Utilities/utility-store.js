@@ -143,9 +143,7 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getSupervisors = async (empid) => {
-    const response = await api.get(
-      `/api/utility/libraries/supervisors/${empid}`
-    );
+    const response = await api.get(`/api/utility/libraries/staff/${empid}/3`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -159,6 +157,35 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getSupervisoryEmployees = async (empid) => {
+    const response = await api.get(`/api/utility/libraries/supervisors`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((visor, index) => ({
+        no: index + 1,
+        ...visor,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getStaff = async (empid) => {
+    const response = await api.get(`/api/utility/libraries/staff/${empid}/4`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((staff, index) => ({
+        no: index + 1,
+        ...staff,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     getAllBranches,
     getActiveEmployees,
@@ -170,5 +197,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     getExecutives,
     getSupervisors,
     getEmployeeBranch,
+    getStaff,
+    getSupervisoryEmployees,
   };
 });

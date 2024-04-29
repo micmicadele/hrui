@@ -10,6 +10,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { truncateData } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -200,7 +201,18 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-
+      <template v-slot:body-cell-not_posted="props">
+        <q-td :props="props">
+          {{
+            props.row.not_posted
+              ? truncateData(props.row.not_posted, 24)
+              : "COMPLETED"
+          }}
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            {{ props.row.not_posted }}
+          </q-tooltip>
+        </q-td>
+      </template>
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
