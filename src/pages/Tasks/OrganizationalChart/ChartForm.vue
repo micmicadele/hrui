@@ -44,15 +44,16 @@ const addRow = async () => {
 
       <div class="row">
         <q-input
-          class="col-xs-12 col-md-10 q-ma-md"
+          class="col-xs-12 col-md-11"
           outlined
           type="text"
           label="Row Title"
           v-model="rowName"
         />
         <q-btn
-          class="col-xs-12 col-md-1 q-ma-md"
-          label="Add"
+          flat
+          rounded
+          class="col-xs-12 col-md-1"
           icon="add"
           color="primary"
           @click="addRow"
@@ -66,15 +67,16 @@ const addRow = async () => {
 
         <div class="row col-12">
           <q-input
-            class="col-xs-12 col-md-10 q-ma-md"
+            class="col-xs-12 col-md-11"
             outlined
             type="text"
             label="Employee"
             v-model="rowName"
           />
           <q-btn
-            class="col-xs-12 col-md-1 q-ma-md"
-            label="Add"
+            flat
+            rounded
+            class="col-xs-12 col-md-1"
             icon="add"
             color="primary"
             @click="addRow"

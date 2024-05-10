@@ -46,7 +46,7 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const checkIfMember = async (empid) => {
-    const response = await api.get(`/api/tasks/cfd/checkIfMember/${empid}`);
+    const response = await api.get(`/api/tasks/cfd/check-if-member/${empid}`);
     return response;
   };
 
@@ -79,6 +79,14 @@ export const useCFDStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const printExtractedData = async (formData) => {
+    const response = await api.get(
+      `/api/tasks/cfd/print-extracted-data/${formData.type}/${formData.year}/${formData.UserID}`
+    );
+    return response;
+  };
+
   return {
     getAllCFD,
     getCFDByRequestor,
@@ -87,5 +95,6 @@ export const useCFDStore = defineStore(storeName, () => {
     getCFMembers,
     checkIfMember,
     getForApproval,
+    printExtractedData,
   };
 });

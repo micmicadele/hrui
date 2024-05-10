@@ -7,19 +7,23 @@ import { columns } from "./constants/columns";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSalaryEntryStore } from "../../../stores/Employee/SalaryEntry/salary-entry-store";
 import ChipStatus from "src/components/ChipStatus.vue";
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
-import { ParseCurrency } from "src/hooks/peso-formatter";
+import SalaryEntry from "src/components/CustomDialogs/SalaryEntry.vue";
 import { redirect } from "./constants/route-names";
 
-const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
 const salaryEntryStore = useSalaryEntryStore();
 const selectedRow = ref("");
 const link = redirect();
-const currentData = ref("");
-const info_modal = ref(false);
+const tab = ref("");
+const rows = ref([]);
+const dump_val = ref([]);
+
+const popupData = reactive({
+  currentData: null,
+  info_modal: false,
+});
 
 const viewStatus = async () => {
   try {
@@ -27,12 +31,13 @@ const viewStatus = async () => {
       selectedRow.value.EmpID
     );
 
-    currentData.value = response;
-    info_modal.value = true;
+    popupData.currentData = response;
+    popupData.info_modal = true;
     return;
   } catch (e) {
     //
-    currentData.value = "";
+    popupData.currentData = null;
+
     selectedRow.value = "";
 
     $q.notify({
@@ -57,13 +62,26 @@ const showDialog = (data) => {
 
 const getDetails = async () => {
   const response = await salaryEntryStore.getEmployees();
+  rows.value = response;
+  dump_val.value = response;
 
-  return response;
+  loading.value = false;
 };
 
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.LevelID == newVal);
+    } else {
+      rows.value = dump_val.value;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
@@ -81,6 +99,20 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-space />
+
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Executives" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Managers" />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Supervisors" />
+          <q-tab :ripple="{ color: 'primary' }" name="4" label="Rank & File" />
+        </q-tabs>
 
         <q-space />
         <q-input
@@ -137,114 +169,6 @@ onMounted(async () => {
     <FormDialog :dialog="dialog" />
 
     <!-- Dialog -->
-    <q-dialog v-model="info_modal">
-      <q-card style="width: 1100px; max-width: 80vw">
-        <q-card-section>
-          <div class="text-h6">Employee Salary Details</div>
-          <div class="text-h4 q-mt-md q-pa-sm">
-            ID #:{{ currentData.EmpID }}
-          </div>
-          <div class="text-h6 q-mt-md q-pa-sm">
-            Level:{{ currentData.Level }}
-          </div>
-        </q-card-section>
-
-        <q-card-section class="q-pt-none">
-          <div class="row col-12">
-            <div class="col-6 q-pa-sm">
-              <div style="text-align: left; text-justify: inter-word">
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Name of Employee: {{ currentData.Name }}
-                </div>
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Position:
-                  {{ currentData.Position }}
-                </div>
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Date Hired:
-                  {{ makeDateReadable(currentData.dHired) }}
-                </div>
-              </div>
-            </div>
-            <div class="col-6 q-pa-sm">
-              <div style="text-align: left; text-justify: inter-word">
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Division: {{ currentData.Division }}
-                </div>
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Department:
-                  {{ currentData.Department }}
-                </div>
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  ATM Group:
-                  {{ currentData.AtmGroup }}
-                </div>
-              </div>
-            </div>
-            <!-- SALARY DETAILS -->
-            <div class="col-12 q-pa-sm q-mt-lg">
-              <div
-                class="row"
-                style="text-align: left; text-justify: inter-word"
-              >
-                <div
-                  class="col-sm-6 col-md-3 q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Basic Salary: <br />
-                  {{ ParseCurrency(currentData.BasicSalary) }}
-                </div>
-                <div
-                  class="col-sm-6 col-md-3 q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  ECOLA:<br />
-
-                  {{ ParseCurrency(currentData.ECOLA) }}
-                </div>
-                <div
-                  class="col-sm-6 col-md-3 q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  Allowance:<br />
-
-                  {{ ParseCurrency(currentData.Allowance) }}
-                </div>
-                <div
-                  class="col-sm-6 col-md-3 q-px-sm sub-header text-weight-bold"
-                  style="font-size: medium"
-                >
-                  KTF Investor's Club:<br />
-
-                  {{ ParseCurrency(currentData.KTF_Investment) }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </q-card-section>
-
-        <q-card-actions align="right" class="bg-white text-indigo-14">
-          <q-btn flat label="OK" v-close-popup />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <SalaryEntry :dialog="popupData" />
   </PageWrapper>
 </template>

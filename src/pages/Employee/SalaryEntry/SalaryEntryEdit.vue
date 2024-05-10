@@ -25,6 +25,7 @@ const initialValue = {
   TShield: 0,
   AllowT: 0,
   ktf_investment: 0,
+  PayrollCutoff: "",
   UserID: emp_id,
 };
 
@@ -50,6 +51,7 @@ const getDetails = async () => {
       Wname,
       EmpID,
       atmgroup,
+      PayrollCutoff,
     } = data;
 
     details.BSAmt = BSAmt;
@@ -57,8 +59,9 @@ const getDetails = async () => {
     details.AllowT = AllowT;
     details.TShield = TShield;
     details.ktf_investment = ktf_investment;
-    details.atmgroup = atmgroup;
+    details.atmgroup = +atmgroup;
     details.Wname = Wname;
+    details.PayrollCutoff = PayrollCutoff;
     details.EmpID = EmpID;
   }
 
