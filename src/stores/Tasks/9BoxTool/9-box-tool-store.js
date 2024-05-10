@@ -1,18 +1,15 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 
-const storeName = "staff-to-supervisor-store";
-export const useStaffToSupStore = defineStore(storeName, () => {
-  const saveStaffToSup = async (formData) => {
-    const response = await api.post(
-      `/api/tasks/staff-to-supervisor/save`,
-      formData
-    );
+const storeName = "9-box-tool-store";
+export const use9BoxToolstore = defineStore(storeName, () => {
+  const save9BoxTool = async (formData) => {
+    const response = await api.post(`/api/tasks/9-box-tool/save`, formData);
     return response;
   };
 
-  const getAllStaffToSup = async (year) => {
-    const response = await api.get(`/api/tasks/staff-to-supervisor/${year}`);
+  const getAll9BoxTool = async (year) => {
+    const response = await api.get(`/api/tasks/9-box-tool/${year}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -31,7 +28,7 @@ export const useStaffToSupStore = defineStore(storeName, () => {
 
   const getEvaluators = async (headid) => {
     const response = await api.get(
-      `/api/tasks/staff-to-supervisor/evaluators/${headid}`
+      `/api/tasks/9-box-tool/evaluators/${headid}`
     );
     const { data } = response;
 
@@ -48,42 +45,38 @@ export const useStaffToSupStore = defineStore(storeName, () => {
 
   const getAssessmentDetails = async (headid, empid) => {
     const response = await api.get(
-      `/api/tasks/staff-to-supervisor/show/${headid}/${empid}`
+      `/api/tasks/9-box-tool/show/${headid}/${empid}`
     );
     return response;
   };
 
   const updateAssessment = async (formData, id) => {
     const response = await api.patch(
-      `api/tasks/staff-to-supervisor/update/${id}`,
+      `api/tasks/9-box-tool/update/${id}`,
       formData
     );
     return response;
   };
   const printAssessment = async (id) => {
     const response = await api.get(
-      `/api/tasks/staff-to-supervisor/print/individual/${id}`
+      `/api/tasks/9-box-tool/print/individual/${id}`
     );
     return response;
   };
 
   const printOverallAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/staff-to-supervisor/print/overall/${id}`
-    );
+    const response = await api.get(`/api/tasks/9-box-tool/print/overall/${id}`);
     return response;
   };
 
   const postAssessment = async (id) => {
-    const response = await api.patch(
-      `/api/tasks/staff-to-supervisor/post/${id}`
-    );
+    const response = await api.patch(`/api/tasks/9-box-tool/post/${id}`);
     return response;
   };
 
   return {
-    getAllStaffToSup,
-    saveStaffToSup,
+    getAll9BoxTool,
+    save9BoxTool,
     getEvaluators,
     getAssessmentDetails,
     updateAssessment,
