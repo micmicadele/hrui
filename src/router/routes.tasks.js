@@ -378,5 +378,53 @@ export const tasks = {
           "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorAssessment.vue"
         ),
     },
+
+    //9box to tool
+    {
+      path: "/tasks/9-box-tool",
+      name: "hr-route-9-box-tool-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "9 Box Tool",
+        icon: "assignment_ind",
+        title: "9 Box Tool",
+        MenuCode: "601200",
+      },
+      component: () => import("pages/Tasks/9BoxTool/9BoxToolPage.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-add",
+      name: "hr-route-9-box-tool-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Staff to Supervisor",
+      },
+      component: () => import("pages/Tasks/9BoxTool/9BoxToolAdd.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-evaluator/:headid",
+      name: "hr-route-9-box-tool-evaluatee-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Evaluators",
+      },
+      component: () =>
+        import("pages/Tasks/9BoxTool/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-assessment/:headid/:empid",
+      name: "hr-route-9-box-tool-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/9BoxTool/Evaluators/EvaluatorAssessment.vue"),
+    },
   ],
 };
