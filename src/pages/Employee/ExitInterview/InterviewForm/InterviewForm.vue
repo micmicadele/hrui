@@ -137,6 +137,12 @@ const levels = {
                 >
                   Immediate Supervisor: {{ data.Supervisor }}
                 </div>
+                <div
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Email Address: {{ data.email }}
+                </div>
               </div>
             </div>
 
@@ -207,6 +213,12 @@ const levels = {
                 >
                   Manager:{{ data.Manager }}
                 </span>
+                <span
+                  class="row q-px-sm sub-header text-weight-bold"
+                  style="font-size: small"
+                >
+                  Contact Number:{{ data.contact_number }}
+                </span>
               </div>
             </div>
           </div>
@@ -239,12 +251,12 @@ const levels = {
                 style="font-size: large"
                 v-model="data.check1"
                 :options="language == 'ENGLISH' ? ENGLISH : TAGALOG"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
                 v-if="data.check1 == 8"
-                class="q-pt-sm col-3 q-pa-sm"
+                class="q-pt-sm col-3 q-pa-sm text-italic"
                 v-model="data.question1"
                 :placeholder="
                   language == 'ENGLISH'
@@ -266,7 +278,7 @@ const levels = {
               <!-- NEW COMPANY DETAILS -->
               <div class="row">
                 <q-input
-                  class="q-pt-sm col-3 q-pa-sm"
+                  class="q-pt-sm col-3 q-pa-sm text-italic"
                   v-model="data.company"
                   :placeholder="
                     language == 'ENGLISH' ? 'Company.' : 'Kumpanya.'
@@ -277,7 +289,7 @@ const levels = {
                 />
 
                 <q-input
-                  class="q-pt-sm col-3 q-pa-sm"
+                  class="q-pt-sm col-3 q-pa-sm text-italic"
                   v-model="data.address"
                   :placeholder="language == 'ENGLISH' ? 'Address.' : 'Lugar.'"
                   outlined
@@ -285,7 +297,7 @@ const levels = {
                   maxlength="255"
                 />
                 <q-input
-                  class="q-pt-sm col-3 q-pa-sm"
+                  class="q-pt-sm col-3 q-pa-sm text-italic"
                   v-model="data.job"
                   :placeholder="
                     language == 'ENGLISH' ? 'Job Title/Rank.' : 'Katungkulan.'
@@ -295,7 +307,7 @@ const levels = {
                   maxlength="255"
                 />
                 <q-input
-                  class="q-pt-sm col-3 q-pa-sm"
+                  class="q-pt-sm col-3 q-pa-sm text-italic"
                   v-model="data.rate"
                   :placeholder="language == 'ENGLISH' ? 'New Rate.' : 'Sahod.'"
                   outlined
@@ -310,7 +322,7 @@ const levels = {
                 questions[language][3].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question3"
                 :placeholder="
                   language == 'ENGLISH'
@@ -328,7 +340,7 @@ const levels = {
                 questions[language][4].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question4"
                 :placeholder="
                   language == 'ENGLISH'
@@ -346,7 +358,7 @@ const levels = {
                 questions[language][5].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question5"
                 :placeholder="
                   language == 'ENGLISH'
@@ -364,7 +376,7 @@ const levels = {
                 questions[language][6].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question6"
                 :placeholder="
                   language == 'ENGLISH'
@@ -386,7 +398,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio7"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -400,7 +412,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio8"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -414,11 +426,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio9"
                 :options="language == 'ENGLISH' ? ENG_CHOICES_2 : TAG_CHOICES_2"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question9"
                 :placeholder="
                   language == 'ENGLISH'
@@ -436,7 +448,7 @@ const levels = {
                 questions[language][10].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question10"
                 :placeholder="
                   language == 'ENGLISH'
@@ -458,7 +470,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio11"
                 :options="language == 'ENGLISH' ? ENG_CHOICES_3 : TAG_CHOICES_3"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -472,7 +484,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio12"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -486,7 +498,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio13"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -500,7 +512,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio14"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -510,7 +522,7 @@ const levels = {
                 questions[language][15].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question15"
                 :placeholder="
                   language == 'ENGLISH'
@@ -528,7 +540,7 @@ const levels = {
                 questions[language][16].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question16"
                 :placeholder="
                   language == 'ENGLISH'
@@ -550,7 +562,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio17"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -560,7 +572,7 @@ const levels = {
                 questions[language][18].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question18"
                 :placeholder="
                   language == 'ENGLISH'
@@ -582,7 +594,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio19"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -596,11 +608,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio20"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question20"
                 :placeholder="
                   language == 'ENGLISH'
@@ -622,7 +634,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio21"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -636,11 +648,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio22"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question22"
                 :placeholder="
                   language == 'ENGLISH'
@@ -658,7 +670,7 @@ const levels = {
                 questions[language][23].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question23"
                 :placeholder="
                   language == 'ENGLISH'
@@ -680,11 +692,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio24"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question24"
                 :placeholder="
                   language == 'ENGLISH'
@@ -706,7 +718,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio25"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <div class="q-pa-sm text-weight-bold">
@@ -949,7 +961,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio26"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -963,7 +975,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio27"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -977,7 +989,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio28"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -987,7 +999,7 @@ const levels = {
                 questions[language][29].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question29"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1009,7 +1021,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio30"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -1023,7 +1035,7 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio31"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -1037,11 +1049,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio32"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question32"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1059,7 +1071,7 @@ const levels = {
                 questions[language][33].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question33"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1077,7 +1089,7 @@ const levels = {
                 questions[language][34].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question34"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1099,11 +1111,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio35"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question35"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1125,11 +1137,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio36"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question36"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1151,11 +1163,11 @@ const levels = {
                 style="font-size: large"
                 v-model="data.radio37"
                 :options="language == 'ENGLISH' ? ENG_CHOICES : TAG_CHOICES"
-                color="indigo-14"
+                color="primary"
                 inline
               />
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question37"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1173,7 +1185,7 @@ const levels = {
                 questions[language][38].question
               }}</span>
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question38"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1192,7 +1204,7 @@ const levels = {
               }}</span>
 
               <q-input
-                class="q-pt-sm col-12"
+                class="q-pt-sm col-12 text-italic"
                 v-model="data.question39"
                 :placeholder="
                   language == 'ENGLISH'
@@ -1220,7 +1232,7 @@ const levels = {
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog(false)"
           :loading="submitting"
         />

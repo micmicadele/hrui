@@ -91,11 +91,43 @@ export const columns = [
     format: (val) => `${fixDecimal(val)}`,
     sortable: true,
   },
+];
+
+export const expandedColumn = [
   {
-    name: "action",
+    name: "Type",
     required: true,
-    label: "Actions",
+    label: "Type",
     align: "left",
-    field: "action",
+    field: "adjid",
+    format: (val) => `${val == 6 ? "VL" : "SL"}`,
+    sortable: true,
+  },
+  {
+    name: "total",
+    required: true,
+    label: "Total Credits Used",
+    align: "left",
+    field: "total",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "descript",
+    required: true,
+    label: "Description",
+    align: "left",
+    field: "descript",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "date",
+    required: true,
+    label: "Pay Period",
+    align: "left",
+    field: "date",
+    format: (val) => `${val}`,
+    sortable: true,
   },
 ];

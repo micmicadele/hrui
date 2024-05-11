@@ -108,8 +108,76 @@ export const useAPEStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getAllAPEByDivision = async (division) => {
+    const response = await api.get(
+      `/api/tasks/annual-physical-exam/branch/${division}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((APE, index) => ({
+        id: APE.id,
+        division: APE.division,
+        wname: APE.wname,
+        Positn: APE.Positn,
+        empId: APE.empId,
+        year: APE.year,
+        medical: APE.medical ? APE.medical : "TBA",
+        dateApe: APE.dateApe ? makeDateReadable(APE.dateApe) : "TBA",
+        dateFollowUp: APE.dateFollowUp
+          ? makeDateReadable(APE.dateFollowUp)
+          : APE.status == 1
+          ? "N/A"
+          : "TBA",
+        followUpMedical: APE.followUpMedical
+          ? APE.followUpMedical
+          : APE.dateFollowUp
+          ? "TBA"
+          : "N/A",
+        status: APE.status,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+  const getALLAPEByEmpid = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/annual-physical-exam/employee/${empid}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((APE, index) => ({
+        id: APE.id,
+        division: APE.division,
+        wname: APE.wname,
+        Positn: APE.Positn,
+        empId: APE.empId,
+        year: APE.year,
+        medical: APE.medical ? APE.medical : "TBA",
+        dateApe: APE.dateApe ? makeDateReadable(APE.dateApe) : "TBA",
+        dateFollowUp: APE.dateFollowUp
+          ? makeDateReadable(APE.dateFollowUp)
+          : APE.status == 1
+          ? "N/A"
+          : "TBA",
+        followUpMedical: APE.followUpMedical
+          ? APE.followUpMedical
+          : APE.dateFollowUp
+          ? "TBA"
+          : "N/A",
+        status: APE.status,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     saveAPE,
+    getAllAPEByDivision,
+    getALLAPEByEmpid,
     getAllAPE,
     updateAPE,
     getAPEDetails,

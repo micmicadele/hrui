@@ -73,7 +73,9 @@ const options = [
     <!-- HEADER -->
     <div class="text-center col-12">
       <p class="header text-h5">SKIP LEVEL ASSESSMENT</p>
-      <p class="sub-header text-subtitle2">First Half of 2023</p>
+      <p class="sub-header text-subtitle2">
+        {{ data.period }} of {{ data.year }}
+      </p>
     </div>
     <div class="col-6" align="left">
       <div style="text-align: center; text-justify: inter-word">
@@ -119,7 +121,7 @@ const options = [
             size="xs"
             v-model="data.G1Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -138,7 +140,7 @@ const options = [
             size="xs"
             v-model="data.G1Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -155,7 +157,7 @@ const options = [
             size="xs"
             v-model="data.G1Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -172,7 +174,7 @@ const options = [
             size="xs"
             v-model="data.G1Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -189,7 +191,7 @@ const options = [
             size="xs"
             v-model="data.G1Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -209,7 +211,7 @@ const options = [
             size="xs"
             v-model="data.G1Q6"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -241,7 +243,7 @@ const options = [
             size="xs"
             v-model="data.G2Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -258,7 +260,7 @@ const options = [
             size="xs"
             v-model="data.G2Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -275,7 +277,7 @@ const options = [
             size="xs"
             v-model="data.G2Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -292,7 +294,7 @@ const options = [
             size="xs"
             v-model="data.G2Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -312,7 +314,7 @@ const options = [
             size="xs"
             v-model="data.G2Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -345,7 +347,7 @@ const options = [
             size="xs"
             v-model="data.G3Q1"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -362,7 +364,7 @@ const options = [
             size="xs"
             v-model="data.G3Q2"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -379,7 +381,7 @@ const options = [
             size="xs"
             v-model="data.G3Q3"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -396,7 +398,7 @@ const options = [
             size="xs"
             v-model="data.G3Q4"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -413,7 +415,7 @@ const options = [
             size="xs"
             v-model="data.G3Q5"
             :options="options"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>

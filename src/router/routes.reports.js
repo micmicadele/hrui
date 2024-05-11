@@ -15,6 +15,17 @@ export const reports = {
       component: () => import("pages/Reports/LeaveLedger/LedgerPage.vue"),
     },
     {
+      path: "/reports/leave-ledger/extract",
+      name: "hr-route-leave-ledger-extract",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Leave Ledger",
+      },
+      component: () => import("pages/Reports/LeaveLedger/LedgerExtract.vue"),
+    },
+    //cert
+    {
       path: "/reports/certificates",
       name: "hr-route-certificates-dashboard",
       meta: {
@@ -27,6 +38,76 @@ export const reports = {
         MenuCode: "500200",
       },
       component: () => import("pages/IndexPage.vue"),
+    },
+    //ee extractor
+    {
+      path: "/reports/information-extractor",
+      name: "hr-route-information-extractor-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Information Extractor",
+        icon: "inventory_2",
+        title: "Employee Information Extractor",
+        MenuCode: "500300",
+      },
+      component: () => import("pages/Reports/InfoExtractor/ExtractorPage.vue"),
+    },
+    {
+      path: "/reports/information-extractor",
+      name: "hr-route-information-extractor-info",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Employee Information Extractor",
+      },
+      component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
+    },
+    //advances
+    {
+      path: "/reports/loan-ledger",
+      name: "hr-route-loan-ledger-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Loan Ledger",
+        icon: "inventory_2",
+        title: "Loan Ledger",
+        MenuCode: "500400",
+      },
+      component: () => import("pages/Reports/LoanLedger/LedgerPage.vue"),
+    },
+    //advances
+    {
+      path: "/reports/advances-ledger",
+      name: "hr-route-advances-ledger-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Advances Ledger",
+        icon: "inventory_2",
+        title: "Advances Ledger",
+        MenuCode: "500500",
+      },
+      component: () => import("pages/Reports/AdvancesLedger/LedgerPage.vue"),
+    },
+    //finalized logs
+    {
+      path: "/reports/finalized-dtr",
+      name: "hr-route-finalized-dtr-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Finalized DTR",
+        icon: "inventory_2",
+        title: "Finalized Daily Time Record",
+        MenuCode: "500600",
+      },
+      component: () => import("pages/Reports/TimeLogs/FinalizedDTR.vue"),
     },
   ],
 };

@@ -112,7 +112,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -127,15 +127,11 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Cancelled" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="2"
-            label="Disapproved"
-          />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="3" label="Approved" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Cancelled" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Approved" />
         </q-tabs>
 
         <q-space />

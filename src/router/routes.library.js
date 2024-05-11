@@ -74,6 +74,44 @@ export const library = {
       },
       component: () => import("pages/Libraries/Positions/PositionEdit.vue"),
     },
+    //department
+
+    {
+      path: "/libraries/department",
+      name: "hr-route-department-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Department",
+        icon: "event_available",
+        title: "Department Profiling",
+        MenuCode: "900300",
+      },
+      component: () => import("pages/Libraries/Department/DepartmentPage.vue"),
+    },
+    {
+      path: "/libraries/department-profiling",
+      name: "hr-route-department-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Department",
+        title: "Department Profiling",
+      },
+      component: () => import("pages/Libraries/Department/DepartmentAdd.vue"),
+    },
+    {
+      path: "/libraries/department-profiling/:id",
+      name: "hr-route-department-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Department",
+        title: "Department Profiling",
+      },
+      component: () => import("pages/Libraries/Department/DepartmentEdit.vue"),
+    },
     //timesched
     {
       path: "/libraries/time-schedule",
@@ -85,7 +123,7 @@ export const library = {
         icon: "event_available",
         linkLabel: "Time Schedule",
         title: "Time Schedule Profiling",
-        MenuCode: "900300",
+        MenuCode: "900400",
       },
       component: () =>
         import("pages/Libraries/TimeSchedule/TimeSchedulePage.vue"),
@@ -113,6 +151,44 @@ export const library = {
       },
       component: () =>
         import("pages/Libraries/TimeSchedule/TimeScheduleEdit.vue"),
+    },
+
+    //trainor
+    {
+      path: "/libraries/trainors",
+      name: "hr-route-trainors-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Trainors",
+        icon: "event_available",
+        title: "Trainors Profiling",
+        MenuCode: "900500",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsPage.vue"),
+    },
+    {
+      path: "/libraries/trainors-profiling",
+      name: "hr-route-trainors-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Trainors",
+        title: "Trainors Profiling",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsAdd.vue"),
+    },
+    {
+      path: "/libraries/trainors-profiling/:id",
+      name: "hr-route-trainors-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Trainors",
+        title: "Trainors Profiling",
+      },
+      component: () => import("pages/Libraries/Trainors/TrainorsEdit.vue"),
     },
   ],
 };

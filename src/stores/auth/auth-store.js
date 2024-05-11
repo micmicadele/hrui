@@ -6,6 +6,7 @@ import { ref } from "vue";
 const storeName = "auth-store";
 export const useAuthStore = defineStore(storeName, () => {
   // STATES
+
   const currentUser = ref(null);
   const notifications = ref([]);
 

@@ -32,6 +32,7 @@ const initialVal = {
   branch: "",
   position: "",
   company: "",
+  status: "",
   type: "Applicants",
 };
 
@@ -64,6 +65,7 @@ const printMRF = async () => {
     printData.printing = !printData.printModal;
     print_data.value = response.data.data;
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `No Data`,
@@ -85,11 +87,22 @@ const generateExcel = async () => {
       return;
     }
   }
-
+  if (data.type == "Status") {
+    if (data.status == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please select a status.`,
+      });
+      isLoading.value = false;
+      return;
+    }
+  }
   try {
     const response = await mrfStore.generateExcel(data);
     if (data.type == "Applicants") {
       exportDataToCSV(response.data.data, `MRF-EXCEL`);
+    } else if (data.type == "Status") {
+      exportDataToCSV(response.data.data, `STATUS-EXCEL`);
     } else {
       exportDataToCSV(response.data.data, `POSITIONS-EXCEL`);
     }
@@ -105,6 +118,7 @@ const generateExcel = async () => {
   data.branch = "";
   data.company = "";
   data.position = "";
+  data.status = "";
   isLoading.value = false;
 };
 
@@ -201,7 +215,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -211,7 +225,7 @@ onMounted(async () => {
 
         <q-btn
           v-if="is_hr == 1"
-          color="indigo-14 q-pl-md"
+          color="primary q-pl-md"
           dense
           flat
           icon="autorenew"
@@ -231,21 +245,17 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Pool" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="5"
-            label="For Approval"
-          />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Sourcing" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Interview" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="2" label="Pool" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="3"
             label="Pre-Employment"
           />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="4" label="Hired" />
+          <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
         </q-tabs>
         <q-space />
 

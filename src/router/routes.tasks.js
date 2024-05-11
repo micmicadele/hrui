@@ -173,26 +173,7 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/AcknowledgementLetter/ALPage.vue"),
     },
-    {
-      path: "/tasks/acknowledgement-letter-add",
-      name: "hr-route-acknowledgement-letter-add",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Acknowledgement Letter",
-      },
-      component: () => import("pages/Tasks/AcknowledgementLetter/ALAdd.vue"),
-    },
-    {
-      path: "/tasks/acknowledgement-letter/:id",
-      name: "hr-route-acknowledgement-letter-edit",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Acknowledgement Letter",
-      },
-      component: () => import("pages/Tasks/AcknowledgementLetter/ALEdit.vue"),
-    },
+
     //SKIP LEVEL
     {
       path: "/tasks/skip-level",
@@ -239,6 +220,211 @@ export const tasks = {
       },
       component: () =>
         import("pages/Tasks/SkipLevel/Evaluators/EvaluatorAssessment.vue"),
+    },
+    //Staff to Supervisor
+    {
+      path: "/tasks/staff-to-supervisor",
+      name: "hr-route-staff-to-supervisor-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Staff to Supervisor",
+        icon: "assignment_ind",
+        title: "Staff to Supervisor",
+        MenuCode: "600900",
+      },
+      component: () => import("pages/Tasks/StaffToSup/StaffToSupPage.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-add",
+      name: "hr-route-staff-to-supervisor-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Staff to Supervisor",
+      },
+      component: () => import("pages/Tasks/StaffToSup/StaffToSupAdd.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-evaluator/:headid",
+      name: "hr-route-staff-to-supervisor-evaluatee-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Evaluators",
+      },
+      component: () =>
+        import("pages/Tasks/StaffToSup/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/staff-to-supervisor-assessment/:headid/:empid",
+      name: "hr-route-staff-to-supervisor-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/StaffToSup/Evaluators/EvaluatorAssessment.vue"),
+    },
+
+    //org chart
+    {
+      path: "/tasks/organizational-chart",
+      name: "hr-route-organizational-chart-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Org Chart",
+        icon: "assignment_ind",
+        title: "Organizational Chart",
+        MenuCode: "601000",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartPage.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart/add",
+      name: "hr-route-organizational-chart-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartEntry.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart/:id",
+      name: "hr-route-organizational-chart-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart-view/:id",
+      name: "hr-route-organizational-chart-view",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Organizational Chart",
+      },
+      component: () => import("pages/Tasks/OrganizationalChart/OrgChart.vue"),
+    },
+    //training
+    {
+      path: "/tasks/training-and-evaluation",
+      name: "hr-route-training-and-evaluation-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Trainings",
+        icon: "assignment_ind",
+        title: "Trainings",
+        MenuCode: "601100",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalPage.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation-add",
+      name: "hr-route-training-and-evaluation-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalAdd.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation/:eventid",
+      name: "hr-route-training-and-evaluation-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () =>
+        import("pages/Tasks/TrainingAndEvaluation/TrainingAndEvalEdit.vue"),
+    },
+    {
+      path: "/tasks/training-and-evaluation-evaluator/:eventid",
+      name: "hr-route-training-and-evaluation-evaluator-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Evaluation",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorPage.vue"
+        ),
+    },
+    {
+      path: "/tasks/training-and-evaluation-assessment/:eventid/:empid",
+      name: "hr-route-training-and-evaluation-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Feedback Form",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorAssessment.vue"
+        ),
+    },
+
+    //9box to tool
+    {
+      path: "/tasks/9-box-tool",
+      name: "hr-route-9-box-tool-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "9 Box Tool",
+        icon: "assignment_ind",
+        title: "9 Box Tool",
+        MenuCode: "601200",
+      },
+      component: () => import("pages/Tasks/9BoxTool/9BoxToolPage.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-add",
+      name: "hr-route-9-box-tool-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Staff to Supervisor",
+      },
+      component: () => import("pages/Tasks/9BoxTool/9BoxToolAdd.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-evaluator/:headid",
+      name: "hr-route-9-box-tool-evaluatee-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Evaluators",
+      },
+      component: () =>
+        import("pages/Tasks/9BoxTool/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/9-box-tool-assessment/:headid/:empid",
+      name: "hr-route-9-box-tool-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/9BoxTool/Evaluators/EvaluatorAssessment.vue"),
     },
   ],
 };

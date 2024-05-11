@@ -36,10 +36,6 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-holiday-dashboard" });
-};
-
 const getDetails = async () => {
   const response = await holidayStore.getHoliday(holiday_id);
 
@@ -55,11 +51,6 @@ const getDetails = async () => {
 
   isSubmitting.value = true;
 };
-
-onMounted(async () => {
-  isSubmitting.value = false;
-  await getDetails();
-});
 
 const storeData = async () => {
   isSubmitting.value = true;
@@ -108,7 +99,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -117,6 +108,11 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  isSubmitting.value = false;
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>

@@ -10,13 +10,13 @@ export const employees = {
         linkLabel: "Information Sheet",
         icon: "groups",
         title: "Employee Information",
-        MenuCode: "200400",
+        MenuCode: "200000",
       },
       component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
     },
     {
       path: "/employee/information/:empid",
-      name: "r-route-employee-info-edit",
+      name: "hr-route-employee-info-edit",
       meta: {
         requiresAuth: false,
         show: false,
@@ -77,6 +77,18 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
+    },
+    {
+      path: "/employee/suspension-edit/:id",
+      name: "hr-route-suspension-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: false,
+        title: "Suspension Entry",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionEdit.vue"),
     },
     //Entry Interview
     {
@@ -169,6 +181,94 @@ export const employees = {
       component: () =>
         import(
           "pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"
+        ),
+    },
+    //employee status
+    {
+      path: "/employee/employee-status",
+      name: "hr-route-employee-status-dashboard",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Status",
+        icon: "groups",
+        title: "Employee Status Monitoring",
+        MenuCode: "200500",
+      },
+      component: () =>
+        import("pages/Employee/EmployeeStatus/EmpStatusPage.vue"),
+    },
+    //salary entry
+    {
+      path: "/employee/employee-salary-entry",
+      name: "hr-route-employee-salary-entry-dashboard",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Salary Entry",
+        icon: "groups",
+        title: "Salary Entry",
+        MenuCode: "200600",
+      },
+      component: () =>
+        import("src/pages/Employee/SalaryEntry/SalaryEntryPage.vue"),
+    },
+    {
+      path: "/employee/employee-salary-entry-edit/:id",
+      name: "hr-route-employee-salary-entry-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Salary Entry",
+      },
+      component: () =>
+        import("src/pages/Employee/SalaryEntry/SalaryEntryEdit.vue"),
+    },
+    //tempo branch
+
+    {
+      path: "/employee/temporary-branch-assignment",
+      name: "hr-route-temporary-branch-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Branch Assignment",
+        icon: "groups",
+        title: "Temporary Branch Assignment",
+        MenuCode: "200700",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentPage.vue"
+        ),
+    },
+    {
+      path: "/employee/temporary-branch-assignment",
+      name: "hr-route-temporary-branch-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Temporary Branch Assignment",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentAdd.vue"
+        ),
+    },
+    {
+      path: "/employee/temporary-branch-assignment/:id",
+      name: "hr-route-temporary-branch-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Temporary Branch Assignment",
+      },
+      component: () =>
+        import(
+          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
         ),
     },
   ],

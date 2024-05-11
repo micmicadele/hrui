@@ -16,10 +16,41 @@ const router = useRouter();
 const initialValue = {
   NextDayLogOut: false,
   isFlexi: false,
-  timein1: "",
-  timeout1: "",
-  timein2: "",
-  timeout2: "",
+
+  timein1: null,
+  timeout1: null,
+  timein2: null,
+  timeout2: null,
+  //tuesday
+  timeintue1: null,
+  timeouttue1: null,
+  timeintue2: null,
+  timeouttue2: null,
+  //wednesday
+  timeinwed1: null,
+  timeoutwed1: null,
+  timeinwed2: null,
+  timeoutwed2: null,
+  //thursday
+  timeinthu1: null,
+  timeoutthu1: null,
+  timeinthu2: null,
+  timeoutthu2: null,
+  //friday
+  timeinfri1: null,
+  timeoutfri1: null,
+  timeinfri2: null,
+  timeoutfri2: null,
+  //saturday
+  timeinsat1: null,
+  timeoutsat1: null,
+  timeinsat2: null,
+  timeoutsat2: null,
+  //sunday
+  timeinsun1: null,
+  timeoutsun1: null,
+  timeinsun2: null,
+  timeoutsun2: null,
 };
 
 const dialog = reactive({
@@ -34,17 +65,35 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-time-schedule-dashboard" });
-};
-
 const storeData = async () => {
+  if (data.descript == "") {
+    $q.notify({
+      type: "negative",
+      message: `Description is Required`,
+    });
+
+    return;
+  }
+
   isSubmitting.value = true;
+
   const formData = {
     ...data,
   };
 
-  return console.log(formData);
+  //add date to start to prevent default datetime from entering
+  for (let key in data) {
+    if (
+      data.hasOwnProperty(key) &&
+      (key.startsWith("timein") || key.startsWith("timeout"))
+    ) {
+      if (data[key] !== null) {
+        formData[key] = "2024-01-01 " + data[key];
+      }
+    }
+  }
+
+  //start
 
   try {
     const response = await timeSchedStore.saveTimeSchedule(formData);
@@ -54,7 +103,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

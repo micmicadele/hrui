@@ -8,6 +8,7 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/CFD/components/ChipStatus.vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import CFDExcel from "src/components/CustomDialogs/CFDExcel.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
@@ -80,13 +81,26 @@ const dialog = reactive({
   icon: "help",
   title: "Are you sure?",
   label: "Confirm",
+  type: "",
 });
 
-const confirmAction = (val) => {
+const confirmAction = (type, val) => {
   dialog.show = true;
-  dialog.title =
-    "Are you sure you want to " + val.action + " this dismemberment request?";
-  row_val.value = val;
+  dialog.type = type;
+
+  //
+  switch (type) {
+    case "cancel":
+      dialog.title =
+        "Are you sure you want to " +
+        val.action +
+        " this dismemberment request?";
+      row_val.value = val;
+      dialog.action = action;
+      break;
+    case "print":
+      dialog.title = "Please select parameters for extraction.";
+  }
 };
 
 watch(
@@ -126,7 +140,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         />
         <q-space />
@@ -137,18 +151,26 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="1" label="Approved" />
-          <q-tab
-            :ripple="{ color: 'indigo-14' }"
-            name="2"
-            label="Disapproved"
-          />
-          <q-tab :ripple="{ color: 'indigo-14' }" name="3" label="Cancelled" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
         </q-tabs>
         <q-space />
-
+        <q-btn
+          v-if="is_hr == 1 || is_member == 1"
+          dense
+          flat
+          class="q-mx-sm"
+          tooltip="Extract Data"
+          icon="archive"
+          @click="confirmAction('print', { action: 'print' })"
+        >
+          <q-tooltip anchor="bottom middle" self="top middle">
+            Extract Data
+          </q-tooltip>
+        </q-btn>
         <q-input
           borderless
           dense
@@ -179,7 +201,7 @@ onMounted(async () => {
             flat
             icon="cancel"
             align="center"
-            @click="confirmAction({ action: 'cancel', ...props.row })"
+            @click="confirmAction('cancel', { action: 'cancel', ...props.row })"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Cancel
@@ -188,7 +210,11 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="dialog" />
+
+    <!-- dialog -->
+    <FormDialog v-if="dialog.type == 'cancel'" :dialog="dialog" />
+    <CFDExcel v-if="dialog.type != 'cancel'" :dialog="dialog" />
+
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

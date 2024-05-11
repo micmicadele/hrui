@@ -51,7 +51,10 @@ export const useSkipLevelStore = defineStore(storeName, () => {
   };
 
   const updateAssessment = async (formData, id) => {
-    const response = await api.patch(`api/skip-level/update/${id}`, formData);
+    const response = await api.patch(
+      `api/tasks/skip-level/update/${id}`,
+      formData
+    );
     return response;
   };
   const printAssessment = async (id) => {

@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, ref, onMounted } from "vue";
-import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useALStore } from "src/stores/Tasks/AL/al-store.js";
 
 const props = defineProps({
   data: Object,
@@ -13,11 +13,11 @@ const props = defineProps({
 
 const options = ref([]);
 const employees = ref([]);
-const utilityStore = useUtilityStore();
+const alStore = useALStore();
 
 const { data, action, dialog, submitting } = toRefs(props);
 const getDetails = async () => {
-  const response = await utilityStore.getActiveEmployees();
+  const response = await alStore.getResignedEmployees();
   return response;
 };
 const showDialog = () => {
@@ -30,31 +30,31 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     options.value = employees.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
 
 onMounted(async () => {
   employees.value = await getDetails();
-  options.value = await getDetails();
+  options.value = employees.value;
 });
 
 const groupOptions = [
   {
-    label: "Online Interview",
-    value: 1,
+    label: "Tagalog",
+    value: "tagalog",
   },
   {
-    label: "Face to Face Interview",
-    value: 2,
+    label: "English",
+    value: "english",
   },
 ];
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Transaction Information</p>
+      <p class="text-subtitle2">Employee Information</p>
       <div class="row">
         <q-select
           use-input
@@ -64,9 +64,9 @@ const groupOptions = [
           :options="options"
           hide-selected
           fill-input
-          v-model="data.empId"
+          v-model="data.empid"
           @filter="filterFn"
-          option-label="wname"
+          option-label="Wname"
           option-value="EmpID"
           emit-value
           map-options
@@ -82,40 +82,28 @@ const groupOptions = [
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="groupOptions"
-          label="Interview Type"
-          v-model="data.type"
+          label="Language"
+          v-model="data.language"
           option-label="label"
           option-value="value"
           emit-value
           map-options
         />
+
         <q-input
-          :readonly="
-            data.type == 1 || data.type == 'Online Interview' ? false : true
-          "
           outlined
-          type="text"
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          label="Meeting ID *"
-          v-model="data.meetingId"
-        />
-        <q-input
-          label="Interview Date and Time"
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          v-model="data.interviewDateTime"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="data.interview_date"
+          label="Interview Date"
         >
-          <template v-slot:prepend>
+          <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
               <q-popup-proxy
                 cover
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date
-                  v-model="data.interviewDateTime"
-                  mask="YYYY-MM-DD HH:mm"
-                >
+                <q-date v-model="data.interview_date" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -123,33 +111,44 @@ const groupOptions = [
               </q-popup-proxy>
             </q-icon>
           </template>
-
-          <template v-slot:append>
-            <q-icon name="access_time" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-time
-                  v-model="data.interviewDateTime"
-                  mask="YYYY-MM-DD HH:mm"
-                >
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-time>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
         </q-input>
+
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="[
+            { label: 'Face to Face', value: 0 },
+            { label: 'Zoom Meeting', value: 1 },
+          ]"
+          label="Interview Type"
+          v-model="data.interview_type"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+      </div>
+      <div class="row" v-if="data.interview_type == 1">
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Meeting ID"
+          v-model="data.meeting_id"
+        />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Meeting Password"
+          v-model="data.meeting_passcode"
+        />
       </div>
 
       <div align="right">
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog"
           :loading="submitting"
         />

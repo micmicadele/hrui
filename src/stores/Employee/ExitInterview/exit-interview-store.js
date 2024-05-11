@@ -4,8 +4,8 @@ import { api } from "src/boot/axios";
 const storeName = "exit-interview-store";
 
 export const useExitInterviewStore = defineStore(storeName, () => {
-  const getAllExitInterview = async () => {
-    const response = await api.get(`/api/employee/exit-interview`);
+  const getAllExitInterview = async (year) => {
+    const response = await api.get(`/api/employee/exit-interview/${year}`);
     const { data } = response;
 
     if (data.length > 0) {

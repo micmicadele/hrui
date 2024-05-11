@@ -4,22 +4,37 @@ import { api } from "src/boot/axios";
 const storeName = "AL-profiling-store";
 
 export const useALStore = defineStore(storeName, () => {
-  const saveALs = async (formData) => {
-    const response = await api.post(
-      `/api/tasks/acknowledgement-letter`,
+  const printLetter = async (formData) => {
+    const response = await api.get(
+      `/api/tasks/acknowledgement-letter/print/${formData.empid}/${
+        formData.interview_type
+      }/${formData.interview_date}/${
+        formData.meeting_id ? formData.meeting_id : "none"
+      }/${formData.meeting_passcode ? formData.meeting_passcode : "none"}/${
+        formData.language
+      }`,
       formData
     );
     return response;
   };
 
-  const getAllALs = async () => {
-    const response = await api.get(`/api/tasks/acknowledgement-letter`);
+  const printClearance = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/acknowledgement-letter/generate-clearance-forms/${empid}`
+    );
+    return response;
+  };
+
+  const getResignedEmployees = async () => {
+    const response = await api.get(
+      `/api/tasks/acknowledgement-letter/employees/resigned`
+    );
     const { data } = response;
 
     if (data.length > 0) {
-      const result = data.map((AL, index) => ({
+      const result = data.map((ee, index) => ({
         no: index + 1,
-        ...AL,
+        ...ee,
       }));
 
       return result;
@@ -27,23 +42,9 @@ export const useALStore = defineStore(storeName, () => {
     return [];
   };
 
-  const updateAL = async (formData, id) => {
-    const response = await api.patch(
-      `api/tasks/acknowledgement-letter/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getAL = async (id) => {
-    const response = await api.get(`/api/tasks/acknowledgement-letter/${id}`);
-    return response;
-  };
-
   return {
-    saveALs,
-    getAllALs,
-    updateAL,
-    getAL,
+    printLetter,
+    printClearance,
+    getResignedEmployees,
   };
 });

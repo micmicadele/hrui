@@ -84,7 +84,9 @@ const options = [
         <!-- HEADER -->
         <div class="q-pa-md q-pt-lg col-12">
           <p class="header text-h5">SKIP LEVEL ASSESSMENT</p>
-          <p class="sub-header text-subtitle1">First Half of 2023</p>
+          <p class="sub-header text-subtitle1">
+            {{ data.period }} of {{ data.year }}
+          </p>
         </div>
 
         <div
@@ -122,7 +124,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q1"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -143,7 +145,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q2"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -161,7 +163,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q3"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -179,7 +181,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q4"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -197,7 +199,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q5"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -218,7 +220,7 @@ const options = [
               <q-option-group
                 v-model="data.G1Q6"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -251,7 +253,7 @@ const options = [
               <q-option-group
                 v-model="data.G2Q1"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -269,7 +271,7 @@ const options = [
               <q-option-group
                 v-model="data.G2Q2"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -289,7 +291,7 @@ const options = [
               <q-option-group
                 v-model="data.G2Q3"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -307,7 +309,7 @@ const options = [
               <q-option-group
                 v-model="data.G2Q4"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -328,7 +330,7 @@ const options = [
               <q-option-group
                 v-model="data.G2Q5"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -362,7 +364,7 @@ const options = [
               <q-option-group
                 v-model="data.G3Q1"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -382,7 +384,7 @@ const options = [
               <q-option-group
                 v-model="data.G3Q2"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -400,7 +402,7 @@ const options = [
               <q-option-group
                 v-model="data.G3Q3"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -418,7 +420,7 @@ const options = [
               <q-option-group
                 v-model="data.G3Q4"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -436,7 +438,7 @@ const options = [
               <q-option-group
                 v-model="data.G3Q5"
                 :options="options"
-                color="indigo-14"
+                color="primary"
                 inline
               />
             </div>
@@ -463,7 +465,7 @@ const options = [
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
-          color="indigo-14"
+          color="primary"
           @click="showDialog(false)"
           :loading="submitting"
         />

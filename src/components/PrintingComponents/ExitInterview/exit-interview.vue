@@ -1,7 +1,7 @@
 <script setup>
 import { checkLogo } from "src/hooks/companyLogos";
 import { ParseCurrency } from "src/hooks/peso-formatter";
-import { questions } from "src/pages/Employee/ExitInterview/InterviewForm/constants/questions";
+import { questions } from "./constants/questions";
 import { toRefs, ref } from "vue";
 
 const props = defineProps({
@@ -10,7 +10,8 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 
-const language = data.value.language;
+const language = data?.value.language ? data.value.language : "ENGLISH";
+
 const levels = {
   1: "Executive",
   2: "Manager",
@@ -25,7 +26,7 @@ const levels = {
       <div class="row justify-start">
         <div class="col-12" style="height: 100px; max-width: 330px">
           <q-img
-            :src="checkLogo(data.Division)"
+            :src="checkLogo(data?.Division)"
             style="height: 100px; max-width: 330px"
             fit="scale-down"
           />
@@ -50,14 +51,14 @@ const levels = {
               style="font-size: x-small"
             >
               {{ language == "ENGLISH" ? "Name of Employee:" : "Pangalan:" }}
-              {{ data.Wname }}
+              {{ data?.Wname }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
               {{ language == "ENGLISH" ? "Branch:" : "Sangay:" }}
-              {{ data.Division }}
+              {{ data?.Division }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
@@ -66,7 +67,7 @@ const levels = {
               {{
                 language == "ENGLISH" ? "Entry Position:" : "Unang Posisyon:"
               }}
-              {{ data.entry_position }}
+              {{ data?.entry_position }}
             </div>
 
             <div
@@ -78,7 +79,7 @@ const levels = {
                   ? "Date Hired:"
                   : "Araw ng pagkakatanggap:"
               }}
-              {{ data.dHired }}
+              {{ data?.dHired }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
@@ -89,7 +90,7 @@ const levels = {
                   ? "Years in Service:"
                   : "Taon sa Serbisyo:"
               }}
-              {{ data.lengthofservice }}
+              {{ data?.lengthofservice }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
@@ -100,19 +101,19 @@ const levels = {
                   ? "Salary Upon Entry:"
                   : "Panimulang Sahod:"
               }}
-              {{ ParseCurrency(+data.entry_salary) }}
+              {{ ParseCurrency(+data?.entry_salary) }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
-              Immediate Supervisor: {{ data.Supervisor }}
+              Immediate Supervisor: {{ data?.Supervisor }}
             </div>
             <div
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
-              Email Address: {{ data.email }}
+              Email Address: {{ data?.email }}
             </div>
           </div>
         </div>
@@ -124,7 +125,7 @@ const levels = {
               style="font-size: x-small"
             >
               {{ language == "ENGLISH" ? "Gender:" : "Kasarian:" }}
-              {{ data.Sex }}
+              {{ data?.Sex }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
@@ -133,14 +134,14 @@ const levels = {
               {{
                 language == "ENGLISH" ? "Position Level:" : "Antas ng posisyon:"
               }}
-              {{ levels[data.levelid] }}
+              {{ levels[data?.levelid] }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
               {{ language == "ENGLISH" ? "Department:" : "Departamento:" }}
-              {{ data.Department }}
+              {{ data?.Department }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
@@ -149,7 +150,7 @@ const levels = {
               {{
                 language == "ENGLISH" ? "Exit Position:" : "Huling Posisyon:"
               }}
-              {{ data.Positn }}
+              {{ data?.Positn }}
             </span>
 
             <span
@@ -159,7 +160,7 @@ const levels = {
               {{
                 language == "ENGLISH" ? "Separation Date:" : "Araw ng pagliban:"
               }}
-              {{ data.separation }}
+              {{ data?.separation }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
@@ -168,19 +169,19 @@ const levels = {
               {{
                 language == "ENGLISH" ? "Salary Upon Leaving:" : "Huling Sahod:"
               }}
-              {{ ParseCurrency(+data.bsamt) }}
+              {{ ParseCurrency(+data?.bsamt) }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
-              Manager:{{ data.Manager }}
+              Manager:{{ data?.Manager }}
             </span>
             <span
               class="row q-px-sm sub-header text-weight-bold"
               style="font-size: x-small"
             >
-              Contact Number:{{ data.contact_number }}
+              Contact Number:{{ data?.contact_number }}
             </span>
           </div>
         </div>
@@ -210,7 +211,7 @@ const levels = {
           <div class="row">
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 1"
+                v-if="data?.check1 == 1"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -220,7 +221,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 5"
+                v-if="data?.check1 == 5"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -230,7 +231,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 2"
+                v-if="data?.check1 == 2"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -240,7 +241,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 6"
+                v-if="data?.check1 == 6"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -250,7 +251,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 3"
+                v-if="data?.check1 == 3"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -260,7 +261,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 7"
+                v-if="data?.check1 == 7"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -270,7 +271,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 4"
+                v-if="data?.check1 == 4"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -280,7 +281,7 @@ const levels = {
             </div>
             <div class="col-6 text-center">
               <q-avatar
-                v-if="data.check1 == 8"
+                v-if="data?.check1 == 8"
                 icon="done"
                 color="green"
                 text-color="white"
@@ -291,7 +292,7 @@ const levels = {
           </div>
           <div class="row">
             <span class="col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question1 }}
+              {{ data?.question1 }}
             </span>
           </div>
         </div>
@@ -304,17 +305,17 @@ const levels = {
           <!-- NEW COMPANY DETAILS -->
           <div class="row">
             <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
-              {{ data.company }}
+              {{ data?.company }}
             </span>
 
             <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
-              {{ data.address }}
+              {{ data?.address }}
             </span>
             <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
-              {{ data.job }}
+              {{ data?.job }}
             </span>
             <span class="q-pt-sm col-3 q-pa-lg text-weight-bold text-italic">
-              {{ data.rate }}
+              {{ data?.rate }}
             </span>
           </div>
         </div>
@@ -325,7 +326,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question3 }}
+              {{ data?.question3 }}
             </span>
           </div>
         </div>
@@ -336,7 +337,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question4 }}
+              {{ data?.question4 }}
             </span>
           </div>
         </div>
@@ -347,7 +348,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question5 }}
+              {{ data?.question5 }}
             </span>
           </div>
         </div>
@@ -359,7 +360,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -383,7 +384,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question6 }}
+              {{ data?.question6 }}
             </span>
           </div>
         </div>
@@ -394,7 +395,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio7 }}
+              {{ data?.radio7 }}
             </span>
           </div>
         </div>
@@ -405,7 +406,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio8 }}
+              {{ data?.radio8 }}
             </span>
           </div>
         </div>
@@ -416,7 +417,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio9 + ", " + data.question9 }}
+              {{ data?.radio9 + ", " + data?.question9 }}
             </span>
           </div>
         </div>
@@ -427,7 +428,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question10 }}
+              {{ data?.question10 }}
             </span>
           </div>
         </div>
@@ -438,7 +439,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio11 }}
+              {{ data?.radio11 }}
             </span>
           </div>
         </div>
@@ -449,7 +450,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio12 }}
+              {{ data?.radio12 }}
             </span>
           </div>
         </div>
@@ -461,7 +462,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -485,7 +486,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio13 }}
+              {{ data?.radio13 }}
             </span>
           </div>
         </div>
@@ -496,7 +497,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio14 }}
+              {{ data?.radio14 }}
             </span>
           </div>
         </div>
@@ -507,7 +508,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question15 }}
+              {{ data?.question15 }}
             </span>
           </div>
         </div>
@@ -518,7 +519,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question16 }}
+              {{ data?.question16 }}
             </span>
           </div>
         </div>
@@ -529,7 +530,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio17 }}
+              {{ data?.radio17 }}
             </span>
           </div>
         </div>
@@ -540,7 +541,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question18 }}
+              {{ data?.question18 }}
             </span>
           </div>
         </div>
@@ -552,7 +553,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -576,7 +577,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio19 }}
+              {{ data?.radio19 }}
             </span>
           </div>
         </div>
@@ -587,7 +588,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio20 + ", " + data.question20 }}
+              {{ data?.radio20 + ", " + data?.question20 }}
             </span>
           </div>
         </div>
@@ -598,7 +599,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio21 }}
+              {{ data?.radio21 }}
             </span>
           </div>
         </div>
@@ -609,7 +610,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio22 + ", " + data.question22 }}
+              {{ data?.radio22 + ", " + data?.question22 }}
             </span>
           </div>
         </div>
@@ -620,7 +621,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question23 }}
+              {{ data?.question23 }}
             </span>
           </div>
         </div>
@@ -631,7 +632,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio24 + ", " + data.question24 }}
+              {{ data?.radio24 + ", " + data?.question24 }}
             </span>
           </div>
         </div>
@@ -643,7 +644,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -667,7 +668,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio25 }}
+              {{ data?.radio25 }}
             </span>
           </div>
           <div class="q-pa-sm text-weight-bold">
@@ -691,7 +692,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.job25 == 'Very Good' || data.job25 == 'Labis'"
+                    v-if="data?.job25 == 'Very Good' || data?.job25 == 'Labis'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -701,7 +702,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.job25 == 'Adequate' || data.job25 == 'Sapat'"
+                    v-if="data?.job25 == 'Adequate' || data?.job25 == 'Sapat'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -712,7 +713,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.job25 == 'Lacking' || data.job25 == 'Hindi Sapat'
+                      data?.job25 == 'Lacking' || data?.job25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -738,7 +739,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.work25 == 'High' || data.work25 == 'Labis'"
+                    v-if="data?.work25 == 'High' || data?.work25 == 'Labis'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -748,7 +749,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.work25 == 'Adequate' || data.work25 == 'Sapat'"
+                    v-if="data?.work25 == 'Adequate' || data?.work25 == 'Sapat'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -758,7 +759,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.work25 == 'Poor' || data.work25 == 'Poor'"
+                    v-if="data?.work25 == 'Poor' || data?.work25 == 'Poor'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -784,7 +785,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.skills25 == 'Very Good' || data.skills25 == 'Labis'
+                      data?.skills25 == 'Very Good' || data?.skills25 == 'Labis'
                     "
                     icon="done"
                     color="green"
@@ -796,7 +797,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.skills25 == 'Adequate' || data.skills25 == 'Sapat'
+                      data?.skills25 == 'Adequate' || data?.skills25 == 'Sapat'
                     "
                     icon="done"
                     color="green"
@@ -808,8 +809,8 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.skills25 == 'Lacking' ||
-                      data.skills25 == 'Hindi Sapat'
+                      data?.skills25 == 'Lacking' ||
+                      data?.skills25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -835,7 +836,7 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.worker25 == 'High' || data.worker25 == 'Labis'"
+                    v-if="data?.worker25 == 'High' || data?.worker25 == 'Labis'"
                     icon="done"
                     color="green"
                     text-color="white"
@@ -846,7 +847,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.worker25 == 'Adequate' || data.worker25 == 'Sapat'
+                      data?.worker25 == 'Adequate' || data?.worker25 == 'Sapat'
                     "
                     icon="done"
                     color="green"
@@ -858,8 +859,8 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.worker25 == 'Lacking' ||
-                      data.worker25 == 'Hindi Sapat'
+                      data?.worker25 == 'Lacking' ||
+                      data?.worker25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -886,7 +887,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.leader25 == 'Very Good' || data.leader25 == 'Labis'
+                      data?.leader25 == 'Very Good' || data?.leader25 == 'Labis'
                     "
                     icon="done"
                     color="green"
@@ -898,7 +899,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.leader25 == 'Adequate' || data.leader25 == 'Sapat'
+                      data?.leader25 == 'Adequate' || data?.leader25 == 'Sapat'
                     "
                     icon="done"
                     color="green"
@@ -910,8 +911,8 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.leader25 == 'Lacking' ||
-                      data.leader25 == 'Hindi Sapat'
+                      data?.leader25 == 'Lacking' ||
+                      data?.leader25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -938,7 +939,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.super25 == 'Very Good' || data.super25 == 'Labis'
+                      data?.super25 == 'Very Good' || data?.super25 == 'Labis'
                     "
                     icon="done"
                     color="green"
@@ -949,7 +950,9 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.super25 == 'Adequate' || data.super25 == 'Sapat'"
+                    v-if="
+                      data?.super25 == 'Adequate' || data?.super25 == 'Sapat'
+                    "
                     icon="done"
                     color="green"
                     text-color="white"
@@ -960,7 +963,8 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.super25 == 'Lacking' || data.super25 == 'Hindi Sapat'
+                      data?.super25 == 'Lacking' ||
+                      data?.super25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -987,7 +991,7 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.admin25 == 'Very Good' || data.admin25 == 'Labis'
+                      data?.admin25 == 'Very Good' || data?.admin25 == 'Labis'
                     "
                     icon="done"
                     color="green"
@@ -998,7 +1002,9 @@ const levels = {
                 </div>
                 <div class="col-2 text-center">
                   <q-avatar
-                    v-if="data.admin25 == 'Adequate' || data.admin25 == 'Sapat'"
+                    v-if="
+                      data?.admin25 == 'Adequate' || data?.admin25 == 'Sapat'
+                    "
                     icon="done"
                     color="green"
                     text-color="white"
@@ -1009,7 +1015,8 @@ const levels = {
                 <div class="col-2 text-center">
                   <q-avatar
                     v-if="
-                      data.admin25 == 'Lacking' || data.admin25 == 'Hindi Sapat'
+                      data?.admin25 == 'Lacking' ||
+                      data?.admin25 == 'Hindi Sapat'
                     "
                     icon="done"
                     color="green"
@@ -1024,7 +1031,7 @@ const levels = {
 
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question25 }}
+              {{ data?.question25 }}
             </span>
           </div>
         </div>
@@ -1035,7 +1042,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio26 }}
+              {{ data?.radio26 }}
             </span>
           </div>
         </div>
@@ -1046,7 +1053,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio27 }}
+              {{ data?.radio27 }}
             </span>
           </div>
         </div>
@@ -1058,7 +1065,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -1082,7 +1089,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio28 }}
+              {{ data?.radio28 }}
             </span>
           </div>
         </div>
@@ -1093,7 +1100,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question29 }}
+              {{ data?.question29 }}
             </span>
           </div>
         </div>
@@ -1104,7 +1111,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio30 }}
+              {{ data?.radio30 }}
             </span>
           </div>
         </div>
@@ -1115,7 +1122,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio31 }}
+              {{ data?.radio31 }}
             </span>
           </div>
         </div>
@@ -1126,7 +1133,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio32 + ", " + data.question32 }}
+              {{ data?.radio32 + ", " + data?.question32 }}
             </span>
           </div>
         </div>
@@ -1137,7 +1144,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question33 }}
+              {{ data?.question33 }}
             </span>
           </div>
         </div>
@@ -1148,7 +1155,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question34 }}
+              {{ data?.question34 }}
             </span>
           </div>
         </div>
@@ -1160,7 +1167,7 @@ const levels = {
         <div class="col-12">
           <div style="height: 100px; max-width: 330px">
             <q-img
-              :src="checkLogo(data.Division)"
+              :src="checkLogo(data?.Division)"
               style="height: 100px; max-width: 330px"
               fit="scale-down"
             />
@@ -1184,7 +1191,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio35 + ", " + data.question35 }}
+              {{ data?.radio35 + ", " + data?.question35 }}
             </span>
           </div>
         </div>
@@ -1195,7 +1202,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio36 + ", " + data.question36 }}
+              {{ data?.radio36 + ", " + data?.question36 }}
             </span>
           </div>
         </div>
@@ -1206,7 +1213,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.radio37 + ", " + data.question37 }}
+              {{ data?.radio37 + ", " + data?.question37 }}
             </span>
           </div>
         </div>
@@ -1217,7 +1224,7 @@ const levels = {
           }}</span>
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question38 }}
+              {{ data?.question38 }}
             </span>
           </div>
         </div>
@@ -1229,7 +1236,7 @@ const levels = {
 
           <div class="row">
             <span class="q-px-sm col-12 q-pa-lg text-weight-bold text-italic">
-              {{ data.question39 }}
+              {{ data?.question39 }}
             </span>
           </div>
         </div>

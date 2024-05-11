@@ -43,3 +43,15 @@ export const makeDateReadable = (date) => {
 export const makeDateTimeReadable = (date_time) => {
   return moment(date_time).format("h:mm a dddd, Do of MMMM YYYY");
 };
+
+export const newFormatDate = (date_time) => {
+  return moment(date_time).format("h:mm a, Do of MMM YYYY");
+};
+
+export const newDateTime = (date_time) => {
+  return moment(date_time).format("hh:mm A");
+};
+
+export const shortenDate = (date_time) => {
+  return moment(date_time).format("MMMM DD, YYYY");
+};

@@ -2,84 +2,113 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns } from "./constants/columns";
-import { redirect } from "./constants/route-names";
-import { useALStore } from "../../../stores/Tasks/AL/al-store";
+import { ref, reactive } from "vue";
+import ALForm from "./ALForm.vue";
+import { useALStore } from "../../../stores/Tasks/AL/al-store.js";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
-const rows = ref([]);
-const $q = useQuasar();
-const loading = ref(true);
-const filter = ref("");
-const acknowledgementStore = useALStore();
-const link = redirect();
-
-const getDetails = async () => {
-  const response = await acknowledgementStore.getAllALs();
-  return response;
+const isSubmitting = ref(false);
+const ALStore = useALStore();
+const initialValue = {
+  empid: "",
+  language: "",
+  interview_type: 0,
+  interview_date: "",
+  meeting_id: "",
+  meeting_passcode: "",
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
-  loading.value = false;
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "print",
+  title: "Print Clearance Forms?",
+  label: "Print",
 });
+
+const data = reactive(initialValue);
+
+const $q = useQuasar();
+
+const printAL = async () => {
+  if (data.empid == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose an employee!`,
+    });
+    return;
+  }
+
+  if (data.language == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose a language!`,
+    });
+    return;
+  }
+
+  if (data.interview_date == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose a date!`,
+    });
+    return;
+  }
+
+  if (data.interview_type == 1) {
+    if (data.meeting_id == "" || data.meeting_passcode == "") {
+      $q.notify({
+        type: "negative",
+        message: `Please indicate zoom credentials!`,
+      });
+      return;
+    }
+  } else {
+    data.meeting_id = "";
+    data.meeting_passcode = "";
+  }
+
+  isSubmitting.value = true;
+
+  const formData = {
+    ...data,
+  };
+  try {
+    const ALresponse = await ALStore.printLetter(formData);
+
+    const { responseURL: ALResponse } = ALresponse?.request;
+    //Ack letter
+    window.open(ALResponse, "w1", "status=1,toolbar=1,menubar=1");
+
+    const ClearanceResponse = await ALStore.printClearance(formData.empid);
+
+    const { responseURL: clResponse } = ClearanceResponse?.request;
+
+    //clearance forms
+    window.open(clResponse, "w2", "status=1,toolbar=1,menubar=1");
+
+    $q.notify({
+      type: "positive",
+      message: `Printing ...`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Something went wrong!`,
+    });
+  }
+  isSubmitting.value = false;
+};
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn
-          class="q-pr-md"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="indigo-14"
-          @click="link.add_page()"
-        />
-
-        <q-space />
-
-        <q-input
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-
-      <template v-slot:body-cell-action="props">
-        <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.empId)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-        </q-td>
-      </template>
-    </q-table>
+    <ALForm
+      :data="data"
+      :action="printAL"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
+  <LoadingComponent :isSubmitting="isSubmitting" />
 </template>

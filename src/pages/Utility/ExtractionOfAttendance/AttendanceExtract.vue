@@ -7,7 +7,6 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import { useRouter } from "vue-router";
 import { useQuasar, SessionStorage } from "quasar";
 import AttendanceForm from "./AttendanceForm.vue";
-import loadingGif from "../../../assets/snail_loading.gif";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
@@ -34,10 +33,6 @@ const dialog = reactive({
 const data = reactive(initialValue);
 
 const $q = useQuasar();
-
-const redirectToParent = () => {
-  router.push({ name: "hr-route-attendance-summary-dashboard" });
-};
 
 const extractDTR = async () => {
   isSubmitting.value = true;
@@ -81,21 +76,20 @@ const extractDTR = async () => {
       message: `${response.data.message}`,
     });
 
-    // OPEN EXTRACTED
-    // MONTHLIES
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${formData.pay_month}&pay_year=${formData.pay_year}&division=${formData.division}`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
-    // SEMI
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${formData.pay_month}&pay_year=${formData.pay_year}&division=${formData.division}`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
+    const monthlyResponse = await attendanceStore.printMonthlies(formData);
 
-    redirectToParent();
+    const { responseURL: monthlyURL } = monthlyResponse?.request;
+
+    // OPEN EXTRACTED
+    window.open(monthlyURL, "w1", "status=1,toolbar=1,menubar=1");
+
+    const semiResponse = await attendanceStore.printSemi(formData);
+
+    const { responseURL: semiURL } = semiResponse?.request;
+    // SEMI
+    window.open(semiURL, "w2", "status=1,toolbar=1,menubar=1");
+
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

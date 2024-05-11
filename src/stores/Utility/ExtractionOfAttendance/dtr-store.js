@@ -24,8 +24,32 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return [];
   };
 
+  const printAttendance = async (formData) => {
+    const response = await api.get(
+      `/api/utility/print/generate-attendance/${formData.month}/${formData.year}/${formData.division}/${formData.pay_freq}`
+    );
+    return response;
+  };
+
+  const printMonthlies = async (formData) => {
+    const response = await api.get(
+      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Monthly`
+    );
+    return response;
+  };
+
+  const printSemi = async (formData) => {
+    const response = await api.get(
+      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Semi-Monthly`
+    );
+    return response;
+  };
+
   return {
     extractDTR,
     getCutoffs,
+    printMonthlies,
+    printSemi,
+    printAttendance,
   };
 });

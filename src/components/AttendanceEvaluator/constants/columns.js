@@ -1,0 +1,48 @@
+export const columns = [
+  {
+    name: "trdate",
+    required: true,
+    label: "",
+    align: "left",
+    field: "trdate",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "in1",
+    required: true,
+    label: "IN",
+    align: "left",
+    field: "in1",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+
+  {
+    name: "out1",
+    required: true,
+    label: "OUT",
+    align: "left",
+    field: "out1",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "in2",
+    required: true,
+    label: "IN",
+    align: "left",
+    field: "in2",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "out2",
+    required: true,
+    label: "OUT",
+    align: "left",
+    field: "out2",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+];

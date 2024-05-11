@@ -7,6 +7,7 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -18,32 +19,27 @@ const selectedRow = ref();
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const isSubmitting = ref(false);
 
 const printDTR = async () => {
+  isSubmitting.value = true;
+
   // OPEN EXTRACTED
-  if (selectedRow.value.pay_freq == "Monthly") {
-    // MONTHLIES
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2.php?pay_month=${
-        selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
-      "w1",
-      "status=1,toolbar=1,menubar=1"
-    );
-  } else {
-    // SEMI
-    window.open(
-      `http://172.28.1.2/payroll/hrmd_summary_of_attendance_printingv2semi.php?pay_month=${
-        selectedRow.value.month_order - 1
-      }&pay_year=${selectedRow.value.year}&division=${
-        selectedRow.value.division
-      }`,
-      "w2",
-      "status=1,toolbar=1,menubar=1"
-    );
-  }
+  const formData = {
+    month: selectedRow.value.month_order,
+    year: selectedRow.value.year,
+    division: selectedRow.value.division,
+    pay_freq: selectedRow.value.pay_freq,
+  };
+
+  const response = await attendanceStore.printAttendance(formData);
+
+  const { responseURL } = response?.request;
+
+  // forms
+  window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+
+  isSubmitting.value = false;
 };
 
 const dialog = reactive({
@@ -113,7 +109,7 @@ onMounted(async () => {
           flat
           icon="running_with_errors"
           label="Extract"
-          color="indigo-14"
+          color="primary"
           @click="link.extract_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -128,14 +124,14 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Monthly"
             label="Monthly"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Semi-Monthly"
             label="Semi-Monthly"
           />
@@ -197,4 +193,5 @@ onMounted(async () => {
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
   </PageWrapper>
+  <LoadingComponent :isSubmitting="isSubmitting" />
 </template>

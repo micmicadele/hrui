@@ -55,13 +55,9 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-entry-interview-dashboard" });
-};
-
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    return link.dashboard_page();
   }
   details.language = lang;
   chosen.value = true;
@@ -99,7 +95,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    link.dashboard_page();
     isSubmitting.value = false;
     return;
   }
@@ -125,7 +121,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

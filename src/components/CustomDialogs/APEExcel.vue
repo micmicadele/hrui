@@ -43,6 +43,10 @@ onMounted(async () => {
 
 const groupOptions = [
   {
+    label: "All",
+    value: "ALL",
+  },
+  {
     label: "Individual",
     value: "Individual",
   },
@@ -73,7 +77,7 @@ const groupOptions = [
           <q-option-group
             v-model="dialog.data.type"
             :options="groupOptions"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
@@ -127,15 +131,38 @@ const groupOptions = [
         </q-select>
         <!-- Year -->
         <q-select
+          v-if="dialog.data.type != 'ALL'"
           outlined
-          class="col-12 q-py-md q-px-md"
+          class="col-12 col-md-6 q-py-md q-px-md"
           :options="[
-            { label: +dialog.data.year - 1, value: +dialog.data.year - 1 },
-            { label: +dialog.data.year, value: +dialog.data.year },
-            { label: +dialog.data.year + 1, value: +dialog.data.year + 1 },
+            {
+              label: +dialog.data.yearFrom - 1,
+              value: +dialog.data.yearFrom - 1,
+            },
+            { label: +dialog.data.yearFrom, value: +dialog.data.yearFrom },
+            {
+              label: +dialog.data.yearFrom + 1,
+              value: +dialog.data.yearFrom + 1,
+            },
           ]"
-          label="Year"
-          v-model="dialog.data.year"
+          label="Year From"
+          v-model="dialog.data.yearFrom"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-select
+          v-if="dialog.data.type != 'ALL'"
+          outlined
+          class="col-12 col-md-6 q-py-md q-px-md"
+          :options="[
+            { label: +dialog.data.yearTo - 1, value: +dialog.data.yearTo - 1 },
+            { label: +dialog.data.yearTo, value: +dialog.data.yearTo },
+            { label: +dialog.data.yearTo + 1, value: +dialog.data.yearTo + 1 },
+          ]"
+          label="Year To"
+          v-model="dialog.data.yearTo"
           option-label="label"
           option-value="value"
           emit-value
@@ -154,7 +181,7 @@ const groupOptions = [
             dense
             flat
             label="Generate"
-            color="indigo-14"
+            color="primary"
             @click="dialog.action"
             v-close-popup
           />

@@ -9,6 +9,7 @@ defineProps({ isSubmitting: Boolean });
     label="Please wait..."
     label-class="secondary"
     label-style="font-size: 1.1em"
+    style="z-index: 100"
   >
     <q-img
       :src="loadingGif"

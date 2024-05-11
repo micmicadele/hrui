@@ -39,6 +39,28 @@ const groupOptions = [
     label: "Extract Positions",
     value: "Positions",
   },
+  {
+    label: "Extract By Status",
+    value: "Status",
+  },
+];
+
+const statusChoices = [
+  { value: 0, label: "Sourcing" },
+  {
+    value: 1,
+    label: "For Interview",
+  },
+  {
+    value: 2,
+    label: "For Pool",
+  },
+  {
+    value: 3,
+    label: "For Pre-Employment",
+  },
+  { value: 4, label: "Hired" },
+  { value: 5, label: "For Approval" },
 ];
 </script>
 <template>
@@ -54,12 +76,12 @@ const groupOptions = [
           <q-option-group
             v-model="dialog.data.type"
             :options="groupOptions"
-            color="indigo-14"
+            color="primary"
             inline
           />
         </div>
         <div
-          class="col-12 text-center q-pa-lg"
+          class="col-12 text-center q-px-lg"
           v-if="dialog.data.type == 'Applicants'"
         >
           <q-select
@@ -102,6 +124,23 @@ const groupOptions = [
             map-options
           />
         </div>
+        <div
+          class="col-12 text-center q-px-lg"
+          v-if="dialog.data.type == 'Status'"
+        >
+          <q-select
+            outlined
+            class="col-12 q-py-md q-px-md"
+            :options="statusChoices"
+            label="Select Status"
+            v-model="dialog.data.status"
+            option-label="label"
+            option-value="value"
+            emit-value
+            map-options
+          />
+        </div>
+
         <q-card-actions>
           <q-btn
             dense
@@ -115,7 +154,7 @@ const groupOptions = [
             dense
             flat
             label="Generate"
-            color="indigo-14"
+            color="primary"
             @click="dialog.action"
             v-close-popup
           />

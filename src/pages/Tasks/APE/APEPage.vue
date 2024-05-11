@@ -9,6 +9,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import { classColors } from "./constants/options";
+import APEFilter from "src/components/CustomDialogs/APEFilter.vue";
 import APEExcel from "src/components/CustomDialogs/APEExcel.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -20,17 +21,25 @@ const filter = ref("");
 const apeStore = useAPEStore();
 const link = redirect();
 const row_id = ref();
-const year = ref(new Date().getFullYear());
 const isLoading = ref(false);
-
 const tab = ref("");
 const dump_val = ref([]);
+
+const filter_val = {
+  type: "year",
+  division: "",
+  empId: "",
+  year: new Date().getFullYear(),
+};
+
+const filterVal = reactive(filter_val);
 
 const initialVal = {
   type: "Individual",
   division: "",
   empId: "",
-  year: new Date().getFullYear(),
+  yearFrom: new Date().getFullYear(),
+  yearTo: new Date().getFullYear(),
   class: "",
 };
 
@@ -38,6 +47,53 @@ const data = reactive(initialVal);
 
 const getDetails = async (year) => {
   return await apeStore.getAllAPE(year);
+};
+
+const filterTable = async () => {
+  isLoading.value = true;
+
+  try {
+    let response = [];
+
+    console.log(filterVal.type);
+    if (filterVal.type == "division") {
+      response = await apeStore.getAllAPEByDivision(filterVal.division);
+    }
+
+    if (filterVal.type == "employee") {
+      response = await apeStore.getALLAPEByEmpid(filterVal.empId);
+    }
+
+    if (filterVal.type == "year") {
+      response = await apeStore.getAllAPE(filterVal.year);
+    }
+
+    if (response.length > 0) {
+      $q.notify({
+        type: "positive",
+        message: `Loading Data now....`,
+      });
+      rows.value = response;
+      dump_val.value = response;
+      data.year = new Date().getFullYear();
+      data.division = "";
+      data.empId = "";
+      data.type = "year";
+    } else {
+      rows.value = [];
+      dump_val.value = [];
+      $q.notify({
+        type: "negative",
+        message: `No Data`,
+      });
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  isLoading.value = false;
 };
 
 const tagAPEasDone = async () => {
@@ -129,6 +185,15 @@ const excel_dialog = reactive({
   label: "Confirm",
 });
 
+const filter_dialog = reactive({
+  show: false,
+  action: filterTable,
+  data: filterVal,
+  icon: "filter_alt",
+  title: "Filter?",
+  label: "Confirm",
+});
+
 const ape_done_dialog = reactive({
   show: false,
   action: tagAPEasDone,
@@ -146,6 +211,10 @@ const confirmExcel = () => {
   excel_dialog.show = true;
 };
 
+const confirmFilter = () => {
+  filter_dialog.show = true;
+};
+
 //for type filter
 watch(
   () => tab.value,
@@ -157,21 +226,8 @@ watch(
   }
 );
 
-// for year filter
-watch(
-  () => year.value,
-  async (newVal, oldVal) => {
-    if (newVal != "") {
-      tab.value = "";
-      rows.value = await getDetails(year.value);
-      dump_val.value = await rows.value;
-      loading.value = false;
-    }
-  }
-);
-
 onMounted(async () => {
-  rows.value = await getDetails(year.value);
+  rows.value = await getDetails(filterVal.year);
   dump_val.value = await rows.value;
   loading.value = false;
 });
@@ -195,7 +251,7 @@ onMounted(async () => {
           flat
           icon="add"
           label="New"
-          color="indigo-14"
+          color="primary"
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
@@ -204,7 +260,7 @@ onMounted(async () => {
         </q-btn>
 
         <q-btn
-          color="indigo-14 q-pl-md"
+          color="primary q-pl-md"
           dense
           flat
           icon="autorenew"
@@ -224,55 +280,48 @@ onMounted(async () => {
           align="justify"
           class="text-secondary"
         >
-          <q-tab :ripple="{ color: 'indigo-14' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Pending"
             label="Pending"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class A"
             label="Class A"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class B"
             label="Class B"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class C"
             label="Class C"
           />
           <q-tab
-            :ripple="{ color: 'indigo-14' }"
+            :ripple="{ color: 'primary' }"
             name="Class D"
             label="Class D"
           />
         </q-tabs>
 
         <q-space />
-        <q-select
-          borderless
+        <q-btn
+          color="primary q-pr-md"
           dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
+          flat
+          icon="filter_alt"
+          align="center"
+          label="Filter Table"
+          @click="confirmFilter"
         >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Filter
+          </q-tooltip>
+        </q-btn>
         <!-- Search -->
         <q-input
           borderless
@@ -337,6 +386,7 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="ape_done_dialog" />
+    <APEFilter :dialog="filter_dialog" />
     <APEExcel :dialog="excel_dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>

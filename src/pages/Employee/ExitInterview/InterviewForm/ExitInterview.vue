@@ -9,6 +9,7 @@ import InterviewForm from "./InterviewForm.vue";
 import LanguageDialog from "src/components/CustomDialogs/ExitInterviewLanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { pushToHome } from "src/hooks/utilities";
 
 const exitInterviewStore = useExitInterviewStore();
 const isSubmitting = ref(false);
@@ -112,6 +113,8 @@ const initialValue = {
   forwardto: "",
   separation: "",
   language: "",
+  email: "",
+  contact_number: "",
 };
 
 const dialog = reactive({
@@ -129,14 +132,21 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
-
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    return pushToHome();
   }
+
+  if (languageDialog.email == "" && languageDialog.contact_number == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate Email and Contact Number.`,
+    });
+    return pushToHome();
+  }
+
+  details.email = languageDialog.email;
+  details.contact_number = languageDialog.contact_number;
   details.language = lang.toUpperCase();
   chosen.value = true;
 };
@@ -178,7 +188,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
