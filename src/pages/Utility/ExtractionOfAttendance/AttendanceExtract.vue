@@ -34,10 +34,6 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-attendance-summary-dashboard" });
-};
-
 const extractDTR = async () => {
   isSubmitting.value = true;
   const formData = {
@@ -93,7 +89,7 @@ const extractDTR = async () => {
     // SEMI
     window.open(semiURL, "w2", "status=1,toolbar=1,menubar=1");
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

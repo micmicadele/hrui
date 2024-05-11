@@ -20,6 +20,7 @@ const link = redirect();
 const router = useRouter();
 const row_id = ref("");
 const isLoading = ref(false);
+const is_hr = SessionStorage.getItem("is_hr");
 const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
@@ -79,6 +80,7 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <q-btn
+      v-if="is_hr == 1"
       dense
       flat
       round

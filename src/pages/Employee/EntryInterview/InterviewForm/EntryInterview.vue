@@ -8,6 +8,7 @@ import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
 import LanguageDialog from "src/components/CustomDialogs/EntryInterviewLanguageDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { pushToHome } from "src/hooks/utilities";
 
 const entryInterviewStore = useEntryInterviewStore();
 const isSubmitting = ref(false);
@@ -54,13 +55,9 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
-
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    return pushToHome();
   }
   details.language = lang;
   chosen.value = true;
@@ -99,7 +96,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -125,7 +122,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

@@ -27,10 +27,6 @@ const initialValue = {
   is_hr: is_hr == 1 ? true : false,
 };
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-organizational-chart-dashboard" });
-};
-
 const details = reactive(initialValue);
 
 const getDetails = async () => {
@@ -47,10 +43,6 @@ const getDetails = async () => {
   isSubmitting.value = false;
 };
 
-onMounted(async () => {
-  await getDetails();
-});
-
 const storeData = async () => {
   isSubmitting.value = true;
 
@@ -59,7 +51,7 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -75,6 +67,10 @@ const dialog = reactive({
   icon: "save",
   title: "Save Organization Details?",
   label: "Save",
+});
+
+onMounted(async () => {
+  await getDetails();
 });
 </script>
 <template>

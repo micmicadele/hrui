@@ -7,6 +7,7 @@ import { useQuasar } from "quasar";
 import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { pushToHome } from "src/hooks/utilities";
 
 const staffToSupStore = useStaffToSupStore();
 const isSubmitting = ref(false);
@@ -62,10 +63,6 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 const $q = useQuasar();
-
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
 
 const getDetails = async () => {
   isSubmitting.value = true;
@@ -142,7 +139,7 @@ const getDetails = async () => {
       details.G5Q6 = G5Q6;
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -165,7 +162,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

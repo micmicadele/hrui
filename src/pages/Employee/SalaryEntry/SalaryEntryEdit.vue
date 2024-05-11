@@ -31,10 +31,6 @@ const initialValue = {
 
 const details = reactive(initialValue);
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-employee-salary-entry-dashboard" });
-};
-
 const getDetails = async () => {
   isSubmitting.value = true;
   const response = await salaryEntryStore.getEmployeeSalaryInfo(Employee_ID);
@@ -90,7 +86,7 @@ const storeData = async () => {
       message: `${response.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

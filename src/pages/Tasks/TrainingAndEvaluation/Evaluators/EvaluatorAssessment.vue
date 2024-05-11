@@ -7,6 +7,7 @@ import { useQuasar } from "quasar";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { pushToHome } from "src/hooks/utilities";
 
 const trainingAndEvalStore = useTrainingAndEvalStore();
 const isSubmitting = ref(false);
@@ -46,10 +47,6 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
-
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
@@ -66,7 +63,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -93,7 +90,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

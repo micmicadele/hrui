@@ -7,6 +7,7 @@ import { useQuasar } from "quasar";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { pushToHome } from "src/hooks/utilities";
 
 const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
@@ -53,10 +54,6 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 const $q = useQuasar();
-
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
 
 const getDetails = async () => {
   isSubmitting.value = true;
@@ -111,7 +108,7 @@ const getDetails = async () => {
       details.G3Q5 = G3Q5;
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -134,7 +131,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

@@ -276,7 +276,7 @@ const options = [
               <span
                 >Can you provide at least one critical wherein his/her results
                 significantly impacted the business (ex. product pipeline,
-                earnings, cost, contributions to strategy) ?</span
+                earnings, cost, contributions to strategy)?</span
               >
             </div>
 
@@ -297,7 +297,7 @@ const options = [
               <span class="text-weght-bold">9.</span>
               <span
                 >Was he able to contribute significantly to the development of
-                others in the organization ?</span
+                others in the organization?</span
               >
             </div>
 
@@ -354,7 +354,7 @@ const options = [
                   position or given more responsibilities, could the employee
                   perform at a higher level (consider the person's ability only,
                   not whether there is a position available to support this
-                  growth) ?</span
+                  growth)?</span
                 >
               </div>
 
@@ -377,7 +377,49 @@ const options = [
                   >In the next 3 years, when placed in a different position or
                   given more responsibilities, could the employee perform at a
                   higher level (consider the person's ability only, not whether
-                  there is a position available to support his growth) ?</span
+                  there is a position available to support his growth)?</span
+                >
+              </div>
+
+              <!-- Q3 -->
+              <div
+                class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+              >
+                <q-option-group
+                  v-model="data.G2Q3"
+                  :options="options"
+                  color="primary"
+                  inline
+                />
+              </div>
+              <div
+                class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+              >
+                <span class="text-weght-bold">3.</span>
+                <span
+                  >Can you envision this employee performing two levels above
+                  his/her current position in the next five to six years?</span
+                >
+              </div>
+
+              <!-- Q4 -->
+              <div
+                class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
+              >
+                <q-option-group
+                  v-model="data.G2Q4"
+                  :options="options"
+                  color="primary"
+                  inline
+                />
+              </div>
+              <div
+                class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
+              >
+                <span class="text-weght-bold">4.</span>
+                <span
+                  >Can you envision this employee performing two levels above
+                  his/her current position in the next five to six years?</span
                 >
               </div>
             </div>

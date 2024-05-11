@@ -40,10 +40,6 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-training-and-evaluation-dashboard" });
-};
-
 const getDetails = async () => {
   isSubmitting.value = true;
   const response = await trainingAndEvalStore.getDetails(event_id);
@@ -104,7 +100,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

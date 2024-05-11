@@ -37,10 +37,6 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-attendance-yearly-summary-dashboard" });
-};
-
 const extractDTR = async () => {
   isSubmitting.value = true;
   const formData = {
@@ -84,7 +80,7 @@ const extractDTR = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

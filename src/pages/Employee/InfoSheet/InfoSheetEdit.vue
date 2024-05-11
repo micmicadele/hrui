@@ -79,10 +79,6 @@ onMounted(async () => {
   await getDetails();
 });
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-employee-info-dashboard" });
-};
-
 const storeData = async () => {
   //isSubmitting.value = true;
 
@@ -192,7 +188,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -209,7 +205,7 @@ onMounted(() => {
         type: "negative",
         message: `Oops, you're not supposed to be here.`,
       });
-      redirectToParent();
+      link.dashboard_page();
       return;
     }
   }
