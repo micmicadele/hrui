@@ -53,7 +53,3 @@ export const getImage = (empid) => {
     checkNextImage(0);
   });
 };
-
-export const pushToHome = () => {
-  router.push({ name: "hr-home-index" });
-};

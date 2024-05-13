@@ -1,24 +1,26 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import AssessmentForm from "src/pages/Tasks/StaffToSup/Evaluators/AssessmentForm.vue";
+import AssessmentForm from "src/pages/Tasks/9BoxTool/Evaluators/AssessmentForm.vue";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
-import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
+import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
+import { redirect } from "../constants/route-names";
 
-const staffToSupStore = useStaffToSupStore();
+const boxToolStore = use9BoxToolstore();
 const isSubmitting = ref(false);
 const router = useRouter();
+const link = redirect();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
 
 const initialValue = {
-  staff_to_sup_head_id: headid,
-  evaluator_name: "",
-  supervisor_name: "",
+  box_tool_head_id: headid,
+  evaluator: "",
+  evaluee_name: "",
+  evaluee_id: "",
   empid: empid,
   year: "",
   period: "",
@@ -27,26 +29,25 @@ const initialValue = {
   G1Q3: "0",
   G1Q4: "0",
   G1Q5: "0",
+  G1Q6: "0",
+  G1Q7: "0",
+  G1Q8: "0",
+  G1Q9: "0",
+  G1Q10: "0",
   G2Q1: "0",
   G2Q2: "0",
   G2Q3: "0",
   G2Q4: "0",
-  G3Q1: "0",
-  G3Q2: "0",
-  G3Q3: "0",
-  G3Q4: "0",
-  G3Q5: "0",
-  G3Q6: "0",
-  G4Q1: "0",
-  G4Q2: "0",
-  G4Q3: "0",
-  G4Q4: "0",
-  G5Q1: "0",
-  G5Q2: "0",
-  G5Q3: "0",
-  G5Q4: "0",
-  G5Q5: "0",
-  G5Q6: "0",
+  G2Q5: "0",
+  G2Q6: "0",
+  G2Q7: "0",
+  G2Q8: "0",
+  G2Q9: "0",
+  G2Q10: "0",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({
@@ -67,14 +68,15 @@ const $q = useQuasar();
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await staffToSupStore.getAssessmentDetails(headid, empid);
+    const response = await boxToolStore.getAssessmentDetails(headid, empid);
 
     const { data } = response;
 
     if (data) {
       const {
         evaluee_name,
-        supervisor_name,
+        evaluator,
+        evaluee_id,
         year,
         period,
         G1Q1,
@@ -82,63 +84,52 @@ const getDetails = async () => {
         G1Q3,
         G1Q4,
         G1Q5,
+        G1Q6,
+        G1Q7,
+        G1Q8,
+        G1Q9,
+        G1Q10,
+        //g2
         G2Q1,
         G2Q2,
         G2Q3,
         G2Q4,
-        G3Q1,
-        G3Q2,
-        G3Q3,
-        G3Q4,
-        G3Q5,
-        G3Q6,
-        G4Q1,
-        G4Q2,
-        G4Q3,
-        G4Q4,
-        G5Q1,
-        G5Q2,
-        G5Q3,
-        G5Q4,
-        G5Q5,
-        G5Q6,
+        G2Q5,
+        G2Q6,
+        G2Q7,
+        G2Q8,
+        G2Q9,
+        G2Q10,
       } = data;
 
+      details.evaluee_id = evaluee_id;
       details.year = year;
       details.period = period;
-      details.evaluator_name = evaluee_name.trim();
-      details.supervisor_name = supervisor_name.trim();
+      details.evaluee_name = evaluee_name.trim();
+      details.evaluator = evaluator.trim();
       details.G1Q1 = G1Q1;
       details.G1Q2 = G1Q2;
       details.G1Q3 = G1Q3;
       details.G1Q4 = G1Q4;
       details.G1Q5 = G1Q5;
-
+      details.G1Q6 = G1Q6;
+      details.G1Q7 = G1Q7;
+      details.G1Q8 = G1Q8;
+      details.G1Q9 = G1Q9;
+      details.G1Q10 = G1Q10;
       details.G2Q1 = G2Q1;
       details.G2Q2 = G2Q2;
       details.G2Q3 = G2Q3;
       details.G2Q4 = G2Q4;
-
-      details.G3Q1 = G3Q1;
-      details.G3Q2 = G3Q2;
-      details.G3Q3 = G3Q3;
-      details.G3Q4 = G3Q4;
-      details.G3Q5 = G3Q5;
-      details.G3Q6 = G3Q6;
-
-      details.G4Q1 = G4Q1;
-      details.G4Q2 = G4Q2;
-      details.G4Q3 = G4Q3;
-      details.G4Q4 = G4Q4;
-
-      details.G5Q1 = G5Q1;
-      details.G5Q2 = G5Q2;
-      details.G5Q3 = G5Q3;
-      details.G5Q4 = G5Q4;
-      details.G5Q5 = G5Q5;
-      details.G5Q6 = G5Q6;
+      details.G2Q5 = G2Q5;
+      details.G2Q6 = G2Q6;
+      details.G2Q7 = G2Q7;
+      details.G2Q8 = G2Q8;
+      details.G2Q9 = G2Q9;
+      details.G2Q10 = G2Q10;
     }
   } catch (error) {
+    console.log(error);
     pushToHome();
     isSubmitting.value = false;
     return;
@@ -155,14 +146,14 @@ const storeData = async () => {
   };
 
   try {
-    const response = await staffToSupStore.updateAssessment(formData, headid);
+    const response = await boxToolStore.updateAssessment(formData, headid);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
-    pushToHome();
+    link.evaluators_page(details.box_tool_head_id, details.evaluee_id);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -173,7 +164,6 @@ const storeData = async () => {
 };
 
 onMounted(async () => {
-  await sessionStorage.setItem("hr_emp_id", empid);
   await getDetails();
 });
 </script>

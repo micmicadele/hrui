@@ -13,10 +13,10 @@ const props = defineProps({
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
-const SupervisorOptions = ref([]);
+const ManagersOptions = ref([]);
 const EvaluatorsOptions = ref([]);
 const staff = ref([]);
-const supervisors = ref([]);
+const managers = ref([]);
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -24,8 +24,8 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const getSupervisors = async () => {
-  const response = await utilityStore.getSupervisoryEmployees();
+const getManagers = async () => {
+  const response = await utilityStore.getManagersAndUp();
   return response;
 };
 
@@ -39,8 +39,8 @@ const filterFn = (val, update, abort, type) => {
     const needle = val.toLocaleLowerCase();
 
     switch (type) {
-      case "Supervisor":
-        SupervisorOptions.value = supervisors.value.filter(
+      case "Manager":
+        ManagersOptions.value = managers.value.filter(
           (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
@@ -64,8 +64,8 @@ const onChangeSupervisor = async (data) => {
 };
 
 onMounted(async () => {
-  supervisors.value = await getSupervisors();
-  SupervisorOptions.value = await supervisors.value;
+  managers.value = await getManagers();
+  ManagersOptions.value = await managers.value;
 });
 </script>
 <template>
@@ -103,13 +103,13 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="SupervisorOptions"
-          label="Select Evaluatee"
+          :options="ManagersOptions"
+          label="Select Evaluator"
           v-model="data.evaluee"
           option-label="wname"
           option-value="empid"
           @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'Supervisor')
+            (val, update, abort) => filterFn(val, update, abort, 'Manager')
           "
           @update:model-value="onChangeSupervisor"
           use-input
@@ -133,7 +133,7 @@ onMounted(async () => {
           "
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="EvaluatorsOptions"
-          label="Select Evaluators"
+          label="Select Evaluatee"
           v-model="data.evaluators"
           option-label="wname"
           option-value="empid"

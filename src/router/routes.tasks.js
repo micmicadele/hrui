@@ -400,17 +400,17 @@ export const tasks = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Staff to Supervisor",
+        title: "9 Box Tool",
       },
       component: () => import("pages/Tasks/9BoxTool/9BoxToolAdd.vue"),
     },
     {
-      path: "/tasks/9-box-tool-evaluator/:headid",
+      path: "/tasks/9-box-tool-evaluator/:headid/:evaluator",
       name: "hr-route-9-box-tool-evaluatee-dashboard",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         show: false,
-        title: "Evaluators",
+        title: "Staff to be Evaluated",
       },
       component: () =>
         import("pages/Tasks/9BoxTool/Evaluators/EvaluatorPage.vue"),

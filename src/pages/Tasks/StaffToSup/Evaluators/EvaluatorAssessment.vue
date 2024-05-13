@@ -7,7 +7,6 @@ import { useQuasar } from "quasar";
 import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const staffToSupStore = useStaffToSupStore();
 const isSubmitting = ref(false);
@@ -47,6 +46,10 @@ const initialValue = {
   G5Q4: "0",
   G5Q5: "0",
   G5Q6: "0",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({

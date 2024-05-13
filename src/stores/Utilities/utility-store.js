@@ -173,7 +173,7 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getStaff = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/staff/${empid}/4`);
+    const response = await api.get(`/api/utility/libraries/staff/${empid}/3,4`);
     const { data } = response;
 
     if (data.length > 0) {

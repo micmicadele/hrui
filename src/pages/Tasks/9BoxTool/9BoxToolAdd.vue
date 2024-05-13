@@ -4,12 +4,12 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
+import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
 import { useRouter } from "vue-router";
-import StaffToSupForm from "./StaffToSupForm.vue";
+import BoxToolForm from "./9BoxToolForm.vue";
 
 const link = redirect();
-const staffToSupStore = useStaffToSupStore();
+const boxToolStore = use9BoxToolstore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
@@ -29,7 +29,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New Staff to Supervisor Assessment?",
+  title: "Save New 9 Box Tool Assessment?",
   label: "Save",
 });
 
@@ -80,7 +80,7 @@ const storeData = async () => {
   };
 
   try {
-    const response = await staffToSupStore.saveStaffToSup(formData);
+    const response = await boxToolStore.save9BoxTool(formData);
 
     $q.notify({
       type: "positive",
@@ -111,7 +111,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <StaffToSupForm
+    <BoxToolForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

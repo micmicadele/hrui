@@ -1,40 +1,41 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const staffToSupStore = useStaffToSupStore();
+const boxToolStore = use9BoxToolstore();
 const link = redirect();
 const router = useRouter();
 const row_id = ref("");
 const isLoading = ref(false);
 const is_hr = SessionStorage.getItem("is_hr");
 const headid = router.currentRoute.value.params.headid;
+const evaluator = router.currentRoute.value.params.evaluator;
 
 const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await staffToSupStore.getEvaluators(headid);
+  return await boxToolStore.getEvaluators(headid);
 };
 
 const printAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await staffToSupStore.printAssessment(row_id.value);
+    const response = await boxToolStore.printAssessment(row_id.value);
     const { responseURL } = response?.request;
 
     // forms
@@ -72,6 +73,13 @@ watch(
 );
 
 onMounted(async () => {
+  const currLogged = await sessionStorage.getItem("hr_emp_id");
+
+  if (currLogged == null) {
+    console.log("hit");
+    await sessionStorage.setItem("hr_emp_id", evaluator);
+  }
+
   rows.value = await getDetails();
   dump_val.value = await rows.value;
   loading.value = false;
@@ -87,7 +95,7 @@ onMounted(async () => {
       color="primary"
       icon="arrow_back"
       class="q-pa-sm q-mr-sm self-center"
-      @click="link.dashboard_page"
+      @click="link.evaluators_page(headid, evaluator)"
     />
     <PageTitle />
     <q-table
@@ -137,6 +145,26 @@ onMounted(async () => {
                 props.row.posted == 0
                   ? "Assessment not yet posted"
                   : "Print Assessment"
+              }}
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            :disable="props.row.posted == 0 ? false : true"
+            dense
+            round
+            flat
+            icon="description"
+            align="center"
+            @click="
+              link.assessment_page(props.row.box_tool_head_id, props.row.empid)
+            "
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              {{
+                props.row.posted == 1
+                  ? "Assessment already posted"
+                  : "Answer Assessment"
               }}
             </q-tooltip>
           </q-btn>
