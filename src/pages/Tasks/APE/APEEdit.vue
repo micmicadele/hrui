@@ -84,10 +84,6 @@ onMounted(async () => {
   await getDetails();
 });
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-ape-result-dashboard" });
-};
-
 const update = async () => {
   isSubmitting.value = true;
   if (details.medical == "Class A" || details.followUpMedical == "Class A") {
@@ -110,7 +106,7 @@ const update = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

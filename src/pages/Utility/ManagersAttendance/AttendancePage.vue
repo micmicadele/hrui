@@ -47,6 +47,8 @@ function toHoursAndMinutes(totalMinutes) {
     return `${hours}h`;
   } else if (hours === 0 && minutes > 0) {
     return `${minutes}m`;
+  } else {
+    return `0h 0m`;
   }
 }
 

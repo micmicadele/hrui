@@ -74,28 +74,28 @@ const postAssessment = async () => {
 
 const dialog = reactive({
   show: false,
-  action: printAssessment,
-  icon: "print",
-  title: "Print Assessment Result?",
-  label: "Confirm",
+  action: null,
+  icon: "",
+  title: "",
+  label: "",
 });
 
-const confirmPrinting = (id) => {
+const confirmAction = (id, type) => {
   dialog.show = true;
   row_id.value = id;
-};
 
-const postDialog = reactive({
-  show: false,
-  action: postAssessment,
-  icon: "publish",
-  title: "Post Assessment?",
-  label: "Confirm",
-});
-
-const confirmPosting = (id) => {
-  postDialog.show = true;
-  row_id.value = id;
+  switch (type) {
+    case "print":
+      dialog.action = printAssessment;
+      dialog.icon = "print";
+      dialog.title = "Print Assessment Results?";
+      break;
+    case "post":
+      dialog.action = postAssessment;
+      dialog.icon = "publish";
+      dialog.title = "Post Assessment Results?";
+      break;
+  }
 };
 
 watch(
@@ -228,7 +228,7 @@ onMounted(async () => {
             flat
             icon="publish"
             align="center"
-            @click="confirmPosting(props.row.id)"
+            @click="confirmAction(props.row.id, 'post')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
@@ -241,7 +241,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="confirmAction(props.row.id, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -267,7 +267,7 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <FormDialog :dialog="postDialog" />
+
     <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>

@@ -128,7 +128,6 @@ const showDialog = (stat) => {
               "
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 2 -->
@@ -142,7 +141,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 3 -->
@@ -156,7 +154,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 4 -->
@@ -170,7 +167,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 5 -->
@@ -184,7 +180,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 6 -->
@@ -198,7 +193,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 7 -->
@@ -212,7 +206,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 8 -->
@@ -226,7 +219,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 9 -->
@@ -240,7 +232,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
           <!-- 10 -->
@@ -254,7 +245,6 @@ const showDialog = (stat) => {
               placeholder="Answer here"
               outlined
               type="textarea"
-              maxlength="255"
             />
           </div>
         </div>

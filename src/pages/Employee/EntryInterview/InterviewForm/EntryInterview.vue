@@ -2,7 +2,7 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
-import { SessionStorage, useQuasar } from "quasar";
+import { useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
@@ -39,6 +39,10 @@ const initialValue = {
   language: "",
 };
 
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -54,13 +58,9 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
-
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    return pushToHome();
   }
   details.language = lang;
   chosen.value = true;
@@ -99,7 +99,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -125,7 +125,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

@@ -26,10 +26,6 @@ const initialValue = {
   is_hr: is_hr == 1 ? true : false,
 };
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-organizational-chart-dashboard" });
-};
-
 const data = reactive(initialValue);
 
 const storeData = async () => {
@@ -40,7 +36,7 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

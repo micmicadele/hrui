@@ -18,10 +18,6 @@ const initialValues = {
   EmpID: empid,
 };
 
-const redirectToParent = () => {
-  return router.push({ name: "hr-route-information-extractor-dashboard" });
-};
-
 const data = reactive(initialValues);
 
 const dialog = reactive({
@@ -63,7 +59,7 @@ const extractData = async () => {
     data.Branches = "";
     isSubmitting.value = false;
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

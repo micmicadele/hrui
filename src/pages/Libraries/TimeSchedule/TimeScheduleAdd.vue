@@ -65,10 +65,6 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-time-schedule-dashboard" });
-};
-
 const storeData = async () => {
   if (data.descript == "") {
     $q.notify({
@@ -107,7 +103,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

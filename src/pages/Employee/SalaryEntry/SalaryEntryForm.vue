@@ -26,19 +26,32 @@ const showDialog = () => {
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
           type="text"
-          label="Employee ID #"
-          v-model="data.EmpID"
-          readonly
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          type="text"
           label="Name"
           v-model="data.Wname"
           readonly
         />
-
+        <q-input
+          outlined
+          label="Payroll Cutoff"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.PayrollCutoff"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.PayrollCutoff" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"

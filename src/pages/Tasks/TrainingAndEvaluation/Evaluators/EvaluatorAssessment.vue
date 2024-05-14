@@ -35,6 +35,10 @@ const initialValue = {
   status: 1,
 };
 
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -45,10 +49,6 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 const $q = useQuasar();
-
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
 
 const getDetails = async () => {
   isSubmitting.value = true;
@@ -66,7 +66,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }
@@ -93,7 +93,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",

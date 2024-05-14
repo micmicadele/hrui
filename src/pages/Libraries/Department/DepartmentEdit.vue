@@ -51,12 +51,6 @@ onMounted(async () => {
   await getDetails();
 });
 
-const redirectToParent = () => {
-  router.push({
-    name: "hr-route-department-dashboard",
-  });
-};
-
 const update = async () => {
   isSubmitting.value = true;
 
@@ -72,7 +66,7 @@ const update = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

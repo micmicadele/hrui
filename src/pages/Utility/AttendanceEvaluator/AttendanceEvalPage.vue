@@ -553,7 +553,7 @@ const updateDateAndTime = async () => {
 
 const print = async () => {
   window.open(
-    `http://172.28.1.16:8181/hr-rest-api/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
+    `http://172.28.1.16:8181/hr-rest-api/api/utility/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
     "Printing of Daily Time Record",
     "w1",
     "status=1,toolbar=1,menubar=1"

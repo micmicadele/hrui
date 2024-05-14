@@ -68,10 +68,6 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-time-schedule-dashboard" });
-};
-
 const getDetails = async () => {
   isSubmitting.value = true;
   const response = await timeSchedStore.getTimeSchedule(timeid);
@@ -100,11 +96,6 @@ const getDetails = async () => {
 
   isSubmitting.value = false;
 };
-
-onMounted(async () => {
-  isSubmitting.value = false;
-  await getDetails();
-});
 
 const storeData = async () => {
   if (details.descript == "") {
@@ -142,7 +133,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -151,6 +142,11 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  isSubmitting.value = false;
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>

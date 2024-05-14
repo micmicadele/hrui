@@ -318,7 +318,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="props.row.done == 0"
+            v-if="props.row.final == 0"
             dense
             round
             flat

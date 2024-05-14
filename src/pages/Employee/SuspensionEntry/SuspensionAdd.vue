@@ -35,10 +35,6 @@ const dialog = reactive({
   label: "Save",
 });
 
-const redirectToParent = () => {
-  return router.push({ name: "hr-route-suspension-dashboard" });
-};
-
 const storeData = async () => {
   isSubmitting.value = true;
 
@@ -64,7 +60,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

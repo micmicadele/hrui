@@ -1,7 +1,7 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
@@ -116,6 +116,10 @@ const initialValue = {
   contact_number: "",
 };
 
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -131,13 +135,9 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-home-index" });
-};
-
 const chooseLanguage = async (lang) => {
   if (lang == "" || lang == null) {
-    return redirectToParent();
+    return pushToHome();
   }
 
   if (languageDialog.email == "" && languageDialog.contact_number == "") {
@@ -145,7 +145,7 @@ const chooseLanguage = async (lang) => {
       type: "negative",
       message: `Please indicate Email and Contact Number.`,
     });
-    return redirectToParent();
+    return pushToHome();
   }
 
   details.email = languageDialog.email;
@@ -191,7 +191,7 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-    redirectToParent();
+    pushToHome();
     isSubmitting.value = false;
     return;
   }

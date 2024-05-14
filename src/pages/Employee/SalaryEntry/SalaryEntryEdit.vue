@@ -25,14 +25,11 @@ const initialValue = {
   TShield: 0,
   AllowT: 0,
   ktf_investment: 0,
+  PayrollCutoff: "",
   UserID: emp_id,
 };
 
 const details = reactive(initialValue);
-
-const redirectToParent = () => {
-  router.push({ name: "hr-route-employee-salary-entry-dashboard" });
-};
 
 const getDetails = async () => {
   isSubmitting.value = true;
@@ -50,6 +47,7 @@ const getDetails = async () => {
       Wname,
       EmpID,
       atmgroup,
+      PayrollCutoff,
     } = data;
 
     details.BSAmt = BSAmt;
@@ -57,8 +55,9 @@ const getDetails = async () => {
     details.AllowT = AllowT;
     details.TShield = TShield;
     details.ktf_investment = ktf_investment;
-    details.atmgroup = atmgroup;
+    details.atmgroup = +atmgroup;
     details.Wname = Wname;
+    details.PayrollCutoff = PayrollCutoff;
     details.EmpID = EmpID;
   }
 
@@ -87,7 +86,7 @@ const storeData = async () => {
       message: `${response.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",

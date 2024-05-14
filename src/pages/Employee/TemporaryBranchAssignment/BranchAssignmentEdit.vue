@@ -38,10 +38,6 @@ const dialog = reactive({
 const details = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = () => {
-  router.push({ name: "hr-route-temporary-branch-dashboard" });
-};
-
 const getDetails = async () => {
   isSubmitting.value = true;
   const response = await branchAssignment.get(uniqueid);
@@ -61,10 +57,6 @@ const getDetails = async () => {
   isSubmitting.value = false;
 };
 
-onMounted(async () => {
-  await getDetails();
-});
-
 const saveData = async () => {
   isSubmitting.value = true;
 
@@ -80,7 +72,7 @@ const saveData = async () => {
       message: `${response.data.message}`,
     });
 
-    redirectToParent();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -89,6 +81,10 @@ const saveData = async () => {
   }
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>
