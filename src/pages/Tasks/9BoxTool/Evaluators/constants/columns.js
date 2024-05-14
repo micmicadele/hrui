@@ -11,7 +11,7 @@ export const columns = [
   {
     name: "wname",
     required: true,
-    label: "Evaluator",
+    label: "To be Evaluated",
     align: "left",
     field: "wname",
     format: (val) => `${val}`,
