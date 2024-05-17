@@ -109,5 +109,21 @@ export const reports = {
       },
       component: () => import("pages/Reports/TimeLogs/FinalizedDTR.vue"),
     },
+
+    //awards
+    {
+      path: "/reports/awards",
+      name: "hr-route-awards-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Awards",
+        icon: "inventory_2",
+        title: "Extraction of Awardees",
+        MenuCode: "500700",
+      },
+      component: () => import("pages/Reports/Awards/ExtractorPage.vue"),
+    },
   ],
 };
