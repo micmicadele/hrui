@@ -426,5 +426,31 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/9BoxTool/Evaluators/EvaluatorAssessment.vue"),
     },
+
+    // Skeletal Schedule
+    {
+      path: "/tasks/skeletal-schedule",
+      name: "hr-route-skeletal-schedule-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Skeletal",
+        icon: "assignment_ind",
+        title: "Skeletal Schedule",
+        MenuCode: "601300",
+      },
+      component: () => import("pages/Tasks/SkeletalSchedule/SkeletalPage.vue"),
+    },
+    {
+      path: "/tasks/skeletal-schedule/add",
+      name: "hr-route-skeletal-schedule-add",
+      meta: {
+        requiresAuth: true,
+        show: true,
+        title: "Skeletal Schedule",
+      },
+      component: () => import("pages/Tasks/SkeletalSchedule/SkeletalAdd.vue"),
+    },
   ],
 };

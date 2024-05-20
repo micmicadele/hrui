@@ -271,5 +271,43 @@ export const employees = {
           "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
         ),
     },
+    // //salary entry
+    {
+      path: "/employee/disciplinary-action",
+      name: "hr-route-employee-disciplinary-action-dashboard",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Disciplinary Action",
+        icon: "groups",
+        title: "Disciplinary Action",
+        MenuCode: "200800",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAPage.vue"),
+    },
+    {
+      path: "/employee/employee-disciplinary-action-add",
+      name: "hr-route-employee-disciplinary-action-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Disciplinary Action",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAAdd.vue"),
+    },
+    {
+      path: "/employee/employee-disciplinary-action-edit/:id",
+      name: "hr-route-employee-disciplinary-action-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Disciplinary Action",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAEdit.vue"),
+    },
   ],
 };
