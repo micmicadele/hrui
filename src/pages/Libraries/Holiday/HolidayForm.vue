@@ -64,7 +64,7 @@ const showDialog = () => {
           v-if="data.is_editing == false"
           :data="data"
           :isRange="true"
-          :columnSize="0"
+          :css="'col-12'"
         />
       </div>
 

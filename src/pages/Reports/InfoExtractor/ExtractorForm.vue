@@ -23,7 +23,7 @@ const showDialog = () => {
     <CardContainer>
       <p class="text-subtitle2">Extraction Details</p>
       <div class="row">
-        <BranchSelector :data="data" :isRange="false" :columnSize="0" />
+        <BranchSelector :data="data" :isRange="false" :css="'col-12'" />
       </div>
 
       <div align="right">

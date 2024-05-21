@@ -62,7 +62,7 @@ const showDialog = () => {
               'Pay Year is Required',
           ]"
         />
-        <BranchSelector :data="data" :columnSize="0" />
+        <BranchSelector :data="data" :css="'col-12'" />
       </div>
 
       <div align="right">

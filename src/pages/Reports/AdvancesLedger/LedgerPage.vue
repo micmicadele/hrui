@@ -81,7 +81,7 @@ const printDetails = (data) => {
     <CardContainer>
       <EmployeeSelector
         :data="ledger"
-        :columnSize="0"
+        :css="'col-12'"
         :customLabel="'Employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">
