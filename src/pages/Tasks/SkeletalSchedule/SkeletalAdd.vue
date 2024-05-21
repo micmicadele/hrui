@@ -4,47 +4,65 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { useRouter } from "vue-router";
-import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
-import CFDForm from "./CFDForm.vue";
+import { useSkeletalScheduleStore } from "src/stores/Tasks/SkeletalSchedule/skeletal-schedule-store";
+import SkeletalForm from "./SkeletalForm.vue";
 
 const link = redirect();
-const cfdStore = useCFDStore();
+const skeletalStore = useSkeletalScheduleStore();
 const isSubmitting = ref(false);
-const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
+const $q = useQuasar();
 
 const initialValue = {
-  effectivityDate: "",
-  reason: "",
-  addedBy: empid,
-  approved: 350,
-  status: 0,
-  empId: "",
-  is_hr: is_hr,
+  headuid: "",
+  BrCode: "",
+  headuid: "",
+  Holiday: "",
+  HCalID: "",
+  Holdate: "",
+  Holtype: "",
+  Noemp: 0,
+  Noduty: 0,
+  Percentduty: 0,
+  Special: " ",
+  Nointerment: 0,
+  selectedEmployees: [],
+  Nointermentnxt: 0,
+  Nocremate: 0,
+  Norent: 0,
+  Prepby: empid,
+  Notedid: "",
+  Approveid: 350,
+  Posted: 0,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save Dismemberment Request?",
+  title: "Save Skeletal Schedule?",
   label: "Save",
 });
 
-const data = reactive(initialValue);
-const $q = useQuasar();
+const details = reactive(initialValue);
 
 const storeData = async () => {
+  if (details.selectedEmployees.length === 0) {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate Employees.`,
+    });
+    return;
+  }
+
   isSubmitting.value = true;
 
   const formData = {
-    ...data,
+    ...details,
   };
 
   try {
-    const response = await cfdStore.saveCFD(formData);
+    const response = await skeletalStore.saveDetails(formData);
 
     $q.notify({
       type: "positive",
@@ -75,8 +93,8 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <CFDForm
-      :data="data"
+    <SkeletalForm
+      :data="details"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
