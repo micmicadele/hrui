@@ -4,111 +4,116 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
-import { useRouter } from "vue-router";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
+import ChipStatus from "./components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
-import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 
-const router = useRouter();
+const disciplinaryActionStore = useDisciplinaryActionStore();
+
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const applicantStore = useApplicantStore();
 const link = redirect();
-const row_id = ref();
-const print_data = ref();
-const isLoading = ref(false);
-const is_hr = SessionStorage.getItem("is_hr");
-
 const tab = ref("");
-const dump_val = ref([]);
 
-const printData = reactive({
-  reportType: "Applicant-Monitoring",
-  printing: false,
+const details = reactive({
+  year: new Date().getFullYear(),
+  dump_val: [],
+  row_id: "",
+  is_hr: SessionStorage.getItem("is_hr"),
+  UserID: SessionStorage.getItem("hr_emp_id"),
 });
 
 const getDetails = async () => {
-  return await applicantStore.getAllApplicants(mrfID);
+  const response = await disciplinaryActionStore.getDA(details.year);
+  rows.value = response;
+  details.dump_val = response;
+
+  loading.value = false;
+  return;
 };
 
-const printApplicant = async () => {
-  isLoading.value = true;
+const printDA = async () => {
+  loading.value = true;
   try {
-    const response = await applicantStore.printApplicant(row_id.value);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    //
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `No Data`,
     });
   }
-  isLoading.value = false;
+  loading.value = false;
 };
 
-const deleteApplicant = async () => {
-  isLoading.value = true;
-  try {
-    const response = await applicantStore.deleteApplicant(row_id.value);
+const cancelDA = async () => {
+  loading.value = true;
 
-    rows.value = await getDetails();
-    dump_val.value = await rows.value;
+  const formData = {
+    cancel: 1,
+    UserID: details.UserID,
+  };
+
+  try {
+    const response = await disciplinaryActionStore.cancelDA(
+      formData,
+      details.row_id
+    );
 
     $q.notify({
       type: "positive",
       message: response.data.message,
     });
+
+    await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `No Data`,
     });
   }
-  isLoading.value = false;
+  loading.value = false;
 };
 
 const dialog = reactive({
   show: false,
-  action: printApplicant,
+  action: null,
   icon: "print",
-  title: "Print Applicant Info?",
+  title: "",
   label: "Confirm",
 });
 
-const DeleteDialog = reactive({
-  show: false,
-  action: deleteApplicant,
-  icon: "delete",
-  title: "Delete Applicant Info?",
-  label: "Confirm",
-});
-
-const confirmPrinting = (id) => {
+const confirmAction = (id, type) => {
+  dialog.title = "Are you sure you want to " + type + " this DA?";
   dialog.show = true;
-  row_id.value = id;
-};
+  details.row_id = id;
 
-const confirmDelete = (id) => {
-  DeleteDialog.show = true;
-  row_id.value = id;
+  switch (type) {
+    case "print":
+      dialog.action = printDA;
+
+      break;
+    case "cancel":
+      dialog.action = cancelDA;
+      break;
+  }
 };
 
 watch(
   () => tab.value,
   (newVal, oldVal) => {
-    filter.value = newVal;
+    rows.value = details.dump_val;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.done == newVal);
+    }
   }
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
@@ -127,7 +132,7 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
-          :disable="is_hr == 1 ? false : true"
+          :disable="details.is_hr == 1 ? false : true"
           dense
           flat
           icon="add"
@@ -144,12 +149,9 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="Done" label="Done" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Pending"
-            label="Pending"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Cancelled" />
         </q-tabs>
         <q-space />
         <q-input
@@ -167,13 +169,57 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <ChipStatus :status="+props.row.done" />
+          <ChipStatus :status="+props.row.status" />
+        </q-td>
+      </template>
+
+      <!-- btns -->
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.UniqueId, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            v-if="props.row.cancel == 0 && props.row.done == 0"
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="confirmAction(props.row.UniqueId, 'edit')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.cancel == 0"
+            dense
+            round
+            flat
+            icon="cancel"
+            align="center"
+            @click="confirmAction(props.row.UniqueId, 'cancel')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Cancel
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="DeleteDialog" />
+
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
-    <LoadingComponent :isSubmitting="isLoading" />
+    <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>
 </template>

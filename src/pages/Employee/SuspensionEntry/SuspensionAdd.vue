@@ -10,7 +10,6 @@ import { SessionStorage, useQuasar } from "quasar";
 import moment from "moment";
 
 const link = redirect();
-const router = useRouter();
 const isSubmitting = ref(false);
 const suspensionEntryStore = useSuspensionEntryStore();
 const is_hr = SessionStorage.getItem("is_hr");
