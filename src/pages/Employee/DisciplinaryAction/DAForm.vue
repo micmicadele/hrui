@@ -2,11 +2,6 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
-import {
-  BIStatus,
-  natureOfEmploymentChoices,
-  qualificationChoices,
-} from "./constants/options";
 
 const props = defineProps({
   data: Object,

@@ -6,7 +6,7 @@ import { SessionStorage, date, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
-import ApplicantForm from "./ApplicantForm.vue";
+import DAForm from "./DAForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const emp_id = SessionStorage.getItem("auth-store");
@@ -173,7 +173,7 @@ const update = async () => {
       <PageTitle />
     </div>
 
-    <ApplicantForm
+    <DAForm
       :data="details"
       :action="update"
       :dialog="dialog"
