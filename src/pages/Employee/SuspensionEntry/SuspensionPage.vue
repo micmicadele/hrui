@@ -1,18 +1,19 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { SessionStorage, useQuasar } from "quasar";
+import { redirect } from "./constants/route-names";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 import { onMounted, ref, reactive, watch } from "vue";
+import { SessionStorage, useQuasar } from "quasar";
 import { columns, suspension_details_columns } from "./constants/columns";
+import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import GardensLogo from "src/assets/eg_logo.png";
-import { redirect } from "./constants/route-names";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 const rows = ref([]);
+const dump_val = ref([]);
 const suspensionEntryStore = useSuspensionEntryStore();
 const $q = useQuasar();
 const loading = ref(false);
@@ -74,6 +75,16 @@ const display_information = (id) => {
   row_id.value = id;
 };
 
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.status == newVal);
+    }
+  }
+);
+
 onMounted(async () => {
   if (is_hr == 1) {
     rows.value = await getDetails();
@@ -81,6 +92,8 @@ onMounted(async () => {
     rows.value = await getDetailsForNonHR(hr_emp_id);
     violations.value = await checkViolations(hr_emp_id);
   }
+
+  dump_val.value = await rows.value;
 });
 </script>
 <template>
@@ -122,7 +135,8 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
         </q-tabs>
         <q-space />
         <q-input

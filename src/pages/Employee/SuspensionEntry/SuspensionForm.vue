@@ -4,7 +4,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeWithSuspensions from "src/pages/Employee/SuspensionEntry/components/EmployeeWithSuspensions.vue";
 import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
 import { suspension_table_columns } from "./constants/columns";
-import { onMounted, ref, toRefs, watch } from "vue";
+import { onMounted, ref, toRefs, watch, reactive } from "vue";
 import { getNumbersFromString, makeid } from "src/hooks/utilities";
 import moment from "moment";
 import { useQuasar } from "quasar";
@@ -15,18 +15,27 @@ const props = defineProps({
   dialog: Object,
   submitting: Boolean,
 });
+
 const year = ref(new Date().getFullYear());
 const minDate = moment(year.value + "/01/01").format("YYYY/MM/DD");
 const $q = useQuasar();
-
 const violations = ref([]);
 const date_picker = ref();
 const no_of_days_required = ref(0);
 const fetching_violations = ref(true);
+const row_id = ref("");
 
 const suspensionEntryStore = useSuspensionEntryStore();
 
 const { data, action, dialog, submitting } = toRefs(props);
+
+const actionDialog = reactive({
+  show: false,
+  title: "Are you sure?",
+  action: null,
+  icon: "question_mark",
+  label: "Confirm",
+});
 
 const showDialog = () => {
   dialog.value.show = true;
@@ -51,6 +60,12 @@ const handleViolationSelection = async (e) => {
   data.value.SuspensionDates = [];
   date_picker.value = "";
   no_of_days_required.value = getNumbersFromString(e.penalty);
+
+  const sus_dates = await violations.value.filter((obj) => {
+    return obj.UniqueId == e.UniqueId;
+  });
+  console.log(sus_dates);
+  data.value.SuspensionDates = sus_dates;
 };
 
 watch(
@@ -82,6 +97,7 @@ const addSuspensionDate = async () => {
       data.value.SuspensionDates.push({
         id: makeid(3),
         date: date_picker.value,
+        done: 0,
       });
     } else {
       $q.notify({
@@ -103,12 +119,26 @@ const addSuspensionDate = async () => {
   date_picker.value = "";
 };
 
-const removeRow = async (id) => {
+const removeRow = async () => {
   data.value.SuspensionDates = await data.value.SuspensionDates.filter(
     (obj) => {
-      return obj.id !== id;
+      return obj.id !== row_id.value;
     }
   );
+};
+
+const confirmAction = async (row, action) => {
+  row_id.value = row;
+  actionDialog.show = true;
+
+  switch (action) {
+    case "remove":
+      actionDialog.action = removeRow;
+      break;
+    case "add":
+      actionDialog.action = addSuspensionDate;
+      break;
+  }
 };
 
 onMounted(() => {
@@ -174,7 +204,7 @@ onMounted(() => {
           icon="add"
           rounded
           color="primary"
-          @click="addSuspensionDate()"
+          @click="confirmAction('', 'add')"
           :loading="submitting"
         />
 
@@ -196,7 +226,7 @@ onMounted(() => {
                 flat
                 icon="remove"
                 align="center"
-                @click="removeRow(props.row.id)"
+                @click="confirmAction(props.row.id, 'remove')"
               >
                 <q-tooltip
                   content-class="bg-grey-9 text-white"
@@ -216,10 +246,7 @@ onMounted(() => {
           :icon="dialog.icon"
           color="primary"
           @click="showDialog"
-          :disable="
-            data.SuspensionDates.length == 0 ||
-            no_of_days_required != data.SuspensionDates.length
-          "
+          :disable="data.SuspensionDates.length == 0"
           :loading="submitting"
         />
       </div>
@@ -227,5 +254,6 @@ onMounted(() => {
 
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
+    <FormDialog :dialog="actionDialog" />
   </q-form>
 </template>
