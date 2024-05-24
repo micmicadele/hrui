@@ -107,7 +107,7 @@ watch(
   (newVal, oldVal) => {
     rows.value = details.dump_val;
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.done == newVal);
+      rows.value = rows.value.filter((row) => row.status == newVal);
     }
   }
 );

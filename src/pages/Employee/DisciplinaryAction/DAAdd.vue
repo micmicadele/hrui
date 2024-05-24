@@ -6,7 +6,7 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import { useRouter } from "vue-router";
-import ApplicantForm from "./ApplicantForm.vue";
+import DAForm from "./DAForm.vue";
 
 const link = redirect();
 const applicantStore = useApplicantStore();
@@ -138,7 +138,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <ApplicantForm
+    <DAForm
       :data="data"
       :action="storeData"
       :dialog="dialog"
