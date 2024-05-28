@@ -6,7 +6,7 @@ const storeName = "employee";
 
 export const useEmployeeStatusStore = defineStore(storeName, () => {
   const getEmployees = async () => {
-    const response = await api.get(`api/employee`);
+    const response = await api.get(`api/employee/status`);
 
     const { data } = response;
 
@@ -23,7 +23,7 @@ export const useEmployeeStatusStore = defineStore(storeName, () => {
   };
 
   const getEmployeeStatus = async (EmpID) => {
-    const response = await api.get(`api/employee/status/${EmpID}`);
+    const response = await api.get(`api/employee/status/show/ ${EmpID}`);
 
     const { data } = response;
 

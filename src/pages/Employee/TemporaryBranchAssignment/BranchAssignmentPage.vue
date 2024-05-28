@@ -6,6 +6,7 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import DateDialog from "src/components/CustomDialogs/DateDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useBranchAssignmentStore } from "src/stores/Employee/BranchAssignment/branch-assignment-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -52,14 +53,27 @@ const deleteDetails = async () => {
 const tagAsDone = async () => {
   isLoading.value = true;
 
+  if (dialog.end_date == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate actual return date.`,
+    });
+    isLoading.value = false;
+    return;
+  }
+
   try {
-    const response = await branchAssignment.tagData(row_id.value);
+    const response = await branchAssignment.tagData(
+      row_id.value,
+      dialog.end_date
+    );
 
     row_id.value = "";
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
-
+    dialog.end_date = "";
+    dialog.show = false;
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
@@ -79,9 +93,13 @@ const dialog = reactive({
   icon: "question_mark",
   title: "Are you sure you want to delete this?",
   label: "Confirm",
+  type: "delete",
+  end_date: "",
 });
 
 const confirm_action = (id, type) => {
+  dialog.type = type;
+
   switch (type) {
     case "delete":
       dialog.title = "Are you sure you want to delete this data?";
@@ -222,8 +240,8 @@ onMounted(async () => {
       </template>
     </q-table>
     <!-- Printing -->
-    <FormDialog :dialog="dialog" />
-
+    <FormDialog v-if="dialog.type != 'tag'" :dialog="dialog" />
+    <DateDialog v-if="dialog.type == 'tag'" :dialog="dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

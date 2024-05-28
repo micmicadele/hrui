@@ -21,7 +21,9 @@ export const useSalaryEntryStore = defineStore(storeName, () => {
   };
 
   const getSalaryInfo = async (EmpID) => {
-    const response = await api.get(`api/employee/salary-information/${EmpID}`);
+    const response = await api.get(
+      `api/employee/salary-information/view/${EmpID}`
+    );
 
     const { data } = response;
 
@@ -30,7 +32,7 @@ export const useSalaryEntryStore = defineStore(storeName, () => {
 
   const getEmployeeSalaryInfo = async (EmpID) => {
     const response = await api.get(
-      `api/employee/edit-salary-information/${EmpID}`
+      `api/employee/salary-information/edit/${EmpID}`
     );
 
     const { data } = response;
@@ -40,7 +42,7 @@ export const useSalaryEntryStore = defineStore(storeName, () => {
 
   const saveSalary = async (formData, EmpID) => {
     const response = await api.patch(
-      `api/employee/edit-salary-information/${EmpID}`,
+      `api/employee/salary-information/update/${EmpID}`,
       formData
     );
 
