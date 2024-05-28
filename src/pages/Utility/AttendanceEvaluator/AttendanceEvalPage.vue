@@ -39,6 +39,9 @@ const {
   fetchEmployeeDetails,
 } = fetchAllPendings();
 
+///
+
+///
 const extractStore = useExtractDtrFetch();
 
 const editLogs = ref(false);
@@ -638,6 +641,8 @@ const showConfirm = (modalType, data) => {
   confirm.value = true;
   currEmp.value = data;
 };
+
+// Reactive state for input values
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
@@ -1766,3 +1771,17 @@ const showConfirm = (modalType, data) => {
     </q-table>
   </PageWrapper>
 </template>
+
+<style scoped>
+.outlined-input {
+  background-color: transparent; /* Transparent background */
+  border: 0.1mm solid #000000; /* Solid border with desired color */
+  padding: 0.5em; /* Padding for spacing */
+  border-radius: 4px; /* Optional: rounded corners */
+  font-size: 1em; /* Adjust font size as needed */
+  color: #000000; /* Text color */
+  outline: none; /* Remove default outline */
+  transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for focus effect */
+  margin: 5px;
+}
+</style>
