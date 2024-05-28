@@ -66,7 +66,7 @@ export const columns = [
     name: "applicant_names",
     required: true,
     label: "Applicants",
-    align: "center",
+    align: "left",
     field: "applicant_names",
     format: (val) => `${val ? val : "No Applicants"}`,
     sortable: true,

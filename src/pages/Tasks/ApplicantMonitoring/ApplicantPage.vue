@@ -41,8 +41,16 @@ const printApplicant = async () => {
   isLoading.value = true;
   try {
     const response = await applicantStore.printApplicant(row_id.value);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "applicant-info",
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
   } catch (error) {
     $q.notify({
       type: "negative",

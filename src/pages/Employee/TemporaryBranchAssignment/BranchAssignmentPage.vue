@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -16,14 +16,20 @@ const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
 const branchAssignment = useBranchAssignmentStore();
+const hr_emp_id = SessionStorage.getItem("hr_emp_id");
+const is_hr = SessionStorage.getItem("is_hr");
 const link = redirect();
 const row_id = ref("");
+const year = ref(new Date().getFullYear());
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await branchAssignment.getAll();
+  return await branchAssignment.getAll(+is_hr, {
+    year: year.value,
+    UserID: hr_emp_id,
+  });
 };
 
 const deleteDetails = async () => {
@@ -126,6 +132,17 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      dump_val.value = await getDetails();
+      rows.value = await dump_val.value;
+    }
+  }
+);
+
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await rows.value;
@@ -147,6 +164,7 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
+          v-if="is_hr == 1"
           dense
           flat
           icon="add"
@@ -171,6 +189,26 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
         </q-tabs>
         <q-space />
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <q-input
           borderless
           dense
@@ -192,8 +230,10 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
+          <q-badge v-if="is_hr == 0" rounded color="grey" label="No Actions" />
+
           <q-btn
-            v-if="props.row.status == 0"
+            v-if="props.row.status == 0 && is_hr == 1"
             dense
             round
             flat
@@ -207,6 +247,7 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             :disable="props.row.status == 1 ? true : false"
+            v-if="is_hr == 1"
             dense
             round
             flat
@@ -224,7 +265,7 @@ onMounted(async () => {
           </q-btn>
 
           <q-btn
-            v-if="props.row.status == 0"
+            v-if="props.row.status == 0 && is_hr == 1"
             dense
             round
             flat

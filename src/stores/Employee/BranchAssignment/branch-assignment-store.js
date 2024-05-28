@@ -41,8 +41,19 @@ export const useBranchAssignmentStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAll = async () => {
-    const response = await api.get(`/api/employee/temporary-branch-assignment`);
+  const getAll = async (type, params) => {
+    let api_route = `/api/employee/temporary-branch-assignment/hr/${params.year}`;
+
+    switch (type) {
+      case 1:
+        api_route = `/api/employee/temporary-branch-assignment/hr/${params.year}`;
+        break;
+      case 0:
+        api_route = `/api/employee/temporary-branch-assignment/non-hr/${params.year}/${params.UserID}`;
+        break;
+    }
+
+    const response = await api.get(api_route);
     const { data } = response;
 
     if (data.length > 0) {
