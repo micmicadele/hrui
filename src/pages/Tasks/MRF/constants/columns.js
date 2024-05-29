@@ -53,20 +53,12 @@ export const columns = [
     format: (val) => `${val ? val : 0}`,
     sortable: true,
   },
-  {
-    name: "applicants",
-    required: true,
-    label: "# of Applicants",
-    align: "center",
-    field: "applicants",
-    format: (val) => `${val ? val : 0}`,
-    sortable: true,
-  },
+
   {
     name: "applicant_names",
     required: true,
-    label: "Applicants",
-    align: "left",
+    label: "# of Applicants",
+    align: "center",
     field: "applicant_names",
     format: (val) => `${val ? val : "No Applicants"}`,
     sortable: true,

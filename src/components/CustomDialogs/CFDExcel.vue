@@ -57,6 +57,10 @@ const extractData = async () => {
 const groupOptions = [
   {
     label: "All",
+    value: "4",
+  },
+  {
+    label: "Pending",
     value: "0",
   },
   {
@@ -82,7 +86,7 @@ const groupOptions = [
           <q-avatar :icon="dialog.icon" text-color="black" />
           <span class="q-ml-sm">{{ dialog.title }}</span>
         </q-card-section>
-        <div class="col-12 text-center q-px-lg">
+        <div class="col-12 text-center q-px-md">
           <q-option-group
             v-model="params.type"
             :options="groupOptions"
@@ -114,23 +118,25 @@ const groupOptions = [
             map-options
           />
         </div>
-        <q-card-actions>
-          <q-btn
-            dense
-            flat
-            label="No"
-            color="red"
-            v-close-popup
-            @click="() => (dialog.show = !dialog.show)"
-          />
-          <q-btn
-            dense
-            flat
-            label="Generate"
-            color="primary"
-            @click="extractData"
-          />
-        </q-card-actions>
+        <div class="col-12">
+          <q-card-actions align="right">
+            <q-btn
+              dense
+              flat
+              label="No"
+              color="red"
+              v-close-popup
+              @click="() => (dialog.show = !dialog.show)"
+            />
+            <q-btn
+              dense
+              flat
+              label="Generate"
+              color="primary"
+              @click="extractData"
+            />
+          </q-card-actions>
+        </div>
       </div>
     </CardContainer>
   </q-dialog>

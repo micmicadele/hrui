@@ -10,6 +10,8 @@ const props = defineProps({
 });
 
 const branches = ref([]);
+const options = ref([]);
+
 const utilityStore = useUtilityStore();
 const { data, isRange, css } = toRefs(props);
 
@@ -18,16 +20,31 @@ const getDetails = async () => {
   return response;
 };
 
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    branches.value = options.value.filter(
+      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 onMounted(async () => {
   branches.value = await getDetails();
+  options.value = await branches.value;
 });
 </script>
 <template>
   <q-select
     outlined
+    hide-selected
+    fill-input
+    use-input
     :multiple="isRange"
     v-bind:class="css"
     class="q-pa-md"
+    @filter="filterFn"
     :options="branches"
     label="Select Branch"
     v-model="data.Branches"

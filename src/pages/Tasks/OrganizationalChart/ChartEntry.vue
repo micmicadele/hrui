@@ -18,7 +18,6 @@ const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   rows: [],
-  cols: [],
   division: "",
   org_name: "",
   Department: "",
@@ -29,14 +28,21 @@ const initialValue = {
 const data = reactive(initialValue);
 
 const storeData = async () => {
-  isSubmitting.value = true;
+  //isSubmitting.value = true;
 
+  const formData = {
+    ...data,
+  };
+
+  console.log(formData);
+
+  return;
   try {
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
-    link.dashboard_page();
+    // link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -50,7 +56,7 @@ const dialog = reactive({
   show: false,
   action: storeData,
   icon: "save",
-  title: "Save?",
+  title: "Save Organizational Chart?",
   label: "Save",
 });
 </script>

@@ -9,6 +9,8 @@ const props = defineProps({
 });
 
 const departments = ref([]);
+const options = ref([]);
+
 const utilityStore = useUtilityStore();
 const { data, css } = toRefs(props);
 
@@ -17,13 +19,27 @@ const getDetails = async () => {
   return response;
 };
 
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    departments.value = options.value.filter(
+      (v) => v.DeptName.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 onMounted(async () => {
   departments.value = await getDetails();
+  options.value = await departments.value;
 });
 </script>
 <template>
   <q-select
     outlined
+    use-input
+    fill-input
+    hide-selected
     v-bind:class="css"
     class="q-pa-md"
     :options="departments"
@@ -31,6 +47,7 @@ onMounted(async () => {
     v-model="data.Department"
     option-label="DeptName"
     option-value="DeptName"
+    @filter="filterFn"
     emit-value
     map-options
   />
