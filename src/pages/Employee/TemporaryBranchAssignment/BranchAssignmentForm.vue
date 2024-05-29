@@ -119,7 +119,6 @@ onMounted(async () => {
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           v-model="data.From"
           mask="date"
-          :rules="['date']"
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -143,7 +142,6 @@ onMounted(async () => {
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           v-model="data.To"
           mask="date"
-          :rules="['date']"
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">

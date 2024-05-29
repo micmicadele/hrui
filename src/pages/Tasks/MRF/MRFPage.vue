@@ -12,6 +12,7 @@ import PrintForm from "src/components/PrintForm.vue";
 import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { truncateData } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -62,8 +63,12 @@ const printMRF = async () => {
   isLoading.value = true;
   try {
     const response = await mrfStore.printMRF(row_id.value);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data.data;
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(responseURL, "mrf", "status=1,toolbar=1,menubar=1");
+    }
   } catch (error) {
     console.log(error);
     $q.notify({
@@ -270,6 +275,23 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+
+      <template v-slot:body-cell-applicant_names="props">
+        <q-td :props="props">
+          {{
+            props.row.applicant_names
+              ? truncateData(props.row.applicant_names, 24)
+              : "No Applicants"
+          }}
+          <q-tooltip
+            v-if="props.row.applicant_names"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.applicant_names }}
+          </q-tooltip>
+        </q-td>
       </template>
 
       <template v-slot:body-cell-status="props">
