@@ -125,5 +125,31 @@ export const reports = {
       },
       component: () => import("pages/Reports/Awards/ExtractorPage.vue"),
     },
+
+    //weekly report
+    {
+      path: "/reports/weekly-accomplishment-reports",
+      name: "hr-route-weekly-report-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "WAR",
+        icon: "inventory_2",
+        title: "Weekly Accomplishment Report",
+        MenuCode: "500800",
+      },
+      component: () => import("pages/Reports/WAR/WarPage.vue"),
+    },
+    {
+      path: "/reports//weekly-accomplishment-reports/:empid",
+      name: "hr-route-weekly-report-form",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Accomplishment Form",
+      },
+      component: () => import("pages/Reports/WAR/components/WarForm.vue"),
+    },
   ],
 };
