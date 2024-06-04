@@ -55,7 +55,7 @@ export const columns = [
     label: "Link",
     align: "left",
     field: "zoom_link",
-    format: (val) => `${val ? val : "N/A"}`,
+    format: (val) => `${val}`,
     sortable: true,
   },
   {

@@ -11,6 +11,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { copyText } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -287,6 +288,33 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+
+      <template v-slot:body-cell-zoom_link="props">
+        <q-td :props="props">
+          <q-btn
+            v-if="props.row.zoom_link"
+            dense
+            round
+            flat
+            icon="content_copy"
+            align="center"
+            @click="copyText(props.row.zoom_link)"
+          >
+          </q-btn>
+          {{
+            props.row.zoom_link
+              ? truncateData(props.row.zoom_link, 24)
+              : "Not Indicated"
+          }}
+          <q-tooltip
+            v-if="props.row.zoom_link"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.zoom_link }}
+          </q-tooltip>
+        </q-td>
       </template>
 
       <template v-slot:body-cell-status="props">

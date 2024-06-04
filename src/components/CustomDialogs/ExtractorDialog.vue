@@ -46,7 +46,7 @@ const groupOptions = [
 ];
 
 const statusChoices = [
-  { value: 0, label: "Sourcing" },
+  { value: 0, label: "For Sourcing" },
   {
     value: 1,
     label: "For Interview",
@@ -141,24 +141,26 @@ const statusChoices = [
           />
         </div>
 
-        <q-card-actions>
-          <q-btn
-            dense
-            flat
-            label="No"
-            color="red"
-            v-close-popup
-            @click="() => (dialog.show = !dialog.show)"
-          />
-          <q-btn
-            dense
-            flat
-            label="Generate"
-            color="primary"
-            @click="dialog.action"
-            v-close-popup
-          />
-        </q-card-actions>
+        <div class="col-12">
+          <q-card-actions align="right">
+            <q-btn
+              dense
+              flat
+              label="No"
+              color="red"
+              v-close-popup
+              @click="() => (dialog.show = !dialog.show)"
+            />
+            <q-btn
+              dense
+              flat
+              label="Generate"
+              color="primary"
+              @click="dialog.action"
+              v-close-popup
+            />
+          </q-card-actions>
+        </div>
       </div>
     </CardContainer>
   </q-dialog>

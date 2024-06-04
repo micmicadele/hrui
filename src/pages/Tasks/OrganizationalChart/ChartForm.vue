@@ -7,11 +7,15 @@ import { makeid } from "src/hooks/utilities";
 import { useQuasar } from "quasar";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import DepartmentSelector from "src/components/Selectors/DepartmentSelector.vue";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const $q = useQuasar();
 const rowName = ref("");
+const options = ref([]);
+const employees = ref([]);
+const utilityStore = useUtilityStore();
 const loading = ref(false);
+const curr_row = ref(null);
 
 const props = defineProps({
   data: Object,
@@ -21,6 +25,11 @@ const props = defineProps({
 });
 
 const { data, action, dialog, isSubmitting } = toRefs(props);
+
+const getDetails = async () => {
+  const response = await utilityStore.getActiveEmployees();
+  return response;
+};
 
 const addRow = async () => {
   if (rowName.value == "") {
@@ -43,22 +52,74 @@ const addRow = async () => {
   rowName.value = "";
 };
 
+//remove row from list
+const removeRow = async () => {
+  data.value.rows = await data.value.rows.filter((obj) => {
+    return obj.row !== curr_row.value;
+  });
+};
+
 const addCol = async (row) => {
-  console.log(row);
   row.push({ Employee: "" });
 };
 
-const removeCol = async (ee_list, Employee) => {
-  console.log(ee_list);
-
-  ee_list = await ee_list.filter((obj) => {
-    return obj.Employee !== Employee;
+const removeCol = async (row_id, Employee) => {
+  console.log(row_id);
+  data.value.rows = await data.value.rows.filter((obj) => {
+    if (obj.row == row_id) {
+      obj.row.employees.filter((col) => {
+        console.log(col.Employee);
+        return col.Employee !== Employee;
+      });
+    }
   });
 };
-const showDialog = () => {
+
+const showDialog = (row = null, type) => {
   dialog.value.show = true;
-  dialog.value.action = action;
+  curr_row.value = row;
+
+  switch (type) {
+    case "save":
+      dialog.value.icon = "save";
+      dialog.value.title = "Are you sure you want to save this data?";
+      dialog.value.action = action;
+      break;
+    case "remove_row":
+      dialog.value.icon = "delete";
+      dialog.value.title = "Are you sure you want to remove this row?";
+      dialog.value.action = removeRow;
+      break;
+  }
 };
+
+const returnRowIcon = (row) => {
+  switch (row) {
+    case 1:
+      return "person";
+
+    case 2:
+      return "supervisor_account";
+
+    default:
+      return "groups";
+  }
+};
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options.value = employees.value.filter(
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
+onMounted(async () => {
+  employees.value = await getDetails();
+  options.value = await employees.value;
+});
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -74,49 +135,85 @@ const showDialog = () => {
       </div>
       <div class="row">
         <q-input
-          class="col-xs-12 col-md-11 q-pa-md"
+          class="col-12 q-pa-md"
           outlined
           type="text"
           label="Row Title"
           v-model="rowName"
-        />
-        <q-btn
-          flat
-          class="col-xs-12 col-md-1"
-          icon="add"
-          color="primary"
-          @click="addRow"
-        />
+        >
+          <template v-slot:append>
+            <q-btn flat icon="add" color="primary" @click="addRow" />
+          </template>
+        </q-input>
       </div>
     </CardContainer>
-    <CardContainer>
-      <div v-for="row in data.rows" :key="row.id" class="row text-center">
-        <span class="col-12 text-weight-bold q-pa-md text-h5">{{
-          row.title
-        }}</span>
-        <div v-for="(employee, index) in row.employees" :key="index">
-          <EmployeeSelector
-            :data="employee"
-            :css="'col-xs-12 col-md-11'"
-            :customLabel="'Employee ' + (index + 1)"
-          />
-          <q-btn
-            v-if="index + 1 < row.employees.length"
-            flat
-            class="col-xs-12 col-md-1 q-pa-md"
-            icon="delete"
+    <CardContainer v-if="data.rows.length > 0">
+      <div
+        v-for="(row, rowIndex) in data.rows"
+        :key="row.row"
+        class="row text-center"
+      >
+        <span class="col-12 text-weight-bold q-pa-md q-gutter-md text-h5">
+          <q-chip
+            class="q-pa-lg"
+            removable
+            dense
+            size="xl"
+            @remove="showDialog(row.row, 'remove_row')"
             color="primary"
-            @click="removeCol(row.employees, employee.Employee)"
-          />
+            text-color="white"
+            :icon="returnRowIcon(rowIndex + 1)"
+          >
+            {{ row.title }}
+          </q-chip>
+        </span>
+        <div v-for="(employee, index) in row.employees" :key="index">
+          <q-select
+            use-input
+            outlined
+            class="q-pa-md col-xs-12 col-md-11"
+            :options="options"
+            hide-selected
+            fill-input
+            :label="'Employee ' + (index + 1)"
+            v-model="employee.Employee"
+            @filter="filterFn"
+            option-label="wname"
+            option-value="EmpID"
+            emit-value
+            map-options
+          >
+            <!-- remove column -->
+            <template v-slot:prepend v-if="index + 1 < row.employees.length">
+              <q-btn
+                dense
+                flat
+                round
+                color="red"
+                icon="delete"
+                @mousedown.stop="removeCol(row.row, employee.Employee)"
+              />
+            </template>
+
+            <!-- add column -->
+            <template v-slot:append v-if="index + 1 == row.employees.length">
+              <q-btn
+                dense
+                flat
+                round
+                color="primary"
+                icon="add"
+                @mousedown.stop="addCol(row.employees)"
+              />
+            </template>
+
+            <template v-slot:no-option>
+              <q-item>
+                <q-item-section class="text-black"> No results </q-item-section>
+              </q-item>
+            </template>
+          </q-select>
         </div>
-        <q-btn
-          v-if="!row.employee"
-          flat
-          class="col-xs-12 col-md-1 q-pa-md"
-          icon="add"
-          color="primary"
-          @click="addCol(row.employees)"
-        />
       </div>
 
       <div align="right">
@@ -125,7 +222,7 @@ const showDialog = () => {
           icon="save"
           label="Save"
           color="primary"
-          @click="showDialog"
+          @click="showDialog(null, 'save')"
           :loading="isSubmitting"
         />
       </div>
