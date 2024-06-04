@@ -47,8 +47,17 @@ function toHoursAndMinutes(totalMinutes) {
     return `${hours}h`;
   } else if (hours === 0 && minutes > 0) {
     return `${minutes}m`;
-  } else {
-    return `0h 0m`;
+  }
+}
+
+function toHours(totalMinutes) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours > 0 && minutes > 0) {
+    return `${hours}h`;
+  } else if (hours > 0 && minutes === 0) {
+    return `${hours}h`;
   }
 }
 
@@ -591,10 +600,14 @@ onMounted(async () => {
             <th>Working Hours Lost</th>
           </tr>
           <tr align="center">
-            <td>{{ toHoursAndMinutes(summary["required_rendered_hours"]) }}</td>
-            <td>{{ toHoursAndMinutes(summary["total_rendered_hours"]) }}</td>
-            <td>{{ toHoursAndMinutes(summary["excess_hours"]) }}</td>
-            <td>{{ toHoursAndMinutes(summary["lost_hours"]) }}</td>
+            <td>{{ toHours(summary["required_rendered_hours"]) }}</td>
+            <td>{{ toHours(summary["total_rendered_hours"]) }}</td>
+            <td>
+              {{ toHours(summary["excess_hours"]) ?? "-" }}
+            </td>
+            <td>
+              {{ toHours(summary["lost_hours"]) ?? "-" }}
+            </td>
           </tr>
         </table>
       </div>
