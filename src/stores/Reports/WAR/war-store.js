@@ -33,5 +33,13 @@ export const useWarStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { printReports, saveWAR };
+  const getDetails = async (empid, trdate) => {
+    const response = await api.get(
+      `/api/reports/weekly-accomp-report/show/${empid}/${trdate}`
+    );
+
+    return response;
+  };
+
+  return { printReports, saveWAR, getDetails };
 });

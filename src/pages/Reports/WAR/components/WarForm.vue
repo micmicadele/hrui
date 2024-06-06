@@ -18,6 +18,7 @@ const empid = router.currentRoute.value.params.empid;
 const $q = useQuasar();
 
 const initialValue = {
+  id: null,
   EmpID: empid,
   accomplishment: "",
   tr_date: moment().format("YYYY-MM-DD"),
@@ -36,6 +37,19 @@ const dialog = reactive({
 });
 
 const details = reactive(initialValue);
+
+const getDetails = async () => {
+  const response = await warStore.getDetails(details.EmpID, details.tr_date);
+
+  if (response) {
+    const { data } = response;
+
+    details.accomplishment = data.accomplishment;
+    details.id = data.id;
+  }
+
+  return;
+};
 
 const storeData = async () => {
   isSubmitting.value = true;
@@ -72,6 +86,8 @@ onMounted(async () => {
 
   if (currLogged == null) {
     await sessionStorage.setItem("hr_emp_id", empid);
+  } else {
+    await getDetails();
   }
 });
 </script>
