@@ -4,7 +4,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import AssessmentForm from "src/pages/Tasks/9BoxTool/Evaluators/AssessmentForm.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -16,6 +16,7 @@ const isSubmitting = ref(false);
 const router = useRouter();
 const empid = router.currentRoute.value.params.empid;
 const $q = useQuasar();
+const curr_date = moment().format("YYYY/MM/DD");
 
 const initialValue = {
   id: null,
@@ -39,6 +40,7 @@ const dialog = reactive({
 const details = reactive(initialValue);
 
 const getDetails = async () => {
+  isSubmitting.value = true;
   const response = await warStore.getDetails(details.EmpID, details.tr_date);
 
   if (response) {
@@ -48,6 +50,7 @@ const getDetails = async () => {
     details.id = data.id;
   }
 
+  isSubmitting.value = false;
   return;
 };
 
@@ -90,6 +93,19 @@ onMounted(async () => {
     await getDetails();
   }
 });
+
+const options = (date) => {
+  return date <= curr_date;
+};
+
+watch(
+  () => details.tr_date,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      await getDetails();
+    }
+  }
+);
 </script>
 <template>
   <PageWrapper>
@@ -99,12 +115,31 @@ onMounted(async () => {
         <p class="text-subtitle2">Report Details</p>
         <div class="row">
           <q-input
+            class="col-xs-12 q-pa-md"
             outlined
-            readonly
-            class="col-12 q-py-md q-px-md"
-            label="Transaction Date"
             v-model="details.tr_date"
-          />
+            label="Transaction Date"
+          >
+            <template v-slot:append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date
+                    v-model="details.tr_date"
+                    mask="YYYY-MM-DD"
+                    :options="options"
+                  >
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
 
           <q-input
             outlined
