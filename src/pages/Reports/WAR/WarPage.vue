@@ -1,12 +1,12 @@
 <script setup>
-import { SessionStorage } from "quasar";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-
-const empid = SessionStorage.getItem("hr_emp_id");
+import WarExtraction from "./components/WarExtraction.vue";
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
+
+    <WarExtraction />
   </PageWrapper>
 </template>

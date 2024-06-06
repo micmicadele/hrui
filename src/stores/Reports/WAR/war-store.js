@@ -9,17 +9,16 @@ export const useWarStore = defineStore(storeName, () => {
 
     switch (true) {
       case formData.type == "individual":
-        route = `individual/${formData.date_from}/${formData.date_to}/${formData.EmpID}`;
+        route = `individual/${formData.date_from}/${formData.date_to}/${formData.Employee}`;
         break;
 
       case formData.type == "department":
-        route = `department/${formData.date_from}/${formData.date_to}/${formData.department}/${formData.division}`;
+        route = `department/${formData.date_from}/${formData.date_to}/${formData.Department}/${formData.Branches}`;
         break;
     }
 
     const response = await api.get(
-      `/api/reports/weekly-accomp-report/print/${route}/${formData.UserID}`,
-      formData
+      `/api/reports/weekly-accomp-report/print/${route}/${formData.UserID}`
     );
 
     return response;
