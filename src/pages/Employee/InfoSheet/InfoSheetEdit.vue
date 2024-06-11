@@ -46,6 +46,7 @@ const initialValue = {
   pbrgy: "",
   is_same: false,
   edited_by: empid,
+  is_editing: true,
 };
 
 const dialog = reactive({
@@ -234,4 +235,3 @@ onMounted(() => {
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>
-src/hooks/dataUtility
