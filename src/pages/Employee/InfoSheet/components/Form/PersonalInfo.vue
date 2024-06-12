@@ -1,8 +1,12 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import { toRefs } from "vue";
+import { toRefs, ref, onMounted } from "vue";
 import { gender, civilStatus } from "../../constants/constants";
 import { useAddress } from "src/hooks/addressAPI";
+import { getImage } from "src/hooks/utilities";
+import placeholder from "src/assets/placeholder.png";
+import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   data: Object,
@@ -36,6 +40,49 @@ const isSameAddress = () => {
   });
 };
 const { data } = toRefs(props);
+const infoSheetStore = useInfoSheetStore();
+const $q = useQuasar();
+
+const imgURL = ref(placeholder);
+const imageToUpload = ref();
+onMounted(async () => {
+  await getImage(data.value.EmpID)
+    .then((url) => {
+      imgURL.value = url;
+
+      return;
+    })
+    .catch((error) => {
+      return "";
+    });
+});
+
+const UploadPhoto = async (event) => {
+  const file = event.target.files[0];
+
+  if (file && (file.type === "image/jpeg" || file.type === "image/png")) {
+    // Create a preview URL
+    imgURL.value = URL.createObjectURL(file);
+
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("EmpID", data.value.EmpID);
+
+    try {
+      const response = await infoSheetStore.saveImage(formData);
+
+      $q.notify({
+        type: "positive",
+        message: `${response.data.message}`,
+      });
+    } catch (error) {
+      $q.notify({
+        type: "negative",
+        message: `${error.response.data.message}`,
+      });
+    }
+  }
+};
 </script>
 <template>
   <CardContainer>
@@ -44,12 +91,22 @@ const { data } = toRefs(props);
     <table class="row items-center">
       <tr class="col-12 row items-center">
         <td class="col-xs-12 col-md-2 q-pa-md">
-          <q-img
-            class="q-pa-xs"
-            src="http://172.28.1.2/Photo/1463.png"
-            spinner-color="white"
-            style="border-radius: 200px; width: 200px; height: 200px"
-          />
+          <input
+            v-if="data.is_editing == true"
+            type="file"
+            name="uploadEmpIMG"
+            id="uploadEmpIMG"
+            accept="image/png, image/jpeg"
+            :onchange="UploadPhoto"
+            style="display: none"
+          /><br />
+          <label for="uploadEmpIMG" title="Click me to update image">
+            <q-img
+              class="q-pa-xs"
+              :src="imgURL"
+              spinner-color="white"
+              style="border-radius: 200px; width: 200px; height: 200px"
+          /></label>
         </td>
         <td class="col-xs-12 col-md-2 q-pa-md">
           <q-input label="Employee ID" outlined readonly v-model="data.EmpID">

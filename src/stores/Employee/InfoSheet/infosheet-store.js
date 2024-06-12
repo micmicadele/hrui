@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
-import { type } from "src/hooks/notif-types";
 
 const storeName = "infosheet-store";
 
@@ -16,6 +15,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const updateEmployeeInformation = async (formData, empid) => {
     const response = await api.patch(
       `/api/employee/information-sheet/update/${empid}`,
+      formData
+    );
+    return response;
+  };
+
+  const saveEmployeeInformation = async (formData) => {
+    const response = await api.post(
+      `/api/employee/information-sheet/store`,
       formData
     );
     return response;
@@ -60,11 +67,26 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return [];
   };
 
+  const saveImage = async (formData) => {
+    const response = await api.post(
+      `/api/employee/information-sheet/upload-image`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    return response;
+  };
+
   return {
-    updateEmployeeInformation,
-    getAllEmployees,
+    saveImage,
     getLastEmpID,
-    getEmployeeInformation,
     getLibraries,
+    getAllEmployees,
+    getEmployeeInformation,
+    saveEmployeeInformation,
+    updateEmployeeInformation,
   };
 });

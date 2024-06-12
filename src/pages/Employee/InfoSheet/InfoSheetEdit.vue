@@ -25,6 +25,57 @@ const initialValue = {
   Mname: "",
   Lname: "",
   Suffix: "",
+  SSSNo: "",
+  TIN: "",
+  PAGNo: "",
+  NickN: "",
+  DOB: "",
+  POB: "",
+  HTelno: "",
+  PTelno: "",
+  Email: "",
+  Sex: "",
+  Blood: "",
+  Height: "",
+  Weight: "",
+  Religion: "",
+  Citizen: "",
+  Skills: "",
+  Hobby: "",
+  ConPer: "",
+  ConNum: "",
+  CStatus: "",
+  Division: "",
+  Department: "",
+  Positn: "",
+  eStatus: "",
+  eRem: "",
+  dHired: "",
+  PinCde: "",
+  LevelID: "",
+  TimeID: "",
+  BSalary: 0,
+  PayFreq: "",
+  PayCo: "",
+  ECOLA1: 0,
+  KTF: 0,
+  PAGCON: 0,
+  eSSSstat: "",
+  PhilHealthID: "",
+  atmAcctNum: "",
+  eReason: "",
+  Mother: "",
+  Father: "",
+  dateMe: "",
+  Spouse: "",
+  permanency: "",
+  separatedate: "",
+  separatereason: "",
+  EMailAddress: "",
+  pagIBIGMP2acctno: "",
+  PagIBIGMP2: "",
+  payslippin: "",
+  //home
   hunit: "",
   hbuilding: "",
   hlot: "",
@@ -47,6 +98,7 @@ const initialValue = {
   is_same: false,
   edited_by: empid,
   is_editing: true,
+  UserID: empid,
 };
 
 const dialog = reactive({
@@ -135,6 +187,7 @@ const storeData = async () => {
   }
 
   const formData = {
+    ...details,
     HAddr: joinArrayOfStrings([
       details.hunit,
       details.hstreet,
@@ -176,6 +229,14 @@ const storeData = async () => {
     pcity: checkTypeOf(details.pcity),
     pprovince: checkTypeOf(details.pprovince),
     pregion: checkTypeOf(details.pregion),
+    Wname:
+      (details?.Lname ? details.Lname : "") +
+      ", " +
+      (details?.Fname ? details.Fname : "") +
+      " " +
+      (details?.Mname ? details.Mname : "") +
+      " " +
+      (details?.Suffix ? details.Suffix : ""),
   };
 
   try {

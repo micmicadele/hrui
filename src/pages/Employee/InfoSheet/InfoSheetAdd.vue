@@ -41,6 +41,7 @@ const initialValue = {
   ConPer: "",
   ConNum: "",
   CStatus: "",
+  CoType: "EGMPC",
   Division: "",
   Department: "",
   Positn: "",
@@ -67,6 +68,7 @@ const initialValue = {
   permanency: "",
   separatedate: "",
   separatereason: "",
+  Email: "xxx@eternalgardens.ph",
   EMailAddress: "",
   pagIBIGMP2acctno: "",
   PagIBIGMP2: "",
@@ -127,6 +129,7 @@ const initialValue = {
   is_same: false,
   edited_by: empid,
   is_editing: false,
+  UserID: empid,
 };
 
 const dialog = reactive({
@@ -149,14 +152,14 @@ const getDetails = async () => {
 };
 
 const storeData = async () => {
-  //isSubmitting.value = true;
-  console.log(details);
-  return;
+  isSubmitting.value = true;
+
   if (details.EmpID == "") {
     $q.notify({
       type: "negative",
       message: `Employee is required.`,
     });
+    isSubmitting.value = false;
 
     return;
   }
@@ -169,6 +172,7 @@ const storeData = async () => {
       type: "negative",
       message: `Region is required.`,
     });
+    isSubmitting.value = false;
 
     return;
   }
@@ -181,6 +185,7 @@ const storeData = async () => {
       type: "negative",
       message: `Province is required.`,
     });
+    isSubmitting.value = false;
 
     return;
   }
@@ -190,6 +195,7 @@ const storeData = async () => {
       type: "negative",
       message: `City is required.`,
     });
+    isSubmitting.value = false;
 
     return;
   }
@@ -199,6 +205,7 @@ const storeData = async () => {
       type: "negative",
       message: `Barangay is required.`,
     });
+    isSubmitting.value = false;
 
     return;
   }
@@ -222,11 +229,13 @@ const storeData = async () => {
       type: "negative",
       message: `Please fill in all required fields.`,
     });
+    isSubmitting.value = true;
 
     return;
   }
 
   const formData = {
+    ...details,
     HAddr: joinArrayOfStrings([
       details.hunit,
       details.hstreet,
@@ -269,20 +278,17 @@ const storeData = async () => {
     pprovince: checkTypeOf(details.pprovince),
     pregion: checkTypeOf(details.pregion),
     Wname:
-      details.Lname +
+      (details?.Lname ? details.Lname : "") +
       ", " +
-      details.Fname +
+      (details?.Fname ? details.Fname : "") +
       " " +
-      details.Mname +
+      (details?.Mname ? details.Mname : "") +
       " " +
-      details.Suffix,
+      (details?.Suffix ? details.Suffix : ""),
   };
 
   try {
-    const response = await infoSheetStore.updateEmployeeInformation(
-      formData,
-      details.EmpID
-    );
+    const response = await infoSheetStore.saveEmployeeInformation(formData);
 
     $q.notify({
       type: "positive",

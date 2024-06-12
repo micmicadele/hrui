@@ -27,7 +27,6 @@ const showDialog = () => {
 <template>
   <q-form @submit.prevent="action">
     <PersonalInfo :data="data" />
-
     <EmploymentInfo :data="data" />
     <EducationInfo :data="data" />
     <DependentsInfo :data="data" />
