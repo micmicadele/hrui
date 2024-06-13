@@ -7,6 +7,7 @@ import PLMLogo from "src/assets/primelegacy.png";
 import VenturesLogo from "src/assets/batven.jpg";
 import GardensLogo from "src/assets/eg_logo.png";
 import CrematoryLogo from "src/assets/ecc_logo.png";
+import { question } from "./constants/questions";
 
 const props = defineProps({
   data: Object,
@@ -26,19 +27,19 @@ const showDialog = (stat) => {
 const options = [
   {
     label: "4",
-    value: "4",
+    value: 4,
   },
   {
     label: "3",
-    value: "3",
+    value: 3,
   },
   {
     label: "2",
-    value: "2",
+    value: 2,
   },
   {
     label: "1",
-    value: "1",
+    value: 1,
   },
 ];
 </script>
@@ -127,7 +128,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">1.</span>
-              <span>Promotes teamwork and good working relationships.</span>
+              <span>{{ question["1"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -145,7 +146,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">2.</span>
-              <span>Recognizes and addresses concerns in a timely manner.</span>
+              <span>{{ question["2"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -163,7 +164,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
-              <span>Delegates authority appropriately</span>
+              <span>{{ question["3"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -181,10 +182,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">4.</span>
-              <span
-                >Encourages and supports my involvement in training and
-                development.</span
-              >
+              <span>{{ question["4"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -203,11 +201,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">5.</span>
-              <span
-                >Provides a clear sense of purpose and direction, roles and
-                responsibilities, for me individually and for our
-                department.</span
-              >
+              <span>{{ question["5"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -240,7 +234,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">1.</span>
-              <span>Seeks input and new ideas from all team members.</span>
+              <span>{{ question["6"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -258,10 +252,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">2.</span>
-              <span
-                >Keeps me informed on the status of my work and updates in the
-                organization.</span
-              >
+              <span>{{ question["7"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -280,10 +271,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
-              <span
-                >Communicates openly and honesty with peers, staff and
-                administration.</span
-              >
+              <span>{{ question["8"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -301,7 +289,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">4.</span>
-              <span>Provides open and constructive feedback.</span>
+              <span>{{ question["9"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -335,10 +323,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">1.</span>
-              <span
-                >Recognizes and rewards team-supportive actions and
-                behaviors.</span
-              >
+              <span>{{ question["10"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -356,7 +341,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">2.</span>
-              <span>Positively motivates employees.</span>
+              <span>{{ question["11"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -374,7 +359,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
-              <span>Provides a comfortable yet efficient work atmosphere.</span>
+              <span>{{ question["12"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -392,7 +377,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">4.</span>
-              <span>Supports me and helps me achieve results.</span>
+              <span>{{ question["13"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -410,7 +395,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">5.</span>
-              <span>Encourages initiative and innovation.</span>
+              <span>{{ question["14"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -429,7 +414,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">6.</span>
-              <span>Effectively deals with conflict.</span>
+              <span>{{ question["15"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -463,7 +448,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">1.</span>
-              <span>Understands employee workload.</span>
+              <span>{{ question["16"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -481,7 +466,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">2.</span>
-              <span>Is alert to potential problems within the department.</span>
+              <span>{{ question["17"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -499,7 +484,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
-              <span>Ensures that department activities are inclusive.</span>
+              <span>{{ question["18"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -517,7 +502,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">4.</span>
-              <span>Is a role model for continuous improvement.</span>
+              <span>{{ question["19"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -551,7 +536,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">1.</span>
-              <span>Acknowledges own limitations and mistakes.</span>
+              <span>{{ question["20"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -569,10 +554,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">2.</span>
-              <span
-                >Uses actions and behaviors that are consistent with his or her
-                words.</span
-              >
+              <span>{{ question["21"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -590,7 +572,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
-              <span>Is tactful and considerate.</span>
+              <span>{{ question["22"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -608,7 +590,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">4.</span>
-              <span>Maintains positive work attitude.</span>
+              <span>{{ question["23"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -626,7 +608,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">5.</span>
-              <span>Uses time efficiently and effectively.</span>
+              <span>{{ question["24"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -645,7 +627,7 @@ const options = [
               class="div-border col-9 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">6.</span>
-              <span>Demonstrates a good work ethic.</span>
+              <span>{{ question["25"][data.language] }}</span>
             </div>
             <div
               class="div-border col-3 blue-grey-13 q-pa-sm text-weight-bolder"
