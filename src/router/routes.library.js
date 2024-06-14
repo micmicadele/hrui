@@ -190,5 +190,81 @@ export const library = {
       },
       component: () => import("pages/Libraries/Trainors/TrainorsEdit.vue"),
     },
+
+    //payco
+    {
+      path: "/libraries/paying-company",
+      name: "hr-route-payco-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "PayCo",
+        title: "Paying Company Profiling",
+        MenuCode: "900600",
+      },
+      component: () => import("pages/Libraries/PayingCompany/PayCoPage.vue"),
+    },
+    {
+      path: "/libraries/paying-company-profiling",
+      name: "hr-route-payco-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "PayCo",
+        title: "Paying Company Profiling",
+      },
+      component: () => import("pages/Libraries/PayingCompany/PayCoAdd.vue"),
+    },
+    {
+      path: "/libraries/paying-company-profiling/:id",
+      name: "hr-route-payco-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "PayCo",
+        title: "Paying Company Profiling",
+      },
+      component: () => import("pages/Libraries/PayingCompany/PayCoEdit.vue"),
+    },
+
+    //division
+    {
+      path: "/libraries/division",
+      name: "hr-route-division-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Division",
+        title: "Division Profiling",
+        MenuCode: "900700",
+      },
+      component: () => import("pages/Libraries/Division/DivisionPage.vue"),
+    },
+    {
+      path: "/libraries/division-profiling",
+      name: "hr-route-division-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Division",
+        title: "Division Profiling",
+      },
+      component: () => import("pages/Libraries/Division/DivisionAdd.vue"),
+    },
+    {
+      path: "/libraries/division-profiling/:id",
+      name: "hr-route-division-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Division",
+        title: "Division Profiling",
+      },
+      component: () => import("pages/Libraries/Division/DivisionEdit.vue"),
+    },
   ],
 };
