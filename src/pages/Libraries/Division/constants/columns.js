@@ -23,7 +23,7 @@ export const columns = [
     label: "Email Address",
     align: "left",
     field: "Email",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "No Email Indicated"}`,
     sortable: true,
   },
   {

@@ -13,7 +13,7 @@ const divisionStore = useDivisionStore();
 const isSubmitting = ref(false);
 
 const initialValue = {
-  BrCode: "",
+  BrCode: null,
   BrLoc: "",
   Add1: "",
   BusName: "",
@@ -29,7 +29,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New Division?",
+  title: "Save Division Details?",
   label: "Save",
 });
 
@@ -41,6 +41,7 @@ const storeData = async () => {
   isSubmitting.value = true;
   const formData = {
     ...data,
+    BranchID: data.BrCode,
   };
 
   try {

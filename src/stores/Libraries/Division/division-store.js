@@ -24,11 +24,6 @@ export const useDivisionStore = defineStore(storeName, () => {
     return [];
   };
 
-  const updateDivision = async (formData, id) => {
-    const response = await api.patch(`api/libraries/division/${id}`, formData);
-    return response;
-  };
-
   const getDivision = async (id) => {
     const response = await api.get(`/api/libraries/division/${id}`);
     return response;
@@ -37,7 +32,6 @@ export const useDivisionStore = defineStore(storeName, () => {
   return {
     saveDivision,
     getAllDivision,
-    updateDivision,
     getDivision,
   };
 });

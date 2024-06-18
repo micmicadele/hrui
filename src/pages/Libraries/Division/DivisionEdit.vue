@@ -22,6 +22,7 @@ let initialValue = {
   CellNum: "",
   Landline: "",
   BrAddress: "",
+  BranchID: "",
 };
 
 const dialog = reactive({
@@ -46,6 +47,9 @@ const getDetails = async () => {
   const { data } = response;
 
   if (data) {
+    for (const key in data) {
+      details[key] = data[key];
+    }
   }
 
   pageLoaded.value = true;
@@ -63,7 +67,7 @@ const update = async () => {
   };
 
   try {
-    const response = await divisionStore.updateDivision(formData, BrCode);
+    const response = await divisionStore.saveDivision(formData);
 
     $q.notify({
       type: "positive",

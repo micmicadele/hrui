@@ -54,8 +54,8 @@ const showDialog = () => {
         <q-input
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          label="Company"
-          v-model="data.Company"
+          label="Email Address"
+          v-model="data.Email"
         />
         <q-input
           outlined
@@ -74,25 +74,20 @@ const showDialog = () => {
       <div class="row">
         <q-input
           outlined
-          class="col-xs-12 col-md-3 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="TIN Number"
           v-model="data.TIN"
         />
+
         <q-input
           outlined
-          class="col-xs-12 col-md-3 q-py-md q-px-md"
-          label="Email Address"
-          v-model="data.Email"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Cellphone Number"
           v-model="data.CellNum"
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-3 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Landline Number"
           v-model="data.Landline"
         />
