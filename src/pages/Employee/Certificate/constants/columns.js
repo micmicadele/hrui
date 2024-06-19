@@ -1,0 +1,65 @@
+import { makeDateTimeReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "no",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "event_name",
+    required: true,
+    label: "Event/Training",
+    align: "left",
+    field: "event_name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "event_date_time",
+    required: true,
+    label: "Event/Training Date",
+    align: "left",
+    field: "event_date_time",
+    format: (val) => `${makeDateTimeReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "speaker",
+    required: true,
+    label: "Speaker",
+    align: "left",
+    field: "speaker",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "type_of_event",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "type_of_event",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

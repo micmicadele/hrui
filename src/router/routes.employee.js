@@ -319,5 +319,21 @@ export const employees = {
       component: () =>
         import("src/pages/Employee/DisciplinaryAction/DAEdit.vue"),
     },
+
+    //cert
+    {
+      path: "/employee/certificates",
+      name: "hr-route-certificates-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Certificates",
+        icon: "groups",
+        title: "Certificates",
+        MenuCode: "200900",
+      },
+      component: () => import("pages/Employee/Certificate/CertificatePage.vue"),
+    },
   ],
 };

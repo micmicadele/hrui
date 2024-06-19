@@ -82,6 +82,21 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getTrainors = async () => {
+    const response = await api.get(`/api/utility/libraries/trainors`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((tr, index) => ({
+        no: index + 1,
+        ...tr,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   const getPositions = async () => {
     const response = await api.get(`/api/utility/libraries/positions`);
     const { data } = response;
@@ -199,5 +214,6 @@ export const useUtilityStore = defineStore(storeName, () => {
     getEmployeeBranch,
     getStaff,
     getSupervisoryEmployees,
+    getTrainors,
   };
 });

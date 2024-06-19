@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { event } from "quasar";
 import { api } from "src/boot/axios";
 
 const storeName = "training-and-eval-store";
@@ -11,16 +12,27 @@ export const useTrainingAndEvalStore = defineStore(storeName, () => {
     return response;
   };
 
-  const setAttendees = async (formData) => {
-    const response = await api.post(
-      `/api/tasks/training-and-evaluation/set-attendees`,
-      formData
+  const getBranches = async (event_id) => {
+    const response = await api.get(
+      `/api/tasks/training-and-evaluation/get-branches-included/${event_id}`
     );
-    return response;
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
   };
 
-  const getAllTrainings = async () => {
-    const response = await api.get(`/api/tasks/training-and-evaluation`);
+  const getAllTrainings = async (year) => {
+    const response = await api.get(
+      `/api/tasks/training-and-evaluation/${year}`
+    );
     const { data } = response;
 
     if (data.length > 0) {
@@ -41,9 +53,9 @@ export const useTrainingAndEvalStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEvaluators = async (event_id) => {
+  const getEvaluators = async (event_id, brcode) => {
     const response = await api.get(
-      `/api/tasks/training-and-evaluation/evaluators/${event_id}`
+      `/api/tasks/training-and-evaluation/evaluators/${event_id}/${brcode}`
     );
     const { data } = response;
 
@@ -103,6 +115,6 @@ export const useTrainingAndEvalStore = defineStore(storeName, () => {
     printAssessment,
     printOverallAssessment,
     postTraining,
-    setAttendees,
+    getBranches,
   };
 });

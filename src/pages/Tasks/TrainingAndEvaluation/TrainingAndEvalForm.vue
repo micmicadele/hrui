@@ -1,9 +1,10 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, ref, toRefs } from "vue";
-import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import TrainorSelector from "src/components/Selectors/TrainorSelector.vue";
+import { toRefs, onMounted, reactive } from "vue";
 import { type_of_event } from "./constants/options";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
@@ -15,32 +16,36 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const utilityStore = useUtilityStore();
-const employee_options = ref([]);
-const employees = ref([]);
+
+const selectProps = reactive({
+  division: [],
+  div_opt: [],
+});
 
 const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
 };
 
-const getEmployees = async () => {
-  const response = await utilityStore.getActiveEmployees();
-  return response;
+const getDepartments = async () => {
+  const response = await utilityStore.getAllBranches();
+
+  selectProps.division = response;
+  selectProps.div_opt = response;
 };
 
 const filterFn = (val, update, abort) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    employees.value = employee_options.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    selectProps.div_opt = selectProps.division.filter(
+      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
 
 onMounted(async () => {
-  employees.value = await getEmployees();
-  employee_options.value = await employees.value;
+  await getDepartments();
 });
 </script>
 <template>
@@ -96,18 +101,30 @@ onMounted(async () => {
       </div>
       <!-- speaker -->
       <div class="row">
-        <q-input
+        <TrainorSelector :data="data" :css="'col-xs-12 col-md-6'" />
+        <q-select
+          multiple
           outlined
+          use-chips
+          stack-label
+          @filter="filterFn"
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          label="Speaker/Host"
-          v-model="data.speaker"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          label="Speaker/Host Designation"
-          v-model="data.speaker_designation"
-        />
+          :options="selectProps.div_opt"
+          label="Select Branches"
+          v-model="data.Branch"
+          option-label="brloc"
+          option-value="brcode"
+          use-input
+          fill-input
+          emit-value
+          map-options
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
       </div>
       <div class="row">
         <!-- type and links -->

@@ -24,21 +24,7 @@ export const reports = {
       },
       component: () => import("pages/Reports/LeaveLedger/LedgerExtract.vue"),
     },
-    //cert
-    {
-      path: "/reports/certificates",
-      name: "hr-route-certificates-dashboard",
-      meta: {
-        requiresAuth: true,
-        groupName: "Reports",
-        show: true,
-        linkLabel: "Certificates",
-        icon: "inventory_2",
-        title: "Certificates",
-        MenuCode: "500200",
-      },
-      component: () => import("pages/IndexPage.vue"),
-    },
+    //bakante 500200
     //ee extractor
     {
       path: "/reports/information-extractor",
