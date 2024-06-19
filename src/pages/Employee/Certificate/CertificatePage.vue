@@ -73,7 +73,7 @@ onMounted(async () => {
       row-key="id"
       :filter="filter"
       :loading="loading"
-      :rows-per-page-options="[10, 20]"
+      :rows-per-page-options="[10, 20, 30, 40, 50]"
       no-data-label="No Records Available."
     >
       <template v-slot:top>

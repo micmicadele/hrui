@@ -18,8 +18,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   rows: [],
-  division: "",
-  org_name: "",
+  Branches: "",
   Department: "",
   UserID: empid,
   is_hr: is_hr == 1 ? true : false,
@@ -28,16 +27,15 @@ const initialValue = {
 const data = reactive(initialValue);
 
 const storeData = async () => {
-  //isSubmitting.value = true;
+  isSubmitting.value = true;
 
   const formData = {
     ...data,
   };
 
-  console.log(formData);
-
-  return;
   try {
+    const response = await chartStore.saveOrganization(formData);
+
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,

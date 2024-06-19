@@ -46,7 +46,17 @@ export const useChartStore = defineStore(storeName, () => {
     const response = await api.get(
       `/api/tasks/organizational-chart/show-job-description/${employee_id}`
     );
-    return response;
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
   };
   return {
     getAllOrgs,

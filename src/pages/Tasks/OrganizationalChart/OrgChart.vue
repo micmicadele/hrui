@@ -2,9 +2,20 @@
 import { onMounted, ref, reactive } from "vue";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
+import placeholder from "src/assets/placeholder.png";
 import JDPopup from "./components/JDPopup.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
 
 const imageURLS = ref([]);
+const loading = ref(true);
+const orgChartStore = useChartStore();
+
+const getJobDescription = async (empid) => {
+  const response = await orgChartStore.getJobDescriptionOfEmployee(empid);
+
+  return response;
+};
 
 const sampleRow = [
   { row: "head", title: "Department Head" },
@@ -102,28 +113,28 @@ const sampleCol = ref([
     row: "body1",
     col: "col5",
     name: "Ismael C. Balaba",
-    empid: "1348",
+    empid: "210",
     position: "Tech",
   },
   {
     row: "body1",
     col: "col6",
     name: "Mark Anthony Fontelo",
-    empid: "1347",
+    empid: "814",
     position: "Tech",
   },
 ]);
 
 const dialog = reactive({
   show: false,
-  icon: "help",
-  title: "View this employee's Job Description?",
-  label: "Confirm",
+  data: [],
+  image: null,
 });
 
-const confirmAction = (empid) => {
+const confirmAction = async (empid) => {
   dialog.show = true;
-  console.log(empid);
+  dialog.data = await getJobDescription(empid);
+  dialog.image = imageURLS[empid];
 };
 
 //get unique columns from the column array
@@ -175,13 +186,15 @@ const returnImage = async () => {
       imageURLS.value[sampleCol.value[i].empid] = url;
     }
   } catch (error) {
-    return "http://172.28.1.2/photo/1483.png";
+    return placeholder;
   }
 };
 
 //load images upon opening
 onMounted(async () => {
   await returnImage();
+
+  loading.value = false;
 });
 
 //filter Columns
@@ -256,4 +269,6 @@ const filteredColumns = (row, col) => {
       </template>
     </div>
   </PageWrapper>
+
+  <LoadingComponent :isSubmitting="loading" />
 </template>
