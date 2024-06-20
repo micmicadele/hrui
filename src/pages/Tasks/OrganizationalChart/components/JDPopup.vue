@@ -1,13 +1,40 @@
 <script setup>
-import { toRefs } from "vue";
+import { watch, toRefs, ref } from "vue";
 import placeholder from "src/assets/placeholder.png";
 import CardContainer from "src/components/CardContainer.vue";
+import { getImage } from "src/hooks/utilities";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
+const imgURL = ref(placeholder);
+
+const levels = {
+  1: "Executive",
+  2: "Manager",
+  3: "Supervisor",
+  4: "Rank & File",
+};
+
+watch(
+  () => dialog.value.EmpID,
+  async (newVal, oldVal) => {
+    imgURL.value = placeholder;
+
+    await getImage(dialog.value.EmpID)
+      .then((url) => {
+        imgURL.value = url;
+
+        return;
+      })
+      .catch((error) => {
+        imgURL.value = placeholder;
+        return;
+      });
+  }
+);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -17,9 +44,9 @@ const { dialog } = toRefs(props);
         <div class="col-12 text-center text-h5">
           <q-chip rounded class="bg-white text-green text-h6">
             <q-avatar>
-              <img :src="data?.image ? data.image : placeholder" />
+              <img :src="imgURL" />
             </q-avatar>
-            <b> Irog, Denmark Louie Obnamia</b>
+            <b> {{ dialog.data.name }} </b>
           </q-chip>
           <br />
           <q-chip
@@ -28,22 +55,30 @@ const { dialog } = toRefs(props);
             text-color="white"
             style="font-size: small"
           >
-            Fullstack Developer
+            {{ dialog.data.position }}
+          </q-chip>
+          <br />
+          <q-chip
+            class="text-weight-bolder q-px-sm"
+            color="orange"
+            text-color="white"
+            style="font-size: x-small"
+          >
+            {{ dialog.data.levelid ? levels[dialog.data.levelid] : "" }}
           </q-chip>
         </div>
 
         <!-- jd -->
         <div class="col-12 q-mt-md text-left">
-          <div
-            v-for="(data, index) in dialog.data"
-            :key="index"
-            class="q-pa-sm"
-          >
-            <q-badge class="q-px-sm text-body2" color="green">
-              {{ index + 1 }}
-            </q-badge>
-            <span class="q-mx-sm text-body2">{{ data.attribute }}</span>
-          </div>
+          <ul>
+            <li
+              v-for="(data, index) in dialog.data.jd"
+              :key="index"
+              class="q-pa-sm"
+            >
+              {{ data.attribute }}
+            </li>
+          </ul>
         </div>
       </div>
     </CardContainer>

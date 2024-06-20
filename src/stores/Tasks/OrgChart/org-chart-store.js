@@ -39,7 +39,8 @@ export const useChartStore = defineStore(storeName, () => {
     const response = await api.get(
       `/api/tasks/organizational-chart/show/${id}`
     );
-    return response;
+
+    return response.data;
   };
 
   const getJobDescriptionOfEmployee = async (employee_id) => {
@@ -47,17 +48,24 @@ export const useChartStore = defineStore(storeName, () => {
       `/api/tasks/organizational-chart/show-job-description/${employee_id}`
     );
 
-    const { data } = response;
+    const { jd, ee_details } = response.data;
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
+    if (jd.length > 0) {
+      const result = jd.map((dt, index) => ({
         ...dt,
       }));
 
-      return result;
+      return {
+        name: ee_details.Wname,
+        levelid: ee_details.LevelID,
+        position: ee_details.Positn,
+        jd: result,
+      };
     }
-    return [];
+
+    return { name: "", levelid: "", position: "", jd: [] };
   };
+
   return {
     getAllOrgs,
     getJobDescriptionOfEmployee,

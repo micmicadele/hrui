@@ -6,10 +6,19 @@ import placeholder from "src/assets/placeholder.png";
 import JDPopup from "./components/JDPopup.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
+import { useRouter } from "vue-router";
 
 const imageURLS = ref([]);
 const loading = ref(true);
+const router = useRouter();
 const orgChartStore = useChartStore();
+const head_uid = router.currentRoute.value.params.id;
+const uniqueCols = ref([]);
+
+const data = reactive({
+  rows: [],
+  cols: [],
+});
 
 const getJobDescription = async (empid) => {
   const response = await orgChartStore.getJobDescriptionOfEmployee(empid);
@@ -17,128 +26,24 @@ const getJobDescription = async (empid) => {
   return response;
 };
 
-const sampleRow = [
-  { row: "head", title: "Department Head" },
-  { row: "body1", title: "Team Leads" },
-  { row: "body2", title: "Team Members" },
-];
-
-const sampleCol = ref([
-  {
-    row: "head",
-    col: "col1",
-    name: "Geoffrey Coberos",
-    empid: "274",
-    position: "AVP - MIS",
-  },
-
-  {
-    row: "body1",
-    col: "col2",
-    name: "Marvin A. Andres",
-    empid: "1348",
-    position: "Full-stack Developer",
-  },
-  {
-    row: "body1",
-    col: "col1",
-    name: "Denmark Louie O. Irog",
-    empid: "1347",
-    position: "Full-stack Developer",
-  },
-  {
-    row: "body1",
-    col: "col3",
-    name: "John Lemuel Lipio",
-    empid: "1496",
-    position: "Full-stack Developer",
-  },
-  {
-    row: "body1",
-    col: "col4",
-    name: "Lovely C. Reyes",
-    empid: "1483",
-    position: "Senior Business Analyst",
-  },
-  {
-    row: "body2",
-    col: "col2",
-    name: "John Paul D. Salvador",
-    empid: "1463",
-    position: "Jr. Full-stack Developer",
-  },
-  {
-    row: "body2",
-    col: "col1",
-    name: "Christian R. Asilo",
-    empid: "1428",
-    position: "Jr. Full-stack Developer",
-  },
-  {
-    row: "body2",
-    col: "col2",
-    name: "Christian John D. Borjal",
-    empid: "1429",
-    position: "Jr. Full-stack Developer",
-  },
-  {
-    row: "body2",
-    col: "col1",
-    name: "Kerby Marcelino",
-    empid: "1462",
-    position: "Jr. Full-stack Developer",
-  },
-  {
-    row: "body2",
-    col: "col3",
-    name: "Aira Medina",
-    empid: "1466",
-    position: "Jr. Full-stack Developer",
-  },
-  {
-    row: "body2",
-    col: "col4",
-    name: "Rona M. Cabanyog",
-    empid: "1427",
-    position: "System Support",
-  },
-  {
-    row: "body2",
-    col: "col4",
-    name: "Annirose Q. Bonzo",
-    empid: "1366",
-    position: "System Support",
-  },
-  {
-    row: "body1",
-    col: "col5",
-    name: "Ismael C. Balaba",
-    empid: "210",
-    position: "Tech",
-  },
-  {
-    row: "body1",
-    col: "col6",
-    name: "Mark Anthony Fontelo",
-    empid: "814",
-    position: "Tech",
-  },
-]);
+const getOrganization = async () => {
+  const response = await orgChartStore.getOrganization(head_uid);
+  data.rows = response.rows;
+  data.cols = response.cols;
+  return;
+};
 
 const dialog = reactive({
   show: false,
-  data: [],
-  image: null,
+  EmpID: null,
+  data: { name: "", position: "", levelid: "", jd: [] },
 });
 
 const confirmAction = async (empid) => {
-  dialog.show = true;
   dialog.data = await getJobDescription(empid);
-  dialog.image = imageURLS[empid];
+  dialog.EmpID = empid;
+  dialog.show = true;
 };
-
-//get unique columns from the column array
-const uniqueCols = Array.from(new Set(sampleCol.value.map((col) => col.col)));
 
 //get image (check all formats)
 const getImage = (empid) => {
@@ -180,29 +85,36 @@ const getImage = (empid) => {
 //returns the images and pushes them into an array to be dynamically called below in html
 const returnImage = async () => {
   try {
-    for (let i = 0; i < sampleCol.value.length; i++) {
-      const url = await getImage(sampleCol.value[i].empid);
+    for (let i = 0; i < data.cols.length; i++) {
+      const url = await getImage(data.cols[i].empid);
 
-      imageURLS.value[sampleCol.value[i].empid] = url;
+      imageURLS.value[data.cols[i].empid] = url;
     }
   } catch (error) {
-    return placeholder;
+    imageURLS.value[data.cols[i].empid] = placeholder;
+    return;
   }
+};
+
+//filter Columns
+const filteredColumns = (row, col) => {
+  return data.cols.filter(
+    (colItem) => colItem.row === row && colItem.col === col
+  );
 };
 
 //load images upon opening
 onMounted(async () => {
-  await returnImage();
+  await getOrganization();
+
+  //get unique columns from the column array
+  uniqueCols.value = Array.from(new Set(data.cols.map((col) => col.col)));
 
   loading.value = false;
-});
 
-//filter Columns
-const filteredColumns = (row, col) => {
-  return sampleCol.value.filter(
-    (colItem) => colItem.row === row && colItem.col === col
-  );
-};
+  //set images
+  await returnImage();
+});
 </script>
 <template>
   <JDPopup :dialog="dialog" />
@@ -210,14 +122,14 @@ const filteredColumns = (row, col) => {
     <PageTitle />
     <div id="parent" class="q-px-md text-weight-bold text-h6" align="center">
       <!-- Loop through each row -->
-      <template v-for="(row, rowIndex) in sampleRow" :key="rowIndex">
+      <template v-for="(row, rowIndex) in data.rows" :key="rowIndex">
         <div>
           <hr v-if="rowIndex > 0" />
           {{ row.title }}
           <div class="row justify-center">
             <!-- Loop through each unique col value -->
             <template v-for="col in uniqueCols">
-              <!-- Filter sampleCol for columns with the current col value and row -->
+              <!-- Filter data.cols for columns with the current col value and row -->
               <div
                 v-if="filteredColumns(row.row, col).length > 0"
                 class="q-pa-md"
@@ -237,7 +149,13 @@ const filteredColumns = (row, col) => {
                       <q-item-section side>
                         <q-btn round readonly>
                           <q-avatar size="84px">
-                            <img :src="imageURLS[colItem.empid]" />
+                            <img
+                              :src="
+                                imageURLS[colItem.empid]
+                                  ? imageURLS[colItem.empid]
+                                  : placeholder
+                              "
+                            />
                           </q-avatar>
                         </q-btn>
                       </q-item-section>

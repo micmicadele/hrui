@@ -64,11 +64,9 @@ const addCol = async (row) => {
 };
 
 const removeCol = async (row_id, Employee) => {
-  console.log(row_id);
   data.value.rows = await data.value.rows.filter((obj) => {
     if (obj.row == row_id) {
       obj.row.employees.filter((col) => {
-        console.log(col.Employee);
         return col.Employee !== Employee;
       });
     }
