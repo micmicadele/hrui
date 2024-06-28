@@ -20,5 +20,12 @@ export const useLoanLedgerStore = defineStore(storeName, () => {
     return [];
   };
 
-  return { getLoans };
+  const print = async (formData) => {
+    const response = await api.get(
+      `/api/reports/loans/print-loan/${formData.id}/${formData.empid}/${formData.UserID}`
+    );
+    return response;
+  };
+
+  return { getLoans, print };
 });

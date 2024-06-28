@@ -62,16 +62,32 @@ const validator = () => {
   return true;
 };
 
-const printDetails = (data) => {
-  window.open(
-    "http://172.28.1.2/payroll/reports_adv_print.php?empid=" +
-      data.empid +
-      "&AdvNumber=" +
-      data.AdvNumber,
-    "LEDGER PRINT",
-    "w1",
-    "status=1,toolbar=1,menubar=1"
-  );
+const printDetails = async () => {
+  fetching.value = true;
+
+  const formData = {
+    UserID: "",
+    empid: "",
+    id: "",
+  };
+  try {
+    const response = await advancesStore.print();
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      "advances-ledger" + formData.empid + "-" + formData.id,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Failed to print, please try again.`,
+    });
+  }
+
+  fetching.value = false;
 };
 </script>
 

@@ -61,16 +61,32 @@ const validator = () => {
   return true;
 };
 
-const printDetails = (data) => {
-  window.open(
-    "http://172.28.1.2/payroll/reports_loan_print.php?empid=" +
-      data.EmpID +
-      "&loanid=" +
-      data.LoanID,
-    "LEDGER PRINT",
-    "w1",
-    "status=1,toolbar=1,menubar=1"
-  );
+const printDetails = async () => {
+  fetching.value = true;
+
+  const formData = {
+    UserID: "",
+    empid: "",
+    id: "",
+  };
+  try {
+    const response = await loanStore.print();
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      "loan-ledger" + formData.empid + "-" + formData.id,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Failed to print, please try again.`,
+    });
+  }
+
+  fetching.value = false;
 };
 </script>
 
