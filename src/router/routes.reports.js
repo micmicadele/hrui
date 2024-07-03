@@ -50,7 +50,7 @@ export const reports = {
       },
       component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
     },
-    //advances
+    //loans
     {
       path: "/reports/loan-ledger",
       name: "hr-route-loan-ledger-dashboard",
@@ -64,6 +64,28 @@ export const reports = {
         MenuCode: "500400",
       },
       component: () => import("pages/Reports/LoanLedger/LedgerPage.vue"),
+    },
+
+    {
+      path: "/reports/loan-ledger/:empid",
+      name: "hr-route-loan-ledger-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Loan Ledger Entry",
+      },
+      component: () => import("pages/Reports/LoanLedger/LoanEntry.vue"),
+    },
+
+    {
+      path: "/reports/loan-ledger/:empid/:loanid",
+      name: "hr-route-loan-ledger-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Loan Ledger Edit",
+      },
+      component: () => import("pages/Reports/LoanLedger/LoanEdit.vue"),
     },
     //advances
     {

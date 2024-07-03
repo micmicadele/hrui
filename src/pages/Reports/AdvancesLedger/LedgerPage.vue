@@ -6,7 +6,7 @@ import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useAdvancesLedgerStore } from "src/stores/Reports/AdvancesLedger/advances-ledger-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -20,6 +20,7 @@ const filter = ref("");
 const $q = useQuasar();
 const advancesStore = useAdvancesLedgerStore();
 const rows = ref([]);
+const EmpID = SessionStorage.getItem("auth-store");
 
 const ledger = reactive(InitialValues);
 const show = reactive({
@@ -62,16 +63,17 @@ const validator = () => {
   return true;
 };
 
-const printDetails = async () => {
+const printDetails = async (row) => {
   fetching.value = true;
 
   const formData = {
-    UserID: "",
-    empid: "",
-    id: "",
+    UserID: EmpID,
+    empid: row.empid,
+    id: row.AdvNumber,
   };
   try {
-    const response = await advancesStore.print();
+    const response = await advancesStore.print(formData);
+
     const { responseURL } = response?.request;
 
     // forms

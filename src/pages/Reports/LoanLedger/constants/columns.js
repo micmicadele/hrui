@@ -86,7 +86,7 @@ export const columns = [
   {
     name: "action",
     required: true,
-    label: "Print",
+    label: "Status",
     align: "center",
     field: "action",
     format: (val) => `${val}`,
