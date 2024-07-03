@@ -452,5 +452,46 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/SkeletalSchedule/SkeletalAdd.vue"),
     },
+
+    //payroll adjustment
+    {
+      path: "/tasks/payroll-adjustment",
+      name: "hr-route-payroll-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Payroll Adjustment",
+        icon: "inventory_2",
+        title: "Payroll Adjustment",
+        MenuCode: "6001400",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentPage.vue"),
+    },
+
+    {
+      path: "/tasks/payroll-adjustment/:empid",
+      name: "hr-route-payroll-adjustment-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        title: "Payroll Adjustment Entry",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentEntry.vue"),
+    },
+
+    {
+      path: "/tasks/payroll-adjustment/:empid/:adjid",
+      name: "hr-route-payroll-adjustment-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        title: "Payroll Adjustment Edit",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentEdit.vue"),
+    },
   ],
 };
