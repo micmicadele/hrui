@@ -3,6 +3,18 @@ import { api } from "src/boot/axios";
 
 const storeName = "payroll-adj-store";
 
+const checkIfMinDay = (min, day) => {
+  if (min > 0) {
+    return " min(s)";
+  }
+
+  if (day > 0) {
+    return " day(s)";
+  }
+
+  return 0;
+};
+
 export const usePayrollAdjustmentStore = defineStore(storeName, () => {
   const getEmployeeDetails = async (EmpID) => {
     const response = await api.get(
@@ -18,7 +30,7 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((dt, index) => ({
         ...dt,
-        minday: dt.min + dt.day,
+        minday: dt.min + dt.day + checkIfMinDay(dt.min, dt.day),
       }));
 
       return result;

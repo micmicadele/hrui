@@ -4,14 +4,14 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import LoanForm from "./AdjustmentForm.vue";
-import { useLoanLedgerStore } from "src/stores/Reports/LoanLedger/loan-ledger-store";
+import AdjustmentForm from "./AdjustmentForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useRouter } from "vue-router";
+import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
 
 const link = redirect();
 const router = useRouter();
-const loanLedgerStore = useLoanLedgerStore();
+const adjStore = usePayrollAdjustmentStore();
 const isSubmitting = ref(false);
 const $q = useQuasar();
 const UserID = SessionStorage.getItem("auth-store");
@@ -20,16 +20,16 @@ const EmpID = router.currentRoute.value.params.empid;
 const initialValue = {
   EmpID: EmpID,
   Employee: +EmpID,
-  LDate: "",
-  LTypeID: null,
-  LSubID: null,
-  LoanAmt: null,
-  Terms: null,
-  LoanDue: 0,
-  FirstDueDate: "",
-  LoanBal: null,
-  RefNo: null,
   firstChange: false,
+  otno: null,
+  adjustment: null,
+  adjdate: "",
+  particular: 0,
+  type: "",
+  is_deduction: false,
+  computed_amt: 0,
+  amt: 0,
+  excess_amt: 0,
   UserID: UserID,
 };
 
@@ -44,15 +44,18 @@ const dialog = reactive({
 const details = reactive(initialValue);
 
 const storeData = async () => {
-  isSubmitting.value = true;
+  // isSubmitting.value = true;
 
   const formData = {
     ...details,
+    min: details.type == "min" ? details.particular : 0,
+    day: details.type == "day" ? details.particular : 0,
   };
 
   try {
-    const response = await loanLedgerStore.saveLoan(formData);
-
+    // const response = await adjStore.save(formData);
+    console.log(formData);
+    return;
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
@@ -82,7 +85,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <LoanForm
+    <AdjustmentForm
       :data="details"
       :action="storeData"
       :dialog="dialog"

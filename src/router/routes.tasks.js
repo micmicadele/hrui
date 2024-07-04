@@ -462,9 +462,9 @@ export const tasks = {
         groupName: "Tasks",
         show: true,
         linkLabel: "Payroll Adjustment",
-        icon: "inventory_2",
+        icon: "assignment_ind",
         title: "Payroll Adjustment",
-        MenuCode: "6001400",
+        MenuCode: "601400",
       },
       component: () =>
         import("pages/Tasks/PayrollAdjustment/AdjustmentPage.vue"),

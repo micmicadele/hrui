@@ -7,10 +7,11 @@ import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useLoanLedgerStore } from "src/stores/Reports/LoanLedger/loan-ledger-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { redirect } from "src/pages/Reports/LoanLedger/constants/route-names";
+import { redirect } from "src/pages/Tasks/PayrollAdjustment/constants/route-names";
+import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
+import { truncateData } from "src/hooks/dataManipulation";
 
 const InitialValues = {
   Employee: "",
@@ -20,12 +21,13 @@ const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
 const link = redirect();
-const loanStore = useLoanLedgerStore();
+const adjStore = usePayrollAdjustmentStore();
 const rows = ref([]);
 const EmpID = SessionStorage.getItem("auth-store");
 const row_id = ref(null);
 
-const ledger = reactive(InitialValues);
+const adjustments = reactive(InitialValues);
+
 const show = reactive({
   show: false,
   action: null,
@@ -35,7 +37,7 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
-  rows.value = await loanStore.getLoans(ledger.Employee);
+  rows.value = await adjStore.getAdjustments(adjustments.Employee);
   if (rows.value.length == 0) {
     $q.notify({
       type: "negative",
@@ -45,11 +47,11 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const deleteLoan = async () => {
+const deleteAdjustment = async () => {
   fetching.value = true;
 
   try {
-    const response = await loanStore.deleteLoan(row_id.value);
+    // const response = await adjStore(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -57,7 +59,7 @@ const deleteLoan = async () => {
     });
 
     //
-    rows.value = await loanStore.getLoans(ledger.Employee);
+    rows.value = await adjStore.getAdjustments(adjustments.Employee);
     if (rows.value.length == 0) {
       $q.notify({
         type: "negative",
@@ -75,27 +77,27 @@ const deleteLoan = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action, type, LoanID = null) => {
+const showDialog = (action, type, AdjID = null) => {
   const valid = validator();
   if (valid) {
     show.show = true;
     show.action = action;
     switch (type) {
       case "extract":
-        show.title = "Extract Loans for this Employee?";
+        show.title = "Extract Adjustments for this Employee?";
         break;
       case "new":
-        show.title = "Create new loan entry for this Employee?";
+        show.title = "Create new adjustment request for this Employee?";
         break;
       case "delete":
-        row_id.value = LoanID;
-        show.title = "Delete Loan with ID# " + LoanID + "?";
+        row_id.value = AdjID;
+        show.title = "Delete Adjustment with ID# " + AdjID + "?";
     }
   }
 };
 
 const validator = () => {
-  if (ledger.Employee == "") {
+  if (adjustments.Employee == "") {
     $q.notify({
       type: "negative",
       message: `Employee is required!`,
@@ -111,18 +113,18 @@ const printDetails = async (row) => {
   const formData = {
     UserID: EmpID,
     empid: row.EmpID,
-    id: row.LoanID,
+    id: row.adjid,
   };
 
   try {
-    const response = await loanStore.print(formData);
+    const response = await adjStore.print(formData);
 
     const { responseURL } = response?.request;
 
     // forms
     window.open(
       responseURL,
-      "loan-ledger" + formData.empid + "-" + formData.id,
+      "adj-request" + formData.empid + "-" + formData.id,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
@@ -141,7 +143,7 @@ const printDetails = async (row) => {
     <PageTitle />
     <CardContainer>
       <EmployeeSelector
-        :data="ledger"
+        :data="adjustments"
         :css="'col-12'"
         :customLabel="'Employee'"
       />
@@ -151,10 +153,10 @@ const printDetails = async (row) => {
             class="q-mr-sm"
             color="primary"
             icon="add"
-            label="New Loan"
+            label="New Adjustment"
             @click="
               showDialog(() => {
-                link.new_loan_page(ledger.Employee);
+                link.new_adjustment_page(adjustments.Employee);
               }, 'new')
             "
           />
@@ -176,14 +178,14 @@ const printDetails = async (row) => {
         dense
         :rows="rows"
         :columns="columns"
-        row-key="LoanID"
+        row-key="adjid"
         :filter="filter"
         :loading="fetching"
         :rows-per-page-options="[10, 20]"
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Loans</h5>
+          <h5>Adjustments</h5>
           <q-space />
           <q-input
             borderless
@@ -198,9 +200,27 @@ const printDetails = async (row) => {
             </template>
           </q-input>
         </template>
-        <template v-slot:body-cell-Done="props">
+
+        <template v-slot:body-cell-remarks="props">
           <q-td :props="props">
-            <ChipStatus :status="+props.row.Done" />
+            {{
+              props.row.remarks
+                ? truncateData(props.row.remarks, 30)
+                : "No Remarks"
+            }}
+            <q-tooltip
+              v-if="props.row.remarks"
+              content-class="bg-grey-9 text-white"
+              :offset="[5, 5]"
+            >
+              {{ props.row.remarks }}
+            </q-tooltip>
+          </q-td>
+        </template>
+
+        <template v-slot:body-cell-status="props">
+          <q-td :props="props">
+            <ChipStatus :status="+props.row.status" />
           </q-td>
         </template>
 
@@ -221,12 +241,14 @@ const printDetails = async (row) => {
 
             <q-btn
               dense
-              v-if="props.row.no_of_times_deducted == 0"
+              v-if="props.row.status == 0"
               round
               flat
               icon="edit"
               align="center"
-              @click="link.edit_loan_page(props.row.LoanID, props.row.EmpID)"
+              @click="
+                link.edit_adjustment_page(props.row.adjid, props.row.empid)
+              "
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "EDIT" }}
@@ -235,12 +257,12 @@ const printDetails = async (row) => {
 
             <q-btn
               dense
-              v-if="props.row.no_of_times_deducted == 0"
+              v-if="props.row.status == 0"
               round
               flat
               icon="delete"
               align="center"
-              @click="showDialog(deleteLoan, 'delete', props.row.LoanID)"
+              @click="showDialog(deleteAdjustment, 'delete', props.row.adjid)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "DELETE" }}

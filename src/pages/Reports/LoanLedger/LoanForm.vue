@@ -15,7 +15,6 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const loanLedgerStore = useLoanLedgerStore();
-const firstChange = ref(true);
 
 const select_props = reactive({
   loan_types: [],
