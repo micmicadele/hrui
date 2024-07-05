@@ -40,6 +40,7 @@ const getEmployeeDetails = async () => {
   const { data: details } = response;
 
   Object.assign(emp_details, details);
+  emp_details.minute_rate = details.minute_rate.toFixed(4);
 };
 
 const getAdjustmentTypes = async () => {
@@ -106,13 +107,25 @@ const totalAmount = computed(() => {
       excess = computed_overtime.excess;
     }
 
+    if (data.value.type == "min" && data.value.otno == null) {
+      computed = x * rate;
+
+      if (data.value.adjustment == 16 || data.value.adjustment == 19) {
+        computed = x * rate * 0.1;
+      }
+    }
+
     if (x == 0 || x == null || rate == "" || rate == null) {
       computed = 0;
       excess = 0;
     }
 
-    data.value.computed_amt = computed.toFixed(2);
-    data.value.excess_amt = excess.toFixed(2);
+    if (data.value.type == "amt") {
+      computed = data.value.computed_amt;
+    }
+
+    data.value.computed_amt = computed;
+    data.value.excess_amt = excess;
     data.value.amt = computed + excess;
 
     //indicate if deduction or not
@@ -138,6 +151,9 @@ watch(
         select_props.overtime_types_copy = [];
 
         data.value.otno = null;
+        data.value.particular = 0;
+        data.value.computed_amt = 0;
+        data.value.excess_amt = 0;
       }
       //get
       if (newVal == 1 || newVal == 20) {
@@ -181,11 +197,12 @@ const computeOvertime = (particulars, rate, overtime_code) => {
   let computed = 0;
   let excess = 0;
 
-  const overtime_details = select_props.overtime_types_copy.filter(
-    (obj) => obj.OvID === overtime_code
-  );
-
   if (emp_details.LevelID == 3 || emp_details.LevelID == 4) {
+    //ot details
+    const overtime_details = select_props.overtime_types_copy.filter(
+      (obj) => obj.OvID === overtime_code
+    );
+
     let overtime_rate =
       +emp_details.LevelID === 3 ? 1 : +overtime_details[0]?.OvRate / 100;
     let overtime_rate_excess =
@@ -374,6 +391,7 @@ onMounted(async () => {
           :readonly="data.type == 'amt' || data.type == ''"
           outlined
           type="number"
+          step="any"
           class="col-xs-12 col-md-3 q-pa-md"
           :label="
             data.type == 'min'
@@ -387,10 +405,13 @@ onMounted(async () => {
 
         <q-input
           outlined
-          readonly
-          type="number"
+          :readonly="
+            data.type == 'min' || data.type == 'day' || data.type == ''
+          "
           class="col-xs-12 col-md-3 q-pa-md"
           label="Amount"
+          type="number"
+          step="any"
           v-model="data.computed_amt"
         />
 
