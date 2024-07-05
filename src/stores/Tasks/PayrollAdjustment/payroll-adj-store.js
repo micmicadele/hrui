@@ -66,10 +66,36 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
     return [];
   };
 
+  const saveAdjustment = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/payroll-adjustment/save-request`,
+      formData
+    );
+    return response;
+  };
+
+  const updateAdjustment = async (formData, adjid) => {
+    const response = await api.post(
+      `/api/tasks/payroll-adjustment/update-request/${adjid}`,
+      formData
+    );
+    return response;
+  };
+
+  const getAdjustmentRequest = async (adjid) => {
+    const response = await api.get(
+      `/api/tasks/payroll-adjustment/get-adjustment-request/${adjid}`
+    );
+    return response;
+  };
+
   return {
     getAdjustmentTypes,
     getOvertimeTypes,
     getEmployeeDetails,
     getAdjustments,
+    saveAdjustment,
+    getAdjustmentRequest,
+    updateAdjustment,
   };
 });

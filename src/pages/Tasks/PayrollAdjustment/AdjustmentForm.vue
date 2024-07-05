@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
-import { onMounted, reactive, watch, toRefs, computed, ref } from "vue";
+import { onMounted, reactive, watch, toRefs, computed } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -35,12 +35,16 @@ const emp_details = reactive({
 });
 
 const getEmployeeDetails = async () => {
-  const response = await adjStore.getEmployeeDetails(data.value.EmpID);
+  const response = await adjStore.getEmployeeDetails(data.value.empid);
 
   const { data: details } = response;
 
   Object.assign(emp_details, details);
   emp_details.minute_rate = details.minute_rate.toFixed(4);
+  data.value.pay_period = emp_details.pay_period;
+  data.value.month = emp_details.month;
+  data.value.year = emp_details.year;
+  data.value.payfreq = emp_details.PayFreq;
 };
 
 const getAdjustmentTypes = async () => {
@@ -151,6 +155,7 @@ watch(
         select_props.overtime_types_copy = [];
 
         data.value.otno = null;
+        data.value.otdetails = " ";
         data.value.particular = 0;
         data.value.computed_amt = 0;
         data.value.excess_amt = 0;
@@ -202,6 +207,8 @@ const computeOvertime = (particulars, rate, overtime_code) => {
     const overtime_details = select_props.overtime_types_copy.filter(
       (obj) => obj.OvID === overtime_code
     );
+
+    data.value.otdetails = overtime_details[0]?.OvDesc;
 
     let overtime_rate =
       +emp_details.LevelID === 3 ? 1 : +overtime_details[0]?.OvRate / 100;

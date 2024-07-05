@@ -18,7 +18,7 @@ const UserID = SessionStorage.getItem("auth-store");
 const EmpID = router.currentRoute.value.params.empid;
 
 const initialValue = {
-  EmpID: EmpID,
+  empid: EmpID,
   Employee: +EmpID,
   firstChange: false,
   otno: null,
@@ -27,6 +27,14 @@ const initialValue = {
   particular: 0,
   type: "",
   is_deduction: false,
+  forwardto: 350,
+  otdetails: " ",
+  pay_period: "",
+  month: "",
+  year: "",
+  payfreq: "",
+  remarks: "",
+  status: 2,
   computed_amt: 0,
   amt: 0,
   excess_amt: 0,
@@ -44,7 +52,7 @@ const dialog = reactive({
 const details = reactive(initialValue);
 
 const storeData = async () => {
-  // isSubmitting.value = true;
+  isSubmitting.value = true;
 
   const formData = {
     ...details,
@@ -53,9 +61,8 @@ const storeData = async () => {
   };
 
   try {
-    // const response = await adjStore.save(formData);
-    console.log(formData);
-    return;
+    const response = await adjStore.saveAdjustment(formData);
+
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
