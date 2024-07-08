@@ -82,20 +82,6 @@ const routes = [
     ],
   },
 
-  //for intern route
-
-  {
-    path: "/ape-entry/public",
-    component: () => import("pages/Tasks/APE/Util/APEAdd.vue"),
-    children: [
-      {
-        path: "",
-        name: "route-dashboard",
-        component: () => import("pages/IndexPage.vue"),
-      },
-    ],
-  },
-
   // Always leave this as last one,
   // but you can also remove it
   {

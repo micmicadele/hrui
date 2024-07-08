@@ -493,5 +493,22 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/PayrollAdjustment/AdjustmentEdit.vue"),
     },
+
+    //approver enrollment
+    {
+      path: "/tasks/approval-enrollment",
+      name: "hr-route-approval-enrollment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Approvers",
+        icon: "assignment_ind",
+        title: "Enrollment of Approvers",
+        MenuCode: "601500",
+      },
+      component: () =>
+        import("pages/Tasks/ApproverEnrollment/ApproverEnrollmentAdd.vue"),
+    },
   ],
 };

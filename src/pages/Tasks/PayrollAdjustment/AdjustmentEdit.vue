@@ -4,33 +4,41 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { onMounted, reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import LoanForm from "./AdjustmentForm.vue";
-import { useLoanLedgerStore } from "src/stores/Reports/LoanLedger/loan-ledger-store";
+import AdjustmentForm from "./AdjustmentForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useRouter } from "vue-router";
+import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
 
 const link = redirect();
 const router = useRouter();
-const loanLedgerStore = useLoanLedgerStore();
+const adjStore = usePayrollAdjustmentStore();
 const isSubmitting = ref(false);
 const $q = useQuasar();
 const UserID = SessionStorage.getItem("auth-store");
 const EmpID = router.currentRoute.value.params.empid;
-const LoanID = router.currentRoute.value.params.loanid;
+const AdjustmentID = router.currentRoute.value.params.adjid;
 
 const initialValue = {
-  EmpID: EmpID,
+  empid: EmpID,
   Employee: +EmpID,
-  LDate: "",
-  LTypeID: null,
-  LSubID: null,
-  LoanAmt: null,
-  Terms: null,
-  LoanDue: 0,
-  FirstDueDate: "",
-  LoanBal: null,
-  firstChange: true,
-  RefNo: null,
+  firstChange: false,
+  otno: null,
+  adjustment: null,
+  adjdate: "",
+  particular: 0,
+  type: "",
+  is_deduction: false,
+  forwardto: 350,
+  otdetails: " ",
+  pay_period: "",
+  month: "",
+  year: "",
+  payfreq: "",
+  remarks: "",
+  status: 2,
+  computed_amt: 0,
+  amt: 0,
+  excess_amt: 0,
   UserID: UserID,
 };
 
@@ -45,31 +53,24 @@ const dialog = reactive({
 const details = reactive(initialValue);
 
 const getDetails = async () => {
-  const response = await loanLedgerStore.fetchLoan({
-    LoanID: LoanID,
-    EmpID: EmpID,
-  });
+  const response = await adjStore.getAdjustmentRequest(AdjustmentID);
 
   const { data } = response;
 
-  for (let key in data) {
-    details[key] = data[key];
-
-    details.EmpID = +data.EmpID;
-    details.LTypeID = +data.LTypeID;
-    details.LSubID = +data.LSubID;
-  }
+  Object.assign(details, data);
 };
 
-const updateData = async () => {
+const storeData = async () => {
   isSubmitting.value = true;
 
   const formData = {
     ...details,
+    min: details.type == "min" ? details.particular : 0,
+    day: details.type == "day" ? details.particular : 0,
   };
 
   try {
-    const response = await loanLedgerStore.updateLoan(formData, LoanID);
+    const response = await adjStore.updateAdjustment(formData, AdjustmentID);
 
     $q.notify({
       type: "positive",
@@ -83,15 +84,11 @@ const updateData = async () => {
       message: `${error.response.data.message}`,
     });
   }
-
   isSubmitting.value = false;
 };
 
 onMounted(async () => {
-  isSubmitting.value = true;
   await getDetails();
-
-  isSubmitting.value = false;
 });
 </script>
 <template>
@@ -108,9 +105,9 @@ onMounted(async () => {
       />
       <PageTitle />
     </div>
-    <LoanForm
+    <AdjustmentForm
       :data="details"
-      :action="updateData"
+      :action="storeData"
       :dialog="dialog"
       :submitting="isSubmitting"
     />

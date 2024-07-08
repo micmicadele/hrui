@@ -1,4 +1,5 @@
 <script setup>
+import moment from "moment";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
@@ -14,6 +15,7 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const adjStore = usePayrollAdjustmentStore();
+const minDate = moment().format("YYYY/MM/DD");
 
 const select_props = reactive({
   adjustment_types: [],
@@ -145,7 +147,6 @@ const totalAmount = computed(() => {
 watch(
   () => data.value.adjustment,
   async (newVal, oldVal) => {
-    console.log(newVal);
     if (newVal != "") {
       checkIfMinDay(newVal);
       if (data.value.firstChange) {
@@ -333,7 +334,11 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.adjdate" mask="YYYY-MM-DD">
+                <q-date
+                  v-model="data.adjdate"
+                  :options="(date) => date <= minDate"
+                  mask="YYYY-MM-DD"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
