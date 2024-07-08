@@ -56,8 +56,8 @@ const getDetails = async () => {
     details[key] = data[key];
 
     details.EmpID = +data.EmpID;
-    details.LTypeID = +data.LTypeID;
-    details.LSubID = +data.LSubID;
+    details.LTypeID = data.LTypeID;
+    details.LSubID = data.LSubID;
   }
 };
 

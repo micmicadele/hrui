@@ -75,7 +75,7 @@ const monthlyAmort = computed(() => {
       amt = 0;
     }
 
-    data.value.LoanDue = amt.toFixed(2);
+    data.value.LoanDue = amt.toFixed(4);
     return data.value.LoanDue;
   };
 

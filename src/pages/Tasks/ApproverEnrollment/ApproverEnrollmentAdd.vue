@@ -80,7 +80,7 @@ watch(
 );
 
 onMounted(() => {
-  data.EmpId = empid;
+  data.EmpId = +empid;
 });
 </script>
 <template>
