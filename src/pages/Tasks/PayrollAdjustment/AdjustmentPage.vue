@@ -51,7 +51,7 @@ const deleteAdjustment = async () => {
   fetching.value = true;
 
   try {
-    // const response = await adjStore(row_id.value);
+    const response = await adjStore.deleteAdjustment(row_id.value, EmpID);
 
     $q.notify({
       type: "positive",
@@ -105,36 +105,6 @@ const validator = () => {
     return false;
   }
   return true;
-};
-
-const printDetails = async (row) => {
-  fetching.value = true;
-
-  const formData = {
-    UserID: EmpID,
-    empid: row.EmpID,
-    id: row.adjid,
-  };
-
-  try {
-    const response = await adjStore.print(formData);
-
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "adj-request" + formData.empid + "-" + formData.id,
-      "status=1,toolbar=1,menubar=1"
-    );
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
-  }
-
-  fetching.value = false;
 };
 </script>
 
@@ -226,7 +196,8 @@ const printDetails = async (row) => {
 
         <template v-slot:body-cell-action="props">
           <q-td>
-            <q-btn
+            <!-- <q-btn
+            :disable=""
               dense
               round
               flat
@@ -237,11 +208,11 @@ const printDetails = async (row) => {
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "PRINT" }}
               </q-tooltip>
-            </q-btn>
+            </q-btn> -->
 
             <q-btn
               dense
-              v-if="props.row.status == 0"
+              :disable="props.row.status != 0"
               round
               flat
               icon="edit"
@@ -257,7 +228,7 @@ const printDetails = async (row) => {
 
             <q-btn
               dense
-              v-if="props.row.status == 0"
+              :disable="props.row.status != 0"
               round
               flat
               icon="delete"

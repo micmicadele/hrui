@@ -89,12 +89,20 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteAdjustment = async (adjid, UserID) => {
+    const response = await api.delete(
+      `/api/tasks/payroll-adjustment/delete-request/${adjid}/${UserID}`
+    );
+    return response;
+  };
+
   return {
     getAdjustmentTypes,
     getOvertimeTypes,
     getEmployeeDetails,
     getAdjustments,
     saveAdjustment,
+    deleteAdjustment,
     getAdjustmentRequest,
     updateAdjustment,
   };
