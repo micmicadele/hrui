@@ -4,32 +4,42 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import DivisionForm from "./DivisionForm.vue";
+import TrainingForm from "./TrainingForm.vue";
 import { useQuasar } from "quasar";
-import { useDivisionStore } from "src/stores/Libraries/Division/division-store";
+import { useTrainingBondStore } from "src/stores/Employee/TrainingBond/bond-store";
 
 const link = redirect();
-const divisionStore = useDivisionStore();
+const trainingBondStore = useTrainingBondStore();
 const isSubmitting = ref(false);
 
 const initialValue = {
-  BrCode: null,
-  BrLoc: "",
-  Add1: "",
-  BusName: "",
-  Company: "",
-  Email: "",
-  TIN: "",
-  CellNum: "",
-  Landline: "",
-  BrAddress: "",
+  uid: null,
+  Employee: "",
+  EmpID: "",
+  SemDateFrom: "",
+  SemDateTo: "",
+  Subject: "",
+  SemTitle: "",
+  Address: "",
+  Trainingcenter: "",
+  Remarks: "",
+  Speaker: "",
+  StartBond: "",
+  EndBond: "",
+  Reportdate: "",
+  copy: "201 File/",
+  Amount: 0,
+  Speaker: "",
+  IDPres: "",
+  IDNum: "",
+  is_editing: false,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save Division Details?",
+  title: "Save Training Bond Details?",
   label: "Save",
 });
 
@@ -39,13 +49,16 @@ const $q = useQuasar();
 
 const storeData = async () => {
   isSubmitting.value = true;
+
+  //set empid
+  data.EmpID = data.Employee;
+
   const formData = {
     ...data,
-    BranchID: data.BrCode,
   };
 
   try {
-    const response = await divisionStore.saveDivision(formData);
+    const response = await trainingBondStore.saveTrainingBond(formData);
 
     $q.notify({
       type: "positive",
@@ -76,7 +89,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <DivisionForm
+    <TrainingForm
       :data="data"
       :action="storeData"
       :dialog="dialog"

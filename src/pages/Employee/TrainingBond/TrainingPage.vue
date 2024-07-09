@@ -181,7 +181,7 @@ onMounted(async () => {
       </template>
 
       <template v-slot:body-cell-action="props">
-        <q-td>
+        <q-td v-if="is_hr == 1">
           <q-btn
             dense
             round

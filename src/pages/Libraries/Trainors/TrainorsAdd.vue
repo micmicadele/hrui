@@ -14,7 +14,11 @@ const isSubmitting = ref(false);
 const router = useRouter();
 
 const initialValue = {
-  Positn: "",
+  trainor_name: "",
+  contact_number: "",
+  specialization: "",
+  id_number: "",
+  id_presented: "",
 };
 
 const dialog = reactive({
