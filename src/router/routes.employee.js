@@ -281,12 +281,12 @@ export const employees = {
           "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
         ),
     },
-    // //salary entry
+    // //da entry
     {
       path: "/employee/disciplinary-action",
       name: "hr-route-employee-disciplinary-action-dashboard",
       meta: {
-        requiresAuth: false,
+        requiresAuth: true,
         groupName: "Employee",
         show: true,
         linkLabel: "Disciplinary Action",
@@ -301,7 +301,7 @@ export const employees = {
       path: "/employee/employee-disciplinary-action-add",
       name: "hr-route-employee-disciplinary-action-add",
       meta: {
-        requiresAuth: false,
+        requiresAuth: true,
         show: false,
         title: "Disciplinary Action",
       },
@@ -312,7 +312,7 @@ export const employees = {
       path: "/employee/employee-disciplinary-action-edit/:id",
       name: "hr-route-employee-disciplinary-action-edit",
       meta: {
-        requiresAuth: false,
+        requiresAuth: true,
         show: false,
         title: "Disciplinary Action",
       },
@@ -334,6 +334,45 @@ export const employees = {
         MenuCode: "200900",
       },
       component: () => import("pages/Employee/Certificate/CertificatePage.vue"),
+    },
+
+    //training bond
+    {
+      path: "/employee/training-bond",
+      name: "hr-route-employee-training-bond-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Training Bond",
+        icon: "groups",
+        title: "Training Bond",
+        MenuCode: "201000",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingPage.vue"),
+    },
+    {
+      path: "/employee/employee-training-bond-add",
+      name: "hr-route-employee-training-bond-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Bond",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingAdd.vue"),
+    },
+    {
+      path: "/employee/employee-training-bond-edit/:id",
+      name: "hr-route-employee-training-bond-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Bond",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingEdit.vue"),
     },
   ],
 };

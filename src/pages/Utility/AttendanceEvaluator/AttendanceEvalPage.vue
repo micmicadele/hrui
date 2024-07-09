@@ -304,9 +304,10 @@ const mainClick = async () => {
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
-      selectedYear.value
+      selectedYear.value,
+      userLoggedIn
     );
-    console.log(extractedDtr);
+
     if (extractedDtr.rows.length > 0) {
       //add ee id
       massEditOfLogs.employee = selectedEmployee.value;

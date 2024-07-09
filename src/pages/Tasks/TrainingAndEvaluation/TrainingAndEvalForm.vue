@@ -8,12 +8,13 @@ import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
+  bond_data: Object,
   action: Function,
   dialog: Object,
   submitting: Boolean,
 });
 
-const { data, action, dialog, submitting } = toRefs(props);
+const { data, bond_data, action, dialog, submitting } = toRefs(props);
 
 const utilityStore = useUtilityStore();
 
@@ -53,6 +54,18 @@ onMounted(async () => {
     <CardContainer>
       <p class="text-subtitle2">Event/Training Details</p>
       <!-- event details -->
+      <div class="row">
+        <q-checkbox
+          class="col-md-2 q-px-md"
+          v-model="data.select_attendees"
+          label="Set Attendees"
+        />
+        <q-checkbox
+          class="col-md-2 q-px-md"
+          v-model="data.with_bond"
+          label="With Bond"
+        />
+      </div>
       <div class="row">
         <q-input
           outlined
@@ -162,6 +175,109 @@ onMounted(async () => {
           label="Meeting Password"
           v-model="data.meeting_password"
         />
+      </div>
+
+      <!-- for bond -->
+      <div class="row" v-if="data.with_bond == true">
+        <p class="text-subtitle2 col-12 q-mt-md">Bond Details</p>
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Subject"
+          v-model="bond_data.Subject"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="CC:"
+          v-model="bond_data.copy"
+        />
+
+        <!-- dates -->
+        <q-input
+          outlined
+          range
+          label="Bond Date"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="bond_data.BondRange"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="bond_data.BondRange" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+        <q-input
+          outlined
+          label="Report Date"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="bond_data.ReportDate"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="bond_data.ReportDate" mask="YYYY-MM-DD HH:mm">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+        <!-- remarks and amount -->
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Amount"
+          v-model="bond_data.Amount"
+          type="number"
+          step="any"
+        />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-pa-md"
+          :options="[
+            {
+              label:
+                'The training fee covers meals (lunch and snacks), lecture materials and certificate of attendance.',
+              value:
+                'The training fee covers meals (lunch and snacks), lecture materials and certificate of attendance.',
+            },
+            {
+              label:
+                'The training fee covers lecture materials and certificate of attendance.',
+              value:
+                'The training fee covers lecture materials and certificate of attendance.',
+            },
+          ]"
+          label="Remarks"
+          v-model="data.Remarks"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
       </div>
 
       <div align="right">

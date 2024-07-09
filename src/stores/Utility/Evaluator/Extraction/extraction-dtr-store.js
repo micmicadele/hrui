@@ -4,9 +4,9 @@ import { api } from "src/boot/axios";
 const storeName = "extraction-dtr-fetching-store";
 
 export const useExtractDtrFetch = defineStore(storeName, () => {
-  const extractDtr = async (EmpID, month, year) => {
+  const extractDtr = async (EmpID, month, year, UserID) => {
     const response = await api.get(
-      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}`
+      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}/${UserID}`
     );
     const { data } = response;
 
