@@ -19,6 +19,7 @@ const year = ref(new Date().getFullYear());
 const EmpID = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const row_id = ref(null);
+const print_form = ref("");
 
 const getDetails = async () => {
   const response = await trainingBondStore.getAllBonds(
@@ -51,15 +52,19 @@ const deleteBond = async () => {
 
 const printBond = async () => {
   loading.value = true;
+  console.log(print_form.value);
   try {
-    const response = await trainingBondStore.printBond(row_id.value);
+    const response = await trainingBondStore.printBond(
+      row_id.value,
+      print_form.value
+    );
 
     const { responseURL } = response?.request;
 
     if (responseURL) {
       window.open(
         responseURL,
-        "training-bond-id" + row_id.value,
+        "training-" + print_form.value + "-id" + row_id.value,
         "status=1,toolbar=1,menubar=1"
       );
     }
@@ -86,9 +91,15 @@ const confirmAction = (id, type) => {
   row_id.value = id;
 
   switch (type) {
-    case "print":
+    case "print contract to":
       dialog.action = printBond;
       dialog.icon = "print";
+      print_form.value = "contract";
+      break;
+    case "print notice to":
+      dialog.action = printBond;
+      dialog.icon = "print";
+      print_form.value = "notice";
       break;
     case "remove":
       dialog.icon = "delete";
@@ -182,18 +193,38 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td v-if="is_hr == 1">
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.uid, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print
-            </q-tooltip>
-          </q-btn>
+          <q-btn-dropdown class="q-ml-lg" outline color="black" icon="print">
+            <q-list>
+              <q-item
+                clickable
+                v-close-popup
+                @click="confirmAction(props.row.uid, 'print contract to')"
+              >
+                <q-item-section avatar>
+                  <q-avatar icon="print" color="black" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Print Contract</q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+
+            <q-list>
+              <q-item
+                clickable
+                v-close-popup
+                @click="confirmAction(props.row.uid, 'print notice to')"
+              >
+                <q-item-section avatar>
+                  <q-avatar icon="print" color="black" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Print Notice</q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+
           <q-btn
             dense
             round

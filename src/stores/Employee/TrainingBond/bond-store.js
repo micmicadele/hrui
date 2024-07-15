@@ -47,8 +47,14 @@ export const useTrainingBondStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printBond = async (id) => {
-    const response = await api.get(`/api/tasks/training-bond/print-bond/${id}`);
+  const printBond = async (id, type) => {
+    let url = `/api/tasks/training-bond/print-contract/${id}`;
+
+    if (type == "notice") {
+      url = `/api/tasks/training-bond/print-notice/${id}`;
+    }
+
+    const response = await api.get(url);
     return response;
   };
 
