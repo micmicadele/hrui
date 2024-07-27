@@ -510,5 +510,43 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/ApproverEnrollment/ApproverEnrollmentAdd.vue"),
     },
+    //work sus
+
+    {
+      path: "/tasks/work-suspension",
+      name: "hr-route-work-suspension-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Work Suspension",
+        icon: "event_available",
+        title: "Work Suspension Profiling",
+        MenuCode: "601600",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusForm.vue"),
+    },
+    {
+      path: "/tasks/work-suspension-profiling",
+      name: "hr-route-work-suspension-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Work Suspension",
+        title: "Work Suspension Profiling",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusAdd.vue"),
+    },
+    {
+      path: "/tasks/work-suspension-profiling/:id",
+      name: "hr-route-work-suspension-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Work Suspension",
+        title: "Work Suspension Profiling",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusEdit.vue"),
+    },
   ],
 };
