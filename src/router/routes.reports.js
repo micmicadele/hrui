@@ -24,7 +24,21 @@ export const reports = {
       },
       component: () => import("pages/Reports/LeaveLedger/LedgerExtract.vue"),
     },
-    //bakante 500200
+    //lvobotwfh
+    {
+      path: "/reports/lvobotwfh-monitoring",
+      name: "hr-route-lvobotwfh-monitoring-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "LVOBOTWFH Monitoring",
+        icon: "inventory_2",
+        title: "LVOBOTWFH Monitoring",
+        MenuCode: "500200",
+      },
+      component: () => import("pages/Reports/LVOBOTWFH/MonitoringPage.vue"),
+    },
     //ee extractor
     {
       path: "/reports/information-extractor",

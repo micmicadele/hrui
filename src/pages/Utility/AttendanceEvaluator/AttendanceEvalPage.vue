@@ -570,6 +570,7 @@ const finalizeDTR = async () => {
     month: selectedMonth.value.value,
     year: selectedYear.value,
     PayFreq: employeePayFreq.value,
+    UserID: userLoggedIn,
   };
 
   try {
@@ -588,36 +589,38 @@ const finalizeDTR = async () => {
       return;
     }
 
-    await extractStore.finalizeDTR(formData);
+    const finalizeResponse = await extractStore.finalizeDTR(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `DTR for ${formData.division} has been Finalized.`,
-    });
+    if (finalizeResponse) {
+      $q.notify({
+        type: "positive",
+        message: `DTR for ${formData.division} has been Finalized.`,
+      });
 
-    employee_info.EmpID = "";
-    employee_info.Fname = "";
-    employee_info.Lname = "";
-    employee_info.Wname = "";
-    employee_info.LevelID = "";
-    employee_info.Division = "";
-    employee_info.dHired = "";
-    employee_info.eRem = "";
-    employee_info.separateDate = "";
-    employee_info.Sex = "";
-    employee_info.TimeID = "";
-    employee_info.PayFreq = "";
-    employee_info.SL = "";
-    employee_info.VL = "";
-    employee_info.EL = "";
-    employee_info.YearsInService = "";
-    is_finalized.value = 0;
-    currentEmployee.value = null;
-    selectedEmployee.value = null;
-    selectedBranch.value = null;
-    info.employees = [];
-    rows.value = [];
-    empImg.value = "";
+      employee_info.EmpID = "";
+      employee_info.Fname = "";
+      employee_info.Lname = "";
+      employee_info.Wname = "";
+      employee_info.LevelID = "";
+      employee_info.Division = "";
+      employee_info.dHired = "";
+      employee_info.eRem = "";
+      employee_info.separateDate = "";
+      employee_info.Sex = "";
+      employee_info.TimeID = "";
+      employee_info.PayFreq = "";
+      employee_info.SL = "";
+      employee_info.VL = "";
+      employee_info.EL = "";
+      employee_info.YearsInService = "";
+      is_finalized.value = 0;
+      currentEmployee.value = null;
+      selectedEmployee.value = null;
+      selectedBranch.value = null;
+      info.employees = [];
+      rows.value = [];
+      empImg.value = "";
+    }
   } catch (error) {
     $q.notify({
       type: "negative",

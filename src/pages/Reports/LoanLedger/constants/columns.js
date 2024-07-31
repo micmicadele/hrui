@@ -1,4 +1,4 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
 import { fixDecimal } from "src/hooks/peso-formatter";
 
 export const columns = [
@@ -17,7 +17,7 @@ export const columns = [
     label: "Loan Date",
     align: "left",
     field: "LDate",
-    format: (val) => `${makeDateReadable(val)}`,
+    format: (val) => `${makeDateReadableBasic(val)}`,
     sortable: true,
   },
   {
@@ -30,18 +30,18 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "LoanAmt",
+    name: "IntBal",
     required: true,
-    label: "Loan Amount",
+    label: "Loan Amount + Interest",
     align: "right",
-    field: "LoanAmt",
+    field: "IntBal",
     format: (val) => `${fixDecimal(val)}`,
     sortable: true,
   },
   {
     name: "LoanDue",
     required: true,
-    label: "Due",
+    label: "Monthly Due",
     align: "right",
     field: "LoanDue",
     format: (val) => `${fixDecimal(val)}`,
@@ -50,7 +50,7 @@ export const columns = [
   {
     name: "LoanBal",
     required: true,
-    label: "Balance",
+    label: "Loan Balance",
     align: "right",
     field: "LoanBal",
     format: (val) => `${fixDecimal(val)}`,
@@ -66,6 +66,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "Correct_Balance",
+    required: true,
+    label: "Total Loan Amount - Deduction from Records",
+    align: "right",
+    field: "Correct_Balance",
+    format: (val) => `${fixDecimal(val)}`,
+    sortable: true,
+  },
+  {
     name: "no_of_times_deducted",
     required: true,
     label: "# of times Deducted",
@@ -74,6 +83,16 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+  {
+    name: "Terms",
+    required: true,
+    label: "Terms",
+    align: "right",
+    field: "Terms",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
   {
     name: "Done",
     required: true,
@@ -86,7 +105,7 @@ export const columns = [
   {
     name: "action",
     required: true,
-    label: "Status",
+    label: "Actions",
     align: "center",
     field: "action",
     format: (val) => `${val}`,
