@@ -26,11 +26,11 @@ const showDialog = (stat) => {
 const options = [
   {
     label: "Yes",
-    value: "1",
+    value: 1,
   },
   {
     label: "No",
-    value: "2",
+    value: 2,
   },
 ];
 </script>
@@ -566,6 +566,7 @@ const options = [
 
       <div class="q-mt-md" align="right">
         <q-btn
+          v-if="data.evaluee_id == data.current_user"
           :label="dialog.posting_label"
           :icon="dialog.posting_icon"
           color="red"

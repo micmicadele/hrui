@@ -79,8 +79,11 @@ watch(
   }
 );
 
-onMounted(() => {
+onMounted(async () => {
   data.EmpId = +empid;
+
+  //
+  await getApproverDetails();
 });
 </script>
 <template>

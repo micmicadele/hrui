@@ -3,7 +3,7 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import AssessmentForm from "src/pages/Tasks/9BoxTool/Evaluators/AssessmentForm.vue";
 import { onMounted, reactive, ref } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
@@ -15,6 +15,7 @@ const router = useRouter();
 const link = redirect();
 const headid = router.currentRoute.value.params.headid;
 const empid = router.currentRoute.value.params.empid;
+const UserID = SessionStorage.getItem("auth-store");
 
 const initialValue = {
   box_tool_head_id: headid,
@@ -22,6 +23,7 @@ const initialValue = {
   evaluee_name: "",
   evaluee_id: "",
   empid: empid,
+  current_user: UserID,
   year: "",
   period: "",
   G1Q1: "0",

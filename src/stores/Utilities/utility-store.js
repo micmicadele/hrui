@@ -158,7 +158,12 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getSupervisors = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/staff/${empid}/3`);
+    const formData = {
+      LevelID: [3],
+      EmpID: [empid],
+    };
+
+    const response = await api.post(`/api/utility/libraries/staff`, formData);
     const { data } = response;
 
     if (data.length > 0) {
@@ -187,8 +192,13 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getStaff = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/staff/${empid}/3,4`);
+  const getStaff = async (managers) => {
+    const formData = {
+      LevelID: [3, 4],
+      EmpID: managers,
+    };
+
+    const response = await api.post(`/api/utility/libraries/staff`, formData);
     const { data } = response;
 
     if (data.length > 0) {

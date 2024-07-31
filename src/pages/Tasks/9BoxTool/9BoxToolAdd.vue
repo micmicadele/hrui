@@ -19,7 +19,7 @@ const initialValue = {
   period: "",
   date_posted: "",
   evaluators: null,
-  evaluee: "",
+  evaluee: null,
   status: 0,
   evaluator: "",
   created_by: empid,

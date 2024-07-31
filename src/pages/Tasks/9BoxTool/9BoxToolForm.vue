@@ -29,8 +29,8 @@ const getManagers = async () => {
   return response;
 };
 
-const getStaff = async (empid) => {
-  const response = await utilityStore.getStaff(empid);
+const getStaff = async (managers) => {
+  const response = await utilityStore.getStaff(managers);
   return response;
 };
 
@@ -55,7 +55,9 @@ const filterFn = (val, update, abort, type) => {
 
 const onChangeSupervisor = async (data) => {
   if (data) {
-    staff.value = await getStaff(data.EmpID);
+    let new_arr = [data.EmpID];
+
+    staff.value = await getStaff(new_arr);
     EvaluatorsOptions.value = await staff.value;
   } else {
     staff.value = [];
@@ -102,6 +104,8 @@ onMounted(async () => {
         />
         <q-select
           outlined
+          use-chips
+          stack-label
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="ManagersOptions"
           label="Select Evaluator"
