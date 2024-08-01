@@ -4,16 +4,16 @@ export const redirect = () => {
   const router = useRouter();
 
   const dashboard_page = () => {
-    return router.push({ name: "hr-route-department-dashboard" });
+    return router.push({ name: "hr-route-work-suspension-dashboard" });
   };
 
   const add_page = () => {
-    return router.push({ name: "hr-route-department-add" });
+    return router.push({ name: "hr-route-work-suspension-add" });
   };
 
   const edit_page = (id) => {
     return router.push({
-      name: "hr-route-department-edit",
+      name: "hr-route-work-suspension-edit",
       params: { id: id },
     });
   };

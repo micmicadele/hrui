@@ -1,22 +1,86 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
-import { onMounted, ref } from "vue";
+import { SessionStorage, useQuasar } from "quasar";
+import { watch, onMounted, ref, reactive } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import { useDepartmentStore } from "src/stores/Libraries/Department/department-store";
+import { useWorkSusStore } from "src/stores/Tasks/WorkSuspension/worksus-store";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const departmentStore = useDepartmentStore();
+const worksusStore = useWorkSusStore();
 const link = redirect();
+const year = ref(new Date().getFullYear());
+const row_id = ref(null);
+const UserID = SessionStorage.getItem("auth-store");
 
 const getDetails = async () => {
-  const response = await departmentStore.getAllDepartments();
+  const response = await worksusStore.getAllWorkSus(year.value);
   return response;
+};
+
+const deleteWorkSuspension = async () => {
+  loading.value = true;
+
+  try {
+    const response = await worksusStore.removeWorkSus(row_id.value, UserID);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  loading.value = false;
+};
+
+const editPage = () => {
+  link.edit_page(row_id.value);
+};
+
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      rows.value = await getDetails();
+    }
+  }
+);
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "",
+  title: "",
+  label: "",
+});
+
+const confirmAction = (id, type) => {
+  dialog.show = true;
+  row_id.value = id;
+
+  switch (type) {
+    case "edit":
+      dialog.action = editPage;
+      dialog.icon = "edit";
+      dialog.title = "Edit Work Suspension?";
+      break;
+    case "delete":
+      dialog.action = deleteWorkSuspension;
+      dialog.icon = "delete";
+      dialog.title = "Delete Work Suspension?";
+      break;
+  }
 };
 
 onMounted(async () => {
@@ -31,7 +95,7 @@ onMounted(async () => {
       :dense="$q.screen.lt.md"
       :rows="rows"
       :columns="columns"
-      row-key="id"
+      row-key="recordno"
       :filter="filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
@@ -48,42 +112,65 @@ onMounted(async () => {
           @click="link.add_page()"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Department
+            New Work Suspension
           </q-tooltip>
         </q-btn>
-
         <q-space />
-
-        <q-input
-          class="q-pl-md"
+        <q-select
           borderless
           dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
         >
           <template v-slot:append>
-            <q-icon name="search" />
+            <q-icon name="filter_alt" />
           </template>
-        </q-input>
+        </q-select>
       </template>
 
       <template v-slot:body-cell-action="props">
         <q-td>
+          <!-- delete -->
           <q-btn
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.recordno, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              {{ props.row.posted == 0 ? "Delete" : "Already Posted" }}
+            </q-tooltip>
+          </q-btn>
+          <!-- edit -->
+          <q-btn
+            :disable="props.row.posted == 1"
             dense
             round
             flat
             icon="edit"
             align="center"
-            @click="link.edit_page(props.row.DeptID)"
+            @click="confirmAction(props.row.recordno, 'edit')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
+              {{ props.row.posted == 0 ? "Edit" : "Already Posted" }}
             </q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
+
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

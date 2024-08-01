@@ -1,3 +1,5 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
     name: "no",
@@ -9,21 +11,40 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "DeptName",
+    name: "dateSuspend",
     required: true,
-    label: "Department",
+    label: "Date of Suspension",
     align: "left",
-    field: "DeptName",
+    field: "dateSuspend",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "branch",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "branch",
     format: (val) => `${val}`,
     sortable: true,
   },
   {
-    name: "EGType",
+    name: "reason",
     required: true,
-    label: "Group",
+    label: "Reason",
     align: "left",
-    field: "EGType",
-    format: (val) => `${val == 1 ? "GARDENS" : "CENTRAL"}`,
+    field: "reason",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "added",
+    required: true,
+    label: "Added By",
+    align: "left",
+    field: "added",
+    format: (val) => `${val}`,
     sortable: true,
   },
   {

@@ -524,7 +524,7 @@ export const tasks = {
         title: "Work Suspension Profiling",
         MenuCode: "601600",
       },
-      component: () => import("pages/Tasks/WorkSuspension/WorkSusForm.vue"),
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusPage.vue"),
     },
     {
       path: "/tasks/work-suspension-profiling",

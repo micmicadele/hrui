@@ -2,46 +2,47 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import { useDepartmentStore } from "../../../stores/Libraries/Department/department-store";
-import DepartmentForm from "./DepartmentForm.vue";
+import { useWorkSusStore } from "src/stores/Tasks/WorkSuspension/worksus-store";
+import WorkSusForm from "./WorkSusForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
+const current_user = SessionStorage.getItem("auth-store");
 
 let initialValue = {
-  DeptName: "",
-  EGType: 0,
+  recordno: null,
+  dateSuspend: "",
+  branch: "",
+  reason: "",
+  UserID: current_user,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "update",
-  title: "Update Department Details?",
+  title: "Update Work Suspension Details?",
   label: "Update",
 });
 
 const router = useRouter();
 const details = reactive(initialValue);
-const departmentStore = useDepartmentStore();
+const worksusStore = useWorkSusStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
-const DeptID = router.currentRoute.value.params.id;
+const recordno = router.currentRoute.value.params.id;
 
 const getDetails = async () => {
-  const response = await departmentStore.getDepartment(DeptID);
+  const response = await worksusStore.getWorkSus(recordno);
 
   const { data } = response;
 
   if (data) {
-    const { DeptName, EGType } = data;
-
-    details.DeptName = DeptName;
-    details.EGType = EGType == 1 ? 1 : 0;
+    Object.assign(details, data);
   }
 
   pageLoaded.value = true;
@@ -59,7 +60,7 @@ const update = async () => {
   };
 
   try {
-    const response = await departmentStore.updateDepartment(formData, DeptID);
+    const response = await worksusStore.saveWorkSus(formData);
 
     $q.notify({
       type: "positive",
@@ -92,7 +93,7 @@ const update = async () => {
       <PageTitle />
     </div>
 
-    <DepartmentForm
+    <WorkSusForm
       :data="details"
       :action="update"
       :dialog="dialog"

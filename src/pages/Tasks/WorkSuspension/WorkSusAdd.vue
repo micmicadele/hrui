@@ -4,25 +4,30 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import DepartmentForm from "./DepartmentForm.vue";
-import { useQuasar } from "quasar";
-import { useDepartmentStore } from "src/stores/Libraries/Department/department-store";
+import WorkSusForm from "./WorkSusForm.vue";
+import { SessionStorage, useQuasar } from "quasar";
+import { useWorkSusStore } from "src/stores/Tasks/WorkSuspension/worksus-store";
 
 const link = redirect();
-const departmentStore = useDepartmentStore();
+const worksusStore = useWorkSusStore();
 const isSubmitting = ref(false);
 const router = useRouter();
+const current_user = SessionStorage.getItem("auth-store");
 
-const initialValue = {
-  DeptName: "",
-  EGType: 0,
+let initialValue = {
+  recordno: null,
+  dateSuspend: "",
+  branch: "",
+  reason: "",
+  addedby: current_user,
+  UserID: current_user,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New Department?",
+  title: "Profile New Work Suspension?",
   label: "Save",
 });
 
@@ -37,7 +42,7 @@ const storeData = async () => {
   };
 
   try {
-    const response = await departmentStore.saveDepartment(formData);
+    const response = await worksusStore.saveWorkSus(formData);
 
     $q.notify({
       type: "positive",
@@ -68,7 +73,7 @@ const storeData = async () => {
       />
       <PageTitle />
     </div>
-    <DepartmentForm
+    <WorkSusForm
       :data="data"
       :action="storeData"
       :dialog="dialog"
