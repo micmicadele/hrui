@@ -1,0 +1,46 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+const storeName = "skeletal-schedule-store";
+export const useSkeletalScheduleStore = defineStore(storeName, () => {
+  const getSkeletalSched = async (year, UserID) => {
+    const response = await api.get(
+      `/api/tasks/skeletal-schedule/get-details/${year}/${UserID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((skeletal, index) => ({
+        no: index + 1,
+        ...skeletal,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getFormDetails = async (UserID) => {
+    const response = await api.get(
+      `/api/tasks/skeletal-schedule/get-form-details/${UserID}`
+    );
+    return response;
+  };
+
+  const saveDetails = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/skeletal-schedule/save-skeletal-details`,
+      formData
+    );
+    return response;
+  };
+
+  const printSchedule = async (headuid) => {
+    const response = await api.get(
+      `/api/tasks/skeletal-schedule/print-schedule/${headuid}`
+    );
+
+    return response;
+  };
+  return { getSkeletalSched, getFormDetails, saveDetails, printSchedule };
+});

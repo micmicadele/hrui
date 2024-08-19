@@ -134,6 +134,7 @@ onMounted(async () => {
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
           label="Salary Range  *From - To"
+          mask="##### - #####"
           v-model="data.salaryRange"
         />
         <q-select
@@ -149,9 +150,9 @@ onMounted(async () => {
         />
         <q-input
           outlined
-          type="Age"
           class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
           label="Age Range  *From - To"
+          mask="## - ##"
           v-model="data.age"
         />
         <q-select

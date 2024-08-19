@@ -6,48 +6,53 @@ import CrematoryLogo from "src/assets/ecc_logo.png";
 import ConstructionLogo from "src/assets/egcdc_logo.jpg";
 
 const logos = {
-  Chapels: ChapelsLogo,
+  MORTUARY: ChapelsLogo,
   KIA: PLMLogo,
-  Ventures: VenturesLogo,
-  Gardens: GardensLogo,
-  Crematory: CrematoryLogo,
-  Construction: ConstructionLogo,
+  VENTURES: VenturesLogo,
+  EGMPC: GardensLogo,
+  CREMATORY: CrematoryLogo,
+  CONSTRUCTION: ConstructionLogo,
 };
 
 const branchMapping = {
-  "Eternal Chapels - Batangas": "Chapels",
-  "Eternal Chapels - Divisoria": "Chapels",
-  "Eternal Chapels - Naga": "Chapels",
-  "Eternal Chapels - Cagayan De Oro": "Chapels",
-  "Eternal Chapels - Cabuyao": "Chapels",
-  "Eternal Chapels - Cabanatuan": "Chapels",
-  "Eternal Chapels - Head Office": "Chapels",
+  "Eternal Chapels - Batangas": "MORTUARY",
+  "Eternal Chapels - Divisoria": "MORTUARY",
+  "Eternal Chapels - Naga": "MORTUARY",
+  "Eternal Chapels - Cagayan De Oro": "MORTUARY",
+  "Eternal Chapels - Cabuyao": "MORTUARY",
+  "Eternal Chapels - Cabanatuan": "MORTUARY",
+  "Eternal Chapels - Head Office": "MORTUARY",
   "KIA - Batangas": "KIA",
-  "Batangas Ventures": "Ventures",
-  "Eternal Crematory - Head Office": "Crematory",
-  "Eternal Crematory - Baesa": "Crematory",
-  "Eternal Crematory - Balagtas": "Crematory",
-  "Eternal Crematory - Binan": "Crematory",
-  "Eternal Crematory - Cabanatuan": "Crematory",
-  "Eternal Crematory - Cagayan De Oro": "Crematory",
-  "Eternal Crematory - Dagupan": "Crematory",
-  "Eternal Crematory - Lipa": "Crematory",
-  "Eternal Crematory - Naga": "Crematory",
-  "Eternal Crematory - Sta. Rosa": "Crematory",
-  "Eternal Construction - Baesa": "Construction",
-  "Eternal Construction - Batangas": "Construction",
-  "Eternal Construction - Binan": "Construction",
-  "Eternal Construction - Cabanatuan": "Construction",
-  "Eternal Construction - Cabuyao": "Construction",
-  "Eternal Construction - Cagayan De Oro": "Construction",
-  "Eternal Construction - Concepcion": "Construction",
-  "Eternal Construction - Dagupan": "Construction",
-  "Eternal Construction - Lipa": "Construction",
-  "Eternal Construction - Naga": "Construction",
-  "Eternal Construction - Sta. Rosa": "Construction",
+  "Batangas Ventures": "VENTURES",
+  "Eternal Crematory - Head Office": "CREMATORY",
+  "Eternal Crematory - Baesa": "CREMATORY",
+  "Eternal Crematory - Balagtas": "CREMATORY",
+  "Eternal Crematory - Binan": "CREMATORY",
+  "Eternal Crematory - Cabanatuan": "CREMATORY",
+  "Eternal Crematory - Cagayan De Oro": "CREMATORY",
+  "Eternal Crematory - Dagupan": "CREMATORY",
+  "Eternal Crematory - Lipa": "CREMATORY",
+  "Eternal Crematory - Naga": "CREMATORY",
+  "Eternal Crematory - Sta. Rosa": "CREMATORY",
+  "Eternal Construction - Baesa": "CONSTRUCTION",
+  "Eternal Construction - Batangas": "CONSTRUCTION",
+  "Eternal Construction - Binan": "CONSTRUCTION",
+  "Eternal Construction - Cabanatuan": "CONSTRUCTION",
+  "Eternal Construction - Cabuyao": "CONSTRUCTION",
+  "Eternal Construction - Cagayan De Oro": "CONSTRUCTION",
+  "Eternal Construction - Concepcion": "CONSTRUCTION",
+  "Eternal Construction - Dagupan": "CONSTRUCTION",
+  "Eternal Construction - Lipa": "CONSTRUCTION",
+  "Eternal Construction - Naga": "CONSTRUCTION",
+  "Eternal Construction - Sta. Rosa": "CONSTRUCTION",
 };
 
 export const checkLogo = (brName) => {
-  const logoKey = branchMapping[brName] || "Gardens";
+  const logoKey = branchMapping[brName] || "EGMPC";
+  return logos[logoKey];
+};
+
+export const returnLogo = (company) => {
+  const logoKey = company ? company : "EGMPC";
   return logos[logoKey];
 };

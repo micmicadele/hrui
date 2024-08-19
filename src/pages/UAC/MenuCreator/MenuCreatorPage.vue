@@ -139,7 +139,7 @@ onMounted(async () => {
       <template v-slot:top>
         <EmployeeSelectorVue
           :data="data"
-          :columnSize="2"
+          :css="'col-xs-12 col-md-6'"
           :customLabel="'Employee'"
         />
 

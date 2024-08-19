@@ -2,13 +2,12 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
-import { SessionStorage, useQuasar } from "quasar";
+import { useQuasar } from "quasar";
 import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
 import { useRouter } from "vue-router";
 import InterviewForm from "./InterviewForm.vue";
 import LanguageDialog from "src/components/CustomDialogs/EntryInterviewLanguageDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const entryInterviewStore = useEntryInterviewStore();
 const isSubmitting = ref(false);
@@ -38,6 +37,10 @@ const initialValue = {
   Q9: "",
   Q10: "",
   language: "",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({

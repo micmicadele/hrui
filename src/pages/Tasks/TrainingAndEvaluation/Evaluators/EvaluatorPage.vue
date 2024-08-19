@@ -19,21 +19,27 @@ const trainingAndEvalStore = useTrainingAndEvalStore();
 const link = redirect();
 const router = useRouter();
 const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
 const event_id = router.currentRoute.value.params.eventid;
-
 const tab = ref("");
+const branch_code = ref("");
 const dump_val = ref([]);
 
-const getDetails = async () => {
-  return await trainingAndEvalStore.getEvaluators(event_id);
+const selectProps = reactive({
+  division: [],
+  options: [],
+});
+
+const getBranches = async () => {
+  const response = await trainingAndEvalStore.getBranches(event_id);
+
+  selectProps.division = response;
+  selectProps.options = response;
 };
 
-const printData = reactive({
-  reportType: "Skip-Level-Assessment",
-  printing: false,
-});
+const getDetails = async (eventid, brcode) => {
+  return await trainingAndEvalStore.getEvaluators(eventid, brcode);
+};
 
 const printAssessment = async () => {
   isLoading.value = true;
@@ -41,7 +47,10 @@ const printAssessment = async () => {
   try {
     const response = await trainingAndEvalStore.printAssessment(row_id.value);
     const { responseURL } = response?.request;
-    window.open(responseURL, "w1");
+
+    if (responseURL) {
+      window.open(responseURL, "print-eval-training");
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -74,9 +83,21 @@ watch(
   }
 );
 
+watch(
+  () => branch_code.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      loading.value = true;
+      rows.value = await getDetails(event_id, newVal);
+      dump_val.value = await rows.value;
+
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+  await getBranches();
   loading.value = false;
 });
 </script>
@@ -101,10 +122,38 @@ onMounted(async () => {
       row-key="id"
       :filter="filter"
       :loading="loading"
-      :rows-per-page-options="[10, 20]"
+      :rows-per-page-options="[10, 20, 30, 40, 50]"
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-select
+          borderless
+          dense
+          class="col-3 q-pr-xl"
+          :options="selectProps.options"
+          label="Filter by Branch"
+          v-model="branch_code"
+          option-label="BrLoc"
+          option-value="BrCode"
+          emit-value
+          map-options
+        >
+          <template v-slot:prepend>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
+        <q-space />
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
+        </q-tabs>
         <q-space />
 
         <q-input
@@ -148,7 +197,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

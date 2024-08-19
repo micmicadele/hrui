@@ -60,7 +60,7 @@ export const suspension_details_columns = [
     name: "date",
     required: true,
     label: "Date",
-    align: "center",
+    align: "left",
     field: "date",
     format: (val) => `${makeDateReadable(val)}`,
     sortable: true,

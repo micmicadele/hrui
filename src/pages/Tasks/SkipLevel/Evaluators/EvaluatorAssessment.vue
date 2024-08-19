@@ -7,7 +7,6 @@ import { useQuasar } from "quasar";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const skipLevelStore = useSkipLevelStore();
 const isSubmitting = ref(false);
@@ -38,6 +37,10 @@ const initialValue = {
   G3Q3: "",
   G3Q4: "",
   G3Q5: "",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({

@@ -14,8 +14,17 @@ function countWhiteSpaces(str) {
   // Use a regular expression to match white spaces (spaces, tabs, and line breaks)
   const whiteSpaceMatches = str.match(/\s/g);
   // If there are matches, return the count; otherwise, return 0
-  return whiteSpaceMatches ? whiteSpaceMatches.length : 0;
+
+  return whiteSpaceMatches?.length > 0 ? whiteSpaceMatches.length : 0;
 }
+
+const checkIfNegative = (value) => {
+  if (value < 0) {
+    return 0;
+  }
+
+  return value;
+};
 </script>
 <template>
   <div class="row col-12 q-pt-md q-px-md" style="word-wrap: break-word">
@@ -110,7 +119,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q1?.trim() +
-          " &nbsp;".repeat(255 - (data.Q1.length - countWhiteSpaces(data.Q1)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q1.length - countWhiteSpaces(data.Q1)))
+          )
         }}
       </p>
     </div>
@@ -122,7 +133,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q2?.trim() +
-          " &nbsp;".repeat(255 - (data.Q2.length - countWhiteSpaces(data.Q2)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q2.length - countWhiteSpaces(data.Q2)))
+          )
         }}
       </p>
     </div>
@@ -134,7 +147,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q3?.trim() +
-          " &nbsp;".repeat(255 - (data.Q3.length - countWhiteSpaces(data.Q3)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q3.length - countWhiteSpaces(data.Q3)))
+          )
         }}
       </p>
     </div>
@@ -146,7 +161,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q4?.trim() +
-          " &nbsp;".repeat(255 - (data.Q4.length - countWhiteSpaces(data.Q4)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q4.length - countWhiteSpaces(data.Q4)))
+          )
         }}
       </p>
     </div>
@@ -158,7 +175,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q5?.trim() +
-          " &nbsp;".repeat(255 - (data.Q5.length - countWhiteSpaces(data.Q5)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q5.length - countWhiteSpaces(data.Q5)))
+          )
         }}
       </p>
     </div>
@@ -173,7 +192,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q6?.trim() +
-          " &nbsp;".repeat(255 - (data.Q6.length - countWhiteSpaces(data.Q6)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q6.length - countWhiteSpaces(data.Q6)))
+          )
         }}
       </p>
     </div>
@@ -185,7 +206,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q7?.trim() +
-          " &nbsp;".repeat(255 - (data.Q7.length - countWhiteSpaces(data.Q7)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q7.length - countWhiteSpaces(data.Q7)))
+          )
         }}
       </p>
     </div>
@@ -197,7 +220,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q8?.trim() +
-          " &nbsp;".repeat(255 - (data.Q8.length - countWhiteSpaces(data.Q8)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q8.length - countWhiteSpaces(data.Q8)))
+          )
         }}
       </p>
     </div>
@@ -209,7 +234,9 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q9?.trim() +
-          " &nbsp;".repeat(255 - (data.Q9.length - countWhiteSpaces(data.Q9)))
+          " &nbsp;".repeat(
+            checkIfNegative(255 - (data.Q9.length - countWhiteSpaces(data.Q9)))
+          )
         }}
       </p>
     </div>
@@ -221,7 +248,11 @@ function countWhiteSpaces(str) {
       <p style="font-size: small; text-decoration: underline">
         {{
           data.Q10?.trim() +
-          " &nbsp;".repeat(255 - (data.Q10.length - countWhiteSpaces(data.Q10)))
+          " &nbsp;".repeat(
+            checkIfNegative(
+              255 - (data.Q10.length - countWhiteSpaces(data.Q10))
+            )
+          )
         }}
       </p>
     </div>

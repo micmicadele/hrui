@@ -400,17 +400,17 @@ export const tasks = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Staff to Supervisor",
+        title: "9 Box Tool",
       },
       component: () => import("pages/Tasks/9BoxTool/9BoxToolAdd.vue"),
     },
     {
-      path: "/tasks/9-box-tool-evaluator/:headid",
+      path: "/tasks/9-box-tool-evaluator/:headid/:evaluator",
       name: "hr-route-9-box-tool-evaluatee-dashboard",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         show: false,
-        title: "Evaluators",
+        title: "Staff to be Evaluated",
       },
       component: () =>
         import("pages/Tasks/9BoxTool/Evaluators/EvaluatorPage.vue"),
@@ -425,6 +425,128 @@ export const tasks = {
       },
       component: () =>
         import("pages/Tasks/9BoxTool/Evaluators/EvaluatorAssessment.vue"),
+    },
+
+    // Skeletal Schedule
+    {
+      path: "/tasks/skeletal-schedule",
+      name: "hr-route-skeletal-schedule-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Skeletal",
+        icon: "assignment_ind",
+        title: "Skeletal Schedule",
+        MenuCode: "601300",
+      },
+      component: () => import("pages/Tasks/SkeletalSchedule/SkeletalPage.vue"),
+    },
+    {
+      path: "/tasks/skeletal-schedule/add",
+      name: "hr-route-skeletal-schedule-add",
+      meta: {
+        requiresAuth: true,
+        show: true,
+        title: "Skeletal Schedule",
+      },
+      component: () => import("pages/Tasks/SkeletalSchedule/SkeletalAdd.vue"),
+    },
+
+    //payroll adjustment
+    {
+      path: "/tasks/payroll-adjustment",
+      name: "hr-route-payroll-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Payroll Adjustment",
+        icon: "assignment_ind",
+        title: "Payroll Adjustment",
+        MenuCode: "601400",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentPage.vue"),
+    },
+
+    {
+      path: "/tasks/payroll-adjustment/:empid",
+      name: "hr-route-payroll-adjustment-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        title: "Payroll Adjustment Entry",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentEntry.vue"),
+    },
+
+    {
+      path: "/tasks/payroll-adjustment/:empid/:adjid",
+      name: "hr-route-payroll-adjustment-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        title: "Payroll Adjustment Edit",
+      },
+      component: () =>
+        import("pages/Tasks/PayrollAdjustment/AdjustmentEdit.vue"),
+    },
+
+    //approver enrollment
+    {
+      path: "/tasks/approval-enrollment",
+      name: "hr-route-approval-enrollment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Approvers",
+        icon: "assignment_ind",
+        title: "Enrollment of Approvers",
+        MenuCode: "601500",
+      },
+      component: () =>
+        import("pages/Tasks/ApproverEnrollment/ApproverEnrollmentAdd.vue"),
+    },
+    //work sus
+
+    {
+      path: "/tasks/work-suspension",
+      name: "hr-route-work-suspension-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Work Suspension",
+        icon: "event_available",
+        title: "Work Suspension Profiling",
+        MenuCode: "601600",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusPage.vue"),
+    },
+    {
+      path: "/tasks/work-suspension-profiling",
+      name: "hr-route-work-suspension-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Work Suspension",
+        title: "Work Suspension Profiling",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusAdd.vue"),
+    },
+    {
+      path: "/tasks/work-suspension-profiling/:id",
+      name: "hr-route-work-suspension-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Work Suspension",
+        title: "Work Suspension Profiling",
+      },
+      component: () => import("pages/Tasks/WorkSuspension/WorkSusEdit.vue"),
     },
   ],
 };

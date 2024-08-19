@@ -24,20 +24,20 @@ export const reports = {
       },
       component: () => import("pages/Reports/LeaveLedger/LedgerExtract.vue"),
     },
-    //cert
+    //lvobotwfh
     {
-      path: "/reports/certificates",
-      name: "hr-route-certificates-dashboard",
+      path: "/reports/lvobotwfh-monitoring",
+      name: "hr-route-lvobotwfh-monitoring-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Reports",
         show: true,
-        linkLabel: "Certificates",
+        linkLabel: "LVOBOTWFH Monitoring",
         icon: "inventory_2",
-        title: "Certificates",
+        title: "LVOBOTWFH Monitoring",
         MenuCode: "500200",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () => import("pages/Reports/LVOBOTWFH/MonitoringPage.vue"),
     },
     //ee extractor
     {
@@ -64,7 +64,7 @@ export const reports = {
       },
       component: () => import("pages/Reports/InfoExtractor/ExtractorInfo.vue"),
     },
-    //advances
+    //loans
     {
       path: "/reports/loan-ledger",
       name: "hr-route-loan-ledger-dashboard",
@@ -78,6 +78,28 @@ export const reports = {
         MenuCode: "500400",
       },
       component: () => import("pages/Reports/LoanLedger/LedgerPage.vue"),
+    },
+
+    {
+      path: "/reports/loan-ledger/:empid",
+      name: "hr-route-loan-ledger-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Loan Ledger Entry",
+      },
+      component: () => import("pages/Reports/LoanLedger/LoanEntry.vue"),
+    },
+
+    {
+      path: "/reports/loan-ledger/:empid/:loanid",
+      name: "hr-route-loan-ledger-edit",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Loan Ledger Edit",
+      },
+      component: () => import("pages/Reports/LoanLedger/LoanEdit.vue"),
     },
     //advances
     {
@@ -108,6 +130,48 @@ export const reports = {
         MenuCode: "500600",
       },
       component: () => import("pages/Reports/TimeLogs/FinalizedDTR.vue"),
+    },
+
+    //awards
+    {
+      path: "/reports/awards",
+      name: "hr-route-awards-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Awards",
+        icon: "inventory_2",
+        title: "Extraction of Awardees",
+        MenuCode: "500700",
+      },
+      component: () => import("pages/Reports/Awards/ExtractorPage.vue"),
+    },
+
+    //weekly report
+    {
+      path: "/reports/weekly-accomplishment-reports",
+      name: "hr-route-weekly-report-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "WAR",
+        icon: "inventory_2",
+        title: "Weekly Accomplishment Report",
+        MenuCode: "500800",
+      },
+      component: () => import("pages/Reports/WAR/WarPage.vue"),
+    },
+    {
+      path: "/reports//weekly-accomplishment-reports/:empid",
+      name: "hr-route-weekly-report-form",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Accomplishment Form",
+      },
+      component: () => import("pages/Reports/WAR/components/WarForm.vue"),
     },
   ],
 };

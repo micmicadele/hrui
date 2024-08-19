@@ -20,24 +20,19 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getSuspensionsForApproval = async () => {
-    const response = await api.get(`/api/employee/suspension-entry/`);
-    const { data } = response;
+  const getSuspensionsForApproval = async (EmpID, is_hr) => {
+    let apiRoute = `/api/employee/suspension-entry/non-hr/${EmpID}`;
 
-    if (data.length > 0) {
-      const result = data.map((EE, index) => ({
-        no: index + 1,
-        ...EE,
-      }));
-      return result;
+    switch (is_hr) {
+      case 1 || "1":
+        apiRoute = "/api/employee/suspension-entry/";
+        break;
+      default:
+        apiRoute = `/api/employee/suspension-entry/non-hr/${EmpID}`;
+        break;
     }
-    return [];
-  };
 
-  const getSuspensionsForApprovalNonHR = async (EmpID) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/non-hr/${EmpID}`
-    );
+    const response = await api.get(apiRoute);
     const { data } = response;
 
     if (data.length > 0) {
@@ -84,7 +79,7 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
     getSuspensionsForApproval,
-    getSuspensionsForApprovalNonHR,
+
     getSuspensionDetails,
     saveSuspensions,
   };

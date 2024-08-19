@@ -79,7 +79,7 @@ const handleRedirect = (type) => {
   if (type == 7) {
     router.push({
       name: route_directory[type],
-      params: { type: type, empid: emp_id },
+      params: { type: type, empid: emp_id.value },
     });
   } else {
     router.push({

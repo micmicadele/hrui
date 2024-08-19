@@ -59,6 +59,15 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn
+          v-if="is_hr == 1"
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="link.add_page()"
+        />
         <q-space />
         <q-tabs
           v-model="tab"

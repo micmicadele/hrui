@@ -133,7 +133,7 @@ export const fetchAllPendings = () => {
   };
 };
 
-export const fetchDTR = async (EmpID, month, year) => {
-  const response = await extractStore.extractDtr(EmpID, month, year);
+export const fetchDTR = async (EmpID, month, year, UserID) => {
+  const response = await extractStore.extractDtr(EmpID, month, year, UserID);
   return response;
 };

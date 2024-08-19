@@ -15,6 +15,16 @@ export const employees = {
       component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
     },
     {
+      path: "/employee/information",
+      name: "hr-route-employee-info-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Information",
+      },
+      component: () => import("pages/Employee/InfoSheet/InfoSheetAdd.vue"),
+    },
+    {
       path: "/employee/information/:empid",
       name: "hr-route-employee-info-edit",
       meta: {
@@ -270,6 +280,99 @@ export const employees = {
         import(
           "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
         ),
+    },
+    // //da entry
+    {
+      path: "/employee/disciplinary-action",
+      name: "hr-route-employee-disciplinary-action-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Disciplinary Action",
+        icon: "groups",
+        title: "Disciplinary Action",
+        MenuCode: "200800",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAPage.vue"),
+    },
+    {
+      path: "/employee/employee-disciplinary-action-add",
+      name: "hr-route-employee-disciplinary-action-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Disciplinary Action",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAAdd.vue"),
+    },
+    {
+      path: "/employee/employee-disciplinary-action-edit/:id",
+      name: "hr-route-employee-disciplinary-action-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Disciplinary Action",
+      },
+      component: () =>
+        import("src/pages/Employee/DisciplinaryAction/DAEdit.vue"),
+    },
+
+    //cert
+    {
+      path: "/employee/certificates",
+      name: "hr-route-certificates-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Certificates",
+        icon: "groups",
+        title: "Certificates",
+        MenuCode: "200900",
+      },
+      component: () => import("pages/Employee/Certificate/CertificatePage.vue"),
+    },
+
+    //training bond
+    {
+      path: "/employee/training-bond",
+      name: "hr-route-employee-training-bond-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Training Bond",
+        icon: "groups",
+        title: "Training Bond",
+        MenuCode: "201000",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingPage.vue"),
+    },
+    {
+      path: "/employee/employee-training-bond-add",
+      name: "hr-route-employee-training-bond-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Bond",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingAdd.vue"),
+    },
+    {
+      path: "/employee/employee-training-bond-edit/:id",
+      name: "hr-route-employee-training-bond-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Bond",
+      },
+      component: () =>
+        import("src/pages/Employee/TrainingBond/TrainingEdit.vue"),
     },
   ],
 };

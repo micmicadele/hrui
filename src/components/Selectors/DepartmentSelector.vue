@@ -5,38 +5,49 @@ import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
-  columnSize: Number,
+  css: String,
 });
 
 const departments = ref([]);
+const options = ref([]);
+
 const utilityStore = useUtilityStore();
-const { data, columnSize } = toRefs(props);
+const { data, css } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getDepartments();
   return response;
 };
 
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    departments.value = options.value.filter(
+      (v) => v.DeptName.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 onMounted(async () => {
   departments.value = await getDetails();
+  options.value = await departments.value;
 });
 </script>
 <template>
   <q-select
     outlined
-    v-bind:class="
-      columnSize == 1
-        ? 'col-xs-12 col-md-6'
-        : columnSize == 2
-        ? 'col-xs-12 col-md-4'
-        : 'col-12'
-    "
-    class="q-py-md q-px-md"
+    use-input
+    fill-input
+    hide-selected
+    v-bind:class="css"
+    class="q-pa-md"
     :options="departments"
     label="Select Department"
     v-model="data.Department"
     option-label="DeptName"
     option-value="DeptName"
+    @filter="filterFn"
     emit-value
     map-options
   />

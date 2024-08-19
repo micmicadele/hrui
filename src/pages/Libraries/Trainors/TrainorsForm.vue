@@ -24,7 +24,7 @@ const showDialog = () => {
       <div class="row">
         <q-input
           outlined
-          class="col q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Trainer Name"
           v-model="data.trainor_name"
           lazy-rules
@@ -34,7 +34,7 @@ const showDialog = () => {
         />
         <q-input
           outlined
-          class="col q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Contact Number"
           v-model="data.contact_number"
           lazy-rules
@@ -44,13 +44,31 @@ const showDialog = () => {
         />
         <q-input
           outlined
-          class="col q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Specialization"
           v-model="data.specialization"
           lazy-rules
           :rules="[
             (val) => (val && val.length > 0) || 'Specialization is Required',
           ]"
+        />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Identification Card Presented"
+          v-model="data.id_presented"
+          lazy-rules
+          :rules="[(val) => (val && val.length > 0) || 'ID is Required']"
+        />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Identification Card #"
+          v-model="data.id_number"
+          lazy-rules
+          :rules="[(val) => (val && val.length > 0) || 'ID # is Required']"
         />
       </div>
 

@@ -7,7 +7,6 @@ import { useQuasar } from "quasar";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const trainingAndEvalStore = useTrainingAndEvalStore();
 const isSubmitting = ref(false);
@@ -34,6 +33,10 @@ const initialValue = {
   q6: "",
   q7: "",
   status: 1,
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({

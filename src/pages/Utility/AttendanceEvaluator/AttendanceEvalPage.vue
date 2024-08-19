@@ -39,6 +39,9 @@ const {
   fetchEmployeeDetails,
 } = fetchAllPendings();
 
+///
+
+///
 const extractStore = useExtractDtrFetch();
 
 const editLogs = ref(false);
@@ -301,9 +304,10 @@ const mainClick = async () => {
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
-      selectedYear.value
+      selectedYear.value,
+      userLoggedIn
     );
-    console.log(extractedDtr);
+
     if (extractedDtr.rows.length > 0) {
       //add ee id
       massEditOfLogs.employee = selectedEmployee.value;
@@ -566,6 +570,7 @@ const finalizeDTR = async () => {
     month: selectedMonth.value.value,
     year: selectedYear.value,
     PayFreq: employeePayFreq.value,
+    UserID: userLoggedIn,
   };
 
   try {
@@ -584,36 +589,38 @@ const finalizeDTR = async () => {
       return;
     }
 
-    await extractStore.finalizeDTR(formData);
+    const finalizeResponse = await extractStore.finalizeDTR(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `DTR for ${formData.division} has been Finalized.`,
-    });
+    if (finalizeResponse) {
+      $q.notify({
+        type: "positive",
+        message: `DTR for ${formData.division} has been Finalized.`,
+      });
 
-    employee_info.EmpID = "";
-    employee_info.Fname = "";
-    employee_info.Lname = "";
-    employee_info.Wname = "";
-    employee_info.LevelID = "";
-    employee_info.Division = "";
-    employee_info.dHired = "";
-    employee_info.eRem = "";
-    employee_info.separateDate = "";
-    employee_info.Sex = "";
-    employee_info.TimeID = "";
-    employee_info.PayFreq = "";
-    employee_info.SL = "";
-    employee_info.VL = "";
-    employee_info.EL = "";
-    employee_info.YearsInService = "";
-    is_finalized.value = 0;
-    currentEmployee.value = null;
-    selectedEmployee.value = null;
-    selectedBranch.value = null;
-    info.employees = [];
-    rows.value = [];
-    empImg.value = "";
+      employee_info.EmpID = "";
+      employee_info.Fname = "";
+      employee_info.Lname = "";
+      employee_info.Wname = "";
+      employee_info.LevelID = "";
+      employee_info.Division = "";
+      employee_info.dHired = "";
+      employee_info.eRem = "";
+      employee_info.separateDate = "";
+      employee_info.Sex = "";
+      employee_info.TimeID = "";
+      employee_info.PayFreq = "";
+      employee_info.SL = "";
+      employee_info.VL = "";
+      employee_info.EL = "";
+      employee_info.YearsInService = "";
+      is_finalized.value = 0;
+      currentEmployee.value = null;
+      selectedEmployee.value = null;
+      selectedBranch.value = null;
+      info.employees = [];
+      rows.value = [];
+      empImg.value = "";
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -638,6 +645,8 @@ const showConfirm = (modalType, data) => {
   confirm.value = true;
   currEmp.value = data;
 };
+
+// Reactive state for input values
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
@@ -1766,3 +1775,17 @@ const showConfirm = (modalType, data) => {
     </q-table>
   </PageWrapper>
 </template>
+
+<style scoped>
+.outlined-input {
+  background-color: transparent; /* Transparent background */
+  border: 0.1mm solid #000000; /* Solid border with desired color */
+  padding: 0.5em; /* Padding for spacing */
+  border-radius: 4px; /* Optional: rounded corners */
+  font-size: 1em; /* Adjust font size as needed */
+  color: #000000; /* Text color */
+  outline: none; /* Remove default outline */
+  transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for focus effect */
+  margin: 5px;
+}
+</style>

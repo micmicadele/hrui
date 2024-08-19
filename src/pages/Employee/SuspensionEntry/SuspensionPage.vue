@@ -1,18 +1,19 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns, suspension_details_columns } from "./constants/columns";
-import ChipStatus from "./components/ChipStatus.vue";
-import GardensLogo from "src/assets/eg_logo.png";
 import { redirect } from "./constants/route-names";
-import LoadingComponent from "src/components/LoadingComponent.vue";
-import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
-import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import { onMounted, ref, reactive, watch } from "vue";
+import { SessionStorage, useQuasar } from "quasar";
+import { columns, suspension_details_columns } from "./constants/columns";
+import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
+import ChipStatus from "./components/ChipStatus.vue";
+import { returnLogo } from "src/hooks/companyLogos";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
+const dump_val = ref([]);
 const suspensionEntryStore = useSuspensionEntryStore();
 const $q = useQuasar();
 const loading = ref(false);
@@ -29,20 +30,16 @@ const details = ref();
 const detail_rows = ref([]);
 
 const getDetails = async () => {
-  const response = await suspensionEntryStore.getSuspensionsForApproval();
-  return response;
-};
-
-const getDetailsForNonHR = async (EmpID) => {
-  const response = await suspensionEntryStore.getSuspensionsForApprovalNonHR(
-    EmpID
+  const response = await suspensionEntryStore.getSuspensionsForApproval(
+    hr_emp_id,
+    is_hr
   );
   return response;
 };
 
-const checkViolations = async (EmpID) => {
+const checkViolations = async () => {
   const response = await suspensionEntryStore.getViolationsWithSuspensions(
-    EmpID
+    hr_emp_id
   );
 
   return response;
@@ -58,6 +55,7 @@ const getAdditionalDetails = async () => {
 
   detail_rows.value = details.value.susDates.split(",").map((dt, index) => ({
     date: dt,
+    status: details.value.status,
   }));
 };
 
@@ -74,13 +72,22 @@ const display_information = (id) => {
   row_id.value = id;
 };
 
-onMounted(async () => {
-  if (is_hr == 1) {
-    rows.value = await getDetails();
-  } else {
-    rows.value = await getDetailsForNonHR(hr_emp_id);
-    violations.value = await checkViolations(hr_emp_id);
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.status == newVal);
+    }
   }
+);
+
+onMounted(async () => {
+  rows.value = await getDetails();
+  if (is_hr == 0) {
+    violations.value = await checkViolations();
+  }
+  dump_val.value = await rows.value;
 });
 </script>
 <template>
@@ -122,7 +129,8 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
         </q-tabs>
         <q-space />
         <q-input
@@ -166,17 +174,19 @@ onMounted(async () => {
     <!-- Dialog -->
     <q-dialog v-model="info_modal">
       <q-card style="width: 700px; max-width: 80vw">
-        <q-card-section>
+        <q-card-section class="row items-center q-pb-none">
           <div class="text-h6">Suspension Details</div>
+          <q-space />
+          <q-btn icon="close" flat round dense v-close-popup />
         </q-card-section>
 
         <q-card-section class="q-pt-none">
-          <div class="row col-12 q-pt-md q-px-md" style="word-wrap: break-word">
+          <div class="row col-12 q-px-md" style="word-wrap: break-word">
             <div class="q-px-md col-12">
               <div class="row justify-center">
                 <div class="col-12" style="height: 100px; max-width: 330px">
                   <q-img
-                    :src="GardensLogo"
+                    :src="returnLogo(details.Company)"
                     style="height: 100px; max-width: 330px"
                     fit="scale-down"
                   />
@@ -194,17 +204,11 @@ onMounted(async () => {
                   Name of Employee: {{ details.Employee?.trim() }}
                 </div>
                 <div
-                  class="row q-px-sm sub-header text-weight-bold"
+                  class="row col-12 q-px-sm sub-header text-weight-bold"
                   style="font-size: small"
                 >
                   File Date:
                   {{ makeDateReadable(details.DateFiled) }}
-                </div>
-                <div
-                  class="row q-mt-md q-px-sm sub-header text-weight-bold"
-                  style="font-size: small"
-                >
-                  Reason: {{ details.Reason?.trim() }}
                 </div>
               </div>
             </div>
@@ -217,6 +221,15 @@ onMounted(async () => {
                 Pending Approver: {{ details.Approver?.trim() }}
               </div>
             </div>
+            <div class="col-12 q-pa-sm">
+              <div
+                class="row q-mt-md q-px-sm sub-header text-weight-bold"
+                style="font-size: small"
+              >
+                Reason: {{ details.Reason?.trim() }}
+              </div>
+            </div>
+
             <q-table
               class="col-12 q-mt-md q-pt-sm"
               title="Suspension Dates"
@@ -225,34 +238,11 @@ onMounted(async () => {
               :columns="suspension_details_columns"
               row-key="no"
               :rows-per-page-options="[0]"
-              no-data-label="No data yet."
+              no-data-label="No suspension dates set."
             >
-              <template v-slot:body-cell-action="props">
-                <q-td>
-                  <q-btn
-                    dense
-                    round
-                    flat
-                    icon="remove"
-                    align="center"
-                    @click="removeRow(props.row.id)"
-                  >
-                    <q-tooltip
-                      content-class="bg-grey-9 text-white"
-                      :offset="[5, 5]"
-                    >
-                      Remove
-                    </q-tooltip>
-                  </q-btn>
-                </q-td>
-              </template>
             </q-table>
           </div>
         </q-card-section>
-
-        <q-card-actions align="right" class="bg-white text-indigo-14">
-          <q-btn flat label="OK" v-close-popup />
-        </q-card-actions>
       </q-card>
     </q-dialog>
   </PageWrapper>

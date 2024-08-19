@@ -18,6 +18,7 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+
   {
     name: "Department",
     required: true,

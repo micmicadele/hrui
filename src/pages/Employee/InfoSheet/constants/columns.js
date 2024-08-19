@@ -1,7 +1,4 @@
-import {
-  makeDateReadable,
-  makeDateTimeReadable,
-} from "src/hooks/dateTimeFormatter";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -60,6 +57,51 @@ export const columns = [
     sortable: true,
   },
 
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const dependents_column = [
+  {
+    name: "DepName",
+    required: true,
+    label: "Name",
+    align: "center",
+    field: "DepName",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "DepRelation",
+    required: true,
+    label: "Relation",
+    align: "center",
+    field: "DepRelation",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "DepDOB",
+    required: true,
+    label: "Date of Birth",
+    align: "center",
+    field: "DepDOB",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "remarks",
+    required: true,
+    label: "Remarks",
+    align: "center",
+    field: "remarks",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
   {
     name: "action",
     required: true,

@@ -56,6 +56,7 @@ const initialValue = {
   timeoutsun1: null,
   timeinsun2: null,
   timeoutsun2: null,
+  time_status: 0,
 };
 
 const dialog = reactive({

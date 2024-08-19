@@ -5,27 +5,36 @@ import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
-import { useRouter } from "vue-router";
 import TrainingAndEvalForm from "./TrainingAndEvalForm.vue";
 
 const link = redirect();
 const trainingAndEvalStore = useTrainingAndEvalStore();
 const isSubmitting = ref(false);
-const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
   event_name: "",
   event_date_time: "",
-  speaker: "",
-  speaker_designation: "",
   type_of_event: 1,
-  location: "",
+  location: null,
+  Trainor: null,
+  Branch: null,
   meeting_id: null,
   meeting_password: null,
+  select_attendees: false,
+  with_bond: false,
   status: 0,
   UserID: empid,
 };
+
+const bond_data = reactive({
+  Remarks: "",
+  StartBond: "",
+  EndBond: "",
+  Reportdate: "",
+  Amount: 0,
+  copy: "201 File/",
+});
 
 const dialog = reactive({
   show: false,
@@ -40,24 +49,6 @@ const $q = useQuasar();
 
 const storeData = async () => {
   isSubmitting.value = true;
-
-  if (data.event_name == "") {
-    $q.notify({
-      type: "negative",
-      message: `Event Name is required.`,
-    });
-
-    return;
-  }
-
-  if (data.event_date_time == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate date and time of event.`,
-    });
-
-    return;
-  }
 
   if (data.type_of_event == 1) {
     data.location = "Zoom";
@@ -101,6 +92,7 @@ const storeData = async () => {
     </div>
     <TrainingAndEvalForm
       :data="data"
+      :bond_data="bond_data"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"

@@ -21,7 +21,7 @@ const initialValue = {
   addedBy: empid,
   approved: 350,
   status: 0,
-  empId: "",
+  empId: is_hr == 1 ? "" : +empid,
   is_hr: is_hr,
 };
 

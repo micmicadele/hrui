@@ -46,7 +46,7 @@ export const columns = [
     label: "To",
     align: "left",
     field: "To",
-    format: (val) => `${makeDateReadable(val)}`,
+    format: (val) => `${val ? makeDateReadable(val) : "No Return Date"}`,
     sortable: true,
   },
   {
