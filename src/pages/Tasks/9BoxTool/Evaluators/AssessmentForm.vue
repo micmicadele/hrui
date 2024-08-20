@@ -26,11 +26,11 @@ const showDialog = (stat) => {
 const options = [
   {
     label: "Yes",
-    value: 1,
+    value: "1",
   },
   {
     label: "No",
-    value: 2,
+    value: "2",
   },
 ];
 </script>
