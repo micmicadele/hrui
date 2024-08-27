@@ -48,6 +48,7 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    IntBal: details.LoanBal,
   };
 
   try {
