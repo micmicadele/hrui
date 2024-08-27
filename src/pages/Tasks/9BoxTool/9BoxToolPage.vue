@@ -38,7 +38,7 @@ const printAssessment = async () => {
     // forms
     window.open(
       responseURL,
-      "overall_9_box_assessment",
+      "overall_9_box_assessment_" + row_id.value,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {

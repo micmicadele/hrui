@@ -39,7 +39,11 @@ const printAssessment = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w2", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      "assessment_no_" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
