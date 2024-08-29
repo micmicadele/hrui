@@ -266,5 +266,34 @@ export const library = {
       },
       component: () => import("pages/Libraries/Division/DivisionEdit.vue"),
     },
+
+    //contractuals
+    {
+      path: "/libraries/contractuals",
+      name: "hr-route-contractuals-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Contractuals",
+        title: "Contractuals Profiling",
+        MenuCode: "900800",
+      },
+      component: () =>
+        import("pages/Libraries/Contractuals/ContractualsPage.vue"),
+    },
+    {
+      path: "/libraries/contractuals-profiling",
+      name: "hr-route-contractuals-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Contractuals",
+        title: "Contractuals Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/Contractuals/ContractualsAdd.vue"),
+    },
   ],
 };

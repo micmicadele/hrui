@@ -22,6 +22,7 @@ const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const userLoggedIn = SessionStorage.getItem("auth-store");
 
 const getDetails = async (year) => {
   return await boxToolStore.getAll9BoxTool(year);
@@ -35,7 +36,33 @@ const printAssessment = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      "overall_9_box_assessment_" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Failed to print, please try again.`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const printBlankForm = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await boxToolStore.printBlankForm(userLoggedIn);
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      "blank_form_9_box_assessment",
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -139,6 +166,7 @@ onMounted(async () => {
       <template v-slot:top>
         <q-btn
           dense
+          class="q-pa-md"
           flat
           icon="add"
           label="New"
@@ -147,6 +175,19 @@ onMounted(async () => {
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             New Entry
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          dense
+          class="q-pa-md"
+          flat
+          icon="print"
+          label="Print Blank Form"
+          color="primary"
+          @click="printBlankForm"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Print Blank Assessment Form
           </q-tooltip>
         </q-btn>
         <q-space />

@@ -29,11 +29,14 @@ const initialValue = {
   G1Q1: "0",
   G1Q2: "0",
   G1Q3: "0",
+  G1Q3P2: "",
   G1Q4: "0",
   G1Q5: "0",
   G1Q6: "0",
+  G1Q6P2: "",
   G1Q7: "0",
   G1Q8: "0",
+  G1Q8P2: "",
   G1Q9: "0",
   G1Q10: "0",
   G2Q1: "0",
@@ -84,11 +87,14 @@ const getDetails = async () => {
         G1Q1,
         G1Q2,
         G1Q3,
+        G1Q3P2,
         G1Q4,
         G1Q5,
         G1Q6,
+        G1Q6P2,
         G1Q7,
         G1Q8,
+        G1Q8P2,
         G1Q9,
         G1Q10,
         //g2
@@ -112,11 +118,13 @@ const getDetails = async () => {
       details.G1Q1 = G1Q1;
       details.G1Q2 = G1Q2;
       details.G1Q3 = G1Q3;
+      details.G1Q3P2 = G1Q3P2;
       details.G1Q4 = G1Q4;
       details.G1Q5 = G1Q5;
       details.G1Q6 = G1Q6;
+      details.G1Q6P2 = G1Q6P2;
       details.G1Q7 = G1Q7;
-      details.G1Q8 = G1Q8;
+      details.G1Q8P2 = G1Q8P2;
       details.G1Q9 = G1Q9;
       details.G1Q10 = G1Q10;
       details.G2Q1 = G2Q1;

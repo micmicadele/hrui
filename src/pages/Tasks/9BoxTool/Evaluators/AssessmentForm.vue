@@ -26,11 +26,11 @@ const showDialog = (stat) => {
 const options = [
   {
     label: "Yes",
-    value: 1,
+    value: "1",
   },
   {
     label: "No",
-    value: 2,
+    value: "2",
   },
 ];
 </script>
@@ -156,16 +156,29 @@ const options = [
             <!-- Q3 -->
 
             <div
-              class="div-border col-10 blue-grey-13 q-pa-md text-weight-bolder"
+              class="div-border row col-10 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">3.</span>
               <span
                 >Can you identify atleast 2 critical incidents indicating
                 significant results under his/her name?</span
               >
+              <q-input
+                class="col-12 q-pa-sm q-ma-sm"
+                type="textarea"
+                outlined
+                dense
+                debounce="300"
+                v-model="data.G1Q3P2"
+                placeholder="Answer"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="edit" />
+                </template>
+              </q-input>
             </div>
             <div
-              class="div-border col-2 blue-grey-13 q-pa-sm text-weight-bolder"
+              class="div-border col-2 item-center blue-grey-13 q-pa-sm text-weight-bolder"
             >
               <q-option-group
                 v-model="data.G1Q3"
@@ -219,7 +232,7 @@ const options = [
             <!-- Q6 -->
 
             <div
-              class="div-border col-10 blue-grey-13 q-pa-md text-weight-bolder"
+              class="div-border row col-10 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">6.</span>
               <span
@@ -227,6 +240,19 @@ const options = [
                 competency that he/she applied in achieving superior
                 results?</span
               >
+              <q-input
+                class="col-12 q-pa-sm q-ma-sm"
+                type="textarea"
+                outlined
+                dense
+                debounce="300"
+                v-model="data.G1Q6P2"
+                placeholder="Answer"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="edit" />
+                </template>
+              </q-input>
             </div>
             <div
               class="div-border col-2 blue-grey-13 q-pa-sm text-weight-bolder"
@@ -262,7 +288,7 @@ const options = [
             <!-- Q8 -->
 
             <div
-              class="div-border col-10 blue-grey-13 q-pa-md text-weight-bolder"
+              class="div-border row col-10 blue-grey-13 q-pa-md text-weight-bolder"
             >
               <span class="text-weght-bold">8.</span>
               <span
@@ -270,6 +296,19 @@ const options = [
                 significantly impacted the business (ex. product pipeline,
                 earnings, cost, contributions to strategy)?</span
               >
+              <q-input
+                class="col-12 q-pa-sm q-ma-sm"
+                type="textarea"
+                outlined
+                dense
+                debounce="300"
+                v-model="data.G1Q8P2"
+                placeholder="Answer"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="edit" />
+                </template>
+              </q-input>
             </div>
             <div
               class="div-border col-2 blue-grey-13 q-pa-sm text-weight-bolder"

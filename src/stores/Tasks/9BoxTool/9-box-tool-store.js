@@ -74,6 +74,13 @@ export const use9BoxToolstore = defineStore(storeName, () => {
     return response;
   };
 
+  const printBlankForm = async (id) => {
+    const response = await api.get(
+      `/api/tasks/9-box-tool/print/blank-form/${id}`
+    );
+    return response;
+  };
+
   return {
     getAll9BoxTool,
     save9BoxTool,
@@ -83,5 +90,6 @@ export const use9BoxToolstore = defineStore(storeName, () => {
     printAssessment,
     printOverallAssessment,
     postAssessment,
+    printBlankForm,
   };
 });

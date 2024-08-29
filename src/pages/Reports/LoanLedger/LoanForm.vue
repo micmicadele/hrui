@@ -66,7 +66,7 @@ const filterFn = (val, update, abort, type) => {
 
 const monthlyAmort = computed(() => {
   const total = () => {
-    let x = data.value.LoanAmt;
+    let x = data.value.LoanBal;
     let y = data.value.Terms;
 
     let amt = x / y;

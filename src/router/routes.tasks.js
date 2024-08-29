@@ -520,7 +520,7 @@ export const tasks = {
         groupName: "Tasks",
         show: true,
         linkLabel: "Work Suspension",
-        icon: "event_available",
+        icon: "assignment_ind",
         title: "Work Suspension Profiling",
         MenuCode: "601600",
       },

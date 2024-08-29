@@ -46,7 +46,7 @@ const getDetails = async () => {
   if (response) {
     const { data } = response;
 
-    details.accomplishment = data.accomplishment;
+    details.accomplishment = data.accomplishment ? data.accomplishment : "";
     details.id = data.id;
   }
 
@@ -69,7 +69,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    pushToHome();
+    // pushToHome();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -109,13 +109,25 @@ watch(
 </script>
 <template>
   <PageWrapper>
-    <PageTitle />
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        label="Go back"
+        color="primary"
+        icon="home"
+        class="q-pa-sm q-mr-lg self-center"
+        @click="pushToHome"
+      />
+      <PageTitle />
+    </div>
     <q-form @submit.prevent="storeData">
       <CardContainer>
         <p class="text-subtitle2">Report Details</p>
         <div class="row">
           <q-input
-            class="col-xs-12 q-pa-md"
+            class="col-xs-12 q-pb-md"
             outlined
             v-model="details.tr_date"
             label="Transaction Date"
@@ -140,17 +152,40 @@ watch(
               </q-icon>
             </template>
           </q-input>
-
-          <q-input
-            outlined
-            type="textarea"
-            class="col-12 q-py-md q-px-md"
-            label="Accomplishments"
+          <p class="text-subtitle2">Accomplishment Details</p>
+          <q-editor
+            class="col-12 q-pa-md"
             v-model="details.accomplishment"
+            :toolbar="[
+              [
+                {
+                  label: $q.lang.editor.align,
+                  icon: $q.iconSet.editor.align,
+                  fixedLabel: true,
+                  list: 'only-icons',
+                  options: ['left', 'center', 'right', 'justify'],
+                },
+                {
+                  label: $q.lang.editor.align,
+                  icon: $q.iconSet.editor.align,
+                  fixedLabel: true,
+                  options: ['left', 'center', 'right', 'justify'],
+                },
+              ],
+              [
+                'bold',
+                'italic',
+                'strike',
+                'underline',
+                'subscript',
+                'superscript',
+              ],
+              ['quote', 'unordered', 'ordered', 'outdent', 'indent'],
+            ]"
           />
         </div>
 
-        <div align="right">
+        <div align="right" class="q-pt-md">
           <q-btn
             :label="dialog.label"
             :icon="dialog.icon"
