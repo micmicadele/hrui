@@ -39,7 +39,11 @@ const printAssessment = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      "overall_assessment_" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -276,7 +280,7 @@ onMounted(async () => {
               Evaluation and Feedback
             </q-tooltip>
           </q-btn>
-          <q-btn
+          <!-- <q-btn
             v-if="
               props.row.attending_branches.length == 0 && props.row.status == 0
             "
@@ -290,7 +294,7 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit Training
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
         </q-td>
       </template>
     </q-table>

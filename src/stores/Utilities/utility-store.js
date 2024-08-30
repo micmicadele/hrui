@@ -42,6 +42,7 @@ export const useUtilityStore = defineStore(storeName, () => {
       const result = data.map((ee, index) => ({
         no: index + 1,
         ...ee,
+        exclude_bond: false,
       }));
 
       return result;

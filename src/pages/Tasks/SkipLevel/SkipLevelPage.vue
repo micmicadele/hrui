@@ -208,7 +208,11 @@ onMounted(async () => {
               ? truncateData(props.row.not_posted, 24)
               : "COMPLETED"
           }}
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+          <q-tooltip
+            v-if="props.row.not_posted"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
             {{ props.row.not_posted }}
           </q-tooltip>
         </q-td>
