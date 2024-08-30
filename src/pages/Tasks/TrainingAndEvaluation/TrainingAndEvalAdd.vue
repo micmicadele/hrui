@@ -15,6 +15,7 @@ const empid = SessionStorage.getItem("auth-store");
 const initialValue = {
   event_name: "",
   event_date_time: "",
+  event_date_time_end: "",
   type_of_event: 1,
   location: null,
   Trainor: null,
@@ -22,6 +23,7 @@ const initialValue = {
   meeting_id: null,
   meeting_password: null,
   select_attendees: false,
+  selected_attendees: [],
   with_bond: false,
   status: 0,
   UserID: empid,
@@ -48,14 +50,21 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const storeData = async () => {
-  isSubmitting.value = true;
+  //isSubmitting.value = true;
 
   if (data.type_of_event == 1) {
-    data.location = "Zoom";
+    data.location =
+      "Meeting ID:" +
+      (data?.meeting_id ? data.meeting_id : "Not Indicated") +
+      " | Password:" +
+      (data?.meeting_password ? data.meeting_password : "Not Indicated");
   }
 
   const formData = {
     ...data,
+    bond_details: {
+      ...bond_data,
+    },
   };
 
   try {

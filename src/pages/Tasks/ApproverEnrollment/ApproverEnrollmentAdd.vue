@@ -66,7 +66,17 @@ const getApproverDetails = async () => {
   const { data: details } = response;
 
   if (details) {
+    const { EmpId, Manager, Supervisor, Executive1, Executive2, Executive3 } =
+      details;
+
     Object.assign(data, details);
+
+    data.EmpId = +EmpId;
+    data.Executive1 = +Executive1;
+    data.Executive2 = +Executive2;
+    data.Executive3 = +Executive3;
+    data.Manager = +Manager;
+    data.Supervisor = +Supervisor;
   }
 };
 

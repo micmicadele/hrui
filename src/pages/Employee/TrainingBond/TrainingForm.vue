@@ -54,7 +54,7 @@ const showDialog = () => {
         <q-input
           outlined
           range
-          label="Start of Bond"
+          label="Start of Seminar"
           class="col-xs-12 col-md-6 q-pa-md"
           v-model="data.SemDateFrom"
         >
@@ -93,7 +93,7 @@ const showDialog = () => {
         <q-input
           outlined
           range
-          label="End of Bond"
+          label="End of Seminar"
           class="col-xs-12 col-md-6 q-pa-md"
           v-model="data.SemDateTo"
         >
