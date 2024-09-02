@@ -10,7 +10,7 @@ import ChipType from "src/pages/Tasks/TrainingAndEvaluation/components/ChipType.
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import SetAttendees from "./components/SetAttendees.vue";
+// import SetAttendees from "./components/SetAttendees.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -252,7 +252,7 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn
+          <!-- <q-btn
             v-if="
               props.row.attending_branches.length == 0 && props.row.status == 0
             "
@@ -266,7 +266,7 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Attendees
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
           <q-btn
             v-if="props.row.attending_branches.length > 0"
             dense
