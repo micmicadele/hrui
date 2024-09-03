@@ -195,7 +195,8 @@ const updateTimeID = async (data, type) => {
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
-      selectedYear.value
+      selectedYear.value,
+      userLoggedIn
     );
 
     if (extractedDtr.rows.length > 0) {
@@ -208,22 +209,22 @@ const updateTimeID = async (data, type) => {
     pending.value = false;
     //employee_info = [];
 
-    employee_info.EmpID = "";
-    employee_info.Fname = "";
-    employee_info.Lname = "";
-    employee_info.Wname = "";
-    employee_info.LevelID = "";
-    employee_info.Division = "";
-    employee_info.dHired = "";
-    employee_info.eRem = "";
-    employee_info.separateDate = "";
-    employee_info.Sex = "";
-    employee_info.TimeID = "";
-    employee_info.PayFreq = "";
-    employee_info.SL = "";
-    employee_info.VL = "";
-    employee_info.EL = "";
-    employee_info.YearsInService = "";
+    // employee_info.EmpID = "";
+    // employee_info.Fname = "";
+    // employee_info.Lname = "";
+    // employee_info.Wname = "";
+    // employee_info.LevelID = "";
+    // employee_info.Division = "";
+    // employee_info.dHired = "";
+    // employee_info.eRem = "";
+    // employee_info.separateDate = "";
+    // employee_info.Sex = "";
+    // employee_info.TimeID = "";
+    // employee_info.PayFreq = "";
+    // employee_info.SL = "";
+    // employee_info.VL = "";
+    // employee_info.EL = "";
+    // employee_info.YearsInService = "";
 
     ///
     InputedRange.value = "";
