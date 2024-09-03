@@ -49,7 +49,11 @@ const printAssessment = async () => {
     const { responseURL } = response?.request;
 
     if (responseURL) {
-      window.open(responseURL, "print-eval-training");
+      window.open(
+        responseURL,
+        "individual_printing_result_" + row_id.value,
+        "print-eval-training-individual"
+      );
     }
   } catch (error) {
     $q.notify({

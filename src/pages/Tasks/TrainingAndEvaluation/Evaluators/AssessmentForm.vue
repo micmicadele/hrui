@@ -23,6 +23,29 @@ const showDialog = (stat) => {
   dialog.value.action = action;
   dialog.value.is_posting = stat;
 };
+
+const options = [
+  {
+    label: "1",
+    value: 1,
+  },
+  {
+    label: "2",
+    value: 2,
+  },
+  {
+    label: "3",
+    value: 3,
+  },
+  {
+    label: "4",
+    value: 4,
+  },
+  {
+    label: "5",
+    value: 5,
+  },
+];
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -71,7 +94,7 @@ const showDialog = (stat) => {
         <div class="q-pa-md q-pt-lg col-12">
           <p class="header text-h5">EVALUATION AND FEEDBACK FORM</p>
           <p class="sub-header text-subtitle1">
-            Seminar Title: {{ data.event_name }}
+            Event Title: {{ data.event_name }}
           </p>
           <p class="sub-header text-subtitle1">Venue: {{ data.location }}</p>
           <p class="sub-header text-subtitle1">
@@ -79,50 +102,58 @@ const showDialog = (stat) => {
           </p>
         </div>
 
+        <table class="q-pa-md" style="font-size: large" width="100%">
+          <tr>
+            <td><b>Name: </b> {{ data.Wname }}</td>
+            <td><b>Division: </b>{{ data.Division }}</td>
+          </tr>
+        </table>
+
         <div
           class="q-pa-md col-12"
           style="text-align: justify; text-justify: inter-word"
         >
           <span class="instructions">
-            Thank you, We appreciate your participation. Please give us your
-            feedback using the following criteria:</span
+            Thank you for joining our {{ data.event_name }}. Your feedback is
+            valuable to us as we strive to improve our future events. Please
+            take a few minutes to complete this survey. Your responses will
+            remain anonymous. Choose the option corresponding to your
+            rate.</span
           >
         </div>
-        <div
-          class="q-pa-md col-12"
-          style="
-            text-align: left;
-            text-justify: inter-word;
-            font-weight: bolder;
-          "
-        >
-          <ul>
-            <li>Very Much - (8 - 10)</li>
-            <li>To Some Extent - (4 - 7)</li>
-            <li>Not at all - (1 - 3)</li>
-          </ul>
-        </div>
+
         <!-- ASSESSMENT -->
         <div class="q-px-md q-pt-sm col-12">
-          <div class="row justify-start">
-            <!-- Question 1 -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>I. OBJECTIVE</span> <q-space />
+              <span
+                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span
+              >
+            </div>
 
             <div
               class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
               style="font-size: large"
             >
               <span class="text-weght-bold">1.</span>
-              <span>Was the venue conductive to learning?</span>
+              <span>
+                To what extent did the event achieve its stated
+                objectives?</span
+              >
             </div>
-            <q-input
+            <div
               class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q1"
-              label="Score"
-              outlined
-              type="number"
-              min="1"
-              max="10"
-            />
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g1q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
           </div>
           <!-- 2 -->
           <div class="row justify-start">
@@ -131,17 +162,19 @@ const showDialog = (stat) => {
               style="font-size: large"
             >
               <span class="text-weght-bold">2.</span>
-              <span>Was the seminar activities organized?</span>
+              <span> Did the event provide valuable experiences? ?</span>
             </div>
-            <q-input
+            <div
               class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q2"
-              label="Score"
-              outlined
-              type="number"
-              min="1"
-              max="10"
-            />
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g1q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
           </div>
           <!-- Question 3 -->
           <div class="row justify-start">
@@ -150,207 +183,343 @@ const showDialog = (stat) => {
               style="font-size: large"
             >
               <span class="text-weght-bold">3.</span>
-              <span>Were the staffs polite and friendly?</span>
+              <span> How relevant was the event to your expectations? </span>
             </div>
-            <q-input
+            <div
               class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q3"
-              label="Score"
-              outlined
-              type="number"
-              min="1"
-              max="10"
-            />
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g1q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
           </div>
           <!-- Question 4 -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>II. PROGRAM</span> <q-space />
+              <span
+                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span
+              >
+            </div>
+
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>
+                How would you rate the overall flow and organization of the
+                event program?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g2q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 5 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">2.</span>
+              <span>
+                Were the timing of activities appropriate and well
+                managed?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g2q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 6 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">3.</span>
+              <span>
+                Did the variety of presentations meet your expectations?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g2q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+
+          <!-- 3rd g -->
+          <!-- Question 4 -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>III. HOSTS</span> <q-space />
+              <span
+                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span
+              >
+            </div>
+
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span> How engaging was the host in guiding the event?</span>
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g3q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 5 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">2.</span>
+              <span>
+                Did the host maintain a lively and interactive atmosphere?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g3q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 6 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">3.</span>
+              <span>
+                How effective was the host in communicating information or
+                faciliating program?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g3q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+
+          <!-- 4th g -->
+          <!-- Question 4 -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>IV. VENUE AND ACCOMODATION</span> <q-space />
+              <span
+                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span
+              >
+            </div>
+
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span>
+                How would you rate the venue's suitability for the event?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g4q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 5 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">2.</span>
+              <span> How comfortable were the venue's amenities?</span>
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g4q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+          <!-- Question 6 -->
+          <div class="row justify-start">
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">3.</span>
+              <span>
+                How would you rate the quality of accomodation provided?</span
+              >
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g4q3"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
           <div class="row justify-start">
             <div
               class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
               style="font-size: large"
             >
               <span class="text-weght-bold">4.</span>
-              <span>Did you like the food?</span>
+              <span> Did the accomodation meet your expectations?</span>
             </div>
-            <q-input
+            <div
               class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q4"
-              label="Score"
-              outlined
-              type="number"
-              min="1"
-              max="10"
-            />
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g4q4"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
+          </div>
+
+          <!-- 5th -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>V. FOOD</span> <q-space />
+              <span
+                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span
+              >
+            </div>
+
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span class="text-weght-bold">1.</span>
+              <span> How would you rate the quality of the food provided?</span>
+            </div>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g5q1"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
           </div>
           <!-- Question 5 -->
           <div class="row justify-start">
             <div
-              class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
               style="font-size: large"
             >
-              <span class="text-weght-bold">5.</span>
-              <span>Speaker/Trainor</span>
+              <span class="text-weght-bold">2.</span>
+              <span> How would you rate the service of the caterer?</span>
             </div>
-            <ul class="div-border col-12">
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">A. </span>
-                    <span>Did he/she competently discuss the topic?</span>
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p1"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">B. </span>
-                    <span>Was he/she dynamic and enthusiastic?</span>
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p2"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">C. </span>
-                    <span
-                      >Did you learn from or appreciate the discussion?</span
-                    >
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p3"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">D. </span>
-                    <span>Are the methods used appropriate for the topic?</span>
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p4"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">E. </span>
-                    <span>Did he/she involve and interact with the group?</span>
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p5"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-              <li>
-                <div class="row justify-start">
-                  <div
-                    class="col-6 blue-grey-13 q-pa-md text-weight-bolder"
-                    style="font-size: large"
-                  >
-                    <span class="text-weght-bold">F. </span>
-                    <span>Was his/her overall presentation effective?</span>
-                  </div>
-                  <q-input
-                    class="col-6 blue-grey-13 q-pa-sm text-weight-bolder"
-                    v-model="data.q5p6"
-                    label="Score"
-                    outlined
-                    type="number"
-                    min="1"
-                    max="10"
-                  />
-                </div>
-              </li>
-            </ul>
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-model="data.g5q2"
+                :options="options"
+                color="primary"
+                inline
+              />
+            </div>
           </div>
-          <!-- Question 6 -->
-          <div class="row justify-start">
+          <!-- comments -->
+          <div class="row justify-center">
+            <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
+              <span>COMMENTS</span>
+            </div>
             <div
               class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
               style="font-size: large"
             >
-              <span class="text-weght-bold">6.</span>
               <span
-                >Give your personal comments about the seminar/trainor/s.</span
+                >Please use the space below to provide any additional comments
+                or feedback you have about the event.</span
               >
             </div>
             <q-input
               class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q6"
-              label="Comment"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
-          </div>
-          <!-- Question 7 -->
-          <div class="row justify-start">
-            <div
-              class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
-              <span class="text-weght-bold">7.</span>
-              <span
-                >In your Opinion, what other topics for seminar/training will be
-                helpful for you/your colleagues?</span
-              >
-            </div>
-            <q-input
-              class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.q7"
-              label="Comment"
+              v-model="data.comments"
+              label="Comments"
               outlined
               type="textarea"
               maxlength="255"

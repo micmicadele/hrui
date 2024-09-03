@@ -63,6 +63,7 @@ onMounted(async () => {
       ...response,
       { code: "200100" },
       { code: "200200" },
+      { code: "200900" },
       { code: "600400" },
     ];
 

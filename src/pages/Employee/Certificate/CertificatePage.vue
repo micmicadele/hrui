@@ -4,9 +4,10 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, watch } from "vue";
 import { columns } from "./constants/columns";
-import ChipStatus from "src/pages/Employee/COE/components/ChipStatus.vue";
+import ChipStatus from "src/pages/Employee/Certificate/components/ChipStatus.vue";
 import { useCertificateStore } from "src/stores/Employee/Certificate/certificate-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { copyText } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -28,10 +29,24 @@ const printCertificate = async (id) => {
   loading.value = true;
   try {
     const response = await certificateStore.printCertificate(id, emp_id);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      $q.notify({
+        type: "positive",
+        message: `Printing Certificate, please wait...`,
+      });
+      window.open(
+        responseURL,
+        "event_with_id_#_" + id,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `Printing failed, please try again!`,
     });
   }
   loading.value = false;
@@ -125,6 +140,31 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-type_of_event="props">
+        <q-td :props="props">
+          <q-btn
+            v-if="props.row.type_of_event == 1"
+            dense
+            round
+            flat
+            icon="content_copy"
+            align="center"
+            @click="copyText(props.row.meeting_id)"
+          >
+          </q-btn>
+          {{
+            props.row.type_of_event == 1 ? "Via Zoom (Online)" : "Face to Face"
+          }}
+          <q-tooltip
+            v-if="props.row.type_of_event == 2"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.location }}
+          </q-tooltip>
+        </q-td>
+      </template>
+
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
@@ -134,13 +174,13 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="props.row.status !== 1"
+            :disable="props.row.status != 1"
             dense
             round
             flat
             icon="print"
             align="center"
-            @click="printCertificate(props.row.id)"
+            @click="printCertificate(props.row.event_id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Certificate
