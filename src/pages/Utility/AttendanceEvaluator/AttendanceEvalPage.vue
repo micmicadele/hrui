@@ -332,8 +332,6 @@ const mainClick = async () => {
         .catch((error) => {
           return "";
         });
-
-      isLoading.value = false;
     }
   } catch (error) {
     console.log(error);
@@ -343,6 +341,8 @@ const mainClick = async () => {
     });
     rows.value = [];
   }
+
+  isLoading.value = false;
 };
 
 const subClick = async (type) => {
