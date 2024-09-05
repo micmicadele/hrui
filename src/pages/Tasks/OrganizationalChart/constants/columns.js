@@ -33,6 +33,6 @@ export const columns = [
     name: "action",
     required: true,
     label: "Action",
-    align: "center",
+    align: "left",
   },
 ];

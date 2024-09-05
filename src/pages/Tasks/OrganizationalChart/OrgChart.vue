@@ -7,13 +7,17 @@ import JDPopup from "./components/JDPopup.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
 import { useRouter } from "vue-router";
+import { redirect } from "./constants/route-names";
+import { useQuasar } from "quasar";
 
 const imageURLS = ref([]);
+const $q = useQuasar();
 const loading = ref(true);
 const router = useRouter();
 const orgChartStore = useChartStore();
 const head_uid = router.currentRoute.value.params.id;
 const uniqueCols = ref([]);
+const link = redirect();
 
 const data = reactive({
   rows: [],
@@ -21,13 +25,24 @@ const data = reactive({
 });
 
 const getJobDescription = async (empid) => {
-  const response = await orgChartStore.getJobDescriptionOfEmployee(empid);
+  try {
+    const response = await orgChartStore.getJobDescriptionOfEmployee(empid);
 
-  return response;
+    return response;
+  } catch (error) {
+    console.log(error.response.data.message);
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data?.message}`,
+    });
+
+    return false;
+  }
 };
 
 const getOrganization = async () => {
   const response = await orgChartStore.getOrganization(head_uid);
+
   data.rows = response.rows;
   data.cols = response.cols;
   return;
@@ -40,9 +55,13 @@ const dialog = reactive({
 });
 
 const confirmAction = async (empid) => {
-  dialog.data = await getJobDescription(empid);
-  dialog.EmpID = empid;
-  dialog.show = true;
+  const result = await getJobDescription(empid);
+
+  if (result != false) {
+    dialog.data = result;
+    dialog.EmpID = empid;
+    dialog.show = true;
+  }
 };
 
 //get image (check all formats)
@@ -84,23 +103,25 @@ const getImage = (empid) => {
 
 //returns the images and pushes them into an array to be dynamically called below in html
 const returnImage = async () => {
-  try {
-    for (let i = 0; i < data.cols.length; i++) {
+  for (let i = 0; i < data.cols.length; i++) {
+    try {
       const url = await getImage(data.cols[i].empid);
 
       imageURLS.value[data.cols[i].empid] = url;
+    } catch (error) {
+      imageURLS.value[data.cols[i].empid] = placeholder;
+      return;
     }
-  } catch (error) {
-    imageURLS.value[data.cols[i].empid] = placeholder;
-    return;
   }
 };
 
 //filter Columns
 const filteredColumns = (row, col) => {
-  return data.cols.filter(
+  const result = data.cols.filter(
     (colItem) => colItem.row === row && colItem.col === col
   );
+
+  return result;
 };
 
 //load images upon opening
@@ -109,23 +130,41 @@ onMounted(async () => {
 
   //get unique columns from the column array
   uniqueCols.value = Array.from(new Set(data.cols.map((col) => col.col)));
-
   loading.value = false;
 
   //set images
   await returnImage();
 });
+
+const rank = {
+  1: "Executive",
+  2: "Manager",
+  3: "Supervisor",
+  4: "Rank & File",
+};
 </script>
 <template>
   <JDPopup :dialog="dialog" />
   <PageWrapper>
-    <PageTitle />
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
+      <PageTitle />
+    </div>
+
     <div id="parent" class="q-px-md text-weight-bold text-h6" align="center">
       <!-- Loop through each row -->
       <template v-for="(row, rowIndex) in data.rows" :key="rowIndex">
         <div>
           <hr v-if="rowIndex > 0" />
-          {{ row.title }}
+          {{ rank[row.row] }}
           <div class="row justify-center">
             <!-- Loop through each unique col value -->
             <template v-for="col in uniqueCols">
@@ -135,6 +174,9 @@ onMounted(async () => {
                 class="q-pa-md"
                 :key="col"
               >
+                <q-avatar size="32px">
+                  <img :src="imageURLS[col] ? imageURLS[col] : placeholder" />
+                </q-avatar>
                 <!-- Loop through filtered columns and display them horizontally -->
                 <template
                   v-for="(colItem, colIndex) in filteredColumns(row.row, col)"
@@ -142,6 +184,7 @@ onMounted(async () => {
                 >
                   <div class="col" align="center">
                     <q-item
+                      v-if="colItem.empid !== ''"
                       v-ripple
                       clickable
                       @click="confirmAction(colItem.empid)"
@@ -163,7 +206,7 @@ onMounted(async () => {
                         <q-item-label>
                           <span
                             class="text-subtitle text-green text-weight-bolder q-px-sm"
-                            >{{ colItem.name }}</span
+                            >{{ colItem.Name }}</span
                           >
                         </q-item-label>
                         <q-item-label>
@@ -173,7 +216,7 @@ onMounted(async () => {
                             text-color="white"
                             style="font-size: small"
                           >
-                            {{ colItem.position }}
+                            {{ colItem.Position }}
                           </q-chip>
                         </q-item-label>
                       </q-item-section>

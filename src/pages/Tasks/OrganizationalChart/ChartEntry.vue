@@ -17,7 +17,7 @@ const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
-  rows: [],
+  org_name: "",
   Branches: "",
   Department: "",
   UserID: empid,
@@ -40,7 +40,7 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    // link.dashboard_page();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
