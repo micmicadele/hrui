@@ -43,6 +43,15 @@ export const useChartStore = defineStore(storeName, () => {
     return response.data;
   };
 
+  const getOrganizationalChart = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/organizational-chart/fetch-organization-structure`,
+      formData
+    );
+
+    return response.data;
+  };
+
   const getJobDescriptionOfEmployee = async (employee_id) => {
     const response = await api.get(
       `/api/tasks/organizational-chart/show-job-description/${employee_id}`
@@ -67,6 +76,7 @@ export const useChartStore = defineStore(storeName, () => {
   };
 
   return {
+    getOrganizationalChart,
     getAllOrgs,
     getJobDescriptionOfEmployee,
     getOrganization,
