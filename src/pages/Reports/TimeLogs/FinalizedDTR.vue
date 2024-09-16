@@ -5,7 +5,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { useQuasar } from "quasar";
 import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -19,7 +19,7 @@ const filter = ref("");
 const $q = useQuasar();
 const finalizedDtrStore = useFinalizedDTRStore();
 const rows = ref([]);
-
+const row_data = ref(null);
 const data = reactive(InitialValues);
 
 const show = reactive({
@@ -41,12 +41,21 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
+const showDialog = (action, type, row) => {
   const valid = validator();
-  if (valid) {
-    show.show = true;
-    show.action = action;
+  if (!valid) {
+    return;
+  }
+  show.show = true;
+  show.action = action;
+
+  if (type == "extract") {
     show.title = "Extract Cutoffs for this Employee?";
+  } else if (type == "print") {
+    row_data.value = row;
+    show.title = "Print this cutoff?";
+  } else if (type == "all") {
+    show.title = "Print all finalized DTR for this Employee?";
   }
 };
 
@@ -61,17 +70,40 @@ const validator = () => {
   return true;
 };
 
-const printDetails = async (details) => {
+const printDetails = async () => {
   fetching.value = true;
 
   const formData = {
     empid: data.Employee,
-    month: details.month,
-    year: details.year,
+    month: row_data.value.month,
+    year: row_data.value.year,
   };
 
   try {
     const response = await finalizedDtrStore.print(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  fetching.value = false;
+};
+
+const printAll = async () => {
+  fetching.value = true;
+
+  const formData = {
+    empid: data.Employee,
+  };
+
+  try {
+    const response = await finalizedDtrStore.printAll(formData);
 
     const { responseURL } = response?.request;
 
@@ -91,7 +123,7 @@ const printDetails = async (details) => {
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <EmployeeSelector
+      <EmployeeSelectorAll
         :data="data"
         :css="'col-12'"
         :customLabel="'Employee'"
@@ -102,7 +134,7 @@ const printDetails = async (details) => {
           color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract)"
+          @click="showDialog(extract, 'all', null)"
         />
       </div>
     </CardContainer>
@@ -123,6 +155,15 @@ const printDetails = async (details) => {
         <template v-slot:top>
           <h5>Payroll Cutoffs</h5>
           <q-space />
+          <q-btn
+            class="q-mx-md"
+            round
+            color="primary"
+            icon="print"
+            @click="showDialog(printAll, 'all', null)"
+          >
+            <q-tooltip class="bg-primary">Print All Finalized DTR</q-tooltip>
+          </q-btn>
           <q-input
             borderless
             dense
@@ -145,7 +186,7 @@ const printDetails = async (details) => {
               flat
               icon="print"
               align="center"
-              @click="printDetails(props.row)"
+              @click="showDialog(printDetails, 'print', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "PRINT DTR" }}

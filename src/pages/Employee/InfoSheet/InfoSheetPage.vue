@@ -117,6 +117,18 @@ onMounted(async () => {
               Edit Employee Details
             </q-tooltip>
           </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Add Award And Recognition
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>

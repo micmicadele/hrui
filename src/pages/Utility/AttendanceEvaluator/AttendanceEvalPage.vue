@@ -557,12 +557,34 @@ const updateDateAndTime = async () => {
 };
 
 const print = async () => {
-  window.open(
-    `http://172.28.1.16:8181/hr-rest-api/api/utility/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
-    "Printing of Daily Time Record",
-    "w1",
-    "status=1,toolbar=1,menubar=1"
-  );
+  isLoading.value = true;
+
+  const formData = {
+    empid: selectedEmployee.value,
+    month: selectedMonth.value.value,
+    year: selectedYear.value,
+  };
+
+  try {
+    const response = await extractStore.printAttendanceSheet(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "Printing of Daily Time Record",
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  isLoading.value = false;
 };
 
 const finalizeDTR = async () => {

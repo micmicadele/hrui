@@ -34,6 +34,32 @@ export const employees = {
       },
       component: () => import("pages/Employee/InfoSheet/InfoSheetEdit.vue"),
     },
+    {
+      path: "/employee/information/awards-and-recognition/:empid",
+      name: "hr-route-employee-info-awards-and-recognition",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Awards and Recognition",
+      },
+      component: () =>
+        import(
+          "pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionPage.vue"
+        ),
+    },
+    {
+      path: "/employee/information/awards-and-recognition-add/:empid",
+      name: "hr-route-employee-info-awards-and-recognition-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "New Awards and Recognition",
+      },
+      component: () =>
+        import(
+          "pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionAdd.vue"
+        ),
+    },
     // COE
     {
       path: "/employee/coe",
