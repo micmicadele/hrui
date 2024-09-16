@@ -50,6 +50,21 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getAllEmployees = async () => {
+    const response = await api.get(`/api/utility/libraries/employees/all`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((ee) => ({
+        ...ee,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
   const getEmployeeBranch = async (formData) => {
     const response = await api.post(
       `/api/utility/libraries/branch/employees`,
@@ -213,6 +228,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
   return {
+    getAllEmployees,
     getAllBranches,
     getActiveEmployees,
     getCutoffs,

@@ -29,5 +29,11 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { getCutoff, print };
+  const printAll = async (formData) => {
+    const response = await api.get(
+      `/api/reports/finalized-dtr/print-all/${formData.empid}`
+    );
+    return response;
+  };
+  return { getCutoff, print, printAll };
 });
