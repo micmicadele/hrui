@@ -92,7 +92,7 @@ const groupOptions = [
 
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="[
             { label: 'Face to Face', value: 0 },
             { label: 'Zoom Meeting', value: 1 },
@@ -104,10 +104,15 @@ const groupOptions = [
           emit-value
           map-options
         />
-
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.notice"
+          label="Days Notice Required"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           v-model="data.interview_date"
           label="Interview Date"
         >
