@@ -16,6 +16,7 @@ const initialValue = {
   interview_date: "",
   meeting_id: "",
   meeting_passcode: "",
+  notice: "30",
 };
 
 const dialog = reactive({
@@ -46,7 +47,13 @@ const printAL = async () => {
     });
     return;
   }
-
+  if (data.notice == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate days of notice!`,
+    });
+    return;
+  }
   if (data.interview_date == "") {
     $q.notify({
       type: "negative",
