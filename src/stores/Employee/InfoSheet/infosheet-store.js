@@ -80,6 +80,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printPersonnelRecord = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/awards-and-recognition/print/${EmpID}`
+    );
+
+    return response;
+  };
+
   return {
     saveImage,
     getLastEmpID,
@@ -88,5 +96,6 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     getEmployeeInformation,
     saveEmployeeInformation,
     updateEmployeeInformation,
+    printPersonnelRecord,
   };
 });
