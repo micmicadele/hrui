@@ -2,12 +2,13 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, watch } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -19,6 +20,7 @@ const isLoading = ref(false);
 const tab = ref("Active");
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const row_val = ref(null);
 
 const dump_val = ref([]);
 
@@ -35,6 +37,47 @@ watch(
     }
   }
 );
+
+const printPR = async () => {
+  loading.value = true;
+
+  try {
+    const response = await InfoSheetStore.printPersonnelRecord(row_val.value);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `Personnel_Record_${row_val.value}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: printPR,
+  title: "",
+  label: "",
+  icon: "",
+});
+
+const confirmAction = (EmpID) => {
+  row_val.value = EmpID;
+  dialog.show = true;
+  dialog.title = "Print this personnel`s record?";
+  dialog.label = "Print";
+  dialog.icon = "print";
+};
 
 onMounted(async () => {
   rows.value = await getDetails();
@@ -121,9 +164,21 @@ onMounted(async () => {
             dense
             round
             flat
-            icon="edit"
+            icon="print"
             align="center"
-            @click="link.edit_page(props.row.EmpID)"
+            @click="confirmAction(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print personnel record
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="emoji_events"
+            align="center"
+            @click="link.awards_page(props.row.EmpID)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Award And Recognition
@@ -134,5 +189,6 @@ onMounted(async () => {
     </q-table>
 
     <LoadingComponent :isSubmitting="isLoading" />
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

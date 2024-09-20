@@ -25,7 +25,7 @@ export const redirect = () => {
     });
   };
 
-  const awards_add_page = () => {
+  const awards_add_page = (empid) => {
     return router.push({
       name: "hr-route-employee-info-awards-and-recognition-add",
       params: { empid: empid },
