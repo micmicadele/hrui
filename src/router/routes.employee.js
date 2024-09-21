@@ -400,5 +400,44 @@ export const employees = {
       component: () =>
         import("src/pages/Employee/TrainingBond/TrainingEdit.vue"),
     },
+
+    // sched leave
+    {
+      path: "/employee/scheduled-leave",
+      name: "hr-route-employee-scheduled-leave-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Scheduled Leave",
+        icon: "groups",
+        title: "Employee Scheduled Leave",
+        MenuCode: "201100",
+      },
+      component: () =>
+        import("pages/Employee/ScheduledLeave/SchedLeavePage.vue"),
+    },
+    {
+      path: "/employee/scheduled-leave",
+      name: "hr-route-employee-scheduled-leave-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Scheduled Leave",
+      },
+      component: () =>
+        import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
+    },
+    {
+      path: "/employee/scheduled-leave/:empid",
+      name: "hr-route-employee-scheduled-leave-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Scheduled Leave",
+      },
+      component: () =>
+        import("pages/Employee/ScheduledLeave/SchedLeaveEdit.vue"),
+    },
   ],
 };
