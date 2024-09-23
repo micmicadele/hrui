@@ -429,7 +429,7 @@ export const employees = {
         import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
     },
     {
-      path: "/employee/scheduled-leave/:empid",
+      path: "/employee/scheduled-leave/:id",
       name: "hr-route-employee-scheduled-leave-edit",
       meta: {
         requiresAuth: false,

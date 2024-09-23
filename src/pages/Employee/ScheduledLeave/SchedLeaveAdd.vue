@@ -1,3 +1,82 @@
+<script setup>
+import PageWrapper from "src/components/PageWrapper.vue";
+import PageTitle from "src/components/PageTitle.vue";
+import { redirect } from "./constants/route-names";
+import { reactive, onMounted, ref } from "vue";
+import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
+import { useRouter } from "vue-router";
+import { useQuasar } from "quasar";
+import SchedLeaveForm from "./SchedLeaveForm.vue";
+
+const link = redirect();
+
+const schedLeaveStore = useScheduledLeaveStore();
+const isSubmitting = ref(false);
+
+const initialValue = {
+  leaveFrom: "",
+  leaveTo: "",
+  totalLeave: "",
+  nyear: "",
+  empID: "",
+  id: null,
+};
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "save",
+  title: "Save New Schedule?",
+  label: "Save",
+});
+
+const data = reactive(initialValue);
+
+const $q = useQuasar();
+
+const storeData = async () => {
+  isSubmitting.value = true;
+  const formData = {
+    ...data,
+  };
+
+  try {
+    const response = await schedLeaveStore.saveScheduledLeave(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    link.dashboard_page();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isSubmitting.value = false;
+};
+</script>
 <template>
-  <div></div>
+  <PageWrapper>
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
+      <PageTitle />
+    </div>
+    <SchedLeaveForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
+  </PageWrapper>
 </template>
