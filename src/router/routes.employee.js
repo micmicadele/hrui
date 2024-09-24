@@ -418,7 +418,7 @@ export const employees = {
         import("pages/Employee/ScheduledLeave/SchedLeavePage.vue"),
     },
     {
-      path: "/employee/scheduled-leave",
+      path: "/employee/scheduled-leave-add",
       name: "hr-route-employee-scheduled-leave-add",
       meta: {
         requiresAuth: false,
@@ -427,17 +427,6 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
-    },
-    {
-      path: "/employee/scheduled-leave/:id",
-      name: "hr-route-employee-scheduled-leave-edit",
-      meta: {
-        requiresAuth: false,
-        show: false,
-        title: "Employee Scheduled Leave",
-      },
-      component: () =>
-        import("pages/Employee/ScheduledLeave/SchedLeaveEdit.vue"),
     },
   ],
 };

@@ -45,3 +45,39 @@ export const columns = [
     align: "left",
   },
 ];
+
+export const scheduling_columns = [
+  {
+    name: "leaveFrom",
+    required: true,
+    label: "Leave From",
+    align: "center",
+    field: "leaveFrom",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "leaveTo",
+    required: true,
+    label: "Leave To",
+    align: "center",
+    field: "leaveTo",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "totalLeave",
+    required: true,
+    label: "Credits Used",
+    align: "center",
+    field: "totalLeave",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Remove",
+    align: "left",
+  },
+];

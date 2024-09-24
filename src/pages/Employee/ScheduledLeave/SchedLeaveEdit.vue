@@ -1,75 +1,31 @@
 <script setup>
-import PageWrapper from "src/components/PageWrapper.vue";
-import PageTitle from "src/components/PageTitle.vue";
-import { redirect } from "./constants/route-names";
-import { useQuasar } from "quasar";
-import { useRouter } from "vue-router";
-import { reactive, onMounted, ref } from "vue";
+import { ref, toRefs } from "vue";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
-import SchedLeaveForm from "./SchedLeaveForm.vue";
 
-import LoadingComponent from "src/components/LoadingComponent.vue";
-
-const link = redirect();
-
-let initialValue = {
-  leaveFrom: "",
-  leaveTo: "",
-  totalLeave: "",
-  nyear: "",
-  empID: "",
-  id: null,
-};
-
-const dialog = reactive({
-  show: false,
-  action: null,
-  icon: "update",
-  title: "Update Position Details?",
-  label: "Update",
+const props = defineProps({
+  dialog: Object,
 });
 
-const router = useRouter();
-const details = reactive(initialValue);
+const { dialog } = toRefs(props);
+
+const loading = ref(true);
 const schedLeaveStore = useScheduledLeaveStore();
-const pageLoaded = ref(false);
-const isSubmitting = ref(false);
-const $q = useQuasar();
-const sched_id = router.currentRoute.value.params.id;
 
-const getDetails = async () => {
-  const response = await schedLeaveStore.getScheduledLeave(sched_id);
+const reScheduleLeave = async () => {
+  loading.value = true;
 
-  const { data } = response;
-
-  if (data) {
-    Object.assign(details, data);
-  }
-
-  pageLoaded.value = true;
-};
-
-onMounted(async () => {
-  await getDetails();
-});
-
-const update = async () => {
-  isSubmitting.value = true;
-
-  const formData = {
-    ...details,
-    id: sched_id,
-  };
+  const formData = { id: null };
 
   try {
-    const response = await schedLeaveStore.saveScheduledLeave(formData);
+    const response = await schedLeaveStore.reScheduleLeave(
+      formData,
+      formData.id
+    );
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
-
-    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -77,30 +33,20 @@ const update = async () => {
     });
   }
 
-  isSubmitting.value = false;
+  loading.value = false;
 };
 </script>
 <template>
-  <PageWrapper>
-    <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page()"
-      />
-      <PageTitle />
-    </div>
-
-    <SchedLeaveForm
-      :data="details"
-      :action="update"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
-  </PageWrapper>
-  <LoadingComponent :isSubmitting="!pageLoaded" />
+  <q-dialog v-model="dialog.info_modal">
+    <q-card style="width: 1100px; max-width: 80vw">
+      <q-card-actions align="right" class="bg-white text-indigo-14">
+        <q-btn
+          flat
+          label="OK"
+          @click="() => (dialog.info_modal = !dialog.info_modal)"
+          v-close-popup
+        />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>

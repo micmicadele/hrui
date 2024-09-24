@@ -78,6 +78,7 @@ const finalizeSchedule = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+    rows.value = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -98,6 +99,7 @@ const deleteRow = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+    rows.value = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -108,8 +110,22 @@ const deleteRow = async () => {
   loading.value = false;
 };
 
-const editRow = () => {
-  link.edit_page(row_id.value);
+const editRow = async () => {
+  loading.value = true;
+
+  try {
+    const response = await schedLeaveStore.getScheduledLeave(row_id.value);
+    console.log(response);
+
+    //open model for rescheduling
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
 };
 
 const dialog = reactive({
@@ -179,11 +195,14 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-dropdown color="primary" label="Actions">
+        <q-btn-dropdown color="primary" label="Schedule">
           <q-list>
             <q-item clickable v-close-popup @click="link.add_page()">
+              <q-item-section avatar>
+                <q-avatar icon="add" color="primary" text-color="white" />
+              </q-item-section>
               <q-item-section>
-                <q-item-label>New</q-item-label>
+                <q-item-label>New </q-item-label>
               </q-item-section>
             </q-item>
 
@@ -192,8 +211,11 @@ onMounted(async () => {
               v-close-popup
               @click="clickAction(null, 'print-all')"
             >
+              <q-item-section avatar>
+                <q-avatar icon="print" color="primary" text-color="white" />
+              </q-item-section>
               <q-item-section>
-                <q-item-label>Print Schedule</q-item-label>
+                <q-item-label>Print </q-item-label>
               </q-item-section>
             </q-item>
 
@@ -202,8 +224,11 @@ onMounted(async () => {
               v-close-popup
               @click="clickAction(null, 'finalize-schedule')"
             >
+              <q-item-section avatar>
+                <q-avatar icon="handshake" color="primary" text-color="white" />
+              </q-item-section>
               <q-item-section>
-                <q-item-label>Finalize Schedule</q-item-label>
+                <q-item-label>Finalize </q-item-label>
               </q-item-section>
             </q-item>
           </q-list>
@@ -253,7 +278,7 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="clickAction(props.row.uid, 'edit')"
+            @click="clickAction(props.row.id, 'edit')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Re - Schedule
@@ -265,7 +290,7 @@ onMounted(async () => {
             flat
             icon="delete"
             align="center"
-            @click="clickAction(props.row.uid, 'delete')"
+            @click="clickAction(props.row.id, 'delete')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Schedule

@@ -2,24 +2,29 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
-import { useRouter } from "vue-router";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import SchedLeaveForm from "./SchedLeaveForm.vue";
+import { getDate } from "./constants/hooks";
+import moment from "moment";
 
 const link = redirect();
 
 const schedLeaveStore = useScheduledLeaveStore();
+const emp_id = SessionStorage.getItem("auth-store");
 const isSubmitting = ref(false);
+const curr_year = new Date().getFullYear();
 
 const initialValue = {
-  leaveFrom: "",
-  leaveTo: "",
-  totalLeave: "",
-  nyear: "",
-  empID: "",
-  id: null,
+  schedule: [],
+  nyear: curr_year,
+  empID: emp_id,
+  rest_days: "",
+  DateHired: "",
+  year_in_service: 0,
+  minDate: getDate(curr_year, "min"),
+  maxDate: getDate(curr_year, "max"),
 };
 
 const dialog = reactive({
@@ -34,11 +39,63 @@ const data = reactive(initialValue);
 
 const $q = useQuasar();
 
+const getEE = async () => {
+  isSubmitting.value = true;
+  try {
+    const response = await schedLeaveStore.getEmployeeDetails(emp_id);
+
+    const { data: details } = response;
+
+    Object.assign(data, details);
+
+    if (+details.year_in_service < 1) {
+      let dateYear = moment(details.DateHired).add(1, "Y");
+      data.minDate = moment(dateYear).format("YYYY/MM/DD");
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+    link.dashboard_page();
+  }
+  isSubmitting.value = false;
+};
+
 const storeData = async () => {
   isSubmitting.value = true;
   const formData = {
     ...data,
   };
+
+  formData.schedule.forEach((sched) => {
+    if (
+      sched.leaveFrom == "" ||
+      sched.leaveFrom == null ||
+      sched.leaveTo == "" ||
+      sched.leaveTo == null
+    ) {
+      isSubmitting.value = false;
+      $q.notify({
+        type: "negative",
+        message: `Please fill in all required fields.`,
+      });
+
+      return;
+    }
+
+    let from = moment(sched.leaveFrom).format("YYYY/MM/DD");
+    let to = moment(sched.leaveTo).format("YYYY/MM/DD");
+
+    if (moment(to).isBefore(moment(from))) {
+      isSubmitting.value = false;
+      $q.notify({
+        type: "negative",
+        message: `Invalid date range, please double check.`,
+      });
+      return;
+    }
+  });
 
   try {
     const response = await schedLeaveStore.saveScheduledLeave(formData);
@@ -57,6 +114,10 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  await getEE();
+});
 </script>
 <template>
   <PageWrapper>

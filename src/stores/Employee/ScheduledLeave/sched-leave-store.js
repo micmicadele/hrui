@@ -12,6 +12,14 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     return response;
   };
 
+  const reScheduleLeave = async (formData, id) => {
+    const response = await api.patch(
+      `/api/employee/scheduled-leave/update/${id}`,
+      formData
+    );
+    return response;
+  };
+
   const postScheduledLeave = async (formData) => {
     const response = await api.post(
       `/api/employee/scheduled-leave/post`,
@@ -20,9 +28,17 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     return response;
   };
 
+  const computeScheduledLeave = async (formData) => {
+    const response = await api.post(
+      `/api/employee/scheduled-leave/compute`,
+      formData
+    );
+    return response;
+  };
+
   const getAllScheduledLeaves = async (EmpID, year) => {
     const response = await api.get(
-      `/api/employee/scheduled-leave/${EmpID}/${year}`
+      `/api/employee/scheduled-leave/get-dashboard/${EmpID}/${year}`
     );
     const { data } = response;
 
@@ -38,7 +54,17 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
   };
 
   const getScheduledLeave = async (id) => {
-    const response = await api.get(`/api/employee/scheduled-leave/show/${id}`);
+    const response = await api.get(
+      `/api/employee/scheduled-leave/show-details/${id}`
+    );
+    return response;
+  };
+
+  const getEmployeeDetails = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/scheduled-leave/get-employee-details/${EmpID}`
+    );
+
     return response;
   };
 
@@ -51,17 +77,20 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
 
   const deleteScheduledLeave = async (id) => {
     const response = await api.delete(
-      `/api/employee/scheduled-leave/show/${id}`
+      `/api/employee/scheduled-leave/delete-schedule/${id}`
     );
     return response;
   };
 
   return {
+    reScheduleLeave,
     saveScheduledLeave,
     getAllScheduledLeaves,
     getScheduledLeave,
     postScheduledLeave,
+    computeScheduledLeave,
     printScheduledLeave,
     deleteScheduledLeave,
+    getEmployeeDetails,
   };
 });
