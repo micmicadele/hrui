@@ -7,6 +7,7 @@ import { useQuasar } from "quasar";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
 import { toRefs, ref, watch } from "vue";
 import moment from "moment";
+import { eventsFn, getEventColor } from "./constants/hooks";
 
 const props = defineProps({
   data: Object,
@@ -195,13 +196,59 @@ watch(
           no-data-label="No Schedules."
         >
           <template v-slot:top>
-            <q-btn
-              flat
-              icon="add"
-              label="New Schedule"
-              color="primary"
-              @click="showDialog(null, 'add')"
-            />
+            <div class="col-12 flex justify-between items-center">
+              <q-btn
+                flat
+                icon="add"
+                label="New Schedule"
+                color="primary"
+                @click="showDialog(null, 'add')"
+              />
+              <table v-if="$q.screen.gt.sm">
+                <tr>
+                  <td>
+                    <p
+                      class="q-ma-sm q-pa-sm bg-blue"
+                      style="
+                        font-size: small;
+                        color: black;
+                        font-weight: bold;
+                        border-radius: 5px;
+                      "
+                    >
+                      <q-icon name="hotel" size="20px"></q-icon> REST DAY
+                    </p>
+                  </td>
+                  <td>
+                    <p
+                      class="q-ma-sm q-pa-sm bg-yellow"
+                      style="
+                        font-size: small;
+                        color: black;
+                        font-weight: bold;
+                        border-radius: 5px;
+                      "
+                    >
+                      <q-icon name="redeem" size="20px"></q-icon> HOLIDAY
+                    </p>
+                  </td>
+                  <td>
+                    <p
+                      class="q-ma-sm q-pa-sm bg-orange"
+                      style="
+                        font-size: small;
+                        color: black;
+                        font-weight: bold;
+                        border-radius: 5px;
+                      "
+                    >
+                      <q-icon name="night_shelter" size="20px"></q-icon> REST
+                      DAY + HOLIDAY
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </div>
           </template>
 
           <template v-slot:body-cell-leaveFrom="props">
@@ -224,6 +271,12 @@ watch(
                     >
                       <q-date
                         v-model="props.row.leaveFrom"
+                        :events="
+                          (date) => eventsFn(data.dates_with_events, date)
+                        "
+                        :event-color="
+                          (date) => getEventColor(data.dates_with_events, date)
+                        "
                         :options="(date) => date >= minDate && date <= maxDate"
                       >
                         <div class="row items-center justify-end">
@@ -262,6 +315,12 @@ watch(
                     >
                       <q-date
                         v-model="props.row.leaveTo"
+                        :events="
+                          (date) => eventsFn(data.dates_with_events, date)
+                        "
+                        :event-color="
+                          (date) => getEventColor(data.dates_with_events, date)
+                        "
                         :options="(date) => date >= minDate && date <= maxDate"
                       >
                         <div class="row items-center justify-end">

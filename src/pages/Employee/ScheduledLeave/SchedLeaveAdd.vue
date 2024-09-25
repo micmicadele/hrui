@@ -25,6 +25,7 @@ const initialValue = {
   year_in_service: 0,
   minDate: getDate(curr_year, "min"),
   maxDate: getDate(curr_year, "max"),
+  dates_with_events: [],
 };
 
 const dialog = reactive({
@@ -92,6 +93,15 @@ const storeData = async () => {
       $q.notify({
         type: "negative",
         message: `Invalid date range, please double check.`,
+      });
+      return;
+    }
+
+    if (sched.totalLeave <= 0) {
+      loading.value = false;
+      $q.notify({
+        type: "negative",
+        message: `Invalid leave dates, all days selected are not working days.`,
       });
       return;
     }

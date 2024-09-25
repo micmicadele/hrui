@@ -8,13 +8,18 @@ import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched
 import { columns } from "./constants/columns";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
+import SchedLeaveEdit from "./SchedLeaveEdit.vue";
+import { getDate } from "./constants/hooks";
+import moment from "moment";
 
 const $q = useQuasar();
 const link = redirect();
-const rows = ref([]);
+const rows = reactive({ data: [] });
 const loading = ref(true);
 const filter = ref("");
 const row_id = ref(null);
+const emp_id = SessionStorage.getItem("auth-store");
+const curr_year = new Date().getFullYear();
 
 const details = reactive({
   EmpID: SessionStorage.getItem("auth-store"),
@@ -78,7 +83,7 @@ const finalizeSchedule = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    rows.value = await getDetails();
+    rows.data = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -99,7 +104,7 @@ const deleteRow = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    rows.value = await getDetails();
+    rows.data = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -110,14 +115,49 @@ const deleteRow = async () => {
   loading.value = false;
 };
 
+const editProp = reactive({
+  show: false,
+  data: {
+    id: null,
+    schedule: [],
+    nyear: curr_year,
+    empID: emp_id,
+    rest_days: "",
+    DateHired: "",
+    year_in_service: 0,
+    minDate: getDate(curr_year, "min"),
+    maxDate: getDate(curr_year, "max"),
+    dates_with_events: [],
+  },
+  icon: "save",
+  title: "Are you sure you want to re-schedule this leave?",
+  label: "Save",
+});
+
 const editRow = async () => {
   loading.value = true;
 
   try {
     const response = await schedLeaveStore.getScheduledLeave(row_id.value);
-    console.log(response);
 
-    //open model for rescheduling
+    const { data: sched_details } = response;
+
+    if (sched_details) {
+      const ee_res = await schedLeaveStore.getEmployeeDetails(emp_id);
+
+      const { data: ee_details } = ee_res;
+
+      Object.assign(editProp.data, ee_details);
+
+      if (+ee_details.year_in_service < 1) {
+        let dateYear = moment(ee_details.DateHired).add(1, "Y");
+        data.minDate = moment(dateYear).format("YYYY/MM/DD");
+      }
+      //open model for rescheduling
+      editProp.data.schedule = [sched_details];
+      editProp.data.id = row_id.value;
+      editProp.show = true;
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -169,13 +209,13 @@ watch(
   () => details.nyear,
   async (newVal, oldVal) => {
     if (newVal != "") {
-      rows.value = await getDetails();
+      rows.data = await getDetails();
     }
   }
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
+  rows.data = await getDetails();
 });
 </script>
 
@@ -186,7 +226,7 @@ onMounted(async () => {
     </div>
     <q-table
       :dense="$q.screen.lt.md"
-      :rows="rows"
+      :rows="rows.data"
       :columns="columns"
       row-key="id"
       :filter="filter"
@@ -301,5 +341,6 @@ onMounted(async () => {
     </q-table>
 
     <FormDialog :dialog="dialog" />
+    <SchedLeaveEdit :dialog="editProp" :rows="rows" />
   </PageWrapper>
 </template>

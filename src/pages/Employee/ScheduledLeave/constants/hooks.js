@@ -9,3 +9,25 @@ export const getDate = (year, type) => {
 
   return moment(year + `${month_day}`).format("YYYY/MM/DD");
 };
+
+export const eventsFn = (events, date) => {
+  return events.some((event) => event.date === date);
+};
+
+export const getEventColor = (events, date) => {
+  // Find the event associated with the current date
+  const event = events.find((event) => event.date === date);
+
+  if (event) {
+    // Prioritize the combined case (holiday + rest day)
+    if (event.is_holiday && event.is_restday) {
+      return "orange"; // Both holiday and rest day
+    }
+    if (event.is_holiday) {
+      return "yellow"; // Holiday color
+    }
+    if (event.is_restday) {
+      return "blue"; // Rest day color
+    }
+  }
+};
