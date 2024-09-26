@@ -176,12 +176,24 @@ onMounted(async () => {
             dense
             round
             flat
+            icon="contact_page"
+            align="center"
+            @click="link.records_page(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Add Records
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
             icon="emoji_events"
             align="center"
             @click="link.awards_page(props.row.EmpID)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Add Award And Recognition
+              Add Awards and Recognition
             </q-tooltip>
           </q-btn>
         </q-td>

@@ -55,8 +55,16 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     if (type == "blank") {
       url = "print-blank";
     }
+
     const response = await api.get(
       `/api/employee/exit-interview/${url}/${headid}/${empid}`
+    );
+    return response;
+  };
+
+  const generateSummaryReport = async (start_date, end_data) => {
+    const response = await api.get(
+      `api/employee/exit-interview/print-summary-report/${start_date}/${end_data}`
     );
     return response;
   };
@@ -64,6 +72,7 @@ export const useExitInterviewStore = defineStore(storeName, () => {
   return {
     getAllExitInterview,
     getAssessmentDetails,
+    generateSummaryReport,
     updateAssessment,
     setInterview,
     tagAsDone,

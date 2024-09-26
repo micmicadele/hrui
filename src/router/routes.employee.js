@@ -35,12 +35,35 @@ export const employees = {
       component: () => import("pages/Employee/InfoSheet/InfoSheetEdit.vue"),
     },
     {
+      path: "/employee/information/records/:empid",
+      name: "hr-route-employee-info-records-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Records",
+      },
+      component: () =>
+        import("pages/Employee/InfoSheet/Records/RecordsPage.vue"),
+    },
+    {
+      path: "/employee/information/records-add/:empid",
+      name: "hr-route-employee-info-records-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "New Records",
+      },
+      component: () =>
+        import("pages/Employee/InfoSheet/Records/RecordsAdd.vue"),
+    },
+    // awards
+    {
       path: "/employee/information/awards-and-recognition/:empid",
       name: "hr-route-employee-info-awards-and-recognition",
       meta: {
         requiresAuth: false,
         show: false,
-        title: "Records/Awards and Recognition",
+        title: "Awards and Recognition",
       },
       component: () =>
         import(
@@ -53,7 +76,7 @@ export const employees = {
       meta: {
         requiresAuth: false,
         show: false,
-        title: "New Records/Awards and Recognition",
+        title: "New Awards and Recognition",
       },
       component: () =>
         import(

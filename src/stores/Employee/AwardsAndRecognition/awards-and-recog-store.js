@@ -40,18 +40,9 @@ export const useAwardsAndRecogStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEmployeeDetails = async (EmpID) => {
-    const response = await api.get(
-      `api/employee/awards-and-recognition/show/${EmpID}`
-    );
-
-    return response;
-  };
-
   return {
     getAwardsAndRecognition,
     saveAwardsAndRecognition,
     deleteAwardsAndRecognition,
-    getEmployeeDetails,
   };
 });

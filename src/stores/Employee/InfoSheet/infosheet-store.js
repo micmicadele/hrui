@@ -81,9 +81,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const printPersonnelRecord = async (EmpID) => {
-    const response = await api.get(
-      `/api/employee/awards-and-recognition/print/${EmpID}`
-    );
+    const response = await api.get(`/api/employee/records/print/${EmpID}`);
 
     return response;
   };
