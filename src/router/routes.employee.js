@@ -40,7 +40,7 @@ export const employees = {
       meta: {
         requiresAuth: false,
         show: false,
-        title: "Awards and Recognition",
+        title: "Records/Awards and Recognition",
       },
       component: () =>
         import(
@@ -53,7 +53,7 @@ export const employees = {
       meta: {
         requiresAuth: false,
         show: false,
-        title: "New Awards and Recognition",
+        title: "New Records/Awards and Recognition",
       },
       component: () =>
         import(

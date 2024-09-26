@@ -243,7 +243,7 @@ export const questions = {
     },
     29: {
       question:
-        "29. Bukod sa mga nabanggit na dahilan, mayroon pa bang ibang bagay na naghadlandg sayo upang gawin ng mahusay ang iyong trabaho? Ano Ito?",
+        "29. Bukod sa mga nabanggit na dahilan, mayroon pa bang ibang bagay na naghadlang sayo upang gawin ng mahusay ang iyong trabaho? Ano Ito?",
     },
     30: {
       question:

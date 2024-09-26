@@ -21,6 +21,7 @@ const exitInterviewStore = useExitInterviewStore();
 const link = redirect();
 const row_id = ref("");
 const row_emp_id = ref("");
+const print_type = ref("print");
 const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("0");
@@ -42,11 +43,22 @@ const printAssessment = async () => {
   try {
     const response = await exitInterviewStore.printExitInterviewDetails(
       row_id.value,
-      row_emp_id.value
+      row_emp_id.value,
+      print_type.value
     );
 
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "exit_interview_printing_" + row_emp_id.value,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+
+    // printData.printing = !printData.printModal;
+    // print_data.value = response.data;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -72,9 +84,10 @@ const initialVal = {
 
 const data = reactive(initialVal);
 
-const confirmPrinting = (id, empid) => {
+const confirmPrinting = (id, empid, type) => {
   dialog.show = true;
   row_id.value = id;
+  print_type.value = type;
   row_emp_id.value = empid;
 };
 
@@ -245,6 +258,18 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn
+          dense
+          flat
+          icon="print"
+          label="Print Blank Form"
+          color="primary"
+          @click="confirmPrinting('ENGLISH', 9999, 'blank')"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New Blank Exit Interview Form
+          </q-tooltip>
+        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -335,7 +360,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.uid, props.row.Empid)"
+            @click="confirmPrinting(props.row.uid, props.row.Empid, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{

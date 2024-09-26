@@ -49,9 +49,14 @@ export const useExitInterviewStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printExitInterviewDetails = async (headid, empid) => {
+  const printExitInterviewDetails = async (headid, empid, type) => {
+    let url = "print";
+
+    if (type == "blank") {
+      url = "print-blank";
+    }
     const response = await api.get(
-      `/api/employee/exit-interview/print/${headid}/${empid}`
+      `/api/employee/exit-interview/${url}/${headid}/${empid}`
     );
     return response;
   };

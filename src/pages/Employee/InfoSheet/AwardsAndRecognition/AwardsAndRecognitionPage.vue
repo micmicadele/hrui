@@ -132,6 +132,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            :disable="is_hr != 1"
             dense
             round
             flat
