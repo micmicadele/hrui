@@ -6,7 +6,7 @@ import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import AwardsAndRecognitionForm from "./AwardsAndRecognitionForm.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { reactive, ref, onMounted } from "vue";
+import { reactive, ref } from "vue";
 import { useAwardsAndRecogStore } from "src/stores/Employee/AwardsAndRecognition/awards-and-recog-store";
 
 const link = redirect();
@@ -19,15 +19,12 @@ const Employee = router.currentRoute.value.params.empid;
 
 const initialValue = {
   Employee: +Employee,
-  EmpId: Employee,
+  EmpID: Employee,
   UserID: empid,
-  dFrom: "",
-  CoName: "",
-  division: "",
-  Department: "",
-  Positn: "",
-  Salary: 0,
-  Remarks: "",
+  Date: "",
+  remarks: "",
+  Awards: "",
+  lastupdated: empid,
 };
 
 const dialog = reactive({
@@ -40,46 +37,14 @@ const dialog = reactive({
 
 const details = reactive(initialValue);
 
-const fetchDetails = async () => {
-  isSubmitting.value = true;
-  try {
-    const response = await awardsAndRecogStore.getEmployeeDetails(Employee);
-
-    const { data } = response;
-
-    if (data) {
-      Object.assign(details, data);
-    }
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-    link.awards_page(Employee);
-  }
-  isSubmitting.value = false;
-};
-
 const validate = () => {
-  if (details.dFrom == "") {
+  if (details.Date == "") {
     return false;
   }
-  if (details.Department == "") {
+  if (details.Awards == "") {
     return false;
   }
-  if (details.Positn == "") {
-    return false;
-  }
-  if (details.CoName == "") {
-    return false;
-  }
-  if (details.division == "") {
-    return false;
-  }
-  if (details.Salary == 0 || details.Salary == "") {
-    return false;
-  }
-  if (details.Remarks == "") {
+  if (details.remarks == "") {
     return false;
   }
 
@@ -123,10 +88,6 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
-
-onMounted(async () => {
-  await fetchDetails();
-});
 </script>
 
 <template>

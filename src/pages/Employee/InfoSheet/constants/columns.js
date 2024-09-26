@@ -110,7 +110,7 @@ export const dependents_column = [
   },
 ];
 
-export const awards_columns = [
+export const records_columns = [
   {
     name: "dFrom",
     required: true,
@@ -171,6 +171,44 @@ export const awards_columns = [
     label: "Salary",
     align: "right",
     field: "Salary_to_Show",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const awards_columns = [
+  {
+    name: "Date",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "Date",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Awards",
+    required: true,
+    label: "Award",
+    align: "left",
+    field: "Awards",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "remarks",
+    required: true,
+    label: "Remarks",
+    align: "left",
+    field: "remarks",
     format: (val) => `${val}`,
     sortable: true,
   },
