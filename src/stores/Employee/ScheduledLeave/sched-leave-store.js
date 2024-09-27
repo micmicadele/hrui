@@ -82,8 +82,16 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     return response;
   };
 
+  const fetchScheduledLeave = async (empid, year) => {
+    const response = await api.get(
+      `/api/employee/scheduled-leave/get-employee-schedules/${empid}/${year}`
+    );
+    return response;
+  };
+
   return {
     reScheduleLeave,
+    fetchScheduledLeave,
     saveScheduledLeave,
     getAllScheduledLeaves,
     getScheduledLeave,

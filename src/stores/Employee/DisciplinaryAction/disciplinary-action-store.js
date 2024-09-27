@@ -31,5 +31,13 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { getDA, cancelDA };
+  const printDA = async (id, UserID) => {
+    const response = await api.get(
+      `api/employee/disciplinary-action/print/${id}/${UserID}`
+    );
+
+    return response;
+  };
+
+  return { getDA, cancelDA, printDA };
 });

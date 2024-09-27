@@ -14,6 +14,12 @@ export const eventsFn = (events, date) => {
   return events.some((event) => event.date === date);
 };
 
+export const getEventDetails = (events, date) => {
+  const event = events.find((event) => event.date === date);
+  console.log(event);
+  return event;
+};
+
 export const getEventColor = (events, date) => {
   // Find the event associated with the current date
   const event = events.find((event) => event.date === date);

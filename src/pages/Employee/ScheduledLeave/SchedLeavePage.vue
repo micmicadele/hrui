@@ -2,6 +2,7 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { redirect } from "./constants/route-names";
+import placeholder from "src/assets/placeholder.png";
 import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
@@ -9,12 +10,26 @@ import { columns } from "./constants/columns";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import SchedLeaveEdit from "./SchedLeaveEdit.vue";
-import { getDate } from "./constants/hooks";
+import { eventsFn, getDate, getEventDetails } from "./constants/hooks";
 import moment from "moment";
+import CardContainer from "src/components/CardContainer.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import LeaveDetailsDialog from "src/components/CustomDialogs/LeaveDetailsDialog.vue";
 
 const $q = useQuasar();
 const link = redirect();
 const rows = reactive({ data: [] });
+
+const leaveSchedules = reactive({
+  show: false,
+  date: moment().format("YYYY/MM/DD"),
+  splitterModel: 50,
+  events: [],
+  imageURLS: [],
+  is_manager: true,
+});
+
 const loading = ref(true);
 const filter = ref("");
 const row_id = ref(null);
@@ -38,6 +53,24 @@ const getDetails = async () => {
   loading.value = false;
 
   return data;
+};
+
+const fetchSched = async () => {
+  loading.value = true;
+  try {
+    const response = await schedLeaveStore.fetchScheduledLeave(
+      details.EmpID,
+      details.nyear
+    );
+
+    leaveSchedules.events = response.data;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  loading.value = false;
 };
 
 const printSchedule = async () => {
@@ -176,6 +209,17 @@ const dialog = reactive({
   label: "Go",
 });
 
+const leave_details_dialog = reactive({
+  show: false,
+  data: {},
+  title: "Leave Details",
+});
+
+const openLeaveDetails = (dt) => {
+  leave_details_dialog.show = true;
+  leave_details_dialog.data = dt;
+};
+
 const clickAction = (uid, type) => {
   dialog.show = true;
   row_id.value = uid;
@@ -214,8 +258,62 @@ watch(
   }
 );
 
+const getImage = (empid) => {
+  return new Promise((resolve, reject) => {
+    const filetype = [".png", ".jpg", ".jpeg"];
+    let foundUrl = false;
+
+    const checkNextImage = (index) => {
+      if (index >= filetype.length || foundUrl) {
+        // If foundUrl is true or we've checked all file types, resolve with the result
+        if (foundUrl) {
+          resolve(img_val);
+        } else {
+          reject("Image not found");
+        }
+        return;
+      }
+
+      const type = filetype[index];
+      const sample = "http://172.28.1.2/photo/" + empid + type;
+      const img = new Image();
+      img.src = sample;
+
+      img.onload = function () {
+        foundUrl = true;
+        resolve(sample);
+      };
+
+      img.onerror = function () {
+        checkNextImage(index + 1); // Check the next file type
+      };
+    };
+
+    // Start checking images
+    checkNextImage(0);
+  });
+};
+
+const returnImage = async () => {
+  for (let i = 0; i < leaveSchedules.events.length; i++) {
+    for (let j = 0; j < leaveSchedules.events[i].ee.length > 0; j++) {
+      try {
+        const url = await getImage(leaveSchedules.events[i].ee[j].EmpID);
+
+        leaveSchedules.imageURLS[leaveSchedules.events[i].ee[j].EmpID] = url;
+      } catch (error) {
+        leaveSchedules.imageURLS[leaveSchedules.events[i].ee[j].EmpID] =
+          placeholder;
+      }
+    }
+  }
+};
+
 onMounted(async () => {
   rows.data = await getDetails();
+  await fetchSched();
+
+  await returnImage();
 });
 </script>
 
@@ -224,6 +322,108 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
+    <CardContainer>
+      <div class="row">
+        <div class="col-12 q-pa-md">
+          <q-expansion-item
+            v-model="leaveSchedules.show"
+            icon="flight"
+            label="Scheduled Leave"
+            caption="Leave Tracker: Keep an eye on who's out and when."
+          >
+            <q-card>
+              <q-card-section>
+                <q-splitter class="row" v-model="leaveSchedules.splitterModel">
+                  <template v-slot:before>
+                    <div class="col-12 row q-pa-md">
+                      <q-date
+                        class="col-12 q-pa-sm"
+                        v-model="leaveSchedules.date"
+                        :events="
+                          (date) => eventsFn(leaveSchedules.events, date)
+                        "
+                        event-color="red"
+                      />
+                    </div>
+                  </template>
+
+                  <template v-slot:after>
+                    <q-tab-panels
+                      class="col-xs-12 col-md-6"
+                      v-model="leaveSchedules.date"
+                      animated
+                      transition-prev="jump-up"
+                      transition-next="jump-up"
+                    >
+                      <q-tab-panel
+                        class="col-xs-12"
+                        v-for="(ee_deets, index) in leaveSchedules.events"
+                        :key="index"
+                        :name="ee_deets.date"
+                      >
+                        <div class="text-h4 q-mb-md">
+                          <b style="font-size: x-large">
+                            Employees with Scheduled Leave
+                          </b>
+                          <p
+                            style="
+                              font-size: medium;
+                              font-style: italic;
+                              font-weight: bold;
+                              font-family: 'Courier New', Courier, monospace;
+                            "
+                          >
+                            ({{ makeDateReadable(leaveSchedules.date) }})
+                          </p>
+                          <q-list bordered>
+                            <q-item
+                              clickable
+                              @click="
+                                openLeaveDetails({
+                                  ...ee_involved,
+                                  src: leaveSchedules.imageURLS[
+                                    ee_involved.EmpID
+                                  ],
+                                })
+                              "
+                              v-ripple
+                              v-for="(ee_involved, index) in ee_deets.ee"
+                              :key="index"
+                            >
+                              <q-item-section avatar>
+                                <q-avatar rounded>
+                                  <img
+                                    :src="
+                                      leaveSchedules.imageURLS[
+                                        ee_involved.EmpID
+                                      ]
+                                    "
+                                  />
+                                </q-avatar>
+                              </q-item-section>
+                              <q-item-section
+                                style="
+                                  font-size: small;
+                                  font-style: italic;
+                                  font-weight: bold;
+                                  font-family: 'Courier New', Courier, monospace;
+                                "
+                              >
+                                {{ ee_involved.Name }}</q-item-section
+                              >
+                            </q-item>
+                          </q-list>
+                        </div>
+                      </q-tab-panel>
+                    </q-tab-panels>
+                  </template>
+                </q-splitter>
+              </q-card-section>
+            </q-card>
+          </q-expansion-item>
+        </div>
+      </div>
+    </CardContainer>
     <q-table
       :dense="$q.screen.lt.md"
       :rows="rows.data"
@@ -235,7 +435,11 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-dropdown color="primary" label="Schedule">
+        <q-btn-dropdown
+          class="col-xs-12 col-md-2"
+          color="primary"
+          label="Schedule"
+        >
           <q-list>
             <q-item clickable v-close-popup @click="link.add_page()">
               <q-item-section avatar>
@@ -339,8 +543,9 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-
+    <LeaveDetailsDialog :dialog="leave_details_dialog" />
     <FormDialog :dialog="dialog" />
     <SchedLeaveEdit :dialog="editProp" :rows="rows" />
+    <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>
 </template>
