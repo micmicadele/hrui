@@ -152,15 +152,27 @@ onMounted(async () => {
     >
       <!-- :disable="details.is_hr == 1 ? false : true" -->
       <template v-slot:top>
-        <q-btn
-          :disable="true"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
+        <q-btn-dropdown color="primary" label="Disciplinary Actions">
+          <q-list>
+            <q-item clickable v-close-popup @click="link.add_page()">
+              <q-item-section avatar>
+                <q-avatar icon="save" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>New</q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item clickable v-close-popup @click="link.add_page()">
+              <q-item-section avatar>
+                <q-avatar icon="print" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Summary Report of Violations </q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -170,8 +182,6 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="2" label="Cancelled" />
         </q-tabs>
         <q-space />
@@ -188,11 +198,11 @@ onMounted(async () => {
         </q-input>
       </template>
 
-      <template v-slot:body-cell-status="props">
+      <!-- <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
         </q-td>
-      </template>
+      </template> -->
 
       <!-- btns -->
       <template v-slot:body-cell-action="props">
