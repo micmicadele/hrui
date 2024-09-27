@@ -39,6 +39,21 @@ const getDetails = async () => {
 const printDA = async () => {
   loading.value = true;
   try {
+    const response = await disciplinaryActionStore.printDA(
+      details.row_id,
+      details.UserID
+    );
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "disciplinary_action_report_id#_" + details.row_id,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+
     //
   } catch (error) {
     $q.notify({
