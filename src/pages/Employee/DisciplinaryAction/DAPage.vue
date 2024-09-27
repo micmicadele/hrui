@@ -114,6 +114,11 @@ const confirmAction = (id, type) => {
     case "cancel":
       dialog.action = cancelDA;
       break;
+    case "edit":
+      dialog.action = () => {
+        console.log("hit");
+      };
+      break;
   }
 };
 
@@ -145,9 +150,10 @@ onMounted(async () => {
       :rows-per-page-options="[10, 20]"
       no-data-label="No Records Available."
     >
+      <!-- :disable="details.is_hr == 1 ? false : true" -->
       <template v-slot:top>
         <q-btn
-          :disable="details.is_hr == 1 ? false : true"
+          :disable="true"
           dense
           flat
           icon="add"
@@ -205,6 +211,7 @@ onMounted(async () => {
           </q-btn>
 
           <q-btn
+            :disable="true"
             v-if="props.row.cancel == 0 && props.row.done == 0"
             dense
             round
