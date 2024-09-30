@@ -1,6 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { toRefs } from "vue";
 
 const props = defineProps({
@@ -20,235 +21,104 @@ const showDialog = () => {
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Basic Information</p>
+      <p class="text-subtitle2">Violation Information</p>
       <div class="row">
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="First Name"
-          v-model="data.firstName"
+        <EmployeeSelector
+          :data="data"
+          :css="'col-xs-12 col-md-4'"
+          :customLabel="'Employee'"
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="Middle Name"
-          v-model="data.middleName"
-        />
+          class="col-xs-12 col-md-4 q-pa-md"
+          label="Memo Served on"
+          v-model="data.dHired"
+          mask="date"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.dHired" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon> </template
+        ></q-input>
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="Last Name"
-          v-model="data.lastName"
-        />
-
+          class="col-xs-12 col-md-4 q-pa-md"
+          label="Date of Violation"
+          v-model="data.dHired"
+          mask="date"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.dHired" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon> </template
+        ></q-input>
         <q-select
           outlined
           class="col-12 q-py-md q-px-md"
-          :options="natureOfEmploymentChoices"
-          label="Status of Employment"
+          :options="[]"
+          label="Violation"
           v-model="data.statusOfEmployment"
           option-label="label"
           option-value="value"
           emit-value
           map-options
         />
-      </div>
-    </CardContainer>
-    <CardContainer>
-      <p class="text-subtitle2">Additional Details</p>
+        <q-input
+          outlined
+          type="textarea"
+          class="col-12 q-pa-md"
+          label="Description"
+          v-model="data.blk_lot"
+        />
+        <q-select
+          outlined
+          class="col-12 q-py-md q-px-md"
+          :options="[]"
+          label="Penalty"
+          v-model="data.statusOfEmployment"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
 
-      <div class="row">
-        <q-select
+        <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="qualificationChoices"
-          label="HR Interview"
-          v-model="data.hrInterview"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
+          type="textarea"
+          class="col-12 q-pa-md"
+          label="Particulars"
+          v-model="data.blk_lot"
         />
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.interviewDate"
-          label="HR Interview Date"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.interviewDate">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="qualificationChoices"
-          label="Department Head Interview"
-          v-model="data.deptHeadInterview"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.deptHeadInterviewDate"
-          label="Department Head Interview Date"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.deptHeadInterviewDate">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.presidentApprovalDate"
-          label="President Approval Date"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.presidentApprovalDate">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.preEmpDate"
-          label="Pre Employment Date"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.preEmpDate">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
+
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          label="Pre Employment Status"
-          v-model="data.preEmpStatus"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="BIStatus"
-          label="Background Investigation Status"
-          v-model="data.BIreport"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.targetHiringdate"
-          label="Target Hiring Date"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.targetHiringdate">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          outlined
-          v-model="data.dateHired"
-          label="Date Hired"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.dateHired">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input
-          outlined
-          type="number"
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          label="Salary"
-          v-model="data.salary"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-          label="Additional Remarks"
-          v-model="data.remarks"
+          type="textarea"
+          class="col-12 q-pa-md"
+          label="Remarks"
+          v-model="data.blk_lot"
         />
       </div>
+
       <div align="right">
         <q-btn
           :label="dialog.label"

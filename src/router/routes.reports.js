@@ -173,5 +173,20 @@ export const reports = {
       },
       component: () => import("pages/Reports/WAR/components/WarForm.vue"),
     },
+    //finalized managers logs
+    {
+      path: "/reports/managers-dtr",
+      name: "hr-route-managers-dtr-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Manager`s DTR",
+        icon: "inventory_2",
+        title: "Finalized Attendance of Managers",
+        MenuCode: "500900",
+      },
+      component: () => import("pages/Reports/ManagersDTR/FinalizedDTR.vue"),
+    },
   ],
 };

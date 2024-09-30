@@ -85,7 +85,11 @@ const printDetails = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      `finalized_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -108,7 +112,11 @@ const printAll = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      `finalized_dtr_for_${formData.empid}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
