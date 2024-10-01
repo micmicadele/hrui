@@ -12,7 +12,7 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((data, index) => ({
         no: ++index,
-        status: data.cancel == 1 ? 2 : data.done,
+        status: +data.cancel,
         ...data,
       }));
 

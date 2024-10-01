@@ -162,7 +162,11 @@ onMounted(async () => {
                 <q-item-label>New</q-item-label>
               </q-item-section>
             </q-item>
-            <q-item clickable v-close-popup @click="link.add_page()">
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction(null, 'summary_report')"
+            >
               <q-item-section avatar>
                 <q-avatar icon="print" color="primary" text-color="white" />
               </q-item-section>
@@ -182,7 +186,7 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="2" label="Cancelled" />
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="Cancelled" />
         </q-tabs>
         <q-space />
         <q-input
@@ -198,11 +202,15 @@ onMounted(async () => {
         </q-input>
       </template>
 
-      <!-- <template v-slot:body-cell-status="props">
+      <template v-slot:body-cell-Wname="props">
         <q-td :props="props">
-          <ChipStatus :status="+props.row.status" />
+          <b v-if="props.row.status == 0" style="color: black">{{
+            props.row.Wname
+          }}</b>
+
+          <b v-else style="color: red">{{ props.row.Wname }} - CANCELLED</b>
         </q-td>
-      </template> -->
+      </template>
 
       <!-- btns -->
       <template v-slot:body-cell-action="props">

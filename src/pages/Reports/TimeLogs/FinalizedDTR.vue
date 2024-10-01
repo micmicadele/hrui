@@ -138,7 +138,6 @@ const printAll = async () => {
       />
       <div class="text-right q-mt-sm q-mr-sm">
         <q-btn
-          class="q-mr-sm"
           color="primary"
           icon="room_preferences"
           label="Extract"
@@ -163,15 +162,48 @@ const printAll = async () => {
         <template v-slot:top>
           <h5>Payroll Cutoffs</h5>
           <q-space />
-          <q-btn
-            class="q-mx-md"
-            round
+          <q-btn-dropdown
+            class="q-mr-md"
+            split
             color="primary"
+            push
+            glossy
+            no-caps
             icon="print"
-            @click="showDialog(printAll, 'all', null)"
+            label="Print"
+            @click="onMainClick"
           >
-            <q-tooltip class="bg-primary">Print All Finalized DTR</q-tooltip>
-          </q-btn>
+            <q-list>
+              <q-item
+                clickable
+                v-close-popup
+                @click="showDialog(printAll, 'all', null)"
+              >
+                <q-item-section>
+                  <q-item-label>All Finalized DTR</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary"
+                  >Print all finalized DTR</q-tooltip
+                >
+              </q-item>
+
+              <q-item
+                clickable
+                v-close-popup
+                @click="showDialog(printAll, 'range', null)"
+              >
+                <q-item-section>
+                  <q-item-label>Finalized DTR by date</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary"
+                  >Print finalized DTR by date</q-tooltip
+                >
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+
           <q-input
             borderless
             dense

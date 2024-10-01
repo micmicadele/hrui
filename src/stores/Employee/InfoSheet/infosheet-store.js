@@ -86,8 +86,26 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const updateContriStatus = async (formData, empid) => {
+    const response = await api.patch(
+      `/api/employee/information-sheet/change-contribution-status/${empid}`,
+      formData
+    );
+    return response;
+  };
+
+  const getContributionStatus = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/information-sheet/get-contribution-status/${EmpID}`
+    );
+
+    return response;
+  };
+
   return {
     saveImage,
+    getContributionStatus,
+    updateContriStatus,
     getLastEmpID,
     getLibraries,
     getAllEmployees,
