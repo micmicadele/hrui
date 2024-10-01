@@ -32,7 +32,7 @@ const showDialog = () => {
           outlined
           class="col-xs-12 col-md-4 q-pa-md"
           label="Memo Served on"
-          v-model="data.dHired"
+          v-model="data.memoserved"
           mask="date"
         >
           <template v-slot:append>
@@ -42,7 +42,7 @@ const showDialog = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.dHired" mask="YYYY-MM-DD">
+                <q-date v-model="data.memoserved" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -54,7 +54,7 @@ const showDialog = () => {
           outlined
           class="col-xs-12 col-md-4 q-pa-md"
           label="Date of Violation"
-          v-model="data.dHired"
+          v-model="data.vdate"
           mask="date"
         >
           <template v-slot:append>
@@ -64,7 +64,7 @@ const showDialog = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.dHired" mask="YYYY-MM-DD">
+                <q-date v-model="data.vdate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -74,10 +74,21 @@ const showDialog = () => {
         ></q-input>
         <q-select
           outlined
-          class="col-12 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="[]"
           label="Violation"
-          v-model="data.statusOfEmployment"
+          v-model="data.violationtype"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="[]"
+          label="Penalty"
+          v-model="data.penalty"
           option-label="label"
           option-value="value"
           emit-value
@@ -88,34 +99,21 @@ const showDialog = () => {
           type="textarea"
           class="col-12 q-pa-md"
           label="Description"
-          v-model="data.blk_lot"
-        />
-        <q-select
-          outlined
-          class="col-12 q-py-md q-px-md"
-          :options="[]"
-          label="Penalty"
-          v-model="data.statusOfEmployment"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
+          v-model="data.description"
         />
 
         <q-input
           outlined
-          type="textarea"
-          class="col-12 q-pa-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           label="Particulars"
-          v-model="data.blk_lot"
+          v-model="data.detail"
         />
 
         <q-input
           outlined
-          type="textarea"
-          class="col-12 q-pa-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           label="Remarks"
-          v-model="data.blk_lot"
+          v-model="data.remarks"
         />
       </div>
 
