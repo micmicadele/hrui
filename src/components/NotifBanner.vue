@@ -73,10 +73,11 @@ const route_directory = {
   4: "hr-route-coe-dashboard",
   5: "hr-route-entry-interview-dashboard",
   7: "hr-route-approval-dashboard",
+  8: "hr-route-scheduled-leave-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
-  if (type == 7) {
+  if (type == 7 || type == 8) {
     router.push({
       name: route_directory[type],
       params: { type: type, empid: emp_id.value },

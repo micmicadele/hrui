@@ -20,6 +20,9 @@ import LeaveDetailsDialog from "src/components/CustomDialogs/LeaveDetailsDialog.
 const $q = useQuasar();
 const link = redirect();
 const rows = reactive({ data: [] });
+const dump_val = ref([]);
+
+const tab = ref("");
 
 const leaveSchedules = reactive({
   show: false,
@@ -91,32 +94,6 @@ const printSchedule = async () => {
         "status=1,toolbar=1,menubar=1"
       );
     }
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-
-  loading.value = false;
-};
-
-const finalizeSchedule = async () => {
-  loading.value = true;
-
-  const formData = {
-    empID: details.EmpID,
-    nyear: details.nyear,
-  };
-
-  try {
-    const response = await schedLeaveStore.postScheduledLeave(formData);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-    rows.data = await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -235,12 +212,7 @@ const clickAction = (uid, type) => {
       dialog.title = "Are you sure you want to edit this record?";
       dialog.action = editRow;
       break;
-    case "finalize-schedule":
-      dialog.icon = "arrow_forward";
-      dialog.title =
-        "Are you sure you want to finalize all your scheduled leave?";
-      dialog.action = finalizeSchedule;
-      break;
+
     case "print-all":
       dialog.title = "Are you sure you want to print all scheduled leave?";
       dialog.action = printSchedule;
@@ -254,6 +226,18 @@ watch(
   async (newVal, oldVal) => {
     if (newVal != "") {
       rows.data = await getDetails();
+    }
+  }
+);
+
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.data = dump_val.value;
+    if (newVal != "") {
+      rows.data = rows.data.filter((rr) => rr.isRescheduled == newVal);
+    } else {
+      rows.data = dump_val.value;
     }
   }
 );
@@ -311,6 +295,8 @@ const returnImage = async () => {
 
 onMounted(async () => {
   rows.data = await getDetails();
+  dump_val.value = await rows.data;
+
   await fetchSched();
 
   await returnImage();
@@ -462,22 +448,26 @@ onMounted(async () => {
                 <q-item-label>Print </q-item-label>
               </q-item-section>
             </q-item>
-
-            <q-item
-              clickable
-              v-close-popup
-              @click="clickAction(null, 'finalize-schedule')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="handshake" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Finalize </q-item-label>
-              </q-item-section>
-            </q-item>
           </q-list>
         </q-btn-dropdown>
         <q-space />
+        <q-tabs
+          v-if="!$q.screen.lt.md"
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="For Approval" />
+          <q-tab :ripple="{ color: 'primary' }" name="2" label="Posted" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="3"
+            label="Disapproved"
+          /> </q-tabs
+        ><q-space />
         <q-select
           outlined
           dense
@@ -528,7 +518,7 @@ onMounted(async () => {
               Re - Schedule
             </q-tooltip>
           </q-btn>
-          <q-btn
+          <!-- <q-btn
             dense
             round
             flat
@@ -539,7 +529,7 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Schedule
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
         </q-td>
       </template>
     </q-table>

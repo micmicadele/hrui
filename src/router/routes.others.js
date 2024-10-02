@@ -10,5 +10,16 @@ export const others = {
       },
       component: () => import("pages/Others/Approval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/scheduled-leave-approval/:type/:empid",
+      name: "hr-route-scheduled-leave-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Filed Scheduled Leave for Approval",
+      },
+      component: () =>
+        import("pages/Employee/ScheduledLeave/Approval/PendingApprovals.vue"),
+    },
   ],
 };
