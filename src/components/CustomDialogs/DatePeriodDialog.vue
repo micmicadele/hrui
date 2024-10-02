@@ -64,6 +64,7 @@ const { dialog } = toRefs(props);
         </q-input>
         <q-card-actions class="col-12" align="right">
           <q-btn
+            :disable="dialog.state"
             dense
             flat
             label="Cancel"
@@ -72,7 +73,7 @@ const { dialog } = toRefs(props);
             @click="() => (dialog.show = !dialog.show)"
           />
           <q-btn
-            :disable="dialog.date == ''"
+            :disable="dialog.data.start_date == '' || dialog.state"
             dense
             flat
             label="Generate"

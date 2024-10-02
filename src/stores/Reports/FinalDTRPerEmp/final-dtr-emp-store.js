@@ -35,5 +35,12 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
     );
     return response;
   };
-  return { getCutoff, print, printAll };
+
+  const printRange = async (formData) => {
+    const response = await api.get(
+      `/api/reports/finalized-dtr/print-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
+    );
+    return response;
+  };
+  return { getCutoff, print, printAll, printRange };
 });
