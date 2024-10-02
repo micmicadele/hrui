@@ -93,11 +93,13 @@ const summary_dialog = reactive({
   icon: "",
   title: "",
   label: "Confirm",
+  state: false,
 });
 
 const generateSummary = async () => {
   isLoading.value = true;
   summary_dialog.show = false;
+  summary_dialog.state = true;
   try {
     const response = await exitInterviewStore.generateSummaryReport(
       data.start_date,
@@ -122,6 +124,8 @@ const generateSummary = async () => {
       message: `No Data`,
     });
   }
+
+  summary_dialog.state = false;
   isLoading.value = false;
 };
 

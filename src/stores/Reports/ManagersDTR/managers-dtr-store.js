@@ -35,5 +35,19 @@ export const useManagersDTRStore = defineStore(storeName, () => {
     );
     return response;
   };
-  return { getCutoff, print, printAll };
+
+  const printRange = async (formData) => {
+    const response = await api.get(
+      `/api/utility/print/generate-managers-attendance-date-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
+    );
+    return response;
+  };
+
+  const fetchExcelData = async (formData) => {
+    const response = await api.get(
+      `/api/utility/managers-attendance/extract-summary/${formData.month}/${formData.year}`
+    );
+    return response;
+  };
+  return { getCutoff, print, printAll, printRange, fetchExcelData };
 });
