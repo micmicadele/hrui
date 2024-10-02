@@ -89,6 +89,32 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getForApproval = async (empid) => {
+    const response = await api.get(
+      `/api/employee/scheduled-leave/for-approval/${empid}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const approveSched = async (formData) => {
+    const response = await api.patch(
+      `/api/employee/scheduled-leave/approve`,
+      formData
+    );
+    return response;
+  };
+
   return {
     reScheduleLeave,
     fetchScheduledLeave,
@@ -100,5 +126,7 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     printScheduledLeave,
     deleteScheduledLeave,
     getEmployeeDetails,
+    getForApproval,
+    approveSched,
   };
 });

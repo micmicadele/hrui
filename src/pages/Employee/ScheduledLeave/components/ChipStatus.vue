@@ -27,4 +27,12 @@ defineProps({ status: Number });
   >
     Posted
   </q-chip>
+  <q-chip
+    color="red"
+    size="12px"
+    text-color="white"
+    v-show="status === 3 || status == '3'"
+  >
+    Disapproved
+  </q-chip>
 </template>
