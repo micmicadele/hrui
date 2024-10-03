@@ -15,6 +15,8 @@ let initialValue = {
   trainor_name: "",
   contact_number: "",
   specialization: "",
+  id_number: "",
+  id_presented: "",
 };
 
 const dialog = reactive({

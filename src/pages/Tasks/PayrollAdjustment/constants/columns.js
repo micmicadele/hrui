@@ -1,0 +1,78 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import { fixDecimal } from "src/hooks/peso-formatter";
+
+export const columns = [
+  {
+    name: "adjid",
+    required: true,
+    label: "Adjustment ID",
+    align: "left",
+    field: "adjid",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "dateencode",
+    required: true,
+    label: "File Date",
+    align: "left",
+    field: "dateencode",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "adjdate",
+    required: true,
+    label: "Adjustment Date",
+    align: "left",
+    field: "adjdate",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "remarks",
+    required: true,
+    label: "Description",
+    align: "left",
+    field: "remarks",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "minday",
+    required: true,
+    label: "Minutes/Days",
+    align: "left",
+    field: "minday",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "amt",
+    required: true,
+    label: "Amount",
+    align: "right",
+    field: "amt",
+    format: (val) => `${fixDecimal(val)}`,
+    sortable: true,
+  },
+
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "action",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];

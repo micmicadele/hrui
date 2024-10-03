@@ -1,5 +1,5 @@
 <script setup>
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, onMounted, reactive } from "vue";
 
 import { SessionStorage, useQuasar } from "quasar";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
@@ -20,46 +20,6 @@ const userLoggedIn = SessionStorage.getItem("auth-store");
 const disabled = ref(false);
 const loadingState = ref(false);
 const isLoading = ref(false);
-const currentRow = ref("");
-const currentColumn = ref("");
-
-// const saveNewLog = async () => {
-//   isLoading.value = true;
-//   const formData = {
-//     logs: data.value.rows,
-//     UserID: userLoggedIn,
-//   };
-
-//   console.log(formData.logs);
-//   isLoading.value = false;
-//   return;
-//   try {
-//     const response = await evaluatorStore.updateMassLogs(formData);
-
-//     $q.notify({
-//       type: "positive",
-//       message: `${response.data.message}`,
-//     });
-//   } catch (error) {
-//     $q.notify({
-//       type: "negative",
-//       message: `${error.response.data.message}`,
-//     });
-//   }
-//   isLoading.value = false;
-//   currentColumn.value = "";
-//   currentRow.value = "";
-// };
-
-// const extractedDtr = await fetchDTR(
-//         data.value.rows[edit].empid,
-//         data.value.rows[edit].month,
-//         data.value.rows[edit].year
-//       );
-// if (extractedDtr.rows.length > 0) {
-//         rows.value = extractedDtr.rows;
-//         is_finalized.value = extractedDtr.is_finalized;
-//       }
 
 const OldTimeLog = ref();
 const registerTime = (timekey, label) => {
@@ -191,6 +151,48 @@ const highlightInput = async (edit, label) => {
     }
   }
 };
+/////// Caret Manipulation //////
+const inputFieldIn1 = reactive({});
+const inputFieldOut1 = reactive({});
+const inputFieldIn2 = reactive({});
+const inputFieldOut2 = reactive({});
+onMounted(async () => {
+  rows.value.forEach((user, index) => {
+    inputFieldIn1[index] = null;
+    inputFieldOut1[index] = null;
+    inputFieldIn2[index] = null;
+    inputFieldOut2[index] = null;
+  });
+  // console.log(inputField);
+});
+const handleFocus = async (index, label) => {
+  let input = "";
+  if (label == "In1") {
+    input = inputFieldIn1[index].$el.querySelector("input");
+  }
+  if (label == "Out1") {
+    input = inputFieldOut1[index].$el.querySelector("input");
+  }
+  if (label == "In2") {
+    input = inputFieldIn2[index].$el.querySelector("input");
+  }
+  if (label == "Out2") {
+    input = inputFieldOut2[index].$el.querySelector("input");
+  }
+
+  if (input) {
+    // Move caret to position 5
+    const newPosition = 11;
+    input.setSelectionRange(newPosition, newPosition);
+    // Get caret position
+    // const caretPos = input.selectionStart;
+    // console.log("Caret position:", caretPos);
+  } else {
+    console.error("Input field reference is not available.");
+  }
+};
+
+/////// Caret Manipulation //////
 </script>
 <template>
   <q-dialog v-model="data.show" persistent full-width>
@@ -218,7 +220,6 @@ const highlightInput = async (edit, label) => {
           <div class="col q-pa-xs" align="center">IN</div>
           <div class="col q-pa-xs" align="center">OUT</div>
         </div>
-
         <div class="row q-pa-xs" v-for="(row, index) in data.rows" :key="index">
           <div class="col-1 q-pa-xs text-black text-weight-bolder" align="left">
             <span>{{ moment(row.trdate).format("Do ddd") }}</span>
@@ -231,8 +232,10 @@ const highlightInput = async (edit, label) => {
               :loading="loadingState"
               :disable="disabled"
               v-model="row.in1"
+              :ref="(el) => (inputFieldIn1[index] = el)"
               mask="####-##-## xx:xx XM"
-              @focus="registerTime(index, 'In1')"
+              @focus="registerTime(index, 'In1'), handleFocus(index, 'In1')"
+              @click="handleFocus(index, 'In1')"
               @keydown.enter="highlightInput(index, 'In1')"
             >
             </q-input>
@@ -246,6 +249,9 @@ const highlightInput = async (edit, label) => {
               :class="{ edited: row.editedout1 }"
               v-model="row.out1"
               mask="####-##-## xx:xx XM"
+              :ref="(el) => (inputFieldOut1[index] = el)"
+              @focus="registerTime(index, 'Out1'), handleFocus(index, 'Out1')"
+              @click="handleFocus(index, 'Out1')"
               @keydown.enter="highlightInput(index, 'Out1')"
             >
             </q-input>
@@ -258,6 +264,9 @@ const highlightInput = async (edit, label) => {
               :disable="disabled"
               :class="{ edited: row.editedin2 }"
               v-model="row.in2"
+              :ref="(el) => (inputFieldIn2[index] = el)"
+              @click="handleFocus(index, 'In2')"
+              @focus="registerTime(index, 'In2'), handleFocus(index, 'In2')"
               mask="####-##-## xx:xx XM"
               @keydown.enter="highlightInput(index, 'In2')"
             >
@@ -271,6 +280,9 @@ const highlightInput = async (edit, label) => {
               :disable="disabled"
               :class="{ edited: row.editedout2 }"
               v-model="row.out2"
+              :ref="(el) => (inputFieldOut2[index] = el)"
+              @click="handleFocus(index, 'Out2')"
+              @focus="registerTime(index, 'Out2'), handleFocus(index, 'Out2')"
               mask="####-##-## xx:xx XM"
               @keydown.enter="highlightInput(index, 'Out2')"
             >

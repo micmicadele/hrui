@@ -82,6 +82,17 @@ const routes = [
     ],
   },
 
+  //open route for interns
+  {
+    path: "/open-routes/ape-entry/public",
+    name: "route-ape-entry-public-index",
+    meta: {
+      show: false,
+      title: "APE Entry Form",
+    },
+    component: () => import("pages/Tasks/APE/Util/APEAdd.vue"),
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

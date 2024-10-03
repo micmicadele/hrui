@@ -4,9 +4,9 @@ import { api } from "src/boot/axios";
 const storeName = "extraction-dtr-fetching-store";
 
 export const useExtractDtrFetch = defineStore(storeName, () => {
-  const extractDtr = async (EmpID, month, year) => {
+  const extractDtr = async (EmpID, month, year, UserID) => {
     const response = await api.get(
-      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}`
+      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}/${UserID}`
     );
     const { data } = response;
 
@@ -68,6 +68,14 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     return response;
   };
 
+  const printAttendanceSheet = async (formData) => {
+    const response = await api.get(
+      `/api/utility/print/generate-timekeeper/${formData.empid}/${formData.month}/${formData.year}`
+    );
+
+    return response;
+  };
+
   const checkDTR = async (formData) => {
     const response = await api.post(
       `/api/utility/dtr-extraction/check-unextracted-dtr`,
@@ -77,6 +85,7 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
   };
 
   return {
+    printAttendanceSheet,
     extractDtr,
     updateRemarks,
     updateSingleTimeID,

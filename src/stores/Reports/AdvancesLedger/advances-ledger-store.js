@@ -22,5 +22,12 @@ export const useAdvancesLedgerStore = defineStore(storeName, () => {
     return [];
   };
 
-  return { getAdvances };
+  const print = async (formData) => {
+    const response = await api.get(
+      `/api/reports/advances/print-advances/${formData.id}/${formData.empid}/${formData.UserID}`
+    );
+    return response;
+  };
+
+  return { getAdvances, print };
 });

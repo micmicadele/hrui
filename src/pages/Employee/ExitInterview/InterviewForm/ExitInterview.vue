@@ -1,7 +1,7 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import { useRouter } from "vue-router";
@@ -9,7 +9,6 @@ import InterviewForm from "./InterviewForm.vue";
 import LanguageDialog from "src/components/CustomDialogs/ExitInterviewLanguageDialog.vue";
 import { redirect } from "../constants/route-names";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const exitInterviewStore = useExitInterviewStore();
 const isSubmitting = ref(false);
@@ -115,6 +114,10 @@ const initialValue = {
   language: "",
   email: "",
   contact_number: "",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({

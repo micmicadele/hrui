@@ -1,5 +1,50 @@
 import { makeDateTimeReadable } from "src/hooks/dateTimeFormatter";
 
+export const select_attendees_col = [
+  {
+    name: "EmpID",
+    required: true,
+    label: "Employee ID",
+    align: "left",
+    field: "EmpID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "LevelID",
+    required: true,
+    label: "Level",
+    align: "left",
+    field: "LevelID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Exclude from Bond",
+    align: "left",
+  },
+];
+
 export const columns = [
   {
     name: "no",

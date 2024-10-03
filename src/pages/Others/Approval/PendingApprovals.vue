@@ -23,7 +23,7 @@ const empid = router.currentRoute.value.params.empid;
 const type = router.currentRoute.value.params.type;
 
 const getDetails = async () => {
-  return await cfdStore.getForApproval(emp_id);
+  return await cfdStore.getForApproval(empid);
 };
 
 const action = async () => {

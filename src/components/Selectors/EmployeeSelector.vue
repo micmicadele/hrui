@@ -5,13 +5,13 @@ import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
-  columnSize: Number,
+  css: String,
   customLabel: String,
 });
 const options = ref([]);
 const employees = ref([]);
 const utilityStore = useUtilityStore();
-const { data, columnSize, customLabel } = toRefs(props);
+const { data, customLabel } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -37,14 +37,8 @@ onMounted(async () => {
   <q-select
     use-input
     outlined
-    v-bind:class="
-      columnSize == 1
-        ? 'col-xs-12 col-md-6'
-        : columnSize == 2
-        ? 'col-xs-12 col-md-4'
-        : 'col-12'
-    "
-    class="q-py-md q-px-md"
+    v-bind:class="css"
+    class="q-pa-md"
     :options="options"
     hide-selected
     fill-input

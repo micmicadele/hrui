@@ -11,7 +11,7 @@ export const columns = [
   {
     name: "evaluatee_name",
     required: true,
-    label: "Evaluatee",
+    label: "Evaluator",
     align: "left",
     field: "evaluatee_name",
     format: (val) => `${val}`,
@@ -38,7 +38,7 @@ export const columns = [
   {
     name: "not_posted",
     required: true,
-    label: "Pending Assessment",
+    label: "Pending Evaluations",
     align: "left",
     field: "not_posted",
     format: (val) => `${val ? val : "Completed"}`,

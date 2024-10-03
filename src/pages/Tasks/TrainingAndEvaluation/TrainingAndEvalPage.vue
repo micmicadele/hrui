@@ -10,7 +10,7 @@ import ChipType from "src/pages/Tasks/TrainingAndEvaluation/components/ChipType.
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import SetAttendees from "./components/SetAttendees.vue";
+// import SetAttendees from "./components/SetAttendees.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -22,9 +22,10 @@ const row_id = ref("");
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const year = ref(new Date().getFullYear());
 
-const getDetails = async () => {
-  return await trainingAndEvalStore.getAllTrainings();
+const getDetails = async (yr) => {
+  return await trainingAndEvalStore.getAllTrainings(yr);
 };
 
 const printAssessment = async () => {
@@ -38,7 +39,11 @@ const printAssessment = async () => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      "overall_assessment_" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -58,7 +63,8 @@ const postTraining = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
-    rows.value = await getDetails();
+
+    rows.value = await getDetails(year.value);
     dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
@@ -75,63 +81,6 @@ const dialog = reactive({
   icon: "print",
   title: "Print Assessment Result?",
   label: "Confirm",
-});
-
-const attendeesVal = reactive({
-  selected_employees: null,
-});
-
-const saveAttendees = async () => {
-  let attendees = "";
-
-  if (attendeesVal.selected_emps == null) {
-    $q.notify({
-      type: "negative",
-      message: `Please select attendees.`,
-    });
-    return;
-  }
-
-  let arr = attendeesVal.selected_emps.map((value) => value.EmpID);
-  if (attendeesVal.selected_emps != null) {
-    attendees = arr.join(",");
-  }
-
-  isLoading.value = true;
-
-  const formData = {
-    attendees: attendees,
-    event_id: row_id.value,
-  };
-
-  try {
-    const response = await trainingAndEvalStore.setAttendees(formData);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-
-    rows.value = await getDetails();
-    dump_val.value = await rows.value;
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Something went wrong, please try again.`,
-    });
-
-    console.log(error);
-  }
-  attendeesDialog.show = false;
-  isLoading.value = false;
-};
-
-const attendeesDialog = reactive({
-  show: false,
-  action: saveAttendees,
-  icon: "people_add",
-  title: "Save Attendees?",
-  data: attendeesVal,
 });
 
 const confirmAction = (id, type) => {
@@ -152,13 +101,6 @@ const confirmAction = (id, type) => {
 
       row_id.value = id;
       break;
-    case "attendees":
-      attendeesDialog.action = saveAttendees;
-      attendeesDialog.icon = "people_add";
-      attendeesDialog.show = true;
-      attendeesDialog.title = id.event_name;
-      row_id.value = id.event_id;
-      break;
   }
 };
 
@@ -174,8 +116,21 @@ watch(
   }
 );
 
+// for year filter
+watch(
+  () => year.value,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      tab.value = "";
+      rows.value = await getDetails(year.value);
+      dump_val.value = await rows.value;
+      loading.value = false;
+    }
+  }
+);
+
 onMounted(async () => {
-  rows.value = await getDetails();
+  rows.value = await getDetails(year.value);
   dump_val.value = await rows.value;
   loading.value = false;
 });
@@ -219,7 +174,26 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
-
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template v-slot:append>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <!-- Search -->
         <q-input
           borderless
@@ -247,7 +221,9 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="props.row.status == 0 && props.row.attendees.length > 0"
+            v-if="
+              props.row.status == 0 && props.row.attending_branches.length > 0
+            "
             dense
             round
             flat
@@ -276,8 +252,10 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="props.row.attendees.length == 0 && props.row.status == 0"
+          <!-- <q-btn
+            v-if="
+              props.row.attending_branches.length == 0 && props.row.status == 0
+            "
             dense
             round
             flat
@@ -288,9 +266,9 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Attendees
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
           <q-btn
-            v-if="props.row.attendees.length > 0"
+            v-if="props.row.attending_branches.length > 0"
             dense
             round
             flat
@@ -302,8 +280,10 @@ onMounted(async () => {
               Evaluation and Feedback
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="props.row.attendees.length == 0 && props.row.status == 0"
+          <!-- <q-btn
+            v-if="
+              props.row.attending_branches.length == 0 && props.row.status == 0
+            "
             dense
             round
             flat
@@ -314,11 +294,10 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit Training
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
         </q-td>
       </template>
     </q-table>
-    <SetAttendees :dialog="attendeesDialog" />
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>

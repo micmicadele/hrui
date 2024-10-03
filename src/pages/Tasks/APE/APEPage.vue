@@ -259,19 +259,6 @@ onMounted(async () => {
           </q-tooltip>
         </q-btn>
 
-        <q-btn
-          color="primary q-pl-md"
-          dense
-          flat
-          icon="autorenew"
-          align="center"
-          label="Generate Excel"
-          @click="confirmExcel"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -310,16 +297,27 @@ onMounted(async () => {
 
         <q-space />
         <q-btn
-          color="primary q-pr-md"
+          color="primary q-px-md"
+          dense
+          flat
+          icon="archive"
+          align="center"
+          @click="confirmExcel"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          color="primary q-px-md"
           dense
           flat
           icon="filter_alt"
           align="center"
-          label="Filter Table"
           @click="confirmFilter"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Filter
+            Filter Table
           </q-tooltip>
         </q-btn>
         <!-- Search -->

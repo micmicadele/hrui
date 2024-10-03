@@ -42,10 +42,26 @@ export const useUtilityStore = defineStore(storeName, () => {
       const result = data.map((ee, index) => ({
         no: index + 1,
         ...ee,
+        exclude_bond: false,
       }));
 
       return result;
     }
+    return [];
+  };
+
+  const getAllEmployees = async () => {
+    const response = await api.get(`/api/utility/libraries/employees/all`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((ee) => ({
+        ...ee,
+      }));
+
+      return result;
+    }
+
     return [];
   };
 
@@ -75,6 +91,21 @@ export const useUtilityStore = defineStore(storeName, () => {
       const result = data.map((dep, index) => ({
         no: index + 1,
         ...dep,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getTrainors = async () => {
+    const response = await api.get(`/api/utility/libraries/trainors`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((tr, index) => ({
+        no: index + 1,
+        ...tr,
       }));
 
       return result;
@@ -143,7 +174,12 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getSupervisors = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/staff/${empid}/3`);
+    const formData = {
+      LevelID: [3],
+      EmpID: [empid],
+    };
+
+    const response = await api.post(`/api/utility/libraries/staff`, formData);
     const { data } = response;
 
     if (data.length > 0) {
@@ -172,8 +208,13 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getStaff = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/staff/${empid}/4`);
+  const getStaff = async (managers) => {
+    const formData = {
+      LevelID: [3, 4],
+      EmpID: managers,
+    };
+
+    const response = await api.post(`/api/utility/libraries/staff`, formData);
     const { data } = response;
 
     if (data.length > 0) {
@@ -187,6 +228,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
   return {
+    getAllEmployees,
     getAllBranches,
     getActiveEmployees,
     getCutoffs,
@@ -199,5 +241,6 @@ export const useUtilityStore = defineStore(storeName, () => {
     getEmployeeBranch,
     getStaff,
     getSupervisoryEmployees,
+    getTrainors,
   };
 });

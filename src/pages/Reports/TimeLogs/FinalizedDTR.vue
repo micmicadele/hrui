@@ -5,10 +5,11 @@ import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { useQuasar } from "quasar";
 import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 
 const InitialValues = {
   Employee: "",
@@ -19,7 +20,7 @@ const filter = ref("");
 const $q = useQuasar();
 const finalizedDtrStore = useFinalizedDTRStore();
 const rows = ref([]);
-
+const row_data = ref(null);
 const data = reactive(InitialValues);
 
 const show = reactive({
@@ -27,6 +28,15 @@ const show = reactive({
   action: null,
   icon: "archive",
   title: "",
+});
+
+const date_dialog = reactive({
+  show: false,
+  action: null,
+  icon: "archive",
+  title: "",
+  data: { start_date: "", end_date: "" },
+  state: false,
 });
 
 const extract = async () => {
@@ -41,12 +51,29 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
+const showDialog = (action, type, row) => {
   const valid = validator();
-  if (valid) {
+  if (!valid) {
+    return;
+  }
+
+  if (type == "extract") {
     show.show = true;
     show.action = action;
     show.title = "Extract Cutoffs for this Employee?";
+  } else if (type == "print") {
+    show.show = true;
+    show.action = action;
+    row_data.value = row;
+    show.title = "Print this cutoff?";
+  } else if (type == "all") {
+    show.show = true;
+    show.action = action;
+    show.title = "Print all finalized DTR for this Employee?";
+  } else if (type == "range") {
+    date_dialog.show = true;
+    date_dialog.action = action;
+    date_dialog.title = "Extract DTR for this Employee?";
   }
 };
 
@@ -61,13 +88,13 @@ const validator = () => {
   return true;
 };
 
-const printDetails = async (details) => {
+const printDetails = async () => {
   fetching.value = true;
 
   const formData = {
     empid: data.Employee,
-    month: details.month,
-    year: details.year,
+    month: row_data.value.month,
+    year: row_data.value.year,
   };
 
   try {
@@ -76,7 +103,11 @@ const printDetails = async (details) => {
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      `finalized_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -85,24 +116,94 @@ const printDetails = async (details) => {
   }
   fetching.value = false;
 };
+
+const printAll = async () => {
+  fetching.value = true;
+
+  const formData = {
+    empid: data.Employee,
+  };
+
+  try {
+    const response = await finalizedDtrStore.printAll(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      `finalized_dtr_for_${formData.empid}`,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  fetching.value = false;
+};
+
+const printRange = async () => {
+  fetching.value = true;
+  date_dialog.state = true;
+
+  if (date_dialog.data.start_date == "" || date_dialog.data.end_date == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate date period.`,
+    });
+    fetching.value = false;
+    return;
+  }
+
+  const formData = {
+    empid: data.Employee,
+    start_period: date_dialog.data.start_date,
+    end_period: date_dialog.data.end_date,
+  };
+
+  try {
+    const response = await finalizedDtrStore.printRange(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      `finalized_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`,
+      "status=1,toolbar=1,menubar=1"
+    );
+
+    date_dialog.show = false;
+    date_dialog.data.start_date = "";
+    date_dialog.data.end_date = "";
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  date_dialog.state = false;
+  fetching.value = false;
+};
 </script>
 
 <template>
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <EmployeeSelector
+      <EmployeeSelectorAll
         :data="data"
-        :columnSize="0"
+        :css="'col-12'"
         :customLabel="'Employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">
         <q-btn
-          class="q-mr-sm"
           color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract)"
+          @click="showDialog(extract, 'all', null)"
         />
       </div>
     </CardContainer>
@@ -123,6 +224,48 @@ const printDetails = async (details) => {
         <template v-slot:top>
           <h5>Payroll Cutoffs</h5>
           <q-space />
+          <q-btn-dropdown
+            class="q-mr-md"
+            split
+            color="primary"
+            push
+            glossy
+            no-caps
+            icon="print"
+            label="Print"
+            @click="onMainClick"
+          >
+            <q-list>
+              <q-item
+                clickable
+                v-close-popup
+                @click="showDialog(printAll, 'all', null)"
+              >
+                <q-item-section>
+                  <q-item-label>All Finalized DTR</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary"
+                  >Print all finalized DTR</q-tooltip
+                >
+              </q-item>
+
+              <q-item
+                clickable
+                v-close-popup
+                @click="showDialog(printRange, 'range', null)"
+              >
+                <q-item-section>
+                  <q-item-label>Finalized DTR by date</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary"
+                  >Print finalized DTR by date</q-tooltip
+                >
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+
           <q-input
             borderless
             dense
@@ -145,7 +288,7 @@ const printDetails = async (details) => {
               flat
               icon="print"
               align="center"
-              @click="printDetails(props.row)"
+              @click="showDialog(printDetails, 'print', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "PRINT DTR" }}
@@ -155,7 +298,8 @@ const printDetails = async (details) => {
         </template></q-table
       ></CardContainer
     >
+    <DatePeriodDialog :dialog="date_dialog" />
+    <FormDialog :dialog="show" />
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
-  <FormDialog :dialog="show" />
 </template>

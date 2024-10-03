@@ -108,7 +108,7 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
+          <!-- <q-btn
             dense
             round
             flat
@@ -119,12 +119,25 @@ onMounted(async () => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
+          </q-btn> -->
+
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="link.view_page(props.row.head_uid)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print
+            </q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
 
     <!--Dialog Component-->
-    <LoadingComponent :isSubmitting="isLoading" />
+    <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>
 </template>

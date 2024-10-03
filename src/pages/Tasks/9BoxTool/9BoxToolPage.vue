@@ -7,35 +7,62 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
+import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const staffToSupStore = useStaffToSupStore();
+const boxToolStore = use9BoxToolstore();
 const link = redirect();
 const row_id = ref("");
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const userLoggedIn = SessionStorage.getItem("auth-store");
 
 const getDetails = async (year) => {
-  return await staffToSupStore.getAllStaffToSup(year);
+  return await boxToolStore.getAll9BoxTool(year);
 };
 
 const printAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await staffToSupStore.printOverallAssessment(row_id.value);
+    const response = await boxToolStore.printOverallAssessment(row_id.value);
     const { responseURL } = response?.request;
 
     // forms
-    window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      responseURL,
+      "overall_9_box_assessment_" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Failed to print, please try again.`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const printBlankForm = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await boxToolStore.printBlankForm(userLoggedIn);
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      "blank_form_9_box_assessment",
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -49,7 +76,7 @@ const postAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await staffToSupStore.postAssessment(row_id.value);
+    const response = await boxToolStore.postAssessment(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -68,28 +95,28 @@ const postAssessment = async () => {
 
 const dialog = reactive({
   show: false,
-  action: printAssessment,
-  icon: "print",
-  title: "Print Assessment Result?",
-  label: "Confirm",
+  action: null,
+  icon: "",
+  title: "",
+  label: "",
 });
 
-const confirmPrinting = (id) => {
+const confirmAction = (id, type) => {
   dialog.show = true;
   row_id.value = id;
-};
 
-const postDialog = reactive({
-  show: false,
-  action: postAssessment,
-  icon: "publish",
-  title: "Post Assessment?",
-  label: "Confirm",
-});
-
-const confirmPosting = (id) => {
-  postDialog.show = true;
-  row_id.value = id;
+  switch (type) {
+    case "print":
+      dialog.action = printAssessment;
+      dialog.icon = "print";
+      dialog.title = "Print Assessment Results?";
+      break;
+    case "post":
+      dialog.action = postAssessment;
+      dialog.icon = "publish";
+      dialog.title = "Post Assessment Results?";
+      break;
+  }
 };
 
 watch(
@@ -139,6 +166,7 @@ onMounted(async () => {
       <template v-slot:top>
         <q-btn
           dense
+          class="q-pa-md"
           flat
           icon="add"
           label="New"
@@ -147,6 +175,19 @@ onMounted(async () => {
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             New Entry
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          dense
+          class="q-pa-md"
+          flat
+          icon="print"
+          label="Print Blank Form"
+          color="primary"
+          @click="printBlankForm"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Print Blank Assessment Form
           </q-tooltip>
         </q-btn>
         <q-space />
@@ -202,7 +243,11 @@ onMounted(async () => {
               ? truncateData(props.row.not_posted, 24)
               : "COMPLETED"
           }}
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+          <q-tooltip
+            v-if="props.row.not_posted"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
             {{ props.row.not_posted }}
           </q-tooltip>
         </q-td>
@@ -222,7 +267,7 @@ onMounted(async () => {
             flat
             icon="publish"
             align="center"
-            @click="confirmPosting(props.row.id)"
+            @click="confirmAction(props.row.id, 'post')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
@@ -235,7 +280,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="confirmAction(props.row.id, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -251,17 +296,17 @@ onMounted(async () => {
             flat
             icon="group"
             align="center"
-            @click="link.evaluators_page(props.row.id)"
+            @click="link.evaluators_page(props.row.id, props.row.evaluee)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Evaluators
+              Staff to be Evaluated
             </q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <FormDialog :dialog="postDialog" />
+
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

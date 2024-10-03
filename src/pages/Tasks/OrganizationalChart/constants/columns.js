@@ -18,6 +18,7 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+
   {
     name: "Department",
     required: true,
@@ -32,6 +33,6 @@ export const columns = [
     name: "action",
     required: true,
     label: "Action",
-    align: "center",
+    align: "left",
   },
 ];

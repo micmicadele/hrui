@@ -160,15 +160,15 @@ onMounted(async () => {
         <q-space />
         <q-btn
           v-if="is_hr == 1 || is_member == 1"
+          color="primary q-px-md"
           dense
           flat
-          class="q-mx-sm"
-          tooltip="Extract Data"
           icon="archive"
+          align="center"
           @click="confirmAction('print', { action: 'print' })"
         >
-          <q-tooltip anchor="bottom middle" self="top middle">
-            Extract Data
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate Excel
           </q-tooltip>
         </q-btn>
         <q-input

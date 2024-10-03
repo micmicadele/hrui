@@ -6,7 +6,7 @@ import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useAdvancesLedgerStore } from "src/stores/Reports/AdvancesLedger/advances-ledger-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -20,6 +20,7 @@ const filter = ref("");
 const $q = useQuasar();
 const advancesStore = useAdvancesLedgerStore();
 const rows = ref([]);
+const EmpID = SessionStorage.getItem("auth-store");
 
 const ledger = reactive(InitialValues);
 const show = reactive({
@@ -62,16 +63,33 @@ const validator = () => {
   return true;
 };
 
-const printDetails = (data) => {
-  window.open(
-    "http://172.28.1.2/payroll/reports_adv_print.php?empid=" +
-      data.empid +
-      "&AdvNumber=" +
-      data.AdvNumber,
-    "LEDGER PRINT",
-    "w1",
-    "status=1,toolbar=1,menubar=1"
-  );
+const printDetails = async (row) => {
+  fetching.value = true;
+
+  const formData = {
+    UserID: EmpID,
+    empid: row.empid,
+    id: row.AdvNumber,
+  };
+  try {
+    const response = await advancesStore.print(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    window.open(
+      responseURL,
+      "advances-ledger" + formData.empid + "-" + formData.id,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Failed to print, please try again.`,
+    });
+  }
+
+  fetching.value = false;
 };
 </script>
 
@@ -81,7 +99,7 @@ const printDetails = (data) => {
     <CardContainer>
       <EmployeeSelector
         :data="ledger"
-        :columnSize="0"
+        :css="'col-12'"
         :customLabel="'Employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">

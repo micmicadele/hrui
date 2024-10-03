@@ -90,32 +90,9 @@ const groupOptions = [
           map-options
         />
 
-        <q-input
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          v-model="data.interview_date"
-          label="Interview Date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.interview_date" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="[
             { label: 'Face to Face', value: 0 },
             { label: 'Zoom Meeting', value: 1 },
@@ -127,6 +104,50 @@ const groupOptions = [
           emit-value
           map-options
         />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.notice"
+          label="Days Notice Required"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.interview_date"
+          label="Interview Date"
+        >
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.interview_date" mask="YYYY-MM-DD HH:mm">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+
+          <template v-slot:append>
+            <q-icon name="access_time" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-time v-model="data.interview_date" mask="YYYY-MM-DD HH:mm">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-time>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
       </div>
       <div class="row" v-if="data.interview_type == 1">
         <q-input

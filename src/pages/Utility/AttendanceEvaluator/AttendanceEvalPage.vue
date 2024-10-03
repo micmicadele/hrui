@@ -39,6 +39,9 @@ const {
   fetchEmployeeDetails,
 } = fetchAllPendings();
 
+///
+
+///
 const extractStore = useExtractDtrFetch();
 
 const editLogs = ref(false);
@@ -192,7 +195,8 @@ const updateTimeID = async (data, type) => {
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
-      selectedYear.value
+      selectedYear.value,
+      userLoggedIn
     );
 
     if (extractedDtr.rows.length > 0) {
@@ -205,22 +209,22 @@ const updateTimeID = async (data, type) => {
     pending.value = false;
     //employee_info = [];
 
-    employee_info.EmpID = "";
-    employee_info.Fname = "";
-    employee_info.Lname = "";
-    employee_info.Wname = "";
-    employee_info.LevelID = "";
-    employee_info.Division = "";
-    employee_info.dHired = "";
-    employee_info.eRem = "";
-    employee_info.separateDate = "";
-    employee_info.Sex = "";
-    employee_info.TimeID = "";
-    employee_info.PayFreq = "";
-    employee_info.SL = "";
-    employee_info.VL = "";
-    employee_info.EL = "";
-    employee_info.YearsInService = "";
+    // employee_info.EmpID = "";
+    // employee_info.Fname = "";
+    // employee_info.Lname = "";
+    // employee_info.Wname = "";
+    // employee_info.LevelID = "";
+    // employee_info.Division = "";
+    // employee_info.dHired = "";
+    // employee_info.eRem = "";
+    // employee_info.separateDate = "";
+    // employee_info.Sex = "";
+    // employee_info.TimeID = "";
+    // employee_info.PayFreq = "";
+    // employee_info.SL = "";
+    // employee_info.VL = "";
+    // employee_info.EL = "";
+    // employee_info.YearsInService = "";
 
     ///
     InputedRange.value = "";
@@ -301,9 +305,10 @@ const mainClick = async () => {
     const extractedDtr = await fetchDTR(
       selectedEmployee.value,
       selectedMonth.value.value,
-      selectedYear.value
+      selectedYear.value,
+      userLoggedIn
     );
-    console.log(extractedDtr);
+
     if (extractedDtr.rows.length > 0) {
       //add ee id
       massEditOfLogs.employee = selectedEmployee.value;
@@ -327,8 +332,6 @@ const mainClick = async () => {
         .catch((error) => {
           return "";
         });
-
-      isLoading.value = false;
     }
   } catch (error) {
     console.log(error);
@@ -338,6 +341,8 @@ const mainClick = async () => {
     });
     rows.value = [];
   }
+
+  isLoading.value = false;
 };
 
 const subClick = async (type) => {
@@ -552,12 +557,34 @@ const updateDateAndTime = async () => {
 };
 
 const print = async () => {
-  window.open(
-    `http://172.28.1.16:8181/hr-rest-api/api/utility/print/generate-timekeeper/${selectedEmployee.value}/${selectedMonth.value.value}/${selectedYear.value}`,
-    "Printing of Daily Time Record",
-    "w1",
-    "status=1,toolbar=1,menubar=1"
-  );
+  isLoading.value = true;
+
+  const formData = {
+    empid: selectedEmployee.value,
+    month: selectedMonth.value.value,
+    year: selectedYear.value,
+  };
+
+  try {
+    const response = await extractStore.printAttendanceSheet(formData);
+
+    const { responseURL } = response?.request;
+
+    // forms
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "Printing of Daily Time Record",
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  isLoading.value = false;
 };
 
 const finalizeDTR = async () => {
@@ -566,6 +593,7 @@ const finalizeDTR = async () => {
     month: selectedMonth.value.value,
     year: selectedYear.value,
     PayFreq: employeePayFreq.value,
+    UserID: userLoggedIn,
   };
 
   try {
@@ -584,36 +612,38 @@ const finalizeDTR = async () => {
       return;
     }
 
-    await extractStore.finalizeDTR(formData);
+    const finalizeResponse = await extractStore.finalizeDTR(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `DTR for ${formData.division} has been Finalized.`,
-    });
+    if (finalizeResponse) {
+      $q.notify({
+        type: "positive",
+        message: `DTR for ${formData.division} has been Finalized.`,
+      });
 
-    employee_info.EmpID = "";
-    employee_info.Fname = "";
-    employee_info.Lname = "";
-    employee_info.Wname = "";
-    employee_info.LevelID = "";
-    employee_info.Division = "";
-    employee_info.dHired = "";
-    employee_info.eRem = "";
-    employee_info.separateDate = "";
-    employee_info.Sex = "";
-    employee_info.TimeID = "";
-    employee_info.PayFreq = "";
-    employee_info.SL = "";
-    employee_info.VL = "";
-    employee_info.EL = "";
-    employee_info.YearsInService = "";
-    is_finalized.value = 0;
-    currentEmployee.value = null;
-    selectedEmployee.value = null;
-    selectedBranch.value = null;
-    info.employees = [];
-    rows.value = [];
-    empImg.value = "";
+      employee_info.EmpID = "";
+      employee_info.Fname = "";
+      employee_info.Lname = "";
+      employee_info.Wname = "";
+      employee_info.LevelID = "";
+      employee_info.Division = "";
+      employee_info.dHired = "";
+      employee_info.eRem = "";
+      employee_info.separateDate = "";
+      employee_info.Sex = "";
+      employee_info.TimeID = "";
+      employee_info.PayFreq = "";
+      employee_info.SL = "";
+      employee_info.VL = "";
+      employee_info.EL = "";
+      employee_info.YearsInService = "";
+      is_finalized.value = 0;
+      currentEmployee.value = null;
+      selectedEmployee.value = null;
+      selectedBranch.value = null;
+      info.employees = [];
+      rows.value = [];
+      empImg.value = "";
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -638,6 +668,8 @@ const showConfirm = (modalType, data) => {
   confirm.value = true;
   currEmp.value = data;
 };
+
+// Reactive state for input values
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
@@ -1766,3 +1798,17 @@ const showConfirm = (modalType, data) => {
     </q-table>
   </PageWrapper>
 </template>
+
+<style scoped>
+.outlined-input {
+  background-color: transparent; /* Transparent background */
+  border: 0.1mm solid #000000; /* Solid border with desired color */
+  padding: 0.5em; /* Padding for spacing */
+  border-radius: 4px; /* Optional: rounded corners */
+  font-size: 1em; /* Adjust font size as needed */
+  color: #000000; /* Text color */
+  outline: none; /* Remove default outline */
+  transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for focus effect */
+  margin: 5px;
+}
+</style>

@@ -6,11 +6,12 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { copyText } from "src/hooks/dataManipulation";
+import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -20,19 +21,14 @@ const exitInterviewStore = useExitInterviewStore();
 const link = redirect();
 const row_id = ref("");
 const row_emp_id = ref("");
-const print_data = ref();
+const print_type = ref("print");
 const isLoading = ref(false);
 const tab = ref("0");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
 
-const printData = reactive({
-  reportType: "Exit-Interview-Result",
-  printing: false,
-});
-
-const getDetails = async (year) => {
-  return await exitInterviewStore.getAllExitInterview(year);
+const getDetails = async (yr) => {
+  return await exitInterviewStore.getAllExitInterview(yr);
 };
 
 const printAssessment = async () => {
@@ -41,11 +37,19 @@ const printAssessment = async () => {
   try {
     const response = await exitInterviewStore.printExitInterviewDetails(
       row_id.value,
-      row_emp_id.value
+      row_emp_id.value,
+      print_type.value
     );
 
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -54,27 +58,75 @@ const printAssessment = async () => {
   }
   isLoading.value = false;
 };
-
-const dialog = reactive({
-  show: false,
-  action: printAssessment,
-  icon: "print",
-  title: "Print Exit Interview Results?",
-  label: "Confirm",
-});
-
 const initialVal = {
   zoom_link: null,
   interview_type: 1,
   interview_date_time: "",
+  start_date: "",
+  end_date: "",
 };
 
 const data = reactive(initialVal);
 
-const confirmPrinting = (id, empid) => {
-  dialog.show = true;
-  row_id.value = id;
-  row_emp_id.value = empid;
+const dialog = reactive({
+  show: false,
+  action: printAssessment,
+  data: data,
+  icon: "print",
+  title: "Print Exit Interview Form?",
+  label: "Confirm",
+});
+
+const zoom_dialog = reactive({
+  show: false,
+  action: null,
+  data: data,
+  icon: "",
+  title: "",
+  label: "Confirm",
+});
+
+const summary_dialog = reactive({
+  show: false,
+  action: null,
+  data: data,
+  icon: "",
+  title: "",
+  label: "Confirm",
+  state: false,
+});
+
+const generateSummary = async () => {
+  isLoading.value = true;
+  summary_dialog.show = false;
+  summary_dialog.state = true;
+  try {
+    const response = await exitInterviewStore.generateSummaryReport(
+      data.start_date,
+      data.end_date
+    );
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "exit_interview_printing_summary_report_" +
+          data.start_date +
+          "_" +
+          data.end_date,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+
+  summary_dialog.state = false;
+  isLoading.value = false;
 };
 
 const setInterview = async () => {
@@ -116,7 +168,7 @@ const setInterview = async () => {
       row_id.value
     );
 
-    dump_val.value = await getDetails();
+    dump_val.value = await getDetails(year.value);
     rows.value = await dump_val.value;
     rows.value = await rows.value.filter((row) => row.status == "0");
 
@@ -168,33 +220,46 @@ const tagAsDone = async () => {
   isLoading.value = false;
 };
 
-const zoom_dialog = reactive({
-  show: false,
-  action: setInterview,
-  icon: "info",
-  data: data,
-  title: "Please set the interview details!",
-  label: "Confirm",
-});
-
-const confirm_zoom = (id, empId) => {
-  zoom_dialog.show = true;
+const confirmAction = (id, empid, type) => {
   row_id.value = id;
-  row_emp_id.value = empId;
-};
+  row_emp_id.value = empid;
 
-const tagging_dialog = reactive({
-  show: false,
-  action: tagAsDone,
-  icon: "question_mark",
-  title: "Are you sure you want to tag this Interview as Done?",
-  label: "Confirm",
-});
+  switch (type) {
+    case "tagging":
+      dialog.action = tagAsDone;
+      dialog.icon = "question_mark";
+      dialog.title = "Are you sure you want to tag this Interview as Done?";
+      break;
+    case "zoom":
+      zoom_dialog.action = setInterview;
+      zoom_dialog.icon = "info";
+      zoom_dialog.title = "Please set the interview details!";
+      zoom_dialog.show = true;
+      break;
+    case "print":
+      print_type.value = type;
+      dialog.action = printAssessment;
+      dialog.icon = "info";
+      dialog.title = "Print Exit Interview Form?";
+      break;
+    case "blank":
+      print_type.value = type;
+      dialog.action = printAssessment;
+      dialog.icon = "info";
+      dialog.title = "Print Exit Interview Form?";
+      break;
+    case "summary":
+      print_type.value = type;
+      summary_dialog.show = true;
+      summary_dialog.action = generateSummary;
+      summary_dialog.icon = "info";
+      summary_dialog.title = "Print Exit Interview Summary?";
+      break;
+  }
 
-const confirm_tagging = (id, empId) => {
-  tagging_dialog.show = true;
-  row_id.value = id;
-  row_emp_id.value = empId;
+  if (type != "zoom" && type != "summary") {
+    dialog.show = true;
+  }
 };
 
 watch(
@@ -244,6 +309,35 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn-dropdown color="primary" label="Print">
+          <q-list>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction('ENGLISH', 9999, 'blank')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="print" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Blank Form </q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction('ENGLISH', 9999, 'summary')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="print" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Summary Report </q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -289,6 +383,33 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-zoom_link="props">
+        <q-td :props="props">
+          <q-btn
+            v-if="props.row.zoom_link"
+            dense
+            round
+            flat
+            icon="content_copy"
+            align="center"
+            @click="copyText(props.row.zoom_link)"
+          >
+          </q-btn>
+          {{
+            props.row.zoom_link
+              ? truncateData(props.row.zoom_link, 24)
+              : "Not Indicated"
+          }}
+          <q-tooltip
+            v-if="props.row.zoom_link"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.zoom_link }}
+          </q-tooltip>
+        </q-td>
+      </template>
+
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus
@@ -307,7 +428,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.uid, props.row.Empid)"
+            @click="confirmAction(props.row.uid, props.row.Empid, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -340,7 +461,7 @@ onMounted(async () => {
             flat
             icon="schedule"
             align="center"
-            @click="confirm_zoom(props.row.uid, props.row.Empid)"
+            @click="confirmAction(props.row.uid, props.row.Empid, 'zoom')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Set Meeting Date
@@ -357,7 +478,7 @@ onMounted(async () => {
             flat
             icon="done"
             align="center"
-            @click="confirm_tagging(props.row.uid, props.row.Empid)"
+            @click="confirmAction(props.row.uid, props.row.Empid, 'tagging')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag as Done
@@ -366,12 +487,10 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="dialog" />
-    <!-- INTERVIEW -->
-    <!-- Tagging -->
-    <FormDialog :dialog="tagging_dialog" />
-    <InterviewDialog :dialog="zoom_dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
+
     <LoadingComponent :isSubmitting="isLoading" />
+    <FormDialog :dialog="dialog" />
+    <InterviewDialog :dialog="zoom_dialog" />
+    <DatePeriodDialog :dialog="summary_dialog" />
   </PageWrapper>
 </template>

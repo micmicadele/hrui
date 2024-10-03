@@ -1,0 +1,111 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "No",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Violator",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "vdate",
+    required: true,
+    label: "Date of Violation",
+    align: "left",
+    field: "vdate",
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    sortable: true,
+  },
+  {
+    name: "penalty",
+    required: true,
+    label: "Penalty",
+    align: "left",
+    field: "penalty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "memoserved",
+    required: true,
+    label: "Memo Served",
+    align: "left",
+    field: "memoserved",
+    format: (val) => `${val ? makeDateReadable(val) : "Pending"}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const da_details_columns = [
+  {
+    name: "No",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Violator",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "vdate",
+    required: true,
+    label: "Date of Violation",
+    align: "left",
+    field: "vdate",
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    sortable: true,
+  },
+  {
+    name: "penalty",
+    required: true,
+    label: "Penalty",
+    align: "left",
+    field: "penalty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "susdates",
+    required: true,
+    label: "Suspension Dates",
+    align: "left",
+    field: "susdates",
+    format: (val) => `${val != "" ? val : "No Suspension Dates"}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

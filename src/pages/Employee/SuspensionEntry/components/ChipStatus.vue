@@ -13,6 +13,9 @@ defineProps({ status: Number });
   </q-chip>
 
   <q-chip color="green" size="12px" text-color="white" v-show="status === 1">
-    Done
+    Approved
+  </q-chip>
+  <q-chip color="green" size="12px" text-color="white" v-show="status === 2">
+    Disapproved
   </q-chip>
 </template>

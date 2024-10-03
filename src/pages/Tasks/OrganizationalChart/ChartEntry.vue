@@ -17,10 +17,8 @@ const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
-  rows: [],
-  cols: [],
-  division: "",
   org_name: "",
+  Branches: "",
   Department: "",
   UserID: empid,
   is_hr: is_hr == 1 ? true : false,
@@ -31,7 +29,13 @@ const data = reactive(initialValue);
 const storeData = async () => {
   isSubmitting.value = true;
 
+  const formData = {
+    ...data,
+  };
+
   try {
+    const response = await chartStore.saveOrganization(formData);
+
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
@@ -50,7 +54,7 @@ const dialog = reactive({
   show: false,
   action: storeData,
   icon: "save",
-  title: "Save?",
+  title: "Save Organizational Chart?",
   label: "Save",
 });
 </script>

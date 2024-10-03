@@ -55,3 +55,7 @@ export const newDateTime = (date_time) => {
 export const shortenDate = (date_time) => {
   return moment(date_time).format("MMMM DD, YYYY");
 };
+
+export const makeDateReadableBasic = (date) => {
+  return moment(date).format("LL");
+};

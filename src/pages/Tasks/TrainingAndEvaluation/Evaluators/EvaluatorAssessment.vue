@@ -7,7 +7,6 @@ import { useQuasar } from "quasar";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { pushToHome } from "src/hooks/utilities";
 
 const trainingAndEvalStore = useTrainingAndEvalStore();
 const isSubmitting = ref(false);
@@ -18,22 +17,32 @@ const empid = router.currentRoute.value.params.empid;
 const initialValue = {
   event_id: event_id,
   empid: empid,
+  Wname: "",
+  Division: "",
   event_name: "",
   event_date_time: "",
   location: "",
-  q1: 0,
-  q2: 0,
-  q3: 0,
-  q4: 0,
-  q5p1: 0,
-  q5p2: 0,
-  q5p3: 0,
-  q5p4: 0,
-  q5p5: 0,
-  q5p6: 0,
-  q6: "",
-  q7: "",
+  g1q1: 0,
+  g1q2: 0,
+  g1q3: 0,
+  g2q1: 0,
+  g2q2: 0,
+  g2q3: 0,
+  g3q1: 0,
+  g3q2: 0,
+  g3q3: 0,
+  g4q1: 0,
+  g4q2: 0,
+  g4q3: 0,
+  g4q4: 0,
+  g5q1: 0,
+  g5q2: 0,
+  comments: "",
   status: 1,
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
 };
 
 const dialog = reactive({
@@ -61,9 +70,25 @@ const getDetails = async () => {
       for (let key in data) {
         details[key] = data[key];
       }
+      details.g1q1 = +data["g1q1"];
+      details.g1q2 = +data["g1q2"];
+      details.g1q3 = +data["g1q3"];
+      details.g2q1 = +data["g2q1"];
+      details.g2q2 = +data["g2q2"];
+      details.g2q3 = +data["g2q3"];
+      details.g3q1 = +data["g3q1"];
+      details.g3q2 = +data["g3q2"];
+      details.g3q3 = +data["g3q3"];
+      details.g4q1 = +data["g4q1"];
+      details.g4q2 = +data["g4q2"];
+      details.g4q3 = +data["g4q3"];
+      details.g4q4 = +data["g4q4"];
+      details.g5q1 = +data["g5q1"];
+      details.g5q2 = +data["g5q2"];
     }
   } catch (error) {
-    pushToHome();
+    console.log(error);
+    //pushToHome();
     isSubmitting.value = false;
     return;
   }

@@ -1,7 +1,4 @@
-import {
-  makeDateReadable,
-  makeDateTimeReadable,
-} from "src/hooks/dateTimeFormatter";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -56,6 +53,162 @@ export const columns = [
     label: "Status",
     align: "center",
     field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const dependents_column = [
+  {
+    name: "DepName",
+    required: true,
+    label: "Name",
+    align: "center",
+    field: "DepName",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "DepRelation",
+    required: true,
+    label: "Relation",
+    align: "center",
+    field: "DepRelation",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "DepDOB",
+    required: true,
+    label: "Date of Birth",
+    align: "center",
+    field: "DepDOB",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "remarks",
+    required: true,
+    label: "Remarks",
+    align: "center",
+    field: "remarks",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const records_columns = [
+  {
+    name: "dFrom",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "dFrom",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "CoName",
+    required: true,
+    label: "Company Name",
+    align: "left",
+    field: "CoName",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Department",
+    required: true,
+    label: "Department",
+    align: "left",
+    field: "Department",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Positn",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "Positn",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Remarks",
+    required: true,
+    label: "Remarks",
+    align: "left",
+    field: "Remarks",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Salary_to_Show",
+    required: true,
+    label: "Salary",
+    align: "right",
+    field: "Salary_to_Show",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const awards_columns = [
+  {
+    name: "Date",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "Date",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Awards",
+    required: true,
+    label: "Award",
+    align: "left",
+    field: "Awards",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "remarks",
+    required: true,
+    label: "Remarks",
+    align: "left",
+    field: "remarks",
     format: (val) => `${val}`,
     sortable: true,
   },

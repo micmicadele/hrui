@@ -2,12 +2,14 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, watch } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -19,6 +21,7 @@ const isLoading = ref(false);
 const tab = ref("Active");
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const row_val = ref(null);
 
 const dump_val = ref([]);
 
@@ -35,6 +38,129 @@ watch(
     }
   }
 );
+
+const printPR = async () => {
+  loading.value = true;
+
+  try {
+    const response = await InfoSheetStore.printPersonnelRecord(row_val.value);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `Personnel_Record_${row_val.value}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  title: "",
+  label: "",
+  icon: "",
+});
+
+const contri_dialog = reactive({
+  show: false,
+  action: null,
+  details: {
+    eSSSstat: "",
+    sect: "",
+  },
+  title: "",
+  label: "",
+  icon: "",
+});
+
+const fetchContriDetails = async () => {
+  loading.value = true;
+
+  try {
+    const response = await InfoSheetStore.getContributionStatus(row_val.value);
+
+    const { data } = response;
+
+    if (data) {
+      contri_dialog.details.eSSSstat = data.eSSSstat;
+      contri_dialog.details.sect = data.sect;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const updateContriStatus = async () => {
+  loading.value = true;
+
+  const formData = {
+    UserID: emp_id,
+    eSSSstat: contri_dialog.details.eSSSstat,
+    sect: contri_dialog.details.sect,
+  };
+
+  try {
+    const response = await InfoSheetStore.updateContriStatus(
+      formData,
+      row_val.value
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    contri_dialog.show = false;
+    contri_dialog.details.eSSSstat = "";
+    contri_dialog.details.sect = "";
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const confirmAction = async (EmpID, type) => {
+  row_val.value = EmpID;
+
+  switch (type) {
+    case "print":
+      dialog.show = true;
+      dialog.title = "Print this personnel`s record?";
+      dialog.label = "Print";
+      dialog.action = printPR;
+      dialog.icon = "print";
+      break;
+
+    case "contri":
+      await fetchContriDetails();
+      contri_dialog.show = true;
+      contri_dialog.title = "Change this personnel`s contribution status?";
+      contri_dialog.label = "Change";
+      contri_dialog.action = updateContriStatus;
+      contri_dialog.icon = "swap_horizontal_circle";
+      break;
+  }
+};
 
 onMounted(async () => {
   rows.value = await getDetails();
@@ -59,6 +185,15 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn
+          v-if="is_hr == 1"
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="link.add_page()"
+        />
         <q-space />
         <q-tabs
           v-model="tab"
@@ -97,6 +232,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            :disable="is_hr != 1"
             dense
             round
             flat
@@ -108,10 +244,64 @@ onMounted(async () => {
               Edit Employee Details
             </q-tooltip>
           </q-btn>
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="swap_horizontal_circle"
+            align="center"
+            @click="confirmAction(props.row.EmpID, 'contri')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Change Contribution Status
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.EmpID, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print personnel record
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="contact_page"
+            align="center"
+            @click="link.records_page(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Add Records
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="emoji_events"
+            align="center"
+            @click="link.awards_page(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Add Awards and Recognition
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
 
     <LoadingComponent :isSubmitting="isLoading" />
+    <ContributionStatusDialog :dialog="contri_dialog" />
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

@@ -29,6 +29,15 @@ const initialValue = {
   event_id: event_id,
 };
 
+const bond_data = reactive({
+  Remarks: "",
+  StartBond: "",
+  EndBond: "",
+  Reportdate: "",
+  Amount: 0,
+  copy: "201 File/",
+});
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -126,6 +135,7 @@ const storeData = async () => {
     </div>
     <TrainingAndEvalForm
       :data="details"
+      :bond_data="bond_data"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
