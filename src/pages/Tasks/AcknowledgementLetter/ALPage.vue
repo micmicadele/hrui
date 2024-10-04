@@ -85,23 +85,31 @@ const printAL = async () => {
 
     const { responseURL: ALResponse } = ALresponse?.request;
     //Ack letter
-    window.open(ALResponse, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(
+      ALResponse,
+      `acknowledgement_letter_${formData.empid}`,
+      "status=1,toolbar=1,menubar=1"
+    );
 
     const ClearanceResponse = await ALStore.printClearance(formData.empid);
 
     const { responseURL: clResponse } = ClearanceResponse?.request;
 
     //clearance forms
-    window.open(clResponse, "w2", "status=1,toolbar=1,menubar=1");
+    window.open(
+      clResponse,
+      `clearance_forms_${formData.empid}`,
+      "status=1,toolbar=1,menubar=1"
+    );
 
     $q.notify({
       type: "positive",
-      message: `Printing ...`,
+      message: `Printing Documents Now...`,
     });
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `Something went wrong!`,
+      message: `${error.response.data.message}`,
     });
   }
   isSubmitting.value = false;

@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, ref, onMounted } from "vue";
-import { useALStore } from "src/stores/Tasks/AL/al-store.js";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
@@ -13,13 +13,15 @@ const props = defineProps({
 
 const options = ref([]);
 const employees = ref([]);
-const alStore = useALStore();
+const utilityStore = useUtilityStore();
 
 const { data, action, dialog, submitting } = toRefs(props);
+
 const getDetails = async () => {
-  const response = await alStore.getResignedEmployees();
+  const response = await utilityStore.getActiveEmployees();
   return response;
 };
+
 const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
@@ -30,7 +32,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     options.value = employees.value.filter(
-      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
@@ -66,7 +68,7 @@ const groupOptions = [
           fill-input
           v-model="data.empid"
           @filter="filterFn"
-          option-label="Wname"
+          option-label="wname"
           option-value="EmpID"
           emit-value
           map-options

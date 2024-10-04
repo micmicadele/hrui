@@ -35,7 +35,7 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getActiveEmployees = async () => {
-    const response = await api.get(`/api/utility/libraries/employees/active`);
+    const response = await api.get(`/api/utility/libraries/employees/Active`);
     const { data } = response;
 
     if (data.length > 0) {
