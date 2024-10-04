@@ -47,17 +47,55 @@ const printAssessment = async () => {
   isLoading.value = false;
 };
 
+const postAssessment = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await staffToSupStore.postSingleAssessment(row_id.value);
+
+    // forms
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `Failed to post, please try again.`,
+    });
+  }
+  isLoading.value = false;
+};
+//Bad
 const dialog = reactive({
   show: false,
   action: printAssessment,
   icon: "print",
-  title: "Print Assessment Result?",
+  title: "",
   label: "Confirm",
 });
 
-const confirmPrinting = (id) => {
+const confirmAction = (id, type) => {
   dialog.show = true;
   row_id.value = id;
+
+  switch (type) {
+    case "print":
+      dialog.title = "Print Assessment Result?";
+      dialog.icon = "print";
+      dialog.action = printAssessment;
+      break;
+
+    case "post":
+      dialog.title = "Post this Assessment?";
+      dialog.icon = "save";
+      dialog.action = postAssessment;
+      break;
+  }
 };
 
 watch(
@@ -128,7 +166,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="confirmAction(props.row.id, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -136,6 +174,19 @@ onMounted(async () => {
                   ? "Assessment not yet posted"
                   : "Print Assessment"
               }}
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.posted == 0"
+            dense
+            round
+            flat
+            icon="publish"
+            align="center"
+            @click="confirmAction(props.row.id, 'post')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Post Assessment
             </q-tooltip>
           </q-btn>
         </q-td>
