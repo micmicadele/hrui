@@ -53,6 +53,14 @@ const getDetails = async () => {
 const extract = async () => {
   fetching.value = true;
 
+  if (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") {
+    $q.notify({
+      type: "negative",
+      message: `Complete date range!`,
+    });
+    fetching.value = false;
+    return;
+  }
   const formData = {
     ...lvobotwfh,
   };
@@ -73,13 +81,26 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
+const showDialog = (action, type) => {
   const valid = validator();
   if (valid) {
-    show.show = true;
-    show.action = action;
-    show.title =
-      "Extract " + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+    switch (type) {
+      case "extract":
+        show.show = true;
+        show.action = action;
+        show.title =
+          "Extract " + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+        break;
+
+      case "new":
+        show.show = true;
+        show.action = action;
+        show.title =
+          "Create new " +
+          checkTypeVal(lvobotwfh.Type) +
+          " application for this Employee?";
+        break;
+    }
   }
 };
 
@@ -100,13 +121,6 @@ const validator = () => {
     return false;
   }
 
-  if (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") {
-    $q.notify({
-      type: "negative",
-      message: `Complete date range!`,
-    });
-    return false;
-  }
   return true;
 };
 
@@ -254,9 +268,16 @@ onMounted(async () => {
         <q-btn
           class="q-mr-sm"
           color="primary"
+          icon="add"
+          label="Create Application"
+          @click="showDialog(extract, 'new')"
+        />
+        <q-btn
+          class="q-mr-sm"
+          color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract)"
+          @click="showDialog(extract, 'extract')"
         />
       </div>
     </CardContainer>
@@ -308,6 +329,21 @@ onMounted(async () => {
             </template>
           </q-input>
         </template>
+
+        <template v-slot:body-cell-dates="props">
+          <q-td :props="props">
+            {{
+              lvobotwfh.Type == "OBT"
+                ? props.row.first_date +
+                  " | " +
+                  (props.row.second_date == ""
+                    ? "No Arrival Date Set"
+                    : props.row.second_date)
+                : props.row.first_date + " | " + props.row.second_date
+            }}
+          </q-td>
+        </template>
+
         <template v-slot:body-cell-particulars="props">
           <q-td :props="props">
             {{
@@ -320,6 +356,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-td>
         </template>
+
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
             <ChipStatus :status="+props.row.status" />
