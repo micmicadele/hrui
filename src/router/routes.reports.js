@@ -39,6 +39,16 @@ export const reports = {
       },
       component: () => import("pages/Reports/LVOBOTWFH/MonitoringPage.vue"),
     },
+    {
+      path: "/reports/lvobotwfh-monitoring/:empid/:type",
+      name: "hr-route-lvobotwfh-monitoring-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "LVOBOTWFH Entry",
+      },
+      component: () => import("pages/Reports/LVOBOTWFH/MonitoringAdd.vue"),
+    },
     //ee extractor
     {
       path: "/reports/information-extractor",

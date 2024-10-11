@@ -33,8 +33,20 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     return data;
   };
 
+  const printAll = async (formData) => {
+    const response = await api.get(
+      `/api/reports/lvobotwfh-monitoring/print-filed-lvobotwfh/${JSON.stringify(
+        formData
+      )}`,
+      formData
+    );
+
+    return response;
+  };
+
   return {
     getEmployees,
     getLVOBOTWFH,
+    printAll,
   };
 });
