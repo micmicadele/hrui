@@ -1,5 +1,4 @@
 <script setup>
-import { monthChoices } from "src/hooks/choices";
 import CardContainer from "../CardContainer.vue";
 import { toRefs, reactive } from "vue";
 
@@ -8,6 +7,21 @@ const props = defineProps({
 });
 
 const { dialog } = toRefs(props);
+
+const monthChoices = [
+  { value: 2, label: "January" },
+  { value: 3, label: "February" },
+  { value: 4, label: "March" },
+  { value: 5, label: "April" },
+  { value: 6, label: "May" },
+  { value: 7, label: "June" },
+  { value: 8, label: "July" },
+  { value: 9, label: "August" },
+  { value: 10, label: "September" },
+  { value: 11, label: "October" },
+  { value: 12, label: "November" },
+  { value: 1, label: "December" },
+];
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -26,7 +40,7 @@ const { dialog } = toRefs(props);
           label="Month"
           v-model="dialog.data.month"
           option-label="label"
-          option-value="label"
+          option-value="value"
           emit-value
           map-options
         />

@@ -25,6 +25,21 @@ const rows = ref([]);
 const row_data = ref(null);
 const data = reactive(InitialValues);
 
+const monthMeaning = {
+  2: "January",
+  3: "February",
+  4: "March",
+  5: "April",
+  6: "May",
+  7: "June",
+  8: "July",
+  9: "August",
+  10: "September",
+  11: "October",
+  12: "November",
+  1: "December",
+};
+
 const show = reactive({
   show: false,
   action: null,
@@ -90,7 +105,9 @@ const generateExcel = async () => {
     if (data) {
       exportDataToCSV(
         data,
-        `Summary_Report_Manager's_Attendance_${formData.month}_${formData.year}`
+        `Summary_Report_Manager's_Attendance_${monthMeaning[+formData.month]}_${
+          formData.year
+        }`
       );
     }
 
@@ -309,7 +326,6 @@ const printRange = async () => {
             no-caps
             icon="print"
             label="Print"
-            @click="onMainClick"
           >
             <q-list>
               <q-item
