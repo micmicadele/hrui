@@ -6,12 +6,13 @@ import { columns, signatories } from "./constants/columns";
 import { checkTypeVal, typesOptions } from "./constants/constants";
 import { ref, reactive, onMounted } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import { redirect } from "./constants/route-names.js";
+import { truncateData } from "src/hooks/dataManipulation";
 import { SessionStorage, useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import moment from "moment";
-import { truncateData } from "src/hooks/dataManipulation";
 
 const InitialValues = {
   Employee: "",
@@ -23,6 +24,7 @@ const InitialValues = {
 const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
+const link = redirect();
 const lvobotwfhStore = useLVOBOTWFHStore();
 const EmpID = SessionStorage.getItem("auth-store");
 
@@ -73,17 +75,17 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
-  const valid = validator();
+const showDialog = (action, type) => {
+  const valid = validator(type);
   if (valid) {
+    show.title =
+      `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
     show.show = true;
     show.action = action;
-    show.title =
-      "Extract " + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
   }
 };
 
-const validator = () => {
+const validator = (type) => {
   if (lvobotwfh.Employee == "") {
     $q.notify({
       type: "negative",
@@ -100,33 +102,40 @@ const validator = () => {
     return false;
   }
 
-  if (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") {
+  if (
+    (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") &&
+    (type == "Extract" || type == "Print All")
+  ) {
     $q.notify({
       type: "negative",
       message: `Complete date range!`,
     });
+
     return false;
   }
+
   return true;
 };
 
-const printDetails = async (row) => {
+const printAll = async () => {
   fetching.value = true;
 
   const formData = {
-    UserID: EmpID,
-    empid: row.empid,
-    id: row.AdvNumber,
+    Employee: lvobotwfh.Employee,
+    Type: lvobotwfh.Type,
+    start_date: moment(lvobotwfh.start_date).format("YYYY-MM-DD"),
+    end_date: moment(lvobotwfh.end_date).format("YYYY-MM-DD"),
   };
+
   try {
-    const response = await lvobotwfhStore.print(formData);
+    const response = await lvobotwfhStore.printAll(formData);
 
     const { responseURL } = response?.request;
 
     // forms
     window.open(
       responseURL,
-      "advances-ledger" + formData.empid + "-" + formData.id,
+      "print-filed-lvobotwfh-" + formData.Employee + "-" + formData.Type,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
@@ -254,9 +263,20 @@ onMounted(async () => {
         <q-btn
           class="q-mr-sm"
           color="primary"
+          icon="add"
+          label="Create Application"
+          @click="
+            showDialog(() => {
+              link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
+            }, 'Create')
+          "
+        />
+        <q-btn
+          class="q-mr-sm"
+          color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract)"
+          @click="showDialog(extract, 'Extract')"
         />
       </div>
     </CardContainer>
@@ -266,6 +286,7 @@ onMounted(async () => {
       <q-table
         class="q-mb-md"
         flat
+        title="Approving Officers"
         bordered
         dense
         :rows="data_dump.signatories"
@@ -275,13 +296,11 @@ onMounted(async () => {
         :rows-per-page-options="[0]"
         no-data-label="No Approving Officers Profiled."
       >
-        <template v-slot:top>
-          <h5>Approving Officers</h5>
-          <q-space /> </template
-      ></q-table>
+      </q-table>
       <!-- Filed Applications -->
       <q-table
         flat
+        title="Record List"
         bordered
         dense
         :rows="data_dump.row"
@@ -293,7 +312,13 @@ onMounted(async () => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Record List</h5>
+          <q-btn
+            class="q-ma-md"
+            color="primary"
+            icon="print"
+            label="Print Records"
+            @click="showDialog(printAll, 'Print All')"
+          />
           <q-space />
           <q-input
             borderless
@@ -308,6 +333,21 @@ onMounted(async () => {
             </template>
           </q-input>
         </template>
+
+        <template v-slot:body-cell-dates="props">
+          <q-td :props="props">
+            {{
+              lvobotwfh.Type == "OBT"
+                ? props.row.first_date +
+                  " | " +
+                  (props.row.second_date == ""
+                    ? "No Arrival Date Set"
+                    : props.row.second_date)
+                : props.row.first_date + " | " + props.row.second_date
+            }}
+          </q-td>
+        </template>
+
         <template v-slot:body-cell-particulars="props">
           <q-td :props="props">
             {{
@@ -320,6 +360,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-td>
         </template>
+
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
             <ChipStatus :status="+props.row.status" />
@@ -334,7 +375,7 @@ onMounted(async () => {
               flat
               icon="delete"
               align="center"
-              @click="printDetails(props.row)"
+              @click="deleteFiling(props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "Remove Filing" }}

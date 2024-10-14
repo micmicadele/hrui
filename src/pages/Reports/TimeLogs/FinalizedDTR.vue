@@ -233,7 +233,6 @@ const printRange = async () => {
             no-caps
             icon="print"
             label="Print"
-            @click="onMainClick"
           >
             <q-list>
               <q-item
