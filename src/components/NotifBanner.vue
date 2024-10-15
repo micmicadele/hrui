@@ -74,6 +74,7 @@ const route_directory = {
   5: "hr-route-entry-interview-dashboard",
   7: "hr-route-approval-dashboard",
   8: "hr-route-scheduled-leave-approval-dashboard",
+  9: "hr-route-suspension-entry-approval-dashboard",
 };
 
 const handleRedirect = (type) => {

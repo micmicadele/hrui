@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from "vue";
 import EssentialLink from "src/components/EssentialLink.vue";
-import hr_logo from "src/assets/hrv2_logo.png";
 import NotifBanner from "src/components/NotifBanner.vue";
 import SelectRoute from "src/components/Selectors/SelectRoute.vue";
 
@@ -43,7 +42,6 @@ const drawer = ref(false);
         border-right: 1px solid #ddd;
       "
     >
-      <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
       <EssentialLink />
     </q-drawer>
 
@@ -52,5 +50,16 @@ const drawer = ref(false);
         <router-view />
       </q-page>
     </q-page-container>
+
+    <q-footer reveal class="bg-white text-black">
+      <q-separator width="100%" />
+      <div class="row text-center q-col-gutter-lg q-py-sm q-px-md" width="100%">
+        <span class="text-caption text-bold text-size-sm">
+          <q-icon size="xs" name="copyright" /> Eternal Gardens MIS
+          {{ new Date().getFullYear() }}
+        </span>
+        <q-space />
+      </div>
+    </q-footer>
   </q-layout>
 </template>
