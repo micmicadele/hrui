@@ -75,11 +75,19 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteSuspension = async (formData) => {
+    const response = await api.post(
+      `/api/employee/suspension-entry/remove-suspension-date`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
     getSuspensionsForApproval,
-
+    deleteSuspension,
     getSuspensionDetails,
     saveSuspensions,
   };

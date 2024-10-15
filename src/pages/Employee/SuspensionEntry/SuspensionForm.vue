@@ -44,6 +44,7 @@ const showDialog = () => {
 
 const handleEmployeeChange = async (EmpID) => {
   fetching_violations.value = true;
+  violations.value = [];
 
   const response = await suspensionEntryStore.getViolationsWithSuspensions(
     EmpID
@@ -64,8 +65,10 @@ const handleViolationSelection = async (e) => {
   const sus_dates = await violations.value.filter((obj) => {
     return obj.UniqueId == e.UniqueId;
   });
-  console.log(sus_dates);
-  data.value.SuspensionDates = sus_dates;
+
+  if (sus_dates.length > 0) {
+    data.value.SuspensionDates = sus_dates[0]?.SuspensionDates;
+  }
 };
 
 watch(
@@ -82,7 +85,6 @@ watch(
 );
 
 const addSuspensionDate = async () => {
-  console.log(date_picker.value);
   if (
     date_picker.value != "" &&
     date_picker.value != null &&
@@ -120,11 +122,37 @@ const addSuspensionDate = async () => {
 };
 
 const removeRow = async () => {
-  data.value.SuspensionDates = await data.value.SuspensionDates.filter(
-    (obj) => {
-      return obj.id !== row_id.value;
+  const susDates = await data.value.SuspensionDates.filter((obj) => {
+    return obj.id !== row_id.value.id;
+  });
+
+  const formData = {
+    susDates: susDates.map((date) => moment(date.date).format("YYYY-MM-DD")),
+    empid: data.value.EmpID,
+    ...row_id.value,
+  };
+
+  try {
+    const response = await suspensionEntryStore.deleteSuspension(formData);
+
+    if (response) {
+      data.value.SuspensionDates = await data.value.SuspensionDates.filter(
+        (obj) => {
+          return obj.id !== row_id.value.id;
+        }
+      );
     }
-  );
+
+    $q.notify({
+      type: "positive",
+      message: `Suspension date was removed.`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response?.data.message}`,
+    });
+  }
 };
 
 const confirmAction = async (row, action) => {
@@ -221,12 +249,13 @@ onMounted(() => {
           <template v-slot:body-cell-action="props">
             <q-td>
               <q-btn
+                :disabled="props.row.done == 1 ? true : false"
                 dense
                 round
                 flat
                 icon="remove"
                 align="center"
-                @click="confirmAction(props.row.id, 'remove')"
+                @click="confirmAction(props.row, 'remove')"
               >
                 <q-tooltip
                   content-class="bg-grey-9 text-white"

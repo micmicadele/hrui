@@ -7,7 +7,7 @@ export const type = {
   6: "Posted Exit Interview",
   7: "Calamity Fund Dismemberment",
   8: "Scheduled Leave Approval",
-  9: "Training and Evaluation Feedback Form",
+  9: "Suspension Entry Approval",
 };
 
 export const features = {
