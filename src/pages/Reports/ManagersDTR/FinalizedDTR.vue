@@ -80,20 +80,10 @@ const extract = async () => {
 const generateExcel = async () => {
   fetching.value = true;
 
-  if (pay_dialog.data.month == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate month!`,
-    });
-
-    fetching.value = false;
-    return;
-  }
-
   pay_dialog.state = true;
 
   const formData = {
-    month: pay_dialog.data.month,
+    month: pay_dialog.data.month == "" ? "99" : pay_dialog.data.month,
     year: pay_dialog.data.year,
   };
 
@@ -105,9 +95,11 @@ const generateExcel = async () => {
     if (data) {
       exportDataToCSV(
         data,
-        `Summary_Report_Manager's_Attendance_${monthMeaning[+formData.month]}_${
-          formData.year
-        }`
+        `Summary_Report_Manager's_Attendance_${
+          pay_dialog.data.month == ""
+            ? "WHOLE_YEAR_"
+            : monthMeaning[+formData.month]
+        }_${formData.year}`
       );
     }
 
