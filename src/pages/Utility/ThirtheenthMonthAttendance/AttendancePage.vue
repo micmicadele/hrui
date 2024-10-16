@@ -116,7 +116,6 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
-          v-if="emp"
           class="q-pr-md"
           dense
           flat
