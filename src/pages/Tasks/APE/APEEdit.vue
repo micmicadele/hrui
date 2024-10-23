@@ -22,6 +22,7 @@ const initialValue = {
   dateApe: "",
   followUpClinical: "",
   followUpMedical: "",
+  deadlineMedical: "",
   dateFollowUp: "",
   addedBy: "",
   is_hr: is_hr,
@@ -62,6 +63,7 @@ const getDetails = async () => {
       status,
       followUpClinical,
       followUpMedical,
+      deadlineMedical,
     } = data;
 
     details.id = id;
@@ -75,6 +77,7 @@ const getDetails = async () => {
     details.status = status;
     details.followUpClinical = followUpClinical;
     details.followUpMedical = followUpMedical;
+    details.deadlineMedical = deadlineMedical;
   }
 
   pageLoaded.value = true;
@@ -105,6 +108,24 @@ const update = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    if (details.deadlineMedical != "") {
+      //
+      const print = await apeStore.printNoticeForAPE({
+        EmpID: formData.empId,
+        year: formData.year,
+      });
+
+      const { responseURL } = print?.request;
+
+      if (responseURL) {
+        window.open(
+          responseURL,
+          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+          "status=1,toolbar=1,menubar=1"
+        );
+      }
+    }
 
     link.dashboard_page();
   } catch (error) {

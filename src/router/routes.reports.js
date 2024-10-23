@@ -198,5 +198,21 @@ export const reports = {
       },
       component: () => import("pages/Reports/ManagersDTR/FinalizedDTR.vue"),
     },
+
+    //payslip
+    {
+      path: "/reports/payslip",
+      name: "hr-route-payslip-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Payslips",
+        icon: "inventory_2",
+        title: "Generation of Payslips",
+        MenuCode: "501000",
+      },
+      component: () => import("pages/Reports/Payslip/PayslipPage.vue"),
+    },
   ],
 };

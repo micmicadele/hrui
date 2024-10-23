@@ -214,6 +214,30 @@ onMounted(async () => {
           label="Follow-up Clinical Assessment and Recommendations"
           v-model="data.followUpClinical"
         />
+
+        <q-input
+          outlined
+          label="Notice Date"
+          class="col-12 q-py-md q-px-md"
+          v-model="data.deadlineMedical"
+          mask="date"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.deadlineMedical">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
       </div>
       <div align="right">
         <q-btn
