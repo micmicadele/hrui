@@ -2,9 +2,8 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
+import { reactive, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { useRouter } from "vue-router";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 
@@ -22,6 +21,7 @@ const initialValue = {
   dateApe: "",
   dateFollowUp: "",
   followUpClinical: "",
+  deadlineMedical: "",
   followUpMedical: "",
   status: 0,
   addedBy: empid,
@@ -47,6 +47,7 @@ const clearForm = () => {
   data.medical = "";
   data.dateApe = "";
   data.dateFollowUp = "";
+  data.deadlineMedical = "";
   data.followUpClinical = "";
   data.followUpMedical = "";
   data.status = 0;

@@ -22,6 +22,7 @@ const initialValue = {
   dateApe: "",
   followUpClinical: "",
   followUpMedical: "",
+  deadlineMedical: "",
   dateFollowUp: "",
   addedBy: "",
   is_hr: is_hr,
@@ -62,6 +63,7 @@ const getDetails = async () => {
       status,
       followUpClinical,
       followUpMedical,
+      deadlineMedical,
     } = data;
 
     details.id = id;
@@ -75,6 +77,7 @@ const getDetails = async () => {
     details.status = status;
     details.followUpClinical = followUpClinical;
     details.followUpMedical = followUpMedical;
+    details.deadlineMedical = deadlineMedical;
   }
 
   pageLoaded.value = true;
