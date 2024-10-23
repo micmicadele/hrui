@@ -101,6 +101,7 @@ export const useAPEStore = defineStore(storeName, () => {
           ? "TBA"
           : "N/A",
         status: APE.status,
+        deadlineMedical: APE.deadlineMedical,
       }));
 
       return result;
@@ -174,6 +175,14 @@ export const useAPEStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const printNoticeForAPE = async (formData) => {
+    const response = await api.get(
+      `/api/tasks/annual-physical-exam/print-notice/${formData.EmpID}/${formData.year}`
+    );
+    return response;
+  };
+
   return {
     saveAPE,
     getAllAPEByDivision,
@@ -183,5 +192,6 @@ export const useAPEStore = defineStore(storeName, () => {
     getAPEDetails,
     tagAPEasDone,
     generateExcel,
+    printNoticeForAPE,
   };
 });

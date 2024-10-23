@@ -176,6 +176,38 @@ const generateExcel = async () => {
   isLoading.value = false;
 };
 
+const printNotice = async (EmpID, year) => {
+  isLoading.value = true;
+  const formData = {
+    empId: EmpID,
+    year: year,
+  };
+
+  try {
+    const print = await apeStore.printNoticeForAPE({
+      EmpID: formData.empId,
+      year: formData.year,
+    });
+
+    const { responseURL } = print?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
 const excel_dialog = reactive({
   show: false,
   action: generateExcel,
@@ -366,7 +398,22 @@ onMounted(async () => {
               {{ "Edit" }}
             </q-tooltip>
           </q-btn>
-
+          <q-btn
+            v-if="
+              props.row.deadlineMedical != '' &&
+              props.row.deadlineMedical != null
+            "
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="printNotice(props.row.empId, props.row.year)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Notice
+            </q-tooltip>
+          </q-btn>
           <q-btn
             v-if="props.row.status == 0"
             dense

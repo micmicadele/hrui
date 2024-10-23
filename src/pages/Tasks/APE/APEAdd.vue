@@ -72,6 +72,24 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
+    if (data.deadlineMedical != "") {
+      //
+      const print = await apeStore.printNoticeForAPE({
+        EmpID: formData.empId,
+        year: formData.year,
+      });
+
+      const { responseURL } = print?.request;
+
+      if (responseURL) {
+        window.open(
+          responseURL,
+          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+          "status=1,toolbar=1,menubar=1"
+        );
+      }
+    }
+
     clearForm();
   } catch (error) {
     $q.notify({
