@@ -68,6 +68,7 @@ onMounted(async () => {
       { code: "200900" },
       { code: "600400" },
       { code: "201100" },
+      { code: "500600" },
     ];
 
     users_menu.value = menus.value.filter((item1) =>

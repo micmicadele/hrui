@@ -401,7 +401,8 @@ onMounted(async () => {
           <q-btn
             v-if="
               props.row.deadlineMedical != '' &&
-              props.row.deadlineMedical != null
+              props.row.deadlineMedical != null &&
+              props.row.status == 0
             "
             dense
             round

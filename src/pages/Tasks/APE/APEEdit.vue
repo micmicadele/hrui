@@ -8,6 +8,7 @@ import { reactive, onMounted, ref } from "vue";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import moment from "moment";
 
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -71,13 +72,17 @@ const getDetails = async () => {
     details.year = year;
     details.clinical = clinical;
     details.medical = medical;
-    details.dateApe = dateApe;
-    details.dateFollowUp = dateFollowUp;
+    details.dateApe = dateApe ? moment(dateApe).format("YYYY-MM-DD") : "";
+    details.dateFollowUp = dateFollowUp
+      ? moment(dateFollowUp).format("YYYY-MM-DD")
+      : "";
     details.addedBy = addedBy;
     details.status = status;
     details.followUpClinical = followUpClinical;
     details.followUpMedical = followUpMedical;
-    details.deadlineMedical = deadlineMedical;
+    details.deadlineMedical = deadlineMedical
+      ? moment(deadlineMedical).format("YYYY-MM-DD")
+      : "";
   }
 
   pageLoaded.value = true;
@@ -118,7 +123,7 @@ const update = async () => {
 
       const { responseURL } = print?.request;
 
-      if (responseURL) {
+      if (responseURL && details.status != 1) {
         window.open(
           responseURL,
           `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,

@@ -144,7 +144,7 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.dateApe">
+                <q-date v-model="data.dateApe" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -187,7 +187,7 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.dateFollowUp">
+                <q-date v-model="data.dateFollowUp" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -229,7 +229,7 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.deadlineMedical">
+                <q-date v-model="data.deadlineMedical" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
