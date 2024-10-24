@@ -62,6 +62,10 @@ const groupOptions = [
     label: "Division and Class",
     value: "DivClass",
   },
+  {
+    label: "Not Encoded",
+    value: "NotEncoded",
+  },
 ];
 </script>
 <template>
