@@ -227,6 +227,15 @@ export const useUtilityStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const saveImageUrl = async (formData) => {
+    const response = await api.post(
+      `api/utility/libraries/image-src/save`,
+      formData
+    );
+
+    return response;
+  };
   return {
     getAllEmployees,
     getAllBranches,
@@ -242,5 +251,6 @@ export const useUtilityStore = defineStore(storeName, () => {
     getStaff,
     getSupervisoryEmployees,
     getTrainors,
+    saveImageUrl,
   };
 });
