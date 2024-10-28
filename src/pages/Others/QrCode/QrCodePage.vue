@@ -29,18 +29,14 @@ const notify = useNotify();
 const imageUrl = ref(QRplaceholder);
 
 const downloadImage = async () => {
-  if (base64Image.value == '' || base64Image.value == null) {
+  if (imageUrl.value == '' || imageUrl.value == null) {
     notify,showNotify('negative', 'Failed to download image');
     return;
   }
 
-  // Create a Blob from the base64 image data
-  const blob = await fetch(base64Image.value).then(res => res.blob());
-  const blobUrl = URL.createObjectURL(blob);
-
   // Create an anchor element to trigger the download
   const link = document.createElement('a');
-  link.href = blobUrl;
+  link.href = imageUrl.value;
   link.download = 'qr_code.png';
   document.body.appendChild(link);
   link.click();
@@ -106,8 +102,12 @@ const sumbit = async () => {
   try {
     const response = await qrCodeStore.generateQrCode(contactForm);
     if (response.status == 200) {
-      imageUrl.value = response.data.url;
       base64Image.value = response.data.image;
+
+       // Create a Blob from the base64 image data
+      const blob = await fetch(base64Image.value).then(res => res.blob());
+      imageUrl.value = URL.createObjectURL(blob);
+
       imageLoaded.value = true;
       notify.showNotify('positive', 'Successfully generate qrcode.');
     } else {
