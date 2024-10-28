@@ -133,7 +133,7 @@ onMounted(async () => {
   loading.value = false;
 
   //set images
-  await returnImage();
+  // await returnImage();
 });
 
 const rank = {
@@ -175,13 +175,14 @@ const rank = {
                 :key="col"
               >
                 <q-avatar size="32px">
-                  <img :src="imageURLS[col] ? imageURLS[col] : placeholder" />
+                  <img :src="col.img_visor ? col.img_visor : placeholder" />
                 </q-avatar>
                 <!-- Loop through filtered columns and display them horizontally -->
                 <template
                   v-for="(colItem, colIndex) in filteredColumns(row.row, col)"
                   :key="colIndex"
                 >
+                  {{ console.log(filteredColumns(row.row, col)) }}
                   <div class="col" align="center">
                     <q-item
                       v-if="colItem.empid !== ''"
@@ -194,9 +195,7 @@ const rank = {
                           <q-avatar size="84px">
                             <img
                               :src="
-                                imageURLS[colItem.empid]
-                                  ? imageURLS[colItem.empid]
-                                  : placeholder
+                                colItem.img_src ? colItem.img_src : placeholder
                               "
                             />
                           </q-avatar>
