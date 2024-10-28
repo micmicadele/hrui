@@ -5,7 +5,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
 import { ref, reactive, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { usePayslipStore } from "src/stores/Reports/Payslip/payslip-store";
@@ -220,7 +220,7 @@ watch(
         <q-radio v-model="payslip.type" val="batch" label="Per Division" />
       </div>
       <div class="row">
-        <EmployeeSelector
+        <EmployeeSelectorAll
           v-if="payslip.type == 'extract'"
           :data="payslip"
           :css="'col-xs-12 q-pa-md'"

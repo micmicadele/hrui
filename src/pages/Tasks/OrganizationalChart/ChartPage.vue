@@ -40,6 +40,31 @@ watch(
   }
 );
 
+const printOrgchart = async (headuid) => {
+  loading.value = true;
+
+  try {
+    const response = await chartStore.printOrgChart(headuid);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `ORGANIZATIONAL_CHART_ID#_${headuid}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await rows.value;
@@ -108,26 +133,25 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <!-- <q-btn
+          <q-btn
             dense
             round
             flat
-            icon="edit"
+            icon="visibility"
             align="center"
-            @click="link.edit_page(props.row.head_uid)"
+            @click="link.view_page(props.row.head_uid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
+              View
             </q-tooltip>
-          </q-btn> -->
-
+          </q-btn>
           <q-btn
             dense
             round
             flat
             icon="print"
             align="center"
-            @click="link.view_page(props.row.head_uid)"
+            @click="printOrgchart(props.row.head_uid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print

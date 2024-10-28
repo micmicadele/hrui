@@ -75,6 +75,14 @@ export const useChartStore = defineStore(storeName, () => {
     return { name: "", levelid: "", position: "", jd: [] };
   };
 
+  const printOrgChart = async (headuid) => {
+    const response = await api.get(
+      `/api/tasks/organizational-chart/print-organizational-chart/${headuid}`
+    );
+
+    return response;
+  };
+
   return {
     getOrganizationalChart,
     getAllOrgs,
@@ -82,5 +90,6 @@ export const useChartStore = defineStore(storeName, () => {
     getOrganization,
     saveOrganization,
     updateOrganization,
+    printOrgChart,
   };
 });
