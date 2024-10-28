@@ -52,6 +52,11 @@ const resetQrCode = () => {
 }
 
 const extract = async () => {
+  if (contactForm.empid == '' || contactForm.empid == null) {
+    notify.showNotify('warning', 'Please provide employee id.');
+    return;
+  }
+
   extracting.value = true;
   try {
     const response = await qrCodeStore.getEmpData(contactForm.empid);
@@ -167,8 +172,8 @@ const sumbit = async () => {
             <!-- donwload button -->
             <div class="col-6 col-sm-12 q-pb-md">
               <div class="row justify-end col-2">
-                <q-btn color="deep-orange-5" push :disabled="!imageLoaded" @click="downloadImage">
-                  <div class="flex row items-center q-pr-md q-pl-sm">
+                <q-btn color="deep-orange-5" push :disabled="!imageLoaded" @click="downloadImage" style="width: 100%">
+                  <div class="flex row items-center q-pr-md q-pl-sm q-py-sm">
                     <div class="flex justify-center items-center q-pr-md">
                       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -179,8 +184,7 @@ const sumbit = async () => {
                       </svg>
                     </div>
                     <div class="text-center">
-                      <div class="text-weight-bolder text-subtitle1">DOWNLOAD</div>
-                      <div class="text-weight-bold text-grey-3 q-pa-none text-subtitle2">PNG</div>
+                      <div class="text-weight-bolder text-subtitle1">DOWNLOAD PNG</div>
                     </div>
                   </div>
                 </q-btn>
