@@ -102,8 +102,15 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const fetchGeneratedVCard = async (EmpID) => {
+    const response = await api.get(`/api/qr-code/generate-v-card/${EmpID}`);
+
+    return response;
+  };
+
   return {
     saveImage,
+    fetchGeneratedVCard,
     getContributionStatus,
     updateContriStatus,
     getLastEmpID,

@@ -139,6 +139,19 @@ const updateContriStatus = async () => {
   loading.value = false;
 };
 
+const displayContactCard = async (EmpID) => {
+  try {
+    const response = await InfoSheetStore.fetchGeneratedVCard(EmpID);
+
+    console.log(response);
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+};
+
 const confirmAction = async (EmpID, type) => {
   row_val.value = EmpID;
 
@@ -294,6 +307,18 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Awards and Recognition
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="perm_contact_calendar"
+            align="center"
+            @click="displayContactCard(props.row.EmpID)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Generate Contact Card QR
             </q-tooltip>
           </q-btn>
         </q-td>
