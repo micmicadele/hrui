@@ -108,6 +108,19 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const resetUserPassword = async (EmpID) => {
+    const formData = {
+      EmpID: EmpID,
+    };
+
+    const response = await api.post(
+      `/api/employee/information-sheet/reset-password`,
+      formData
+    );
+
+    return response;
+  };
+
   return {
     saveImage,
     fetchGeneratedVCard,
@@ -120,5 +133,6 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     saveEmployeeInformation,
     updateEmployeeInformation,
     printPersonnelRecord,
+    resetUserPassword,
   };
 });
