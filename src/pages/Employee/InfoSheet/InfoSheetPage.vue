@@ -152,6 +152,24 @@ const displayContactCard = async (EmpID) => {
   }
 };
 
+const resetPassword = async () => {
+  loading.value = true;
+  try {
+    const response = await InfoSheetStore.resetUserPassword(row_val.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  loading.value = false;
+};
+
 const confirmAction = async (EmpID, type) => {
   row_val.value = EmpID;
 
@@ -162,6 +180,14 @@ const confirmAction = async (EmpID, type) => {
       dialog.label = "Print";
       dialog.action = printPR;
       dialog.icon = "print";
+      break;
+
+    case "pass":
+      dialog.show = true;
+      dialog.title = "Reset this user's password?";
+      dialog.label = "Reset";
+      dialog.action = resetPassword;
+      dialog.icon = "lock_reset";
       break;
 
     case "contri":
@@ -319,6 +345,20 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Generate Contact Card QR
+            </q-tooltip>
+          </q-btn>
+          <!-- reset password -->
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="lock_reset"
+            align="center"
+            @click="confirmAction(props.row.EmpID, 'pass')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Reset Password
             </q-tooltip>
           </q-btn>
         </q-td>

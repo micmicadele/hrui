@@ -214,5 +214,21 @@ export const reports = {
       },
       component: () => import("pages/Reports/Payslip/PayslipPage.vue"),
     },
+
+    //ot
+    {
+      path: "/reports/ot-authorization",
+      name: "hr-route-ot-authorization-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Overtime Authorization",
+        icon: "inventory_2",
+        title: "Overtime Authorization",
+        MenuCode: "501100",
+      },
+      component: () => import("pages/Reports/OTAuthorization/OTAuthPage.vue"),
+    },
   ],
 };

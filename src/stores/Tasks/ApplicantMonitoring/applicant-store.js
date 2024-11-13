@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { api, parser_api } from "src/boot/axios";
 
 const storeName = "applicant-store";
 
@@ -63,7 +63,14 @@ export const useApplicantStore = defineStore(storeName, () => {
     return [];
   };
 
+  const parseResume = async (formData) => {
+    const response = await parser_api.post(`/parse-resume`, formData);
+
+    return response;
+  };
+
   return {
+    parseResume,
     saveApplicant,
     getAllApplicants,
     updateApplicant,

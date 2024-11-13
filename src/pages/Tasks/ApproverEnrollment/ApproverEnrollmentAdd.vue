@@ -61,6 +61,7 @@ const storeData = async () => {
 };
 
 const getApproverDetails = async () => {
+  isSubmitting.value = true;
   const response = await approverEnrollment.getApprovers(data.EmpId, empid);
 
   const { data: details } = response;
@@ -78,6 +79,8 @@ const getApproverDetails = async () => {
     data.Manager = +Manager;
     data.Supervisor = +Supervisor;
   }
+
+  isSubmitting.value = false;
 };
 
 watch(
@@ -101,12 +104,7 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <ApproverEnrollmentForm
-      :data="data"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <ApproverEnrollmentForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
 
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
