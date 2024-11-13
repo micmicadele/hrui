@@ -1,4 +1,3 @@
-import { parse } from "path";
 import { defineStore } from "pinia";
 import { api, parser_api } from "src/boot/axios";
 

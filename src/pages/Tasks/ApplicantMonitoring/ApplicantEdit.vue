@@ -24,7 +24,7 @@ let initialValue = {
   deptHeadInterviewDate: "",
   interviewDate: "",
   presidentApprovalDate: "",
-  preEmpDate: "",
+  preEmpDate: "", preEmpDateTo: "",
   preEmpStatus: "",
   BIreport: "",
   targetHiringdate: "",
@@ -35,6 +35,7 @@ let initialValue = {
   salary: 0,
   remarks: "",
   status: 2,
+  type: 2,
 };
 
 const dialog = reactive({
@@ -161,24 +162,12 @@ const update = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page(mrfID)"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page(mrfID)" />
       <PageTitle />
     </div>
 
-    <ApplicantForm
-      :data="details"
-      :action="update"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <ApplicantForm :data="details" :action="update" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
   <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

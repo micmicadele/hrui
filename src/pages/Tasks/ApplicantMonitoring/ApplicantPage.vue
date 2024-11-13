@@ -9,7 +9,6 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
-import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const router = useRouter();
@@ -21,17 +20,11 @@ const applicantStore = useApplicantStore();
 const link = redirect();
 const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
-const print_data = ref();
 const isLoading = ref(false);
 const is_hr = SessionStorage.getItem("is_hr");
 
 const tab = ref("");
 const dump_val = ref([]);
-
-const printData = reactive({
-  reportType: "Applicant-Monitoring",
-  printing: false,
-});
 
 const getDetails = async () => {
   return await applicantStore.getAllApplicants(mrfID);
@@ -89,23 +82,27 @@ const dialog = reactive({
   label: "Confirm",
 });
 
-const DeleteDialog = reactive({
-  show: false,
-  action: deleteApplicant,
-  icon: "delete",
-  title: "Delete Applicant Info?",
-  label: "Confirm",
-});
 
-const confirmPrinting = (id) => {
+const confirmAction = (id, type = 'print') => {
   dialog.show = true;
   row_id.value = id;
+
+  dialog.icon = type;
+
+  switch (type) {
+    case 'print':
+      dialog.action = printApplicant;
+      dialog.title = 'Print Applicant Info?';
+      break;
+
+    case 'delete':
+      dialog.action = deleteApplicant;
+      dialog.title = 'Delete Applicant Info?';
+      break;
+  }
 };
 
-const confirmDelete = (id) => {
-  DeleteDialog.show = true;
-  row_id.value = id;
-};
+
 
 watch(
   () => tab.value,
@@ -123,69 +120,23 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.mrf_page()"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.mrf_page()" />
       <PageTitle />
     </div>
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          :disable="is_hr == 1 ? false : true"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
+        <q-btn :disable="is_hr == 1 ? false : true" dense flat icon="add" label="New" color="primary"
+          @click="link.add_page()" />
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name=""
-            label="All Applicants"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Interview"
-            label="Interview Status"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Hired"
-            label="Hired Applicants"
-          />
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All Applicants" />
+          <q-tab :ripple="{ color: 'primary' }" name="Interview" label="Interview Status" />
+          <q-tab :ripple="{ color: 'primary' }" name="Hired" label="Hired Applicants" />
         </q-tabs>
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -200,40 +151,19 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="is_hr == 1 ? false : true"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(mrfID, props.row.id)"
-          >
+          <q-btn :disable="is_hr == 1 ? false : true" dense round flat icon="edit" align="center"
+            @click="link.edit_page(mrfID, props.row.id)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
           </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
+          <q-btn dense round flat icon="print" align="center" @click="confirmAction(props.row.id, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Applicant Information
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="is_hr == 1"
-            dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirmDelete(props.row.id)"
-          >
+          <q-btn v-if="is_hr == 1" dense round flat icon="delete" align="center"
+            @click="confirmAction(props.row.id, 'delete')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Applicant Information
             </q-tooltip>
@@ -241,9 +171,7 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="DeleteDialog" />
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>
