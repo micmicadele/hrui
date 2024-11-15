@@ -118,6 +118,13 @@ const confirmAction = (id, type) => {
       dialog.action = () => {
         console.log("hit");
       };
+
+      break;
+    case "summary_report":
+      dialog.title = 'You are about to generate summary of violations.';
+      dialog.action = () => {
+        console.log("hit");
+      };
       break;
   }
 };
@@ -140,16 +147,8 @@ onMounted(async () => {
   <PageWrapper>
     <PageTitle />
 
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <!-- :disable="details.is_hr == 1 ? false : true" -->
       <template v-slot:top>
         <q-btn-dropdown color="primary" label="Disciplinary Actions">
@@ -162,11 +161,7 @@ onMounted(async () => {
                 <q-item-label>New</q-item-label>
               </q-item-section>
             </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction(null, 'summary_report')"
-            >
+            <q-item clickable v-close-popup @click="confirmAction(null, 'summary_report')">
               <q-item-section avatar>
                 <q-avatar icon="print" color="primary" text-color="white" />
               </q-item-section>
@@ -178,24 +173,12 @@ onMounted(async () => {
         </q-btn-dropdown>
 
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Cancelled" />
         </q-tabs>
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -215,42 +198,20 @@ onMounted(async () => {
       <!-- btns -->
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'print')"
-          >
+          <q-btn dense round flat icon="print" align="center" @click="confirmAction(props.row.UniqueId, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
             </q-tooltip>
           </q-btn>
 
-          <q-btn
-            :disable="true"
-            v-if="props.row.cancel == 0 && props.row.done == 0"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'edit')"
-          >
+          <q-btn :disable="true" v-if="props.row.cancel == 0 && props.row.done == 0" dense round flat icon="edit"
+            align="center" @click="confirmAction(props.row.UniqueId, 'edit')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="props.row.cancel == 0"
-            dense
-            round
-            flat
-            icon="cancel"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'cancel')"
-          >
+          <q-btn v-if="props.row.cancel == 0" dense round flat icon="cancel" align="center"
+            @click="confirmAction(props.row.UniqueId, 'cancel')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Cancel
             </q-tooltip>

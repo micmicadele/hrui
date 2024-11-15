@@ -10,6 +10,7 @@ import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
+import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -70,6 +71,14 @@ const dialog = reactive({
   title: "",
   label: "",
   icon: "",
+});
+
+const qr_dialog = reactive({
+  show: false,
+  img_url: null,
+  title: "Contact Card",
+  label: "Ok",
+  icon: "perm_contact_calendar",
 });
 
 const contri_dialog = reactive({
@@ -139,17 +148,28 @@ const updateContriStatus = async () => {
   loading.value = false;
 };
 
-const displayContactCard = async (EmpID) => {
+const displayContactCard = async () => {
+  loading.value = true;
   try {
+
+    let EmpID = row_val.value;
+
     const response = await InfoSheetStore.fetchGeneratedVCard(EmpID);
 
-    console.log(response);
+    let base64Image = response.data.image;
+
+    // Create a Blob from the base64 image data
+    const blob = await fetch(base64Image).then(res => res.blob());
+    qr_dialog.img_url = URL.createObjectURL(blob);
+
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
     });
   }
+
+  loading.value = false;
 };
 
 const resetPassword = async () => {
@@ -180,6 +200,14 @@ const confirmAction = async (EmpID, type) => {
       dialog.label = "Print";
       dialog.action = printPR;
       dialog.icon = "print";
+      break;
+
+    case "vcard":
+      dialog.show = true;
+      dialog.title = "Create Contact for this personnel?";
+      dialog.label = "Generate";
+      dialog.action = displayContactCard;
+      dialog.icon = "perm_contact_calendar";
       break;
 
     case "pass":
@@ -213,49 +241,17 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
+        <q-btn v-if="is_hr == 1" dense flat icon="add" label="New" color="primary" @click="link.add_page()" />
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Inactive"
-            label="Inactive"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="Inactive" label="Inactive" />
         </q-tabs>
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -270,93 +266,45 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="edit" align="center"
+            @click="link.edit_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit Employee Details
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="swap_horizontal_circle"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'contri')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="swap_horizontal_circle" align="center"
+            @click="confirmAction(props.row.EmpID, 'contri')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Change Contribution Status
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'print')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="print" align="center"
+            @click="confirmAction(props.row.EmpID, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print personnel record
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="contact_page"
-            align="center"
-            @click="link.records_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="contact_page" align="center"
+            @click="link.records_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Records
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="emoji_events"
-            align="center"
-            @click="link.awards_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="emoji_events" align="center"
+            @click="link.awards_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Awards and Recognition
             </q-tooltip>
           </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="perm_contact_calendar"
-            align="center"
-            @click="displayContactCard(props.row.EmpID)"
-          >
+          <q-btn dense round flat icon="perm_contact_calendar" align="center"
+            @click="confirmAction(props.row.EmpID, 'vcard')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Generate Contact Card QR
             </q-tooltip>
           </q-btn>
           <!-- reset password -->
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="lock_reset"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'pass')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="lock_reset" align="center"
+            @click="confirmAction(props.row.EmpID, 'pass')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Reset Password
             </q-tooltip>
@@ -366,6 +314,7 @@ onMounted(async () => {
     </q-table>
 
     <LoadingComponent :isSubmitting="isLoading" />
+    <QRDialog :dialog="qr_dialog" />
     <ContributionStatusDialog :dialog="contri_dialog" />
     <FormDialog :dialog="dialog" />
   </PageWrapper>
