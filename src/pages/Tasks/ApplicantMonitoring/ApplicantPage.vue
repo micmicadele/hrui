@@ -22,7 +22,7 @@ const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
 const isLoading = ref(false);
 const is_hr = SessionStorage.getItem("is_hr");
-
+const emp_id = SessionStorage.getItem("auth-store");
 const tab = ref("");
 const dump_val = ref([]);
 
@@ -152,7 +152,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn :disable="is_hr == 1 ? false : true" dense round flat icon="edit" align="center"
-            @click="link.edit_page(mrfID, props.row.id)">
+            @click="link.edit_page(mrfID, props.row.id, emp_id)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>

@@ -30,7 +30,7 @@ const imageUrl = ref(QRplaceholder);
 
 const downloadImage = async () => {
   if (imageUrl.value == '' || imageUrl.value == null) {
-    notify,showNotify('negative', 'Failed to download image');
+    notify.showNotify('negative', 'Failed to download image');
     return;
   }
 
@@ -44,12 +44,12 @@ const downloadImage = async () => {
   // Clean up: remove link and revoke Blob URL
   document.body.removeChild(link);
   URL.revokeObjectURL(blobUrl);
-}
+};
 
 const resetQrCode = () => {
   imageLoaded.value = false;
   imageUrl.value = QRplaceholder;
-}
+};
 
 const extract = async () => {
   if (contactForm.empid == '' || contactForm.empid == null) {
@@ -74,7 +74,7 @@ const extract = async () => {
     );
   }
   extracting.value = false;
-}
+};
 
 const populateForm = (data) => {
   console.log(data.HTelno == null);
@@ -83,7 +83,7 @@ const populateForm = (data) => {
   contactForm.phone1 = data.HTelno != null ? data.HTelno : '';
   contactForm.email = data.Email != null ? data.Email : '';
   contactForm.title = data.Positn != null ? data.Positn : '';
-}
+};
 
 const validate = () => {
   imageLoading.value = true;
@@ -101,7 +101,7 @@ const validate = () => {
   }
 
   imageLoading.value = false;
-}
+};
 
 const sumbit = async () => {
   try {
@@ -109,7 +109,7 @@ const sumbit = async () => {
     if (response.status == 200) {
       base64Image.value = response.data.image;
 
-       // Create a Blob from the base64 image data
+      // Create a Blob from the base64 image data
       const blob = await fetch(base64Image.value).then(res => res.blob());
       imageUrl.value = URL.createObjectURL(blob);
 
@@ -124,7 +124,7 @@ const sumbit = async () => {
       `${error.response?.data?.message || "An error occurred."}`
     );
   }
-}
+};
 </script>
 
 <template>

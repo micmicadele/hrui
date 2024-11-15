@@ -36,6 +36,7 @@ let initialValue = {
   remarks: "",
   status: 2,
   type: 2,
+  currApplicationStatus: '',
 };
 
 const dialog = reactive({
@@ -52,6 +53,8 @@ const applicantStore = useApplicantStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
+const empid = router.currentRoute.value.params.empid;
+
 const applicantID = router.currentRoute.value.params.id;
 const mrfID = router.currentRoute.value.params.mrfid;
 
@@ -63,6 +66,7 @@ const getDetails = async () => {
   if (data) {
     for (const key in data) {
       details[key] = data[key];
+      details.currApplicationStatus = data.applicationStatus;
     }
   }
 
@@ -83,54 +87,65 @@ const redirectToParent = (mrfID) => {
 const update = async () => {
   isSubmitting.value = true;
 
-  if (details.hrInterview) {
-    details.applicationStatus = "HR Interview " + details.hrInterview;
-    if (details.hrInterview == "Qualified") {
-      details.status = 1;
-    } else {
-      details.status = 0;
+  if (details.currApplicationStatus == details.applicationStatus) {
+
+    if (details.hrInterview) {
+      details.applicationStatus = "HR Interview " + details.hrInterview;
+      if (details.hrInterview == "Qualified") {
+        details.status = 1;
+      } else {
+        details.status = 0;
+      }
     }
-  }
 
-  if (details.deptHeadInterview) {
-    details.applicationStatus =
-      "Dept Head Interview " + details.deptHeadInterview;
-    if (details.deptHeadInterview == "Qualified") {
-      details.status = 1;
-    } else {
-      details.status = 0;
+    if (details.deptHeadInterview) {
+      details.applicationStatus =
+        "Dept Head Interview " + details.deptHeadInterview;
+      if (details.deptHeadInterview == "Qualified") {
+        details.status = 1;
+      } else {
+        details.status = 0;
+      }
     }
-  }
 
-  if (details.presidentApprovalDate) {
-    details.applicationStatus = "Approved By President/COO";
+    if (details.presidentApprovalDate) {
+      details.applicationStatus = "Approved By President/COO";
 
-    details.status = 1;
-  }
+      details.status = 1;
+    }
 
-  if (details.BIreport) {
-    details.applicationStatus = "Investigation " + details.BIreport;
-    if (details.deptHeadInterview == "W/Findings") {
-      details.status = 0;
-    } else {
+    if (details.BIreport) {
+      details.applicationStatus = "Investigation " + details.BIreport;
+      if (details.deptHeadInterview == "W/Findings") {
+        details.status = 0;
+      } else {
+        details.status = 2;
+      }
+    }
+
+    if (details.preEmpStatus) {
+      details.applicationStatus = details.preEmpStatus;
+      details.status = 3;
+    }
+
+    if (details.targetHiringdate) {
+      details.applicationStatus =
+        "Target Hiring Date was set to " + details.targetHiringdate;
+      details.status = 3;
+    }
+
+    if (details.dateHired) {
+      details.applicationStatus = "Hired";
+      details.status = 4;
+    }
+  } else {
+    if (details.applicationStatus == 'Hired') {
+      details.status = 4;
+    }
+    if (details.applicationStatus == 'Backed out/Unresponsive' || details.applicationStatus == 'For Pool' || details.applicationStatus == 'Not Qualified') {
       details.status = 2;
     }
-  }
 
-  if (details.preEmpStatus) {
-    details.applicationStatus = details.preEmpStatus;
-    details.status = 3;
-  }
-
-  if (details.targetHiringdate) {
-    details.applicationStatus =
-      "Target Hiring Date was set to " + details.targetHiringdate;
-    details.status = 3;
-  }
-
-  if (details.dateHired) {
-    details.applicationStatus = "Hired";
-    details.status = 4;
   }
 
   const formData = {
@@ -158,6 +173,11 @@ const update = async () => {
 
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  await sessionStorage.setItem("hr_emp_id", empid);
+
+});
 </script>
 <template>
   <PageWrapper>

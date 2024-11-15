@@ -85,10 +85,10 @@ export const tasks = {
         import("pages/Tasks/ApplicantMonitoring/ApplicantAdd.vue"),
     },
     {
-      path: "/tasks/applicant-monitoring/:mrfid/edit/:id",
+      path: "/tasks/applicant-monitoring/:mrfid/edit/:id/:empid",
       name: "hr-route-applicant-monitoring-edit",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         groupName: "Tasks",
         show: false,
         linkLabel: "Applicant Monitoring",
