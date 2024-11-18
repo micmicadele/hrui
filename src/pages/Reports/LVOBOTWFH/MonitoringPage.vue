@@ -64,6 +64,13 @@ const extract = async () => {
 
     const { filed_applications, signatories } = response;
 
+    if (filed_applications.length == 0) {
+      $q.notify({
+        type: "negative",
+        message: `No Data Found`,
+      });
+    }
+
     data_dump.row = filed_applications;
     data_dump.signatories = signatories;
   } catch (e) {
@@ -180,47 +187,17 @@ onMounted(async () => {
     <PageTitle />
     <CardContainer>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
-          :options="data_dump.employees"
-          label="Employee *"
-          v-model="lvobotwfh.Employee"
-          option-label="Wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
-          :options="typesOptions"
-          label="Type *"
-          v-model="lvobotwfh.Type"
-          option-value="value"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-pa-sm" :options="data_dump.employees" label="Employee *"
+          v-model="lvobotwfh.Employee" option-label="Wname" option-value="EmpID" emit-value map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-pa-sm" :options="typesOptions" label="Type *"
+          v-model="lvobotwfh.Type" option-value="value" emit-value map-options />
 
-        <q-input
-          outlined
-          label="Start Date"
-          class="col-xs-12 col-md-6 q-pa-sm"
-          v-model="lvobotwfh.start_date"
-          mask="date"
-          :rules="['date']"
-        >
+        <q-input outlined label="Start Date" class="col-xs-12 col-md-6 q-pa-sm" v-model="lvobotwfh.start_date"
+          mask="date" :rules="['date']">
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="lvobotwfh.start_date"
-                  :options="(date) => dateLimiter(date, 'start')"
-                >
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-date v-model="lvobotwfh.start_date" :options="(date) => dateLimiter(date, 'start')">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -230,25 +207,12 @@ onMounted(async () => {
           </template>
         </q-input>
 
-        <q-input
-          outlined
-          label="End Date"
-          class="col-xs-12 col-md-6 q-pa-sm"
-          v-model="lvobotwfh.end_date"
-          mask="date"
-          :rules="['date']"
-        >
+        <q-input outlined label="End Date" class="col-xs-12 col-md-6 q-pa-sm" v-model="lvobotwfh.end_date" mask="date"
+          :rules="['date']">
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="lvobotwfh.end_date"
-                  :options="(date) => dateLimiter(date, 'end')"
-                >
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-date v-model="lvobotwfh.end_date" :options="(date) => dateLimiter(date, 'end')">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -260,74 +224,31 @@ onMounted(async () => {
       </div>
 
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn
-          class="q-mr-sm"
-          color="primary"
-          icon="add"
-          label="Create Application"
-          @click="
-            showDialog(() => {
-              link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
-            }, 'Create')
-          "
-        />
-        <q-btn
-          class="q-mr-sm"
-          color="primary"
-          icon="room_preferences"
-          label="Extract"
-          @click="showDialog(extract, 'Extract')"
-        />
+        <q-btn class="q-mr-sm" color="primary" icon="add" label="Create Application" @click="
+          showDialog(() => {
+            link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
+          }, 'Create')
+          " />
+        <q-btn class="q-mr-sm" color="primary" icon="room_preferences" label="Extract"
+          @click="showDialog(extract, 'Extract')" />
       </div>
     </CardContainer>
 
     <CardContainer v-if="data_dump.row.length > 0">
       <!-- Approvers -->
-      <q-table
-        class="q-mb-md"
-        flat
-        title="Approving Officers"
-        bordered
-        dense
-        :rows="data_dump.signatories"
-        :columns="signatories"
-        row-key="EmpID"
-        :loading="fetching"
-        :rows-per-page-options="[0]"
-        no-data-label="No Approving Officers Profiled."
-      >
+      <q-table class="q-mb-md" flat title="Approving Officers" bordered dense :rows="data_dump.signatories"
+        :columns="signatories" row-key="EmpID" :loading="fetching" :rows-per-page-options="[0]"
+        no-data-label="No Approving Officers Profiled.">
       </q-table>
       <!-- Filed Applications -->
-      <q-table
-        flat
-        title="Record List"
-        bordered
-        dense
-        :rows="data_dump.row"
-        :columns="columns"
-        row-key="RecordNo"
-        :filter="filter"
-        :loading="fetching"
-        :rows-per-page-options="[0]"
-        no-data-label="No Records available."
-      >
+      <q-table flat title="Record List" bordered dense :rows="data_dump.row" :columns="columns" row-key="RecordNo"
+        :filter="filter" :loading="fetching" :rows-per-page-options="[0]" no-data-label="No Records available.">
         <template v-slot:top>
-          <q-btn
-            class="q-ma-md"
-            color="primary"
-            icon="print"
-            label="Print Records"
-            @click="showDialog(printAll, 'Print All')"
-          />
+          <q-btn class="q-ma-md" color="primary" icon="print" label="Print Records"
+            @click="showDialog(printAll, 'Print All')" />
           <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
+          <q-input borderless dense debounce="300" class="col-xs-12 col-md-2 q-mr-md" v-model="filter"
+            placeholder="Search">
             <template v-slot:append>
               <q-icon name="search" />
             </template>
@@ -339,10 +260,10 @@ onMounted(async () => {
             {{
               lvobotwfh.Type == "OBT"
                 ? props.row.first_date +
-                  " | " +
-                  (props.row.second_date == ""
-                    ? "No Arrival Date Set"
-                    : props.row.second_date)
+                " | " +
+                (props.row.second_date == ""
+                  ? "No Arrival Date Set"
+                  : props.row.second_date)
                 : props.row.first_date + " | " + props.row.second_date
             }}
           </q-td>
@@ -369,22 +290,14 @@ onMounted(async () => {
 
         <template v-slot:body-cell-action="props">
           <q-td>
-            <q-btn
-              dense
-              round
-              flat
-              icon="delete"
-              align="center"
-              @click="deleteFiling(props.row)"
-            >
+            <q-btn dense round flat icon="delete" align="center" @click="deleteFiling(props.row)">
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "Remove Filing" }}
               </q-tooltip>
             </q-btn>
           </q-td>
-        </template></q-table
-      ></CardContainer
-    >
+        </template></q-table>
+    </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />

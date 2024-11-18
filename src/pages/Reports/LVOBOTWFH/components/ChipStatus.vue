@@ -4,7 +4,7 @@ defineProps({ status: Number });
 
 <template>
   <q-chip color="green" size="12px" text-color="white" v-show="status === 1">
-    Done
+    Approved
   </q-chip>
   <q-chip color="orange" size="12px" text-color="white" v-show="status === 0">
     Pending
