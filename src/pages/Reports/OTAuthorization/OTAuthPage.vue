@@ -8,8 +8,8 @@ import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useOvertimeAuthorizationStore } from "src/stores/Reports/OtAuth/ot-authorization-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-
-
+import ChipStatus from "./components/ChipStatus.vue";
+import { columns } from "./constants/columns";
 
 const fetching = ref(false);
 const filter = ref("");
@@ -66,15 +66,44 @@ const printOt = async () => {
   fetching.value = false;
 };
 
+const extractOt = async () => {
+  fetching.value = true;
+
+  const formData = {
+    ...details,
+    approved: details.Employee,
+  };
+
+  try {
+    const response = await otAuthStore.extractOvertime(JSON.stringify(formData));
+
+    const { data } = response;
+
+    rows.value = data;
+
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  fetching.value = false;
+};
+
 
 const showDialog = (act_type = "print") => {
   const valid = validator();
   if (valid) {
     show.show = true;
     if (act_type == "print") {
-
       show.action = printOt;
       show.title = "Print overtime authorization?";
+    }
+    else if (act_type == "extract") {
+      show.action = extractOt;
+      show.title = "Extract filed overtime for the selected dates?";
 
     }
   }
@@ -88,8 +117,6 @@ const validator = () => {
     });
     return false;
   }
-
-
 
   return true;
 };
@@ -138,14 +165,30 @@ const validator = () => {
         <EmployeeSelector :data="details" :css="'col-xs-12 q-pa-md'" :customLabel="'Approved By'" />
       </div>
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn class="q-mr-sm" color="primary" icon="print" label="Print" @click="() => {
-          showDialog('print');
+        <q-btn class="q-mr-sm" color="primary" icon="room_preferences" label="Extract" @click="() => {
+          showDialog('extract');
         }
           " />
       </div>
     </CardContainer>
+    <CardContainer v-if="rows.length > 0">
+      <q-table flat bordered dense :rows="rows" :columns="columns" row-key="id" :loading="fetching"
+        no-data-label="No Records available.">
+        <template v-slot:top>
 
+          <q-space />
+          <q-btn class="q-mr-sm" color="primary" icon="print" label="Print" @click="() => {
+            showDialog('print');
+          }
+            " />
+        </template>
 
+        <template v-slot:body-cell-status="props">
+          <q-td :props="props">
+            <ChipStatus :status="+props.row.FinalStatus" />
+          </q-td>
+        </template></q-table>
+    </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />

@@ -11,5 +11,13 @@ export const useOvertimeAuthorizationStore = defineStore(storeName, () => {
 
     return response;
   };
-  return { printOvertime };
+
+  const extractOvertime = async (parameters) => {
+    const response = await api.get(
+      `/api/reports/overtime-authorization/extract/${parameters}`
+    );
+
+    return response;
+  };
+  return { printOvertime, extractOvertime };
 });
