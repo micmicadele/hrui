@@ -12,7 +12,8 @@ export const tasks = {
         title: "Schedule",
         MenuCode: "600100",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingPage.vue"),
     },
     // MRF
     {
