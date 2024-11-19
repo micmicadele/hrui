@@ -1,0 +1,58 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+
+const storeName = "staff-scheduling-store";
+
+export const useStaffSchedStore = defineStore(storeName, () => {
+  const saveStaffSched = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/staff-scheduling/save`,
+      formData
+    );
+    return response;
+  };
+
+  const getAllStaffSched = async () => {
+    const response = await api.get(`/api/tasks/staff-scheduling`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((staff, index) => ({
+        no: index + 1,
+        ...staff,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const updateStaffSched = async (formData, id) => {
+    const response = await api.patch(
+      `/api/tasks/staff-scheduling/update/${id}`,
+      formData
+    );
+    return response;
+  };
+
+  const getStaffSched = async (id) => {
+    const response = await api.get(`/api/tasks/staff-scheduling/${id}`);
+    return response;
+  };
+
+  const fetchBranchEmployees = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/staff-scheduling/branch/employees`,
+      formData
+    );
+    return response;
+  };
+
+  return {
+    saveStaffSched,
+    getAllStaffSched,
+    getStaffSched,
+    updateStaffSched,
+    fetchBranchEmployees,
+  };
+});

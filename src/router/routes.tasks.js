@@ -1,19 +1,31 @@
 export const tasks = {
   tasks_routes: [
     {
-      path: "/tasks/schedule",
-      name: "hr-route-schedule-dashboard",
+      path: "/tasks/staff-scheduling",
+      name: "hr-route-staff-scheduling-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Schedule",
+        linkLabel: "Staff Scheduling",
         icon: "assignment_ind",
-        title: "Schedule",
+        title: "Staff Scheduling",
         MenuCode: "600100",
       },
       component: () =>
         import("pages/Tasks/StaffScheduling/StaffSchedulingPage.vue"),
+    },
+    {
+      path: "/tasks/staff-scheduling-add",
+      name: "hr-route-staff-scheduling-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        icon: "assignment_ind",
+        title: "Staff Scheduling",
+      },
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingAdd.vue"),
     },
     // MRF
     {
