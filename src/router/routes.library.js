@@ -295,5 +295,44 @@ export const library = {
       component: () =>
         import("pages/Libraries/Contractuals/ContractualsAdd.vue"),
     },
+    //logs-encoder
+    {
+      path: "/libraries/logs-encoder",
+      name: "hr-route-logs-encoder-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Managers Logs Encoder",
+        title: "Logs Encoder Profiling",
+        MenuCode: "900900",
+      },
+      component: () =>
+        import("pages/Libraries/LogsEncoder/LogsEncoderPage.vue"),
+    },
+    {
+      path: "/libraries/logs-encoder-profiling",
+      name: "hr-route-logs-encoder-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "logs-encoder",
+        title: "Logs Encoder Profiling",
+      },
+      component: () => import("pages/Libraries/LogsEncoder/LogsEncoderAdd.vue"),
+    },
+    {
+      path: "/libraries/logs-encoder-profiling/:id",
+      name: "hr-route-logs-encoder-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "logs-encoder",
+        title: "Logs Encoder Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/LogsEncoder/LogsEncoderEdit.vue"),
+    },
   ],
 };

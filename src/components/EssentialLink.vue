@@ -79,22 +79,22 @@ onMounted(async () => {
 
     menus_parent.value = users_menu.value
       ? Array.from(
-          new Set(
-            users_menu.value
-              .map((item) => ({
-                groupName: item.meta.groupName,
-                icon: item.meta.icon,
-              }))
-              .filter(
-                (item, index, self) =>
-                  index ===
-                  self.findIndex(
-                    (t) =>
-                      t.groupName === item.groupName && t.icon === item.icon
-                  )
-              )
-          )
+        new Set(
+          users_menu.value
+            .map((item) => ({
+              groupName: item.meta.groupName,
+              icon: item.meta.icon,
+            }))
+            .filter(
+              (item, index, self) =>
+                index ===
+                self.findIndex(
+                  (t) =>
+                    t.groupName === item.groupName && t.icon === item.icon
+                )
+            )
         )
+      )
       : [];
   }
 });
@@ -103,33 +103,18 @@ onMounted(async () => {
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
   <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
-  <q-scroll-area style="height: 700px">
+  <q-scroll-area style="height: 500px">
     <q-list>
       <q-item-label header> </q-item-label>
 
-      <div
-        target="_blank"
-        v-for="(menuTitle, index) in menus_parent"
-        :key="index"
-      >
-        <q-expansion-item
-          header-class="text-black"
-          :icon="menuTitle.icon"
-          expand-separator
-          :label="menuTitle.groupName"
-        >
+      <div target="_blank" v-for="(menuTitle, index) in menus_parent" :key="index">
+        <q-expansion-item header-class="text-black" :icon="menuTitle.icon" expand-separator
+          :label="menuTitle.groupName">
           <span v-for="menu in users_menu" :key="menu.index">
             <span v-if="menu.meta.groupName == menuTitle.groupName">
-              <q-item
-                :to="{ name: menu.name }"
-                clickable
-                v-ripple
-                :active="currentRouteName == menu.name"
-                @click="setActiveRoute(menu.name)"
-                active-class="bg-blue-1 rounded-borders"
-                dense
-                class="rounded-borders"
-              >
+              <q-item :to="{ name: menu.name }" clickable v-ripple :active="currentRouteName == menu.name"
+                @click="setActiveRoute(menu.name)" active-class="bg-blue-1 rounded-borders" dense
+                class="rounded-borders">
                 <q-item-section class="q-pl-md" style="font-size: 1em">
                   <div class="q-pl-lg">
                     <q-icon name="horizontal_rule" />

@@ -73,49 +73,18 @@ onMounted(async () => {
     <CardContainer>
       <p class="text-subtitle2">Assessment Details</p>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[
-            { label: +data.year - 1, value: +data.year - 1 },
-            { label: +data.year, value: +data.year },
-            { label: +data.year + 1, value: +data.year + 1 },
-          ]"
-          label="Select Year"
-          v-model="data.year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="[
+          { label: +data.year - 1, value: +data.year - 1 },
+          { label: +data.year, value: +data.year },
+          { label: +data.year + 1, value: +data.year + 1 },
+        ]" label="Select Year" v-model="data.year" option-label="label" option-value="value" emit-value
+          map-options />
 
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="period"
-          label="Select Period"
-          v-model="data.period"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="SupervisorOptions"
-          label="Select Evaluatee"
-          v-model="data.evaluee"
-          option-label="wname"
-          option-value="empid"
-          @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'Supervisor')
-          "
-          @update:model-value="onChangeSupervisor"
-          use-input
-          emit-value
-          map-options
-        >
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="period" label="Select Period"
+          v-model="data.period" option-label="label" option-value="value" emit-value map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="SupervisorOptions"
+          label="Select Evaluatee" v-model="data.evaluee" option-label="wname" option-value="empid" @filter="(val, update, abort) => filterFn(val, update, abort, 'Supervisor')
+            " @update:model-value="onChangeSupervisor" use-input emit-value map-options>
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>
@@ -123,25 +92,10 @@ onMounted(async () => {
           </template>
         </q-select>
 
-        <q-select
-          multiple
-          outlined
-          use-chips
-          stack-label
-          @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'Staff')
-          "
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="EvaluatorsOptions"
-          label="Select Evaluators"
-          v-model="data.evaluators"
-          option-label="wname"
-          option-value="empid"
-          use-input
-          fill-input
-          emit-value
-          map-options
-        >
+        <q-select multiple outlined use-chips stack-label @filter="(val, update, abort) => filterFn(val, update, abort, 'Staff')
+          " class="col-xs-12 col-md-6 q-py-md q-px-md" :options="EvaluatorsOptions" label="Select Evaluators"
+          v-model="data.evaluators" option-label="wname" option-value="empid" use-input fill-input emit-value
+          map-options>
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>
@@ -150,13 +104,7 @@ onMounted(async () => {
         </q-select>
       </div>
       <div align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="submitting" />
       </div>
     </CardContainer>
 

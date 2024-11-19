@@ -123,35 +123,14 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      selection="multiple"
-      v-model:selected="selected"
-      :columns="columns"
-      row-key="menu_code"
-      :filter="filter"
-      :loading="loading"
-      :hide-pagination="true"
-      :rows-per-page-options="[0]"
-      no-data-label="No Items Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" selection="multiple" v-model:selected="selected" :columns="columns"
+      row-key="menu_code" :filter="filter" :loading="loading" :hide-pagination="true" :rows-per-page-options="[0]"
+      no-data-label="No Items Available.">
       <template v-slot:top>
-        <EmployeeSelectorVue
-          :data="data"
-          :css="'col-xs-12 col-md-6'"
-          :customLabel="'Employee'"
-        />
+        <EmployeeSelectorVue :data="data" :css="'col-xs-12 col-md-6'" :customLabel="'Employee'" />
 
-        <q-btn
-          v-if="selected.length > 0"
-          class="q-pr-md"
-          dense
-          icon="save"
-          label="Save"
-          color="primary"
-          @click="saveMenu"
-        />
+        <q-btn v-if="selected.length > 0" class="q-pr-md" dense icon="save" label="Save" color="primary"
+          @click="saveMenu" />
         <q-space />
       </template>
     </q-table>
