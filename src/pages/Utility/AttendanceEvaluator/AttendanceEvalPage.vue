@@ -1025,7 +1025,7 @@ const showConfirm = (modalType, data) => {
                 <q-select use-input label="Select Branch" dense outlined class="col-xs-12 col-lg-2 q-ma-sm"
                   @update:model-value="(e) => onChangeOfBranch(e)" :options="info.branches" hide-selected fill-input
                   v-model="selectedBranch" @filter="(val, update, abort) =>
-                      filterFn(val, update, abort, 'branches')
+                    filterFn(val, update, abort, 'branches')
                     " option-label="label" option-value="value" emit-value map-options>
                   <template v-slot:no-option>
                     <q-item>
@@ -1039,7 +1039,7 @@ const showConfirm = (modalType, data) => {
                 <q-select :readonly="info.employee_state" use-input label="Select Employee" dense outlined
                   class="col-xs-12 col-lg-2 q-ma-sm" :options="info.employees" hide-selected fill-input
                   v-model="selectedEmployee" @update:model-value="onChangeOfEmployee()" @filter="(val, update, abort) =>
-                      filterFn(val, update, abort, 'employees')
+                    filterFn(val, update, abort, 'employees')
                     " option-label="label" option-value="value" emit-value map-options>
                   <template v-slot:no-option>
                     <q-item>
