@@ -102,6 +102,17 @@ const printAL = async () => {
       "status=1,toolbar=1,menubar=1"
     );
 
+    const accountabilityResponse = await ALStore.printAccountability(formData.empid);
+
+    const { responseURL: accountResponse } = accountabilityResponse?.request;
+
+    //clearance forms
+    window.open(
+      accountResponse,
+      `accountability_forms_${formData.empid}`,
+      "status=1,toolbar=1,menubar=1"
+    );
+
     $q.notify({
       type: "positive",
       message: `Printing Documents Now...`,
@@ -118,12 +129,7 @@ const printAL = async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <ALForm
-      :data="data"
-      :action="printAL"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <ALForm :data="data" :action="printAL" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
   <LoadingComponent :isSubmitting="isSubmitting" />
 </template>

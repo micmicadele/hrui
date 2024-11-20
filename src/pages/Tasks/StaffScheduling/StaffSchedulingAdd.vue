@@ -40,9 +40,11 @@ const storeData = async () => {
 
 
     const formData = {
-
+        ...data,
     };
 
+    console.log(formData);
+    return;
     try {
         const response = await staffSchedStore.saveStaffSched(formData);
 

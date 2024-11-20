@@ -102,10 +102,16 @@ onMounted(async () => {
 
             <template v-slot:body-cell-action="props">
                 <q-td>
-                    <q-btn dense round flat icon="print" align="center"
-                        @click="confirmAction(props.row.schedule_id, '')">
+                    <q-btn dense round flat icon="edit" align="center"
+                        @click="confirmAction(props.row.schedule_id, 'edit')">
                         <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                            Action
+                            Edit
+                        </q-tooltip>
+                    </q-btn>
+                    <q-btn dense round flat icon="print" align="center"
+                        @click="confirmAction(props.row.schedule_id, 'print')">
+                        <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                            Print
                         </q-tooltip>
                     </q-btn>
                 </q-td>

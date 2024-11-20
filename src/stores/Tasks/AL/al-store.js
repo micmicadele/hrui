@@ -25,6 +25,13 @@ export const useALStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printAccountability = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}`
+    );
+    return response;
+  };
+
   const getResignedEmployees = async () => {
     const response = await api.get(
       `/api/tasks/acknowledgement-letter/employees/resigned`
@@ -46,5 +53,6 @@ export const useALStore = defineStore(storeName, () => {
     printLetter,
     printClearance,
     getResignedEmployees,
+    printAccountability,
   };
 });
