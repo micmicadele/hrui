@@ -93,33 +93,12 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="headuid"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="headuid" :filter="filter"
+      :loading="loading" :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
+        <q-btn dense flat icon="add" label="New" color="primary" @click="link.add_page()" />
         <q-space />
-        <q-tabs
-          v-model="details.tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="details.tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
@@ -127,13 +106,7 @@ onMounted(async () => {
         </q-tabs>
         <q-space />
 
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -153,14 +126,7 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.headuid)"
-          >
+          <q-btn dense round flat icon="print" align="center" @click="confirmAction(props.row.headuid)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
             </q-tooltip>
