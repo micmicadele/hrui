@@ -7,20 +7,21 @@ import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { newDateTime, shortenDate } from "src/hooks/dateTimeFormatter";
-import { formatDate } from "date-fns";
 import { columns, months } from "./constants/columns";
 import { useManagersLogsEncodingStore } from "src/stores/Utility/ManagersLogs/evaluation-data-fetch-store";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import { formatDate } from "src/hooks/convertDateToDay";
 
 const $q = useQuasar();
 const empid = SessionStorage.getItem('auth-store');
 const is_hr = SessionStorage.getItem('is_hr');
+const rows_val = ref(null);
 
 const managersLogsEncoding = useManagersLogsEncodingStore();
 
 const base_data = reactive({
   employee_info: null,
   empImg: placeholder,
-  rows: [],
   ee_data: {
     managers: [],
     options: [],
@@ -36,9 +37,32 @@ const details = reactive({
   month: '',
   year: new Date().getFullYear(),
   UserID: empid,
-  logs: null,
+  EmpID: '',
 });
 
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "",
+  title: "",
+  label: "",
+});
+
+const showDialog = (data, type) => {
+
+  rows_val.value = data;
+
+  switch (type) {
+    case 'initialize':
+      dialog.action = initializeForm;
+      dialog.icon = 'info';
+      dialog.title = 'Fetch employee data?';
+      dialog.label = 'Extract';
+      break;
+  }
+
+  dialog.show = true;
+};
 
 const getManagers = async () => {
   states.loading = true;
@@ -63,48 +87,43 @@ const filterFn = (val, update, abort) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    options.value = employees.value.filter(
+    base_data['ee_data'].managers = base_data['ee_data'].options.filter(
       (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
 
-//get img
-const getImage = (empid) => {
-  return new Promise((resolve, reject) => {
-    const filetype = [".png", ".jpg", ".jpeg"];
-    let foundUrl = false;
+const initializeForm = async () => {
+  states.loading = true;
 
-    const checkNextImage = (index) => {
-      if (index >= filetype.length || foundUrl) {
-        // If foundUrl is true or we've checked all file types, resolve with the result
-        if (foundUrl) {
-          resolve(img_val);
-        } else {
-          reject("Image not found");
-        }
-        return;
-      }
+  const formData = {
+    ...details,
+  };
 
-      const type = filetype[index];
-      const sample = "http://172.28.1.2/photo/" + empid + type;
-      const img = new Image();
-      img.src = sample;
+  try {
 
-      img.onload = function () {
-        foundUrl = true;
-        resolve(sample);
-      };
+    const response = await managersLogsEncoding.initializeForm(formData);
 
-      img.onerror = function () {
-        checkNextImage(index + 1); // Check the next file type
-      };
-    };
+    const { data } = response;
 
-    // Start checking images
-    checkNextImage(0);
-  });
+    if (data) {
+      base_data['employee_info'] = data;
+    }
+
+    base_data['empImg'] = base_data['employee_info']?.img_src ? base_data['employee_info']?.img_src : placeholder;
+
+  } catch (error) {
+    $q.notify({
+      type: 'negative',
+      message: `${error.response?.data.message}`
+    });
+  }
+
+
+  states.loading = false;
 };
+
+
 
 onMounted(async () => {
   await getManagers();
@@ -117,16 +136,13 @@ onMounted(async () => {
       <q-expansion-item dense class="shadow-1 overflow-hidden" style="border-radius: 4px" icon="person" label="Profile"
         header-class="bg-blue-7 text-white" expand-icon-class="text-white"
         @update:model-value="states.hide_form = !states.hide_form;" hide-expand-icon>
-
-
         <q-card>
           <q-card-section>
             <div class="row justify-center">
-
               <q-select :readonly="states.loading" use-input label="Select Employee" dense outlined
                 class="col-xs-12 col-md-3 q-pa-md" :options="base_data['ee_data'].managers" hide-selected fill-input
-                v-model="details.EmpID" @update:model-value="onChangeOfEmployee()" @filter="filterFn" option-label="
-                  Wname" option-value="EmpID" emit-value map-options>
+                v-model="details.EmpID" @filter="filterFn" option-label="Wname" option-value="EmpID" emit-value
+                map-options>
                 <template v-slot:no-option>
                   <q-item>
                     <q-item-section class="text-black">
@@ -136,7 +152,7 @@ onMounted(async () => {
                 </template>
               </q-select>
               <q-select dense outlined class="col-xs-12 col-md-3 q-pa-md" :options="months" label="Select Month"
-                v-model="details.month" map-options option-label="label" option-value="value" />
+                v-model="details.month" map-options option-label="label" option-value="value" emit-value map-option />
               <q-select dense outlined class="col-xs-12 col-md-3 q-pa-md" :options="[
                 { label: +details.year - 1, value: +details.year - 1 },
                 { label: +details.year, value: +details.year },
@@ -144,16 +160,13 @@ onMounted(async () => {
               ]" label="Year" v-model="details.year" option-label="label" option-value="value" emit-value
                 map-options />
 
-
-
-              <q-btn @click="() => { console.log('hit') }" label="Extract" class="col-xs-12 col-md-3 q-pa-md" dense
+              <q-btn @click="showDialog(null, 'initialize')" label="Extract" class="col-xs-12 col-md-3" flat
                 color="primary" icon="info"><q-tooltip>Initialize Form</q-tooltip></q-btn>
-
 
             </div>
 
             <div class="row">
-              <table class="col-xs-12 col-sm-6 col-md-2" align="left">
+              <table class="col-xs-12 col-md-6" align="left">
                 <tr class="align-center">
                   <td align="center">
                     <q-img class="q-pa-xs" :src="base_data['empImg']" spinner-color="white"
@@ -161,7 +174,7 @@ onMounted(async () => {
                   </td>
                 </tr>
               </table>
-              <table class="col-xs-12 col-sm-6 col-md-10" align="left">
+              <table class="col-xs-12 col-md-6" align="left">
                 <tr>
                   <td>
                     <div v-if="$q.screen.gt.md" class="row items-start example-container">
@@ -246,7 +259,7 @@ onMounted(async () => {
         </q-card>
       </q-expansion-item>
     </div>
-    <q-table dense :rows="base_data.rows" :columns="columns" :rows-per-page-options="[0, 0]"
+    <q-table dense :rows="base_data['employee_info']?.raw_logs" :columns="columns" :rows-per-page-options="[0, 0]"
       no-data-label="No Records Available.">
 
       <template v-slot:body="props">
@@ -257,22 +270,88 @@ onMounted(async () => {
             </div>
           </q-td>
           <!-- TIME LOGS START -->
-          <q-td :props="props" key="in1" @click="selectRowAction(props.row, 'in1')">
-            {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
+          <q-td :props="props" key="in1">
+            <q-chip>
+              <q-avatar icon="edit" />
+              {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
+            </q-chip>
+            <q-popup-edit v-model="props.row.in1">
+              <div class="row q-pa-md">
+                <q-chip class="col-12" color="white">
+                  <q-avatar icon="event" />
+                  {{ formatDate(props.row.trdate) }}
+                </q-chip>
+                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.in1" />
+              </div>
+              <div align="center">
+                <q-btn label="Cancel" color="primary" flat v-close-popup />
+                <q-btn flat label="Change" color="primary" />
+              </div>
+            </q-popup-edit>
           </q-td>
-          <q-td key="out1" :props="props" @click="selectRowAction(props.row, 'out1')">
-            {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
+          <q-td key="out1" :props="props">
+            <q-chip>
+              <q-avatar icon="edit" />
+              {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
+            </q-chip>
+            <q-popup-edit v-model="props.row.out1">
+              <div class="row q-pa-md">
+                <q-chip class="col-12" color="white">
+                  <q-avatar icon="event" />
+                  {{ formatDate(props.row.trdate) }}
+                </q-chip>
+                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.out1" />
+              </div>
+              <div align="center">
+                <q-btn label="Cancel" color="primary" flat v-close-popup />
+                <q-btn flat label="Change" color="primary" />
+              </div>
+            </q-popup-edit>
           </q-td>
-          <q-td key="in2" :props="props" @click="selectRowAction(props.row, 'in2')">
-            {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
+          <q-td key="in2" :props="props">
+            <q-chip>
+              <q-avatar icon="edit" />
+              {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
+            </q-chip>
+            <q-popup-edit v-model="props.row.in2">
+              <div class="row q-pa-md">
+                <q-chip class="col-12" color="white">
+                  <q-avatar icon="event" />
+                  {{ formatDate(props.row.trdate) }}
+                </q-chip>
+                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.in2" />
+              </div>
+              <div align="center">
+                <q-btn color="red" label="Cancel" flat v-close-popup />
+                <q-btn flat label="Change" color="primary" />
+              </div>
+            </q-popup-edit>
           </q-td>
-          <q-td key="out2" :props="props" @click="selectRowAction(props.row, 'out2')">
-            {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
+          <q-td key="out2" :props="props">
+            <q-chip>
+              <q-avatar icon="edit" />
+              {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
+            </q-chip>
+
+            <q-popup-edit v-model="props.row.out2">
+              <div class="row q-pa-md">
+                <q-chip class="col-12" color="white">
+                  <q-avatar icon="event" />
+                  {{ formatDate(props.row.trdate) }}
+                </q-chip>
+                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.out2" />
+              </div>
+              <div align="center">
+                <q-btn label="Cancel" color="primary" flat v-close-popup />
+                <q-btn flat label="Change" color="primary" />
+              </div>
+            </q-popup-edit>
           </q-td>
         </q-tr>
       </template>
     </q-table>
   </PageWrapper>
+  <FormDialog :dialog="dialog" />
   <LoadingComponent :isSubmitting="states.loading" />
 </template>
 

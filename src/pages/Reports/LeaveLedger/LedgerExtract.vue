@@ -8,10 +8,13 @@ import LedgerForm from "./LedgerForm.vue";
 import { useLeaveLedgerStore } from "src/stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import CardContainer from "src/components/CardContainer.vue";
+import ExtractionForm from "./ExtractionForm.vue";
 
 const link = redirect();
 const ledgerStore = useLeaveLedgerStore();
 const isSubmitting = ref(false);
+const radioSelection = ref('Ledger');
 
 const initialValue = {
   year: new Date().getFullYear(),
@@ -27,6 +30,15 @@ const dialog = reactive({
 });
 
 const details = reactive(initialValue);
+
+const extraction_details = reactive({
+  Branches: null,
+  employment_status: 'Active',
+  from: '',
+  to: '',
+  pay_freq: 'Monthly',
+  type: '',
+});
 
 const $q = useQuasar();
 
@@ -60,27 +72,56 @@ const storeData = async () => {
   }
   isSubmitting.value = false;
 };
+
+
+
+//
+const generateLeaveInformation = async () => {
+  isSubmitting.value = true;
+
+  const formData = {
+    ...extraction_details
+  };
+
+  try {
+    const response = await ledgerStore.generateLeaveDetails(formData, extraction_details.type);
+
+    const { data } = response;
+    exportDataToCSV(
+      data,
+      `${extraction_details.type}_paid_leave_excel
+       `
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `Downloading excel file please wait...`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error}`,
+    });
+  }
+  isSubmitting.value = false;
+};
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <LedgerForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <CardContainer>
+      <q-radio v-model="radioSelection" val="Ledger" label="Ledger Extraction" />
+      <q-radio v-model="radioSelection" val="Paid" label="Paid Leave Extraction" />
+    </CardContainer>
+    <ExtractionForm v-if="radioSelection == 'Paid'" :data="extraction_details" :action="generateLeaveInformation"
+      :isSubmitting="isSubmitting" />
+
+    <LedgerForm v-if="radioSelection == 'Ledger'" :data="details" :action="storeData" :dialog="dialog"
+      :isSubmitting="isSubmitting" />
   </PageWrapper>
   <LoadingComponent :isSubmitting="isSubmitting" />
 </template>

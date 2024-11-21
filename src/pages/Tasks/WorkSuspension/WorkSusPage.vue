@@ -91,47 +91,20 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="recordno"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="recordno" :filter="filter"
+      :loading="loading" :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          class="q-pr-md"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
+        <q-btn class="q-pr-md" dense flat icon="add" label="New" color="primary" @click="link.add_page()">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             New Work Suspension
           </q-tooltip>
         </q-btn>
         <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
+        <q-select borderless dense class="col-2 q-pr-xl" :options="[
+          { label: +year - 1, value: +year - 1 },
+          { label: +year, value: +year },
+          { label: +year + 1, value: +year + 1 },
+        ]" label="Filter by Year" v-model="year" option-label="label" option-value="value" emit-value map-options>
           <template v-slot:append>
             <q-icon name="filter_alt" />
           </template>
@@ -141,28 +114,14 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <!-- delete -->
-          <q-btn
-            dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirmAction(props.row.recordno, 'delete')"
-          >
+          <q-btn dense round flat icon="delete" align="center" @click="confirmAction(props.row.recordno, 'delete')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{ props.row.posted == 0 ? "Delete" : "Already Posted" }}
             </q-tooltip>
           </q-btn>
           <!-- edit -->
-          <q-btn
-            :disable="props.row.posted == 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="confirmAction(props.row.recordno, 'edit')"
-          >
+          <q-btn :disable="props.row.posted == 1" dense round flat icon="edit" align="center"
+            @click="confirmAction(props.row.recordno, 'edit')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{ props.row.posted == 0 ? "Edit" : "Already Posted" }}
             </q-tooltip>

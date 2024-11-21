@@ -80,6 +80,7 @@ const printAL = async () => {
   const formData = {
     ...data,
   };
+
   try {
     const ALresponse = await ALStore.printLetter(formData);
 

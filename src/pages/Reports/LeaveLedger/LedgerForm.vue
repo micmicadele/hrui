@@ -22,45 +22,20 @@ const showDialog = () => {
     <CardContainer>
       <p class="text-subtitle2">Extraction Parameters</p>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[
-            { label: +data.year - 1, value: +data.year - 1 },
-            { label: +data.year, value: +data.year },
-            { label: +data.year + 1, value: +data.year + 1 },
-          ]"
-          label="Pay Year"
-          v-model="data.year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[
-            { label: 'Leave Credits of New Employees', value: 1 },
-            { label: 'Leave Credits of All Employees', value: 2 },
-          ]"
-          label="Item to Extract"
-          v-model="data.type"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="[
+          { label: +data.year - 1, value: +data.year - 1 },
+          { label: +data.year, value: +data.year },
+          { label: +data.year + 1, value: +data.year + 1 },
+        ]" label="Pay Year" v-model="data.year" option-label="label" option-value="value" emit-value map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="[
+          { label: 'Leave Credits of New Employees', value: 1 },
+          { label: 'Leave Credits of All Employees', value: 2 },
+        ]" label="Item to Extract" v-model="data.type" option-label="label" option-value="value" emit-value
+          map-options />
       </div>
 
       <div align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="submitting" />
       </div>
     </CardContainer>
 

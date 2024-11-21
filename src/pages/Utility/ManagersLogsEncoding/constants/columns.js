@@ -9,7 +9,7 @@ export const columns = [
     sortable: false,
   },
   {
-    name: "in",
+    name: "in1",
     required: true,
     label: "IN",
     align: "left",
@@ -19,7 +19,7 @@ export const columns = [
   },
 
   {
-    name: "out",
+    name: "out1",
     required: true,
     label: "OUT",
     align: "left",
