@@ -19,6 +19,8 @@ let initialValue = {
   dateSuspend: "",
   branch: "",
   reason: "",
+  from: '',
+  to: '',
   addedby: current_user,
   UserID: current_user,
 };
@@ -62,22 +64,10 @@ const storeData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <WorkSusForm
-      :data="data"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <WorkSusForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

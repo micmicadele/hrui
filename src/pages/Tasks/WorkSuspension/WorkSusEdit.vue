@@ -17,6 +17,8 @@ let initialValue = {
   dateSuspend: "",
   branch: "",
   reason: "",
+  from: '',
+  to: '',
   UserID: current_user,
 };
 
@@ -81,24 +83,12 @@ const update = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page()"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page()" />
       <PageTitle />
     </div>
 
-    <WorkSusForm
-      :data="details"
-      :action="update"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <WorkSusForm :data="details" :action="update" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
   <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

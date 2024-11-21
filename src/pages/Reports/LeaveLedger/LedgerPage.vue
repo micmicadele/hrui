@@ -79,88 +79,35 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="EmpID"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="EmpID" :filter="filter"
+      :loading="loading" :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          dense
-          flat
-          icon="cached"
-          label="Extract Data"
-          color="primary"
-          @click="link.extract_page()"
-        />
+        <q-btn v-if="is_hr == 1" dense flat icon="cached" label="Extract Data" color="primary"
+          @click="link.extract_page()" />
         <q-space />
-        <q-tabs
-          v-if="is_hr == 1"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-if="is_hr == 1" v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Monthly"
-            label="Monthly"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Semi-Monthly"
-            label="Semi-Monthly"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="Monthly" label="Monthly" />
+          <q-tab :ripple="{ color: 'primary' }" name="Semi-Monthly" label="Semi-Monthly" />
         </q-tabs>
         <q-space />
-        <q-btn
-          class="bg-primary text-white"
-          flat
-          align="center"
-          @click="generateExcel"
-          >Generate Excel
+        <q-btn class="bg-primary text-white" flat align="center" @click="generateExcel">Generate Excel
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate Excel
           </q-tooltip>
         </q-btn>
         <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
+        <q-select borderless dense class="col-2 q-pr-xl" :options="[
+          { label: +year - 1, value: +year - 1 },
+          { label: +year, value: +year },
+          { label: +year + 1, value: +year + 1 },
+        ]" label="Filter by Year" v-model="year" option-label="label" option-value="value" emit-value map-options>
           <template v-slot:append>
             <q-icon name="filter_alt" />
           </template>
         </q-select>
-        <q-input
-          v-if="is_hr == 1"
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input v-if="is_hr == 1" class="q-pl-md" borderless dense debounce="300" v-model="filter"
+          placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -178,14 +125,8 @@ onMounted(async () => {
       <template v-slot:body="props">
         <q-tr :props="props">
           <q-td auto-width>
-            <q-btn
-              size="sm"
-              color="primary"
-              round
-              dense
-              @click="props.expand = !props.expand"
-              :icon="props.expand ? 'remove' : 'add'"
-            />
+            <q-btn size="sm" color="primary" round dense @click="props.expand = !props.expand"
+              :icon="props.expand ? 'remove' : 'add'" />
           </q-td>
           <q-td v-for="col in props.cols" :key="col.name" :props="props">
             {{ col.value }}
@@ -194,15 +135,8 @@ onMounted(async () => {
         <q-tr v-show="props.expand" :props="props">
           <q-td colspan="100%">
             <div class="text-left">
-              <q-table
-                :dense="$q.screen.lt.md"
-                :rows="props.row.adj"
-                :columns="expandedColumn"
-                row-key="adjnumber"
-                :hide-pagination="true"
-                :rows-per-page-options="[0]"
-                no-data-label="No Records Available."
-              >
+              <q-table :dense="$q.screen.lt.md" :rows="props.row.adj" :columns="expandedColumn" row-key="adjnumber"
+                :hide-pagination="true" :rows-per-page-options="[0]" no-data-label="No Records Available.">
               </q-table>
             </div>
           </q-td>
