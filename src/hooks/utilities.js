@@ -5,6 +5,15 @@ export const getNumbersFromString = (string) => {
   return parseFloat(numbers);
 };
 
+export const reArrangeArray = (array) => {
+  if (array?.length > 0) {
+    return array.map((item, index) => {
+      return { ...item, order: index + 1 };
+    });
+  }
+  return [];
+};
+
 export const makeid = (length) => {
   let result = "";
   const characters =
