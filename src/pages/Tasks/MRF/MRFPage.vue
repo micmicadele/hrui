@@ -101,7 +101,7 @@ const generateExcel = async () => {
         report = "POSITIONS-EXCEL";
         break;
     }
-
+    console.log(response.data);
     exportDataToCSV(response.data.data, report);
   } catch (error) {
     $q.notify({
