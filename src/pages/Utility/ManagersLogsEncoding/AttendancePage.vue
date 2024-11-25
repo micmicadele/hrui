@@ -11,6 +11,7 @@ import { columns, months } from "./constants/columns";
 import { useManagersLogsEncodingStore } from "src/stores/Utility/ManagersLogs/evaluation-data-fetch-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { formatDate } from "src/hooks/convertDateToDay";
+import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 
 const $q = useQuasar();
 const empid = SessionStorage.getItem('auth-store');
@@ -18,6 +19,7 @@ const is_hr = SessionStorage.getItem('is_hr');
 const rows_val = ref(null);
 
 const managersLogsEncoding = useManagersLogsEncodingStore();
+const evaluatorStore = useExtractDtrFetch();
 
 const base_data = reactive({
   employee_info: null,
@@ -31,6 +33,7 @@ const base_data = reactive({
 const states = reactive({
   loading: false,
   hide_form: false,
+
 });
 
 const details = reactive({
@@ -48,9 +51,9 @@ const dialog = reactive({
   label: "",
 });
 
-const showDialog = (data, type) => {
-
-  rows_val.value = data;
+const showDialog = (data, type, col = null) => {
+  console.log(data);
+  rows_val.value = col ? { ...data, column: col } : data;
 
   switch (type) {
     case 'initialize':
@@ -58,6 +61,12 @@ const showDialog = (data, type) => {
       dialog.icon = 'info';
       dialog.title = 'Fetch employee data?';
       dialog.label = 'Extract';
+      break;
+    case 'update':
+      dialog.action = updateLog;
+      dialog.icon = 'save';
+      dialog.title = 'Update this log?';
+      dialog.label = 'Save';
       break;
   }
 
@@ -123,7 +132,43 @@ const initializeForm = async () => {
   states.loading = false;
 };
 
+const updateLog = async () => {
+  // states.loading = true;
 
+  const formData = {
+    EmpID: rows_val.value?.empid,
+    UserID: empid,
+    trdate: rows_val.value?.trdate,
+    new_log:
+      (rows_val.value[rows_val.value.column] == "" ||
+        rows_val.value[rows_val.value.column] == null)
+        ? null
+        : rows_val.value[rows_val.value.column],
+    old_log:
+      (rows_val.value[`old_${rows_val.value.column}`] == "" ||
+        rows_val.value[`old_${rows_val.value.column}`] == null)
+        ? null
+        : rows_val.value[`old_${rows_val.value.column}`],
+    column: rows_val.value.column,
+  };
+
+  try {
+    const response = await evaluatorStore.updateLogs(formData);
+    $q.notify({
+      type: 'positive',
+      message: `${response?.data.message}`
+    });
+
+  } catch (error) {
+    $q.notify({
+      type: 'negative',
+      message: `${error.response?.data.message}`
+    });
+  }
+
+  rows_val.value = null;
+  states.loading = false;
+};
 
 onMounted(async () => {
   await getManagers();
@@ -281,11 +326,21 @@ onMounted(async () => {
                   <q-avatar icon="event" />
                   {{ formatDate(props.row.trdate) }}
                 </q-chip>
-                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.in1" />
+                <q-input outlined readonly class="col-12 " placeholder="--:--" v-model="props.row.in1">
+                  <template v-slot:prepend>
+                    <q-icon name="event" class="cursor-pointer">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <div class="q-gutter-md row items-start">
+                          <q-date v-model="props.row.in1" mask="YYYY-MM-DD HH:mm" color="primary" />
+                          <q-time v-model="props.row.in1" mask="YYYY-MM-DD HH:mm" color="primary" />
+                        </div>
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template></q-input>
               </div>
               <div align="center">
                 <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn flat label="Change" color="primary" />
+                <q-btn flat label="Change" color="primary" @click="showDialog(props.row, 'update', 'in1')" />
               </div>
             </q-popup-edit>
           </q-td>
@@ -300,11 +355,21 @@ onMounted(async () => {
                   <q-avatar icon="event" />
                   {{ formatDate(props.row.trdate) }}
                 </q-chip>
-                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.out1" />
+                <q-input outlined readonly class="col-12 " placeholder="--:--" v-model="props.row.out1">
+                  <template v-slot:prepend>
+                    <q-icon name="event" class="cursor-pointer">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <div class="q-gutter-md row items-start">
+                          <q-date v-model="props.row.out1" mask="YYYY-MM-DD HH:mm" color="primary" />
+                          <q-time v-model="props.row.out1" mask="YYYY-MM-DD HH:mm" color="primary" />
+                        </div>
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template></q-input>
               </div>
               <div align="center">
                 <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn flat label="Change" color="primary" />
+                <q-btn flat label="Change" color="primary" @click="showDialog(props.row, 'update', 'out1')" />
               </div>
             </q-popup-edit>
           </q-td>
@@ -319,11 +384,21 @@ onMounted(async () => {
                   <q-avatar icon="event" />
                   {{ formatDate(props.row.trdate) }}
                 </q-chip>
-                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.in2" />
+                <q-input outlined readonly class="col-12" placeholder="--:--" v-model="props.row.in2">
+                  <template v-slot:prepend>
+                    <q-icon name="event" class="cursor-pointer">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <div class="q-gutter-md row items-start">
+                          <q-date v-model="props.row.in2" mask="YYYY-MM-DD HH:mm" color="primary" />
+                          <q-time v-model="props.row.in2" mask="YYYY-MM-DD HH:mm" color="primary" />
+                        </div>
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template></q-input>
               </div>
               <div align="center">
                 <q-btn color="red" label="Cancel" flat v-close-popup />
-                <q-btn flat label="Change" color="primary" />
+                <q-btn flat label="Change" color="primary" @click="showDialog(props.row, 'update', 'in2')" />
               </div>
             </q-popup-edit>
           </q-td>
@@ -339,11 +414,21 @@ onMounted(async () => {
                   <q-avatar icon="event" />
                   {{ formatDate(props.row.trdate) }}
                 </q-chip>
-                <q-input outlined class="col-12 " placeholder="--:--" v-model="props.row.out2" />
+                <q-input outlined readonly class="col-12 " placeholder="--:--" v-model="props.row.out2">
+                  <template v-slot:prepend>
+                    <q-icon name="event" class="cursor-pointer">
+                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                        <div class="q-gutter-md row items-start">
+                          <q-date v-model="props.row.out2" mask="YYYY-MM-DD HH:mm" color="primary" />
+                          <q-time v-model="props.row.out2" mask="YYYY-MM-DD HH:mm" color="primary" />
+                        </div>
+                      </q-popup-proxy>
+                    </q-icon>
+                  </template></q-input>
               </div>
               <div align="center">
                 <q-btn label="Cancel" color="primary" flat v-close-popup />
-                <q-btn flat label="Change" color="primary" />
+                <q-btn flat label="Change" color="primary" @click="showDialog(props.row, 'update', 'out2')" />
               </div>
             </q-popup-edit>
           </q-td>

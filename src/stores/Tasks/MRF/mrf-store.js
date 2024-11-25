@@ -64,7 +64,7 @@ export const useMRFStore = defineStore(storeName, () => {
       const response = await api.post(`/api/tasks/mrf/generate`, formData);
       return response;
     } else {
-      const response = await api.get(`/api/tasks/mrf/extractPositions`);
+      const response = await api.post(`/api/tasks/mrf/extract-positions`);
       return response;
     }
   };
