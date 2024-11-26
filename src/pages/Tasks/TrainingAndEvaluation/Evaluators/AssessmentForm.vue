@@ -54,39 +54,19 @@ const options = [
         <div class="q-px-md col-12">
           <div class="row justify-between">
             <div class="col-2" style="height: 40px; max-width: 150px">
-              <q-img
-                :src="ChapelsLogo"
-                style="height: 40px; max-width: 150px"
-                fit="scale-down"
-              />
+              <q-img :src="ChapelsLogo" style="height: 40px; max-width: 150px" fit="scale-down" />
             </div>
             <div class="col-2" style="height: 40px; max-width: 150px">
-              <q-img
-                :src="CrematoryLogo"
-                style="height: 40px; max-width: 150px"
-                fit="scale-down"
-              />
+              <q-img :src="CrematoryLogo" style="height: 40px; max-width: 150px" fit="scale-down" />
             </div>
             <div class="col-2" style="height: 40px; max-width: 150px">
-              <q-img
-                :src="GardensLogo"
-                style="height: 40px; max-width: 150px"
-                fit="scale-down"
-              />
+              <q-img :src="GardensLogo" style="height: 40px; max-width: 150px" fit="scale-down" />
             </div>
             <div class="col-2" style="height: 40px; max-width: 150px">
-              <q-img
-                :src="VenturesLogo"
-                style="height: 40px; max-width: 150px"
-                fit="scale-down"
-              />
+              <q-img :src="VenturesLogo" style="height: 40px; max-width: 150px" fit="scale-down" />
             </div>
             <div class="col-2" style="height: 40px; max-width: 150px">
-              <q-img
-                :src="PLMLogo"
-                style="height: 40px; max-width: 150px"
-                fit="scale-down"
-              />
+              <q-img :src="PLMLogo" style="height: 40px; max-width: 150px" fit="scale-down" />
             </div>
           </div>
         </div>
@@ -109,17 +89,13 @@ const options = [
           </tr>
         </table>
 
-        <div
-          class="q-pa-md col-12"
-          style="text-align: justify; text-justify: inter-word"
-        >
+        <div class="q-pa-md col-12" style="text-align: justify; text-justify: inter-word">
           <span class="instructions">
             Thank you for joining our {{ data.event_name }}. Your feedback is
             valuable to us as we strive to improve our future events. Please
             take a few minutes to complete this survey. Your responses will
             remain anonymous. Choose the option corresponding to your
-            rate.</span
-          >
+            rate.</span>
         </div>
 
         <!-- ASSESSMENT -->
@@ -127,153 +103,79 @@ const options = [
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>I. OBJECTIVE</span> <q-space />
-              <span
-                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
-                - Fair. &nbsp; 1 - Poor.</span
-              >
+              <span>5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span>
             </div>
 
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">1.</span>
               <span>
                 To what extent did the event achieve its stated
-                objectives?</span
-              >
+                objectives?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g1q1"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g1q1" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- 2 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">2.</span>
-              <span> Did the event provide valuable experiences? ?</span>
+              <span> Did the event provide valuable experiences?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g1q2"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g1q2" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 3 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">3.</span>
               <span> How relevant was the event to your expectations? </span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g1q3"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g1q3" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 4 -->
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>II. PROGRAM</span> <q-space />
-              <span
-                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
-                - Fair. &nbsp; 1 - Poor.</span
-              >
+              <span>5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span>
             </div>
 
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">1.</span>
               <span>
                 How would you rate the overall flow and organization of the
-                event program?</span
-              >
+                event program?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g2q1"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g2q1" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 5 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">2.</span>
               <span>
                 Were the timing of activities appropriate and well
-                managed?</span
-              >
+                managed?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g2q2"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g2q2" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 6 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">3.</span>
               <span>
-                Did the variety of presentations meet your expectations?</span
-              >
+                Did the variety of presentations meet your expectations?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g2q3"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g2q3" :options="options" color="primary" inline />
             </div>
           </div>
 
@@ -282,76 +184,39 @@ const options = [
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>III. HOSTS</span> <q-space />
-              <span
-                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
-                - Fair. &nbsp; 1 - Poor.</span
-              >
+              <span>5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span>
             </div>
 
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">1.</span>
               <span> How engaging was the host in guiding the event?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g3q1"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g3q1" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 5 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">2.</span>
               <span>
-                Did the host maintain a lively and interactive atmosphere?</span
-              >
+                Did the host maintain a lively and interactive atmosphere?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g3q2"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g3q2" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 6 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">3.</span>
               <span>
                 How effective was the host in communicating information or
-                faciliating program?</span
-              >
+                faciliating program?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g3q3"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g3q3" :options="options" color="primary" inline />
             </div>
           </div>
 
@@ -360,95 +225,47 @@ const options = [
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>IV. VENUE AND ACCOMODATION</span> <q-space />
-              <span
-                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
-                - Fair. &nbsp; 1 - Poor.</span
-              >
+              <span>5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span>
             </div>
 
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">1.</span>
               <span>
-                How would you rate the venue's suitability for the event?</span
-              >
+                How would you rate the venue's suitability for the event?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g4q1"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g4q1" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 5 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">2.</span>
               <span> How comfortable were the venue's amenities?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g4q2"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g4q2" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 6 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">3.</span>
               <span>
-                How would you rate the quality of accomodation provided?</span
-              >
+                How would you rate the quality of accomodation provided?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g4q3"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g4q3" :options="options" color="primary" inline />
             </div>
           </div>
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">4.</span>
               <span> Did the accomodation meet your expectations?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g4q4"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g4q4" :options="options" color="primary" inline />
             </div>
           </div>
 
@@ -456,50 +273,26 @@ const options = [
           <div class="row justify-center">
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>V. FOOD</span> <q-space />
-              <span
-                >5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
-                - Fair. &nbsp; 1 - Poor.</span
-              >
+              <span>5 - Excellent. &nbsp; 4 - Very Good. &nbsp; 3 - Good. &nbsp; 2
+                - Fair. &nbsp; 1 - Poor.</span>
             </div>
 
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">1.</span>
               <span> How would you rate the quality of the food provided?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g5q1"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g5q1" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- Question 5 -->
           <div class="row justify-start">
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
+            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
               <span class="text-weght-bold">2.</span>
               <span> How would you rate the service of the caterer?</span>
             </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-model="data.g5q2"
-                :options="options"
-                color="primary"
-                inline
-              />
+            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+              <q-option-group v-model="data.g5q2" :options="options" color="primary" inline />
             </div>
           </div>
           <!-- comments -->
@@ -507,35 +300,19 @@ const options = [
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>COMMENTS</span>
             </div>
-            <div
-              class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
-              <span
-                >Please use the space below to provide any additional comments
-                or feedback you have about the event.</span
-              >
+            <div class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
+              <span>Please use the space below to provide any additional comments
+                or feedback you have about the event.</span>
             </div>
-            <q-input
-              class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder"
-              v-model="data.comments"
-              label="Comments"
-              outlined
-              type="textarea"
-              maxlength="255"
-            />
+            <q-input class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder" v-model="data.comments"
+              label="Comments" outlined type="textarea" maxlength="255" />
           </div>
         </div>
       </div>
 
       <div class="q-mt-md" align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog(false)"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog(false)"
+          :loading="submitting" />
       </div>
     </CardContainer>
 
@@ -554,6 +331,7 @@ const options = [
   letter-spacing: 10px;
   text-decoration: underline;
 }
+
 .sub-header {
   font-weight: bold;
   text-align: left;

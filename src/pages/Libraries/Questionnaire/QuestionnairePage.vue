@@ -7,6 +7,7 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useQuestionnaireStore } from "src/stores/Libraries/Questionnaire/questionnaire-store";
 import ChipStatus from "./components/ChipStatus.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -104,15 +105,15 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-      <template v-slot:body-cell-type="props">
+      <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <ChipStatus :status="props.row.type" />
+          <ChipStatus :status="+props.row.status" />
         </q-td>
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="change_circle" align="center"
-            @click="showDialog(props.row.head_uid, 'change_circle')">
+          <q-btn dense round flat icon="change_circle" align="center" :color="+props.row.status == 1 ? 'green' : 'red'"
+            @click="showDialog(props.row.head_uid, 'change-status')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Change Status
             </q-tooltip>
@@ -125,5 +126,7 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

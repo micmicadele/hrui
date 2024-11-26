@@ -15,6 +15,7 @@ const link = redirect();
 let initialValue = {
   head: { name: '', report_type: '' },
   body: [],
+  state: 'editing',
 };
 
 const dialog = reactive({

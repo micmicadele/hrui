@@ -3,7 +3,6 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
 import QuestionnaireForm from "./QuestionnaireForm.vue";
 import { useQuasar } from "quasar";
 import { useQuestionnaireStore } from "src/stores/Libraries/Questionnaire/questionnaire-store";
@@ -15,6 +14,7 @@ const isSubmitting = ref(false);
 const initialValue = {
   head: { name: '', report_type: '' },
   body: [],
+  state: 'adding',
 };
 
 const dialog = reactive({
@@ -24,6 +24,7 @@ const dialog = reactive({
   title: "Save New Questionnaire?",
   label: "Save",
 });
+
 
 const data = reactive(initialValue);
 

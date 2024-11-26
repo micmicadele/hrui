@@ -356,6 +356,7 @@ export const library = {
       meta: {
         requiresAuth: true,
         show: false,
+        title: "Questionnaire Profiling",
       },
       component: () =>
         import("pages/Libraries/Questionnaire/QuestionnaireAdd.vue"),

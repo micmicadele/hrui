@@ -104,6 +104,18 @@ export const useTrainingAndEvalStore = defineStore(storeName, () => {
     );
     return response;
   };
+  const forcePostingOfTraining = async (id) => {
+    const response = await api.patch(
+      `/api/tasks/training-and-evaluation/force-post/${id}`
+    );
+    return response;
+  };
+  const removeAttendeeFromTraining = async (id) => {
+    const response = await api.patch(
+      `/api/tasks/training-and-evaluation/remove-attendee/${id}`
+    );
+    return response;
+  };
 
   return {
     getAllTrainings,
@@ -116,5 +128,7 @@ export const useTrainingAndEvalStore = defineStore(storeName, () => {
     printOverallAssessment,
     postTraining,
     getBranches,
+    forcePostingOfTraining,
+    removeAttendeeFromTraining,
   };
 });

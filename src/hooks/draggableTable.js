@@ -1,6 +1,7 @@
 import { ref } from "vue";
+import { reArrangeArray } from "./utilities";
 
-export function useTableReorder(data, reArrangeArray, key) {
+export function useTableReorder(data, key) {
   const draggedRow = ref(null);
 
   function onMutation(mutationList) {

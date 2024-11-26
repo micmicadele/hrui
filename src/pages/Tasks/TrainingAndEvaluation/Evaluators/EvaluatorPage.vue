@@ -64,17 +64,51 @@ const printAssessment = async () => {
   isLoading.value = false;
 };
 
+const removeAttendee = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await trainingAndEvalStore.removeAttendeeFromTraining(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `Printing has failed!`,
+    });
+  }
+  isLoading.value = false;
+};
+
 const dialog = reactive({
   show: false,
-  action: printAssessment,
-  icon: "print",
-  title: "Print Feedback Form?",
+  action: null,
+  icon: "",
+  title: "",
   label: "Confirm",
 });
 
-const confirmPrinting = (id) => {
-  dialog.show = true;
+const confirmAction = (id, type) => {
+
   row_id.value = id;
+  dialog.icon = type;
+  switch (type) {
+    case 'print':
+      dialog.action = printAssessment;
+      dialog.title = 'Print Feedback Form?';
+
+      break;
+    case 'delete':
+      dialog.action = removeAttendee;
+      dialog.title = 'Remove this attendee?';
+
+      break;
+  }
+
+  dialog.show = true;
 };
 
 watch(
@@ -108,65 +142,28 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20, 30, 40, 50]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-select
-          borderless
-          dense
-          class="col-3 q-pr-xl"
-          :options="selectProps.options"
-          label="Filter by Branch"
-          v-model="branch_code"
-          option-label="BrLoc"
-          option-value="BrCode"
-          emit-value
-          map-options
-        >
+        <q-select borderless dense class="col-3 q-pr-xl" :options="selectProps.options" label="Filter by Branch"
+          v-model="branch_code" option-label="BrLoc" option-value="BrCode" emit-value map-options>
           <template v-slot:prepend>
             <q-icon name="filter_alt" />
           </template>
         </q-select>
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
 
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -180,21 +177,19 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.status == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
+          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="print" align="center"
+            @click="confirmAction(props.row.id, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
                   ? "Assessment not yet posted"
                   : "Print Assessment"
               }}
+            </q-tooltip>
+          </q-btn>
+          <q-btn dense round flat icon="delete" align="center" @click="confirmAction(props.row.id, 'delete')">
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Remove Attendee
             </q-tooltip>
           </q-btn>
         </q-td>

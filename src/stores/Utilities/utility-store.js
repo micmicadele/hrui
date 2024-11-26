@@ -34,6 +34,20 @@ export const useUtilityStore = defineStore(storeName, () => {
     }
     return [];
   };
+  const getAllQuestionnaire = async () => {
+    const response = await api.get(`/api/utility/libraries/questionnaire-list`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        no: index + 1,
+        ...data,
+      }));
+
+      return result;
+    }
+    return [];
+  };
 
   const getCutoffs = async () => {
     const response = await api.get(`/api/utility/attendance/cutoffs`);
@@ -269,5 +283,6 @@ export const useUtilityStore = defineStore(storeName, () => {
     getTrainors,
     saveImageUrl,
     getDistinctReportTypes,
+    getAllQuestionnaire,
   };
 });
