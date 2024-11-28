@@ -168,8 +168,7 @@ onMounted(async () => {
         <q-select :disable="data.selected_attendees.length > 0" multiple outlined use-chips stack-label
           @filter="(val, update, abort) => { filterFn(val, update, abort, 'div') }"
           class="col-xs-12 col-md-6 q-py-md q-px-md" :options="selectProps.div_opt" label="Select Branches"
-          v-model="data.Question" option-label="brloc" option-value="brcode" use-input fill-input emit-value
-          map-options>
+          v-model="data.Branch" option-label="brloc" option-value="brcode" use-input fill-input emit-value map-options>
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>
@@ -181,10 +180,9 @@ onMounted(async () => {
         <!-- type and links -->
         <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="type_of_event" label="Interview Type"
           v-model="data.type_of_event" option-label="label" option-value="value" emit-value map-options />
-        <q-select :disable="data.selected_attendees.length > 0" multiple outlined use-chips stack-label
-          @filter="(val, update, abort) => { filterFn(val, update, abort, 'questions') }"
+        <q-select outlined @filter="(val, update, abort) => { filterFn(val, update, abort, 'questions') }"
           class="col-xs-12 col-md-6 q-py-md q-px-md" :options="selectProps.quest_opt" label="Select Questionnaire"
-          v-model="data.Branch" option-label="name" option-value="head_uid" use-input fill-input emit-value map-options>
+          v-model="data.questionnaire_id" option-label="name" option-value="head_uid" use-input emit-value map-options>
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>

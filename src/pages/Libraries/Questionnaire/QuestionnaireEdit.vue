@@ -8,6 +8,7 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuestionnaireStore } from "src/stores/Libraries/Questionnaire/questionnaire-store";
 import QuestionnaireForm from "./QuestionnaireForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { makeid } from "src/hooks/utilities";
 
 const link = redirect();
 
@@ -41,7 +42,13 @@ const getDetails = async () => {
 
   if (data) {
     Object.assign(details.head, data.head);
-    Object.assign(details.body, data.body);
+
+    let result = data.body.map((b, index) => ({
+      ...b,
+      row_key: makeid(4),
+    }));
+
+    Object.assign(details.body, result);
   }
 
   pageLoaded.value = true;

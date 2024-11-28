@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -10,6 +10,7 @@ import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/
 import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import SetAttendees from "../components/SetAttendees.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,11 +25,31 @@ const event_id = router.currentRoute.value.params.eventid;
 const tab = ref("");
 const branch_code = ref("");
 const dump_val = ref([]);
+const empid = SessionStorage.getItem('auth-store');
 
 const selectProps = reactive({
   division: [],
   options: [],
 });
+
+const data = reactive({
+  event_id: event_id,
+  with_bond: false,
+  event_name: '',
+  event_date_time: '',
+  selected_attendees: [],
+  UserID: empid,
+});
+
+const fetchEventDetails = async () => {
+  const response = await trainingAndEvalStore.getDetails(event_id);
+
+  const { data: details } = response;
+
+  data.event_date_time = details.event_date_time;
+  data.event_name = details.event_name;
+  data.with_bond = details.with_bond == 0 ? false : true;
+};
 
 const getBranches = async () => {
   const response = await trainingAndEvalStore.getBranches(event_id);
@@ -39,6 +60,60 @@ const getBranches = async () => {
 
 const getDetails = async (eventid, brcode) => {
   return await trainingAndEvalStore.getEvaluators(eventid, brcode);
+};
+
+
+const attendee_dialog = reactive({
+  show: false,
+  action: null,
+  icon: "question_mark",
+  title: "Add more attendees?",
+  label: "Confirm",
+});
+
+
+const addAttendee = async () => {
+  $q.dialog({
+    dark: false,
+    title: 'Confirm',
+    message: 'Would you like to add these new attendees?',
+    cancel: true,
+    persistent: true
+  }).onOk(async () => {
+    isLoading.value = true;
+    const formData = {
+      ...data,
+    };
+
+    let status = true;
+
+    try {
+      const response = await trainingAndEvalStore.addAttendeesToTraining(formData);
+      status = false;
+
+      $q.notify({
+        type: "positive",
+        message: `${response?.data.message}`,
+      });
+      //
+      data.selected_attendees = [];
+      await getBranches();
+    } catch (error) {
+
+      $q.notify({
+        type: "negative",
+        message: `${error.response?.data.message}`,
+      });
+    }
+
+    isLoading.value = false;
+    attendee_dialog.show = status;
+  }).onCancel(() => {
+    attendee_dialog.show = false;
+  }).onDismiss(() => {
+    //no action
+  });
+
 };
 
 const printAssessment = async () => {
@@ -74,6 +149,11 @@ const removeAttendee = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    await getBranches();
+    rows.value = [];
+    dump_val.value = [];
+
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -99,16 +179,20 @@ const confirmAction = (id, type) => {
     case 'print':
       dialog.action = printAssessment;
       dialog.title = 'Print Feedback Form?';
-
       break;
+
     case 'delete':
       dialog.action = removeAttendee;
       dialog.title = 'Remove this attendee?';
+      break;
 
+    case 'add':
+      attendee_dialog.action = addAttendee;
       break;
   }
 
-  dialog.show = true;
+  type == 'add' ? attendee_dialog.show = true : dialog.show = true;
+
 };
 
 watch(
@@ -136,6 +220,7 @@ watch(
 
 onMounted(async () => {
   await getBranches();
+  await fetchEventDetails();
   loading.value = false;
 });
 </script>
@@ -149,12 +234,14 @@ onMounted(async () => {
     <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
       :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-select borderless dense class="col-3 q-pr-xl" :options="selectProps.options" label="Filter by Branch"
-          v-model="branch_code" option-label="BrLoc" option-value="BrCode" emit-value map-options>
-          <template v-slot:prepend>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
+        <q-btn flat class="q-pa-sm" dense icon="add" align="center" color="primary" @click="confirmAction(null, 'add')">
+          Add Attendee
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Add Attendee
+          </q-tooltip>
+        </q-btn>
+
+
         <q-space />
         <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
@@ -162,7 +249,12 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
-
+        <q-select borderless dense class=" q-px-sm" :options="selectProps.options" label="Filter by Branch"
+          v-model="branch_code" option-label="BrLoc" option-value="BrCode" emit-value map-options>
+          <template v-slot:prepend>
+            <q-icon name="filter_alt" />
+          </template>
+        </q-select>
         <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
@@ -187,7 +279,7 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon="delete" align="center" @click="confirmAction(props.row.id, 'delete')">
+          <q-btn dense round flat icon=" delete" align="center" @click="confirmAction(props.row.id, 'delete')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Remove Attendee
             </q-tooltip>
@@ -196,6 +288,7 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
+    <SetAttendees :dialog="attendee_dialog" :data="data" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

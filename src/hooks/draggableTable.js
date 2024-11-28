@@ -22,7 +22,7 @@ export function useTableReorder(data, key) {
   function onDrop(targetRow) {
     if (!draggedRow.value) return;
 
-    const body = data.body;
+    let body = data.body;
 
     // Swap the orders of the dragged and target rows
     const draggedIndex = body.findIndex(

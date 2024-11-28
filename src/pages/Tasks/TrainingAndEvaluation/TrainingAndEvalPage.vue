@@ -11,6 +11,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import AffectedDialog from "src/components/CustomDialogs/AffectedDialog.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -28,6 +29,7 @@ const getDetails = async (yr) => {
   return await trainingAndEvalStore.getAllTrainings(yr);
 };
 
+
 const printAssessment = async () => {
   isLoading.value = true;
 
@@ -36,15 +38,21 @@ const printAssessment = async () => {
       row_id.value
     );
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "overall_assessment_" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
+    exportDataToCSV(
+      response.data.body,
+      `${response.data['head'].event_name}-${response.data['head'].speaker}`
     );
+
+    // const { responseURL } = response?.request;
+
+    // // forms
+    // window.open(
+    //   responseURL,
+    //   "overall_assessment_" + row_id.value,
+    //   "status=1,toolbar=1,menubar=1"
+    // );
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `Printing has Failed`,
@@ -121,6 +129,28 @@ const postTraining = async () => {
   isLoading.value = false;
 };
 
+const deleteTraining = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await trainingAndEvalStore.deleteTraining(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = rows.value.filter((data) => data.event_id !== row_id.value);
+
+    dump_val.value = await rows.value;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
 
 const dialog = reactive({
   show: false,
@@ -135,9 +165,9 @@ const confirmAction = (id, type) => {
 
   switch (type) {
     case "printing":
-      dialog.title = "Are you sure you want to print this data?";
+      dialog.title = "You are about to generate an excel file report, are you sure?";
       dialog.action = printAssessment;
-      dialog.icon = "print";
+      dialog.icon = "list_alt";
       dialog.show = true;
       break;
     case "posting":
@@ -146,6 +176,13 @@ const confirmAction = (id, type) => {
       dialog.icon = "question_mark";
       dialog.show = true;
       break;
+    case "delete":
+      dialog.title = "Are you sure you want to delete this training?";
+      dialog.action = deleteTraining;
+      dialog.icon = "delete";
+      dialog.show = true;
+      break;
+
   }
 };
 
@@ -227,20 +264,14 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn v-if="
-            props.row.status == 0 && props.row.attending_branches.length > 0
-          " dense round flat icon="publish" align="center" @click="confirmAction(props.row.event_id, 'posting')">
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Post Evaluation
-            </q-tooltip>
-          </q-btn>
-          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="print" align="center"
+
+          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="list_alt" align="center"
             @click="confirmAction(props.row.event_id, 'printing')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
                   ? "Feedback Forms not yet posted"
-                  : "Print Results"
+                  : "Generate Excel"
               }}
             </q-tooltip>
           </q-btn>
@@ -249,6 +280,20 @@ onMounted(async () => {
             @click="link.evaluators_page(props.row.event_id)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Evaluation and Feedback
+            </q-tooltip>
+          </q-btn>
+          <q-btn v-if="
+            props.row.status == 0 && props.row.attending_branches.length > 0
+          " dense round flat icon="publish" align="center" @click="confirmAction(props.row.event_id, 'posting')">
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Post Evaluation
+            </q-tooltip>
+          </q-btn>
+          <q-btn v-if="
+            props.row.attending_branches.length == 0
+          " dense round flat icon="delete" align="center" @click="confirmAction(props.row.event_id, 'delete')">
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete Training
             </q-tooltip>
           </q-btn>
 
