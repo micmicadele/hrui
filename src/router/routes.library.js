@@ -334,5 +334,42 @@ export const library = {
       component: () =>
         import("pages/Libraries/LogsEncoder/LogsEncoderEdit.vue"),
     },
+    //Questionnaire
+    {
+      path: "/libraries/questionnaire-profiling",
+      name: "hr-route-questionnaire-profiling-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Questionnaire Profiling",
+        title: "Questionnaire Profiling",
+        MenuCode: "901000",
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnairePage.vue"),
+    },
+    {
+      path: "/libraries/questionnaire-profiling-profiling",
+      name: "hr-route-questionnaire-profiling-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Questionnaire Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnaireAdd.vue"),
+    },
+    {
+      path: "/libraries/questionnaire-profiling-profiling/:id",
+      name: "hr-route-questionnaire-profiling-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnaireEdit.vue"),
+    },
   ],
 };

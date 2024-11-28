@@ -21,22 +21,8 @@ const initialValue = {
   Division: "",
   event_name: "",
   event_date_time: "",
+  question: [],
   location: "",
-  g1q1: 0,
-  g1q2: 0,
-  g1q3: 0,
-  g2q1: 0,
-  g2q2: 0,
-  g2q3: 0,
-  g3q1: 0,
-  g3q2: 0,
-  g3q3: 0,
-  g4q1: 0,
-  g4q2: 0,
-  g4q3: 0,
-  g4q4: 0,
-  g5q1: 0,
-  g5q2: 0,
   comments: "",
   status: 1,
 };
@@ -70,25 +56,9 @@ const getDetails = async () => {
       for (let key in data) {
         details[key] = data[key];
       }
-      details.g1q1 = +data["g1q1"];
-      details.g1q2 = +data["g1q2"];
-      details.g1q3 = +data["g1q3"];
-      details.g2q1 = +data["g2q1"];
-      details.g2q2 = +data["g2q2"];
-      details.g2q3 = +data["g2q3"];
-      details.g3q1 = +data["g3q1"];
-      details.g3q2 = +data["g3q2"];
-      details.g3q3 = +data["g3q3"];
-      details.g4q1 = +data["g4q1"];
-      details.g4q2 = +data["g4q2"];
-      details.g4q3 = +data["g4q3"];
-      details.g4q4 = +data["g4q4"];
-      details.g5q1 = +data["g5q1"];
-      details.g5q2 = +data["g5q2"];
     }
   } catch (error) {
-    console.log(error);
-    //pushToHome();
+
     isSubmitting.value = false;
     return;
   }
@@ -103,6 +73,7 @@ const storeData = async () => {
   const formData = {
     ...details,
   };
+
 
   try {
     const response = await trainingAndEvalStore.updateAssessment(
@@ -135,12 +106,7 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <AssessmentForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <AssessmentForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

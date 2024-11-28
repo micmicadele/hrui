@@ -4,6 +4,22 @@ import { api } from "src/boot/axios";
 const storeName = "utility-store";
 
 export const useUtilityStore = defineStore(storeName, () => {
+  const getDistinctReportTypes = async () => {
+    const response = await api.get(
+      `/api/utility/libraries/distinct-report-types`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((types, index) => ({
+        no: index + 1,
+        ...types,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   const getAllBranches = async () => {
     const response = await api.get(`/api/utility/libraries/branches`);
     const { data } = response;
@@ -12,6 +28,20 @@ export const useUtilityStore = defineStore(storeName, () => {
       const result = data.map((br, index) => ({
         no: index + 1,
         ...br,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+  const getAllQuestionnaire = async () => {
+    const response = await api.get(`/api/utility/libraries/questionnaire-list`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        no: index + 1,
+        ...data,
       }));
 
       return result;
@@ -252,5 +282,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     getSupervisoryEmployees,
     getTrainors,
     saveImageUrl,
+    getDistinctReportTypes,
+    getAllQuestionnaire,
   };
 });
