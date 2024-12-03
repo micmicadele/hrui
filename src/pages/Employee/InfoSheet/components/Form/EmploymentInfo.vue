@@ -100,23 +100,9 @@ onMounted(async () => {
     <p class="text-subtitle2">Employment & Payroll Information</p>
     <!-- basic ee employment -->
     <div class="row items center">
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Division"
-        v-model="data.Division"
-        use-input
-        :options="libraries.divisions"
-        hide-selected
-        fill-input
-        @filter="
-          (val, update, abort) => filterFn(val, update, abort, 'division')
-        "
-        option-label="brloc"
-        option-value="brloc"
-        emit-value
-        map-options
-      >
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Division" v-model="data.Division" use-input
+        :options="libraries.divisions" hide-selected fill-input @filter="(val, update, abort) => filterFn(val, update, abort, 'division')
+          " option-label="brloc" option-value="brloc" emit-value map-options>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-black"> No results </q-item-section>
@@ -124,21 +110,10 @@ onMounted(async () => {
         </template>
       </q-select>
 
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Paying Company"
-        v-model="data.PayCo"
-        use-input
-        :options="libraries.payco"
-        hide-selected
-        fill-input
-        @filter="(val, update, abort) => filterFn(val, update, abort, 'payco')"
-        option-label="PayCo"
-        option-value="PayCo"
-        emit-value
-        map-options
-      >
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Paying Company" v-model="data.PayCo" use-input
+        :options="libraries.payco" hide-selected fill-input
+        @filter="(val, update, abort) => filterFn(val, update, abort, 'payco')" option-label="PayCo"
+        option-value="PayCo" emit-value map-options>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-black"> No results </q-item-section>
@@ -146,46 +121,18 @@ onMounted(async () => {
         </template>
       </q-select>
 
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Department"
-        v-model="data.Department"
-        use-input
-        :options="libraries.departments"
-        hide-selected
-        fill-input
-        @filter="
-          (val, update, abort) => filterFn(val, update, abort, 'departments')
-        "
-        option-label="DeptName"
-        option-value="DeptName"
-        emit-value
-        map-options
-      >
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Department" v-model="data.Department" use-input
+        :options="libraries.departments" hide-selected fill-input @filter="(val, update, abort) => filterFn(val, update, abort, 'departments')
+          " option-label="DeptName" option-value="DeptName" emit-value map-options>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-black"> No results </q-item-section>
           </q-item>
         </template>
       </q-select>
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Position"
-        v-model="data.Positn"
-        use-input
-        :options="libraries.positions"
-        hide-selected
-        fill-input
-        @filter="
-          (val, update, abort) => filterFn(val, update, abort, 'positions')
-        "
-        option-label="Positn"
-        option-value="Positn"
-        emit-value
-        map-options
-      >
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Position" v-model="data.Positn" use-input
+        :options="libraries.positions" hide-selected fill-input @filter="(val, update, abort) => filterFn(val, update, abort, 'positions')
+          " option-label="Positn" option-value="Positn" emit-value map-options>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-black"> No results </q-item-section>
@@ -195,181 +142,76 @@ onMounted(async () => {
     </div>
 
     <div class="row items center">
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Date Hired"
-        v-model="data.dHired"
-        mask="date"
-      >
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Date Hired" v-model="data.dHired" mask="date">
         <template v-slot:append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy
-              cover
-              transition-show="scale"
-              transition-hide="scale"
-            >
+            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
               <q-date v-model="data.dHired" mask="YYYY-MM-DD">
                 <div class="row items-center justify-end">
                   <q-btn v-close-popup label="Close" color="primary" flat />
                 </div>
               </q-date>
             </q-popup-proxy>
-          </q-icon> </template
-      ></q-input>
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Date of Permanency"
-        v-model="data.permanency"
-        mask="date"
-      >
+          </q-icon> </template></q-input>
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Date of Permanency" v-model="data.permanency"
+        mask="date">
         <template v-slot:append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy
-              cover
-              transition-show="scale"
-              transition-hide="scale"
-            >
+            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
               <q-date v-model="data.permanency" mask="YYYY-MM-DD">
                 <div class="row items-center justify-end">
                   <q-btn v-close-popup label="Close" color="primary" flat />
                 </div>
               </q-date>
             </q-popup-proxy>
-          </q-icon> </template
-      ></q-input>
+          </q-icon> </template></q-input>
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Date of Separation"
-        v-model="data.separatedate"
-        mask="date"
-        readonly
-      >
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Date of Separation" v-model="data.separatedate"
+        mask="date" readonly>
         <template v-slot:append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy
-              cover
-              transition-show="scale"
-              transition-hide="scale"
-            >
+            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
               <q-date v-model="data.separatedate" mask="YYYY-MM-DD">
                 <div class="row items-center justify-end">
                   <q-btn v-close-popup label="Close" color="primary" flat />
                 </div>
               </q-date>
             </q-popup-proxy>
-          </q-icon> </template
-      ></q-input>
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Reason of Separation"
-        readonly
-        v-model="data.separatereason"
-        :options="reasonOfSeparation"
-        option-label="label"
-        option-value="value"
-        emit-value
-        map-options
-      />
+          </q-icon> </template></q-input>
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Reason of Separation" readonly
+        v-model="data.separatereason" :options="reasonOfSeparation" option-label="label" option-value="value" emit-value
+        map-options />
     </div>
 
     <!-- other payroll info -->
     <div class="row items center">
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Pay Frequency"
-        v-model="data.PayFreq"
-        :options="payFreq"
-        option-label="label"
-        option-value="value"
-        emit-value
-        map-options
-      />
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Pay Frequency" v-model="data.PayFreq"
+        :options="payFreq" option-label="label" option-value="value" emit-value map-options />
 
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Level of Employment"
-        v-model="data.LevelID"
-        :options="employmentLevel"
-        option-label="label"
-        option-value="value"
-        emit-value
-        map-options
-      />
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Level of Employment" v-model="data.LevelID"
+        :options="employmentLevel" option-label="label" option-value="value" emit-value map-options />
 
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Employment Type"
-        v-model="data.eStatus"
-        :options="employmentType"
-        option-label="label"
-        option-value="value"
-        emit-value
-        map-options
-      />
-      <q-input
-        outlined
-        readonly
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Employment Status"
-        v-model="data.eRem"
-      />
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Employment Type" v-model="data.eStatus"
+        :options="employmentType" option-label="label" option-value="value" emit-value map-options />
+      <q-input outlined readonly class="col-xs-12 col-md-3 q-pa-md" label="Employment Status" v-model="data.eRem" />
     </div>
 
     <!-- gov prems -->
     <div class="row items-center">
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="SSS Number"
-        v-model="data.SSSNo"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="SSS Number" v-model="data.SSSNo" />
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Philhealth Number"
-        v-model="data.PhilHealthID"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Philhealth Number" v-model="data.PhilHealthID" />
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="HDMF Number"
-        v-model="data.PAGNo"
-      />
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="TIN Number"
-        v-model="data.TIN"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="HDMF Number" v-model="data.PAGNo" />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="TIN Number" v-model="data.TIN" />
     </div>
 
     <!-- others -->
     <div class="row items center">
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Time Schedule"
-        v-model="data.TimeID"
-        use-input
-        :options="libraries.time_id"
-        hide-selected
-        fill-input
-        @filter="(val, update, abort) => filterFn(val, update, abort, 'timeid')"
-        option-label="description"
-        option-value="timeid"
-        emit-value
-        map-options
-      >
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Time Schedule" v-model="data.TimeID" use-input
+        :options="libraries.time_id" hide-selected fill-input
+        @filter="(val, update, abort) => filterFn(val, update, abort, 'timeid')" option-label="description"
+        option-value="timeid" emit-value map-options>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-black"> No results </q-item-section>
@@ -377,67 +219,26 @@ onMounted(async () => {
         </template>
       </q-select>
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="ATM Account Number"
-        v-model="data.atmAcctNum"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="ATM Account Number" v-model="data.atmAcctNum" />
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Pag-Ibig MP2 Acct No."
-        v-model="data.pagIBIGMP2acctno"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Pag-Ibig MP2 Acct No."
+        v-model="data.pagIBIGMP2acctno" />
 
-      <q-select
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Premiums Status"
-        v-model="data.eSSSstat"
-        :options="[
-          { label: 'Active', value: 'Active' },
-          { label: 'Inactive', value: 'Inactive' },
-        ]"
-        option-label="label"
-        option-value="value"
-        emit-value
-        map-options
-      />
+      <q-select outlined class="col-xs-12 col-md-3 q-pa-md" label="Premiums Status" v-model="data.eSSSstat" :options="[
+        { label: 'Active', value: 'Active' },
+        { label: 'Inactive', value: 'Inactive' },
+      ]" option-label="label" option-value="value" emit-value map-options />
     </div>
 
     <!-- deductions -->
     <div class="row items-center">
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Calamity Fund"
-        type="number"
-        v-model="data.BSalary"
-      />
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="HDMF Contribution"
-        type="number"
-        v-model="data.PAGCON"
-      />
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="Pag-Ibig MP2"
-        type="number"
-        v-model="data.PagIBIGMP2"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Calamity Fund" type="number" v-model="data.BSalary" />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="HDMF Contribution" type="number"
+        v-model="data.PAGCON" />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Pag-Ibig MP2" type="number"
+        v-model="data.PagIBIGMP2" />
 
-      <q-input
-        outlined
-        class="col-xs-12 col-md-3 q-pa-md"
-        label="ECOLA"
-        type="number"
-        v-model="data.ECOLA1"
-      />
+      <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="ECOLA" type="number" v-model="data.ECOLA1" />
     </div>
   </CardContainer>
 </template>

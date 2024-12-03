@@ -45,16 +45,21 @@ const $q = useQuasar();
 
 const imgURL = ref(placeholder);
 const imageToUpload = ref();
-onMounted(async () => {
-  await getImage(data.value.EmpID)
-    .then((url) => {
-      imgURL.value = url;
 
-      return;
-    })
-    .catch((error) => {
-      return "";
-    });
+onMounted(async () => {
+  if (data.value.img_src == null) {
+    await getImage(data.value.EmpID)
+      .then((url) => {
+        imgURL.value = url;
+
+        return;
+      })
+      .catch((error) => {
+        return "";
+      });
+  } else {
+    imgURL.value = data.value.img_src ? data.value.img_src : placeholder;
+  }
 });
 
 const UploadPhoto = async (event) => {
