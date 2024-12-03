@@ -1,6 +1,6 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, watch } from "vue";
 import { gender, civilStatus } from "../../constants/constants";
 import { useAddress } from "src/hooks/addressAPI";
 import { getImage } from "src/hooks/utilities";
@@ -46,21 +46,25 @@ const $q = useQuasar();
 const imgURL = ref(placeholder);
 const imageToUpload = ref();
 
-onMounted(async () => {
-  if (data.value.img_src == null) {
-    await getImage(data.value.EmpID)
-      .then((url) => {
-        imgURL.value = url;
+watch(
+  () => data.value.img_src,
+  async (newVal, oldVal) => {
+    if (data.value.img_src == null) {
+      await getImage(data.value.EmpID)
+        .then((url) => {
+          imgURL.value = url;
 
-        return;
-      })
-      .catch((error) => {
-        return "";
-      });
-  } else {
-    imgURL.value = data.value.img_src ? data.value.img_src : placeholder;
+          return;
+        })
+        .catch((error) => {
+          return "";
+        });
+    } else {
+      console.log(data.value.img_src);
+      imgURL.value = data.value.img_src ? data.value.img_src : placeholder;
+    }
   }
-});
+);
 
 const UploadPhoto = async (event) => {
   const file = event.target.files[0];
