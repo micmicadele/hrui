@@ -16,6 +16,7 @@ const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
+    Employee: '',
     division: '',
     Branches: '',
     period_from: '',
