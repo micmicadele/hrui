@@ -55,12 +55,19 @@ const filterFn = (val, update, abort, type) => {
 };
 
 const getTimeID = async () => {
-  const response = await timeIDStore.getAllTimeSchedule();
+  loading.value = true;
 
-  time_sched.val = response;
-  time_sched.opt = await time_sched.val;
+  try {
+    const response = await timeIDStore.getAllTimeSchedule();
 
+    time_sched.val = response;
+    time_sched.opt = await time_sched.val;
+  } catch (err) {
+    //
+  }
+  loading.value = false;
   return;
+
 };
 
 const getDetails = async (Branch) => {
@@ -113,15 +120,41 @@ const addEmployee = () => {
       }
 
       data.value.staff.push(ee_details);
+
+      let new_emp_list = employee.opt.filter((val) => +val.EmpID !== +data.value.Employee);
+      employee.val = new_emp_list;
+      employee.opt = new_emp_list;
+
+      data.value.Employee = '';
+      return;
     }
+
+    $q.notify({
+      type: 'negative',
+      message: 'Something went wrong, please try again.'
+    });
+    return;
   }
 
 };
 
 const removeRow = () => {
   if (row_val.value) {
-    data.value.staff = data.value.staff.filter((val) => val.row_key !== row_val.value);
+    data.value.staff = data.value.staff.filter((val) => val.row_key !== row_val.value.row_key);
+
+    let ee_details = { EmpID: row_val.value.EmpID, wname: row_val.value.wname };
+    employee.val.push(ee_details);
+    employee.opt.push(ee_details);
+
+    row_val.value = null;
+    return;
   }
+
+  $q.notify({
+    type: 'negative',
+    message: 'Something went wrong, please try again.'
+  });
+  return;
 };
 
 const confirmAction = (data, type) => {
@@ -187,26 +220,27 @@ watch(
 );
 
 onMounted(async () => {
-  loading.value = true;
+
   await getTimeID();
 
-  loading.value = false;
 });
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
       <p class="text-subtitle2">Schedule Details</p>
+
       <div class="row">
         <BranchSelector :data="data" :css="'col-xs-12 col-md-6'" :custom_label="'Branch'" />
 
-        <q-select :loading=loading :disable="employee.val.length == 0" outlined hide-selected fill-input use-input
+        <q-select :loading=loading :disable="employee.val.length == 0" outlined use-input
           class="col-xs-12 col-md-6 q-pa-md" @filter="(val, update, abort) => { filterFn(val, update, abort, 'ee') }"
           :options="employee.val" label="Select Employee" v-model="data.Employee" option-label="wname"
           option-value="EmpID" emit-value map-options>
           <template v-slot:append>
             <q-icon color="primary" name="add" class="cursor-pointer" @click="confirmAction(null, 'add')" />
-          </template></q-select>
+          </template>
+        </q-select>
       </div>
       <div class="row">
         <q-input class="col-xs-12 col-md-6 q-pa-md" outlined label="Period From" v-model="data.period_from" mask="date">
@@ -314,7 +348,7 @@ onMounted(async () => {
           <template v-slot:body-cell-action="props">
             <q-td>
               <q-btn color="red" dense round flat icon="remove" align="center"
-                @click="confirmAction(props.row.row_key, 'remove')">
+                @click="confirmAction(props.row, 'remove')">
                 <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                   Remove
                 </q-tooltip>
