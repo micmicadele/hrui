@@ -193,19 +193,19 @@ watch(() =>
           :rows-per-page-options="[0]" no-data-label="No Schedules.">
           <template v-slot:top>
             <div class="row col-12 flex justify-between items-center">
-              <q-btn flat icon="add" class="col-xs-12 col-md-4 q-pa-md" label="New Schedule" color="primary"
+              <q-btn dense icon="add" class="col-xs-12 col-md-12 col-lg-3 q-pa-sm" label="New Schedule" color="primary"
                 @click="showDialog(null, 'add')" />
-              <q-select borderless dense class="col-xs-12 col-md-4 q-pa-md" :options="[
+              <q-select borderless dense class="col-xs-12 col-md-12 col-lg-3 q-pa-sm" :options="[
                 { label: +data.nyear - 1, value: +data.nyear - 1 },
                 { label: +data.nyear, value: +data.nyear },
                 { label: +data.nyear + 1, value: +data.nyear + 1 },
-              ]" label="Filter by Year" v-model="data.nyear" option-label="label" option-value="value" emit-value
+              ]" label="Year" outlined v-model="data.nyear" option-label="label" option-value="value" emit-value
                 map-options>
                 <template v-slot:append>
                   <q-icon name="filter_alt" />
                 </template>
               </q-select>
-              <table v-if="$q.screen.gt.sm" class="col-xs-12 col-md-4 q-pa-md">
+              <table v-if="$q.screen.gt.sm" class="col-xs-12 col-md-12 col-lg-4 q-pa-sm">
                 <tr>
                   <td>
                     <p class="q-ma-sm q-pa-sm bg-blue" style="

@@ -238,7 +238,7 @@ onMounted(async () => {
           :options="employee.val" label="Select Employee" v-model="data.Employee" option-label="wname"
           option-value="EmpID" emit-value map-options>
           <template v-slot:append>
-            <q-icon color="primary" name="add" class="cursor-pointer" @click="confirmAction(null, 'add')" />
+            <q-icon color="primary" name="add" class="cursor-pointer" @click.stop="confirmAction(null, 'add')" />
           </template>
         </q-select>
       </div>

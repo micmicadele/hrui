@@ -95,6 +95,7 @@ const initialValue = {
   pprovince: "",
   pcity: "",
   pbrgy: "",
+  img_src: null,
   is_same: false,
   edited_by: empid,
   is_editing: true,
@@ -277,23 +278,11 @@ onMounted(() => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <InfoSheetForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <InfoSheetForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>
