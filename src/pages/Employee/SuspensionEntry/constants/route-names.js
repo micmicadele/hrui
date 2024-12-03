@@ -10,7 +10,9 @@ export const redirect = () => {
   const add_page = () => {
     return router.push({ name: "hr-route-suspension-add" });
   };
-
+  const unrendered_page = () => {
+    return router.push({ name: "hr-route-suspension-unrendered-dashboard" });
+  };
   const edit_page = (id) => {
     return router.push({
       name: "hr-route-suspension-edit",
@@ -18,5 +20,5 @@ export const redirect = () => {
     });
   };
 
-  return { dashboard_page, add_page, edit_page };
+  return { dashboard_page, add_page, edit_page, unrendered_page };
 };
