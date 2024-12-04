@@ -24,55 +24,27 @@ const showDialog = () => {
     <CardContainer>
       <p class="text-subtitle2">Extraction Details</p>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="monthChoices"
-          label="Month"
-          v-model="data.pay_month"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-          lazy-rules
-          :rules="[
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="monthChoices" label="Month"
+          v-model="data.pay_month" option-label="label" option-value="value" emit-value map-options lazy-rules :rules="[
             (val) =>
               (val !== null && val !== undefined && val !== '') ||
               'Pay Month is Required',
-          ]"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[
-            { label: +data.pay_year - 1, value: +data.pay_year - 1 },
-            { label: +data.pay_year, value: +data.pay_year },
-            { label: +data.pay_year + 1, value: +data.pay_year + 1 },
-          ]"
-          label="Year"
-          v-model="data.pay_year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-          lazy-rules
-          :rules="[
+          ]" />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="[
+          { label: +data.pay_year - 1, value: +data.pay_year - 1 },
+          { label: +data.pay_year, value: +data.pay_year },
+          { label: +data.pay_year + 1, value: +data.pay_year + 1 },
+        ]" label="Year" v-model="data.pay_year" option-label="label" option-value="value" emit-value map-options
+          lazy-rules :rules="[
             (val) =>
               (val !== null && val !== undefined && val !== '') ||
               'Pay Year is Required',
-          ]"
-        />
+          ]" />
         <BranchSelector :data="data" :css="'col-12'" />
       </div>
 
       <div align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="submitting" />
       </div>
     </CardContainer>
 

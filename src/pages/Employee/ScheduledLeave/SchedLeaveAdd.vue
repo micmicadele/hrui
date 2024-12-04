@@ -2,7 +2,7 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
 import { SessionStorage, useQuasar } from "quasar";
 import SchedLeaveForm from "./SchedLeaveForm.vue";
@@ -43,7 +43,7 @@ const $q = useQuasar();
 const getEE = async () => {
   isSubmitting.value = true;
   try {
-    const response = await schedLeaveStore.getEmployeeDetails(emp_id);
+    const response = await schedLeaveStore.getEmployeeDetails(emp_id, data.nyear);
 
     const { data: details } = response;
 
@@ -128,26 +128,25 @@ const storeData = async () => {
 onMounted(async () => {
   await getEE();
 });
+
+watch(
+  () => data.nyear,
+  async (newVal, oldVal) => {
+    if (newVal != oldVal) {
+      await getEE();
+
+    }
+
+  }
+);
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <SchedLeaveForm
-      :data="data"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <SchedLeaveForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

@@ -45,11 +45,18 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printTMANEReport = async (formData) => {
+    const response = await api.get(
+      `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`
+    );
+    return response;
+  };
   return {
     extractDTR,
     getCutoffs,
     printMonthlies,
     printSemi,
     printAttendance,
+    printTMANEReport,
   };
 });

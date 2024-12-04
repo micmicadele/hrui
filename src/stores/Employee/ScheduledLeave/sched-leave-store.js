@@ -60,9 +60,9 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEmployeeDetails = async (EmpID) => {
+  const getEmployeeDetails = async (EmpID, year) => {
     const response = await api.get(
-      `/api/employee/scheduled-leave/get-employee-details/${EmpID}`
+      `/api/employee/scheduled-leave/get-employee-details/${EmpID}/${year}`
     );
 
     return response;

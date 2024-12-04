@@ -18,6 +18,7 @@ const isLoading = ref(false);
 
 const initialValue = {
   pay_month: "",
+  Branches: '',
   pay_year: new Date().getFullYear(),
   UserID: emp_id,
 };
@@ -60,10 +61,7 @@ const extractDTR = async () => {
   }
 
   if (data.Branches == "" || data.Branches == undefined) {
-    $q.notify({
-      type: "negative",
-      message: `Branch is Required`,
-    });
+    await printTMANEReport(formData);
 
     return;
   }
@@ -81,15 +79,15 @@ const extractDTR = async () => {
     const { responseURL: monthlyURL } = monthlyResponse?.request;
 
     // OPEN EXTRACTED
-    window.open(monthlyURL, "w1", "status=1,toolbar=1,menubar=1");
+    window.open(monthlyURL, "monthlies_report", "status=1,toolbar=1,menubar=1");
 
     const semiResponse = await attendanceStore.printSemi(formData);
 
     const { responseURL: semiURL } = semiResponse?.request;
     // SEMI
-    window.open(semiURL, "w2", "status=1,toolbar=1,menubar=1");
+    window.open(semiURL, "semi_monthlies_report", "status=1,toolbar=1,menubar=1");
 
-    link.dashboard_page();
+    data.Branches = '';
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -99,27 +97,37 @@ const extractDTR = async () => {
   isSubmitting.value = false;
   isLoading.value = false;
 };
+
+const printTMANEReport = async (formData) => {
+  isSubmitting.value = true;
+  isLoading.value = true;
+  try {
+    const response = await attendanceStore.printTMANEReport(formData);
+
+    const { responseURL } = response?.request;
+
+    window.open(responseURL, `tmane_report_${formData.pay_month}_${formData.pay_year}`, "status=1,toolbar=1,menubar=1");
+
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isSubmitting.value = false;
+  isLoading.value = false;
+
+};
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <AttendanceForm
-      :data="data"
-      :action="extractDTR"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <AttendanceForm :data="data" :action="extractDTR" :dialog="dialog" :isSubmitting="isSubmitting" />
 
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
