@@ -83,6 +83,14 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getUnrenderedSuspensions = async (formData) => {
+    const response = await api.post(
+      `/api/employee/suspension-entry/extract-unrendered-suspensions`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
@@ -90,5 +98,6 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     deleteSuspension,
     getSuspensionDetails,
     saveSuspensions,
+    getUnrenderedSuspensions,
   };
 });

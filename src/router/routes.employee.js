@@ -126,6 +126,21 @@ export const employees = {
         import("pages/Employee/SuspensionEntry/SuspensionPage.vue"),
     },
     {
+      path: "/employee/suspension-unrendered-dashboard",
+      name: "hr-route-suspension-unrendered-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Suspension Entry",
+        icon: "groups",
+        title: "Suspension Entry",
+        MenuCode: "200200",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionUnrenderedPage.vue"),
+    },
+    {
       path: "/employee/suspension-add",
       name: "hr-route-suspension-add",
       meta: {
