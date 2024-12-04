@@ -130,12 +130,9 @@ export const employees = {
       name: "hr-route-suspension-unrendered-dashboard",
       meta: {
         requiresAuth: true,
+        show: false,
         groupName: "Employee",
-        show: true,
-        linkLabel: "Suspension Entry",
-        icon: "groups",
-        title: "Suspension Entry",
-        MenuCode: "200200",
+        title: "Unrendered Suspensions Monitoring",
       },
       component: () =>
         import("pages/Employee/SuspensionEntry/SuspensionUnrenderedPage.vue"),

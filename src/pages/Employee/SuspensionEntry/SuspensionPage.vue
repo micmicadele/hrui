@@ -94,12 +94,12 @@ onMounted(async () => {
   <PageWrapper>
     <PageTitle />
     <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+      :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-btn-dropdown color="primary" label="Actions">
           <q-list>
-            <q-item clickable v-close-popup v-if="is_hr == 1 || violations.length > 0" dense flat icon="add" label="New"
-              color="primary" @click="link.add_page()">
+            <q-item clickable v-close-popup :disable="is_hr !== 1 || violations.length != 0" dense flat icon="add"
+              label="New" color="primary" @click="link.add_page()">
               <q-item-section avatar>
                 <q-avatar icon="add" color="none" rounded text-color="black" />
               </q-item-section>
@@ -118,7 +118,6 @@ onMounted(async () => {
                 </q-item-label>
               </q-item-section>
             </q-item>
-
           </q-list>
         </q-btn-dropdown>
 

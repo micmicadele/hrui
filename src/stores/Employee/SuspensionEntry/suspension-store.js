@@ -88,7 +88,33 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
       `/api/employee/suspension-entry/extract-unrendered-suspensions`,
       formData
     );
-    return response;
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        ...dt,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const getRenderedSuspensions = async (id) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/extract-rendered-suspensions/${id}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
   };
 
   return {
@@ -99,5 +125,6 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     getSuspensionDetails,
     saveSuspensions,
     getUnrenderedSuspensions,
+    getRenderedSuspensions,
   };
 });
