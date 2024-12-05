@@ -76,6 +76,7 @@ const dialog = reactive({
 const qr_dialog = reactive({
   show: false,
   img_url: null,
+  EmpID: null,
   title: "Contact Card",
   label: "Ok",
   icon: "perm_contact_calendar",
@@ -161,8 +162,10 @@ const displayContactCard = async () => {
     // Create a Blob from the base64 image data
     const blob = await fetch(base64Image).then(res => res.blob());
     qr_dialog.img_url = URL.createObjectURL(blob);
-
+    qr_dialog.EmpID = EmpID;
+    qr_dialog.show = true;
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,

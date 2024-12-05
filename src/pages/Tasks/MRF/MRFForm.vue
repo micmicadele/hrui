@@ -1,7 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, ref, toRefs } from "vue";
+import { onMounted, reactive, toRefs, watch } from "vue";
 import {
   natureOfEmploymentChoices,
   purposeChoices,
@@ -19,11 +19,14 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const employees = ref([]);
-const branches = ref([]);
-const departments = ref([]);
-const positions = ref([]);
-const execs = ref([]);
+const options = reactive({
+  emp: { main: [], dup: [] },
+  branch: { main: [], dup: [] },
+  dept: { main: [], dup: [] },
+  pos: { main: [], dup: [] },
+  exec: { main: [], dup: [] },
+});
+
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -31,36 +34,66 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const getEmployees = async () => {
-  const response = await utilityStore.getActiveEmployees();
-  return response;
-};
-const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
-  return response;
+const getDetails = async () => {
+  const emp = await utilityStore.getActiveEmployees();
+  options['emp'].main = emp;
+  options['emp'].dup = emp;
+
+  const br = await utilityStore.getAllBranches();
+  options['branch'].main = br;
+  options['branch'].dup = br;
+
+  const dept = await utilityStore.getDepartments();
+  options['dept'].main = dept;
+  options['dept'].dup = dept;
+
+  const pos = await utilityStore.getPositions();
+  options['pos'].main = pos;
+  options['pos'].dup = pos;
+
+  const exec = await utilityStore.getExecutives();
+  options['exec'].main = exec;
+  options['exec'].dup = exec;
 };
 
-const getDepartments = async () => {
-  const response = await utilityStore.getDepartments();
-  return response;
+
+const filterFn = (val, update, abort, type, key) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options[type].main = options[type].dup.filter(
+      (v) => v[key].toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
-const getPositions = async () => {
-  const response = await utilityStore.getPositions();
-  return response;
-};
+watch(
+  () => data.value.department,
+  (newVal, oldVal) => {
+    switch (newVal) {
+      case 'Finance':
+        data.value.recapp = 'TIMBOL, MARVIN CRUZ';
+        break;
 
-const getExecutives = async () => {
-  const response = await utilityStore.getExecutives();
-  return response;
-};
+      case 'Marketing':
+        data.value.recapp = 'RIVERA, JOSE ANTONIO VICENCIO';
+        break;
+
+      case 'Operations':
+        data.value.recapp = 'SAYCO, NINO SORIANO';
+        break;
+
+      case 'Engineering and Park Development':
+        data.value.recapp = 'SAYCO, NINO SORIANO';
+        break;
+
+    }
+
+  }
+);
 
 onMounted(async () => {
-  employees.value = await getEmployees();
-  branches.value = await getBranches();
-  departments.value = await getDepartments();
-  positions.value = await getPositions();
-  execs.value = await getExecutives();
+  await getDetails();
 });
 </script>
 <template>
@@ -68,208 +101,75 @@ onMounted(async () => {
     <CardContainer>
       <p class="text-subtitle2">Basic Information</p>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="branches"
-          label="Select Branch"
-          v-model="data.branch"
-          option-label="brloc"
-          option-value="brloc"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="departments"
-          label="Select Department"
-          v-model="data.department"
-          option-label="DeptName"
-          option-value="DeptName"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="positions"
-          label="Select Position"
-          v-model="data.position"
-          option-label="Positn"
-          option-value="Positn"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="natureOfEmploymentChoices"
-          label="Nature of Employment"
-          v-model="data.nature"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-input
-          outlined
-          type="number"
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="No. of Personnel"
-          v-model="data.noofpersonnel"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="purposeChoices"
-          label="Purpose"
-          v-model="data.purpose"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="Salary Range  *From - To"
-          mask="##### - #####"
-          v-model="data.salaryRange"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="genderChoices"
-          label="Gender"
-          v-model="data.gender"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
-          label="Age Range  *From - To"
-          mask="## - ##"
-          v-model="data.age"
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="levelOfEmploymentChoices"
-          label="Level of Employment"
-          v-model="data.levelOfEmployement"
-          option-label="label"
-          option-value="label"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="options['branch'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'branch', 'brloc') }"
+          label="Select Branch" v-model="data.branch" option-label="brloc" option-value="brloc" emit-value
+          map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="options['dept'].main" use-input
+          fill-input hide-selected
+          @filter="(val, update, abort) => { filterFn(val, update, abort, 'dept', 'DeptName') }"
+          label="Select Department" v-model="data.department" option-label="DeptName" option-value="DeptName" emit-value
+          map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="options['pos'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'pos', 'Positn') }"
+          label="Select Position" v-model="data.position" option-label="Positn" option-value="Positn" emit-value
+          map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="natureOfEmploymentChoices"
+          label="Nature of Employment" v-model="data.nature" option-label="label" option-value="value" emit-value
+          map-options />
+        <q-input outlined type="number" class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md" label="No. of Personnel"
+          v-model="data.noofpersonnel" />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="purposeChoices" label="Purpose"
+          v-model="data.purpose" option-label="label" option-value="value" emit-value map-options />
+        <q-input outlined class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md" label="Salary Range  *From - To"
+          mask="##### - #####" v-model="data.salaryRange" />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="genderChoices" label="Gender"
+          v-model="data.gender" option-label="label" option-value="value" emit-value map-options />
+        <q-input outlined class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md" label="Age Range  *From - To"
+          mask="## - ##" v-model="data.age" />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="levelOfEmploymentChoices"
+          label="Level of Employment" v-model="data.levelOfEmployement" option-label="label" option-value="label"
+          emit-value map-options />
       </div>
     </CardContainer>
     <CardContainer>
       <p class="text-subtitle2">Additional Details</p>
 
       <div class="row">
-        <q-input
-          outlined
-          class="col-12 q-py-md q-px-md"
-          label="Academic Background"
-          v-model="data.academic"
-        />
-        <q-input
-          outlined
-          class="col-12 q-py-md q-px-md"
-          label="Work Experience"
-          v-model="data.workexp"
-        />
-        <q-input
-          outlined
-          class="col-12 q-py-md q-px-md"
-          label="Contractual"
-          v-model="data.contractual"
-        />
-        <q-input
-          outlined
-          class="col-12 q-py-md q-px-md"
-          label="Replacement"
-          v-model="data.replace"
-        />
+        <q-input outlined class="col-12 q-py-md q-px-md" label="Academic Background" v-model="data.academic" />
+        <q-input outlined class="col-12 q-py-md q-px-md" label="Work Experience" v-model="data.workexp" />
+        <q-input outlined class="col-12 q-py-md q-px-md" label="Contractual" v-model="data.contractual" />
+        <q-input outlined class="col-12 q-py-md q-px-md" label="Replacement" v-model="data.replace" />
       </div>
     </CardContainer>
     <CardContainer>
       <p class="text-subtitle2">Signatories</p>
 
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
-          label="Requested By"
-          v-model="data.requestby"
-          option-label="wname"
-          option-value="wname"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
-          label="Noted By"
-          v-model="data.chkby"
-          option-label="wname"
-          option-value="wname"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
-          label="Noted By"
-          v-model="data.chkby1"
-          option-label="wname"
-          option-value="wname"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="options['emp'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'emp', 'wname') }"
+          label="Requested By" v-model="data.requestby" option-label="wname" option-value="wname" emit-value
+          map-options />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="options['emp'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'emp', 'wname') }"
+          label="Noted By" v-model="data.chkby" option-label="wname" option-value="wname" emit-value
+          use-inputmap-options />
+        <q-select outlined class="col-xs-12 col-md-4 q-py-md q-px-md" :options="options['emp'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'emp', 'wname') }"
+          label="Noted By" v-model="data.chkby1" option-label="wname" option-value="wname" emit-value map-options />
 
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="execs"
-          label="Recommending Approval"
-          v-model="data.recapp"
-          option-label="wname"
-          option-value="wname"
-          emit-value
-          map-options
-        />
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="[
-            { wname: 'CABANGON, D. EDGARD A.' },
-            { wname: 'CABANGON, D. EDWARD A.' },
-          ]"
-          label="Approved By"
-          v-model="data.approveby"
-          option-label="wname"
-          option-value="wname"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="options['exec'].main" use-input
+          fill-input hide-selected @filter="(val, update, abort) => { filterFn(val, update, abort, 'exec', 'wname') }"
+          label="Recommending Approval" v-model="data.recapp" option-label="wname" option-value="wname" emit-value
+          map-options />
+        <q-select outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="[
+          { wname: 'CABANGON, D. EDGARD A.' },
+          { wname: 'CABANGON, D. EDWARD A.' },
+        ]" label="Approved By" v-model="data.approveby" option-label="wname" option-value="wname" emit-value
+          map-options />
       </div>
       <div align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="submitting" />
       </div>
     </CardContainer>
     <!--Dialog Component-->
