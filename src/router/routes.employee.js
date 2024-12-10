@@ -462,6 +462,20 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
+    }, // time logs
+    {
+      path: "/employee/dtr",
+      name: "hr-route-employee-dtr-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Time Logs",
+        icon: "groups",
+        title: "Employee`s Daily Time Records",
+        MenuCode: "201200",
+      },
+      component: () => import("pages/Employee/TimeLogs/FinalizedDTR.vue"),
     },
   ],
 };
