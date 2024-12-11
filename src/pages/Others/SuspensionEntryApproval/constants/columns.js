@@ -11,7 +11,7 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "Name",
+    name: "name",
     required: true,
     label: "Name",
     align: "left",
@@ -24,18 +24,18 @@ export const columns = [
     required: true,
     label: "Reason",
     align: "left",
-    field: "reason",
+    field: "Reason",
     format: (val) => `${val}`,
     sortable: true,
   },
 
   {
-    name: "effectivityDate",
+    name: "dates",
     required: true,
-    label: "Effectivity Date",
+    label: "Dates",
     align: "left",
-    field: "effectivityDate",
-    format: (val) => `${makeDateReadable(val)}`,
+    field: "susDates",
+    format: (val) => `${val}`,
     sortable: true,
   },
 

@@ -21,5 +21,16 @@ export const others = {
       component: () =>
         import("pages/Employee/ScheduledLeave/Approval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/suspension-entry-approval/:type/:empid",
+      name: "hr-route-suspension-entry-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Filed Suspension for Approval",
+      },
+      component: () =>
+        import("pages/Others/SuspensionEntryApproval/PendingApprovals.vue"),
+    },
   ],
 };

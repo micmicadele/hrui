@@ -100,6 +100,7 @@ const addSuspensionDate = async () => {
         id: makeid(3),
         date: date_picker.value,
         done: 0,
+        is_new: true,
       });
     } else {
       $q.notify({
@@ -155,16 +156,42 @@ const removeRow = async () => {
   }
 };
 
+const tagRow = async () => {
+
+  try {
+    const response = await suspensionEntryStore.tagSuspension(row_id.value?.id);
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data.message}`,
+    });
+
+    const index = data.value.SuspensionDates.findIndex((dt) => dt.id == row_id.value?.id);
+
+    data.value.SuspensionDates[index]["done"] = 1;
+
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response?.data.message}`,
+    });
+  }
+};
+
 const confirmAction = async (row, action) => {
   row_id.value = row;
   actionDialog.show = true;
-
+  console.log(row);
   switch (action) {
     case "remove":
       actionDialog.action = removeRow;
       break;
     case "add":
       actionDialog.action = addSuspensionDate;
+      break;
+    case "tag":
+
+      actionDialog.action = tagRow;
       break;
   }
 };
@@ -213,7 +240,6 @@ onMounted(() => {
           </template>
         </q-input>
 
-
         <q-table class="col-12 q-pa-md" flat title="Suspension Dates" dense :rows="data.SuspensionDates"
           :columns="suspension_table_columns" row-key="no" :rows-per-page-options="[0]" no-data-label="No data yet.">
           <template v-slot:body-cell-action="props">
@@ -221,7 +247,13 @@ onMounted(() => {
               <q-btn :disabled="props.row.done == 1 ? true : false" dense round flat icon="remove" align="center"
                 @click="confirmAction(props.row, 'remove')">
                 <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                  Remove
+                  {{ props.row.done == 1 ? 'Suspension is already tagged as done' : 'Remove filed suspension' }}
+                </q-tooltip>
+              </q-btn>
+              <q-btn v-if="props.row.done == 0 && props.row.is_new == false" dense round flat icon="check" color="green"
+                align="center" @click="confirmAction(props.row, 'tag')">
+                <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                  {{ 'Tag as done' }}
                 </q-tooltip>
               </q-btn>
             </q-td>
