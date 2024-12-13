@@ -224,11 +224,11 @@ onMounted(async () => {
       </div>
 
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn class="q-mr-sm" color="primary" icon="add" label="Create Application" @click="
+        <!-- <q-btn class="q-mr-sm" color="primary" icon="add" label="Create Application" @click="
           showDialog(() => {
             link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
           }, 'Create')
-          " />
+          " /> -->
         <q-btn class="q-mr-sm" color="primary" icon="room_preferences" label="Extract"
           @click="showDialog(extract, 'Extract')" />
       </div>
