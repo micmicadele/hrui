@@ -157,7 +157,7 @@ const removeAttendee = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `Printing has failed!`,
+      message: `Action has failed!`,
     });
   }
   isLoading.value = false;

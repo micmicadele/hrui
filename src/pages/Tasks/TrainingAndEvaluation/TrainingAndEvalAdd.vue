@@ -51,7 +51,7 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const storeData = async () => {
-  //isSubmitting.value = true;
+  isSubmitting.value = true;
 
   if (data.type_of_event == 1) {
     data.location =
