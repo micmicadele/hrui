@@ -39,7 +39,7 @@ const printCertificate = async (dt) => {
       });
       window.open(
         responseURL,
-        "event_with_id_#_" + id,
+        "event_with_id_#_" + dt.id,
         "status=1,toolbar=1,menubar=1"
       );
     }
