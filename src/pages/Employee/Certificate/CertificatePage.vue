@@ -27,6 +27,7 @@ const getDetails = async () => {
 
 const printCertificate = async (dt) => {
   loading.value = true;
+
   try {
     const response = await certificateStore.printCertificate(dt.id, dt.empid);
 
@@ -44,6 +45,7 @@ const printCertificate = async (dt) => {
       );
     }
   } catch (error) {
+
     $q.notify({
       type: "negative",
       message: `Printing failed, please try again!`,
