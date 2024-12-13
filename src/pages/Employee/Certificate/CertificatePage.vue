@@ -25,10 +25,10 @@ const getDetails = async () => {
   return response;
 };
 
-const printCertificate = async (id) => {
+const printCertificate = async (dt) => {
   loading.value = true;
   try {
-    const response = await certificateStore.printCertificate(id, emp_id);
+    const response = await certificateStore.printCertificate(dt.id, dt.empid);
 
     const { responseURL } = response?.request;
 
@@ -81,25 +81,11 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20, 30, 40, 50]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
@@ -107,33 +93,16 @@ onMounted(async () => {
 
         <q-space />
 
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
+        <q-select borderless dense class="col-2 q-pr-xl" :options="[
+          { label: +year - 1, value: +year - 1 },
+          { label: +year, value: +year },
+          { label: +year + 1, value: +year + 1 },
+        ]" label="Filter by Year" v-model="year" option-label="label" option-value="value" emit-value map-options>
           <template v-slot:append>
             <q-icon name="filter_alt" />
           </template>
         </q-select>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -142,24 +111,13 @@ onMounted(async () => {
 
       <template v-slot:body-cell-type_of_event="props">
         <q-td :props="props">
-          <q-btn
-            v-if="props.row.type_of_event == 1"
-            dense
-            round
-            flat
-            icon="content_copy"
-            align="center"
-            @click="copyText(props.row.meeting_id)"
-          >
+          <q-btn v-if="props.row.type_of_event == 1" dense round flat icon="content_copy" align="center"
+            @click="copyText(props.row.meeting_id)">
           </q-btn>
           {{
             props.row.type_of_event == 1 ? "Via Zoom (Online)" : "Face to Face"
           }}
-          <q-tooltip
-            v-if="props.row.type_of_event == 2"
-            content-class="bg-grey-9 text-white"
-            :offset="[5, 5]"
-          >
+          <q-tooltip v-if="props.row.type_of_event == 2" content-class="bg-grey-9 text-white" :offset="[5, 5]">
             {{ props.row.location }}
           </q-tooltip>
         </q-td>
@@ -173,15 +131,8 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.status != 1"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="printCertificate(props.row.event_id)"
-          >
+          <q-btn :disable="props.row.status != 1" dense round flat icon="print" align="center"
+            @click="printCertificate({ id: props.row.event_id, empid: props.row.empid })">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Certificate
             </q-tooltip>
