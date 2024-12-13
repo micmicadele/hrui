@@ -93,6 +93,45 @@ const cancelDA = async () => {
   loading.value = false;
 };
 
+const extractDA = async () => {
+  loading.value = true;
+
+  const formData = {
+    pay_year: '',
+    pay_month: '',
+    pay_freq: '',
+    type: '',
+    type_meaning: '',
+    days_param: '',
+    query_mode: '',
+    category: '',
+  };
+
+  try {
+    const response = await disciplinaryActionStore.extractDA(
+      formData
+    );
+
+    const { data, message } = response?.data;
+
+    $q.notify({
+      type: "positive",
+      message: message,
+    });
+
+    exportDataToCSV(
+      data,
+      ''
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `No Data`,
+    });
+  }
+  loading.value = false;
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -118,7 +157,6 @@ const confirmAction = (id, type) => {
       dialog.action = () => {
         console.log("hit");
       };
-
       break;
     case "summary_report":
       dialog.title = 'You are about to generate summary of violations.';
@@ -167,6 +205,15 @@ onMounted(async () => {
               </q-item-section>
               <q-item-section>
                 <q-item-label>Summary Report of Violations </q-item-label>
+              </q-item-section>
+            </q-item>
+            <!-- extract DA -->
+            <q-item clickable v-close-popup @click="confirmAction(null, 'extract')">
+              <q-item-section avatar>
+                <q-avatar icon="list_alt" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Extraction of Employees for DA</q-item-label>
               </q-item-section>
             </q-item>
           </q-list>

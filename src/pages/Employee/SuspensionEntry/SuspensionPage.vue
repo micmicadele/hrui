@@ -12,22 +12,24 @@ import { returnLogo } from "src/hooks/companyLogos";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
-const rows = ref([]);
-const dump_val = ref([]);
 const suspensionEntryStore = useSuspensionEntryStore();
 const $q = useQuasar();
-const loading = ref(false);
 const filter = ref("");
 const link = redirect();
 const isLoading = ref(false);
 const row_id = ref("");
 const tab = ref("0");
-const violations = ref([]);
 const hr_emp_id = SessionStorage.getItem("hr_emp_id");
 const is_hr = SessionStorage.getItem("is_hr");
 const info_modal = ref(false);
-const details = ref();
-const detail_rows = ref([]);
+
+const data = reactive({
+  details: null,
+  details_rows: [],
+  violations: [],
+  rows: [],
+  dump_val: [],
+});
 
 const getDetails = async () => {
   const response = await suspensionEntryStore.getSuspensionsForApproval(
@@ -50,13 +52,13 @@ const getAdditionalDetails = async () => {
     row_id.value
   );
 
-  info_modal.value = true;
-  details.value = response.data;
+  data.details = response.data;
 
-  detail_rows.value = details.value.susDates.split(",").map((dt, index) => ({
+  data.details_rows = data.details.susDates.split(",").map((dt, index) => ({
     date: dt,
-    status: details.value.status,
   }));
+
+  info_modal.value = true;
 };
 
 const display_details = reactive({
@@ -75,31 +77,36 @@ const display_information = (id) => {
 watch(
   () => tab.value,
   (newVal, oldVal) => {
-    rows.value = dump_val.value;
+    data.rows = data.dump_val;
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.status == newVal);
+      data.rows = data.rows.filter((row) => row.status == newVal);
     }
   }
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
+  isLoading.value = true;
+
+  let details = await getDetails();
+  data.rows = details.filter((row) => row.status == 0);
   if (is_hr == 0) {
-    violations.value = await checkViolations();
+    data.violations = await checkViolations();
   }
-  dump_val.value = await rows.value;
+  data.dump_val = await details;
+
+  isLoading.value = false;
 });
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
+    <q-table :dense="$q.screen.lt.md" :rows="data.rows" :columns="columns" row-key="id" :filter="filter"
+      :loading="isLoading" :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-btn-dropdown color="primary" label="Actions">
           <q-list>
-            <q-item clickable v-close-popup :disable="is_hr !== 1 || violations.length != 0" dense flat icon="add"
-              label="New" color="primary" @click="link.add_page()">
+            <q-item clickable v-close-popup :disable="(is_hr !== 1) && (data.violations.length == 0)" dense flat
+              icon="add" label="New" color="primary" @click="link.add_page()">
               <q-item-section avatar>
                 <q-avatar icon="add" color="none" rounded text-color="black" />
               </q-item-section>
@@ -121,7 +128,7 @@ onMounted(async () => {
           </q-list>
         </q-btn-dropdown>
 
-        <div v-if="is_hr == 0 && violations.length == 0" class="q-pa-md q-gutter-md">
+        <div v-if="is_hr == 0 && data.violations.length == 0" class="q-pa-md q-gutter-md">
           <q-badge rounded color="red" label="No Suspensions" />
         </div>
 
@@ -171,7 +178,8 @@ onMounted(async () => {
             <div class="q-px-md col-12">
               <div class="row justify-center">
                 <div class="col-12" style="height: 100px; max-width: 330px">
-                  <q-img :src="returnLogo(details.Company)" style="height: 100px; max-width: 330px" fit="scale-down" />
+                  <q-img :src="returnLogo(data['details'].Company)" style="height: 100px; max-width: 330px"
+                    fit="scale-down" />
                 </div>
               </div>
             </div>
@@ -180,27 +188,27 @@ onMounted(async () => {
             <div class="col-6 q-pa-sm">
               <div style="text-align: left; text-justify: inter-word">
                 <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
-                  Name of Employee: {{ details.Employee?.trim() }}
+                  Name of Employee: {{ data['details'].Employee?.trim() }}
                 </div>
                 <div class="row col-12 q-px-sm sub-header text-weight-bold" style="font-size: small">
                   File Date:
-                  {{ makeDateReadable(details.DateFiled) }}
+                  {{ makeDateReadable(data['details'].DateFiled) }}
                 </div>
               </div>
             </div>
             <div class="col-6 q-pa-sm">
-              <div v-if="details.FinalStatus == 0" class="row q-px-sm sub-header text-weight-bold"
+              <div v-if="data['details'].FinalStatus == 0" class="row q-px-sm sub-header text-weight-bold"
                 style="font-size: small">
-                Pending Approver: {{ details.Approver?.trim() }}
+                Pending Approver: {{ data['details'].Approver?.trim() }}
               </div>
             </div>
             <div class="col-12 q-pa-sm">
               <div class="row q-mt-md q-px-sm sub-header text-weight-bold" style="font-size: small">
-                Reason: {{ details.Reason?.trim() }}
+                Reason: {{ data['details'].Reason?.trim() }}
               </div>
             </div>
 
-            <q-table class="col-12 q-mt-md q-pt-sm" title="Suspension Dates" dense :rows="detail_rows"
+            <q-table class="col-12 q-mt-md q-pt-sm" title="Applied Suspension Dates" dense :rows="data.details_rows"
               :columns="suspension_details_columns" row-key="no" :rows-per-page-options="[0]"
               no-data-label="No suspension dates set.">
             </q-table>

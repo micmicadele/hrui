@@ -5,7 +5,6 @@ import SuspensionForm from "src/pages/Employee/SuspensionEntry/SuspensionForm.vu
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store";
-import { useRouter } from "vue-router";
 import { SessionStorage, useQuasar } from "quasar";
 import moment from "moment";
 
@@ -14,6 +13,7 @@ const isSubmitting = ref(false);
 const suspensionEntryStore = useSuspensionEntryStore();
 const is_hr = SessionStorage.getItem("is_hr");
 const hr_emp_id = SessionStorage.getItem("hr_emp_id");
+const userLoggedIn = SessionStorage.getItem("auth-store");
 const $q = useQuasar();
 
 const initialValues = {
@@ -22,6 +22,7 @@ const initialValues = {
   SuspensionDates: [],
   is_hr: is_hr == 1 ? true : false,
   hr_emp_id: hr_emp_id,
+  UserID: userLoggedIn,
 };
 
 const data = reactive(initialValues);

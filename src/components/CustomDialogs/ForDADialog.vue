@@ -1,0 +1,34 @@
+<script setup>
+import { toRefs } from "vue";
+
+const props = defineProps({
+    dialog: Object,
+});
+
+const { dialog } = toRefs(props);
+
+const types = [{
+    'LATE': [{}],
+    'TARDINESS': [{}],
+    'NON': [{}],
+    'HABITUAL': [{}],
+}];
+</script>
+<template>
+    <!--Confirmation Dialog-->
+    <q-dialog v-model="dialog.show" persistent>
+        <q-card>
+            <q-card-section class="row items-center">
+                <q-avatar :icon="dialog.icon" color="primary" text-color="white" />
+                <span class="q-ml-sm">{{ dialog.title }}</span>
+            </q-card-section>
+            <div class="col-12 text-center q-pa-lg">
+                <q-option-group v-model="dialog.data.type" :options="groupOptions" color="primary" inline />
+            </div>
+            <q-card-actions align="right">
+                <q-btn dense flat label="No" color="red" v-close-popup @click="() => (dialog.show = !dialog.show)" />
+                <q-btn dense flat label="Yes" color="primary" @click="dialog.action" v-close-popup />
+            </q-card-actions>
+        </q-card>
+    </q-dialog>
+</template>

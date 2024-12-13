@@ -149,18 +149,6 @@ export const employees = {
       component: () =>
         import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
     },
-    {
-      path: "/employee/suspension-edit/:id",
-      name: "hr-route-suspension-edit",
-      meta: {
-        requiresAuth: true,
-        groupName: "Employee",
-        show: false,
-        title: "Suspension Entry",
-      },
-      component: () =>
-        import("pages/Employee/SuspensionEntry/SuspensionEdit.vue"),
-    },
     //Entry Interview
     {
       path: "/employee/entry-interview",
