@@ -6,17 +6,17 @@ import { onMounted, reactive, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import SetAttendees from "../components/SetAttendees.vue";
+import { useEventAndEvalStore } from "src/stores/Tasks/EventEvaluation/event-eval-store";
 
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
-const trainingAndEvalStore = useTrainingAndEvalStore();
+const eventAndEvalStore = useEventAndEvalStore();
 const link = redirect();
 const router = useRouter();
 const row_id = ref("");
@@ -42,7 +42,7 @@ const data = reactive({
 });
 
 const fetchEventDetails = async () => {
-  const response = await trainingAndEvalStore.getDetails(event_id);
+  const response = await eventAndEvalStore.getDetails(event_id);
 
   const { data: details } = response;
 
@@ -52,14 +52,14 @@ const fetchEventDetails = async () => {
 };
 
 const getBranches = async () => {
-  const response = await trainingAndEvalStore.getBranches(event_id);
+  const response = await eventAndEvalStore.getBranches(event_id);
 
   selectProps.division = response;
   selectProps.options = response;
 };
 
 const getDetails = async (eventid, brcode) => {
-  return await trainingAndEvalStore.getEvaluators(eventid, brcode);
+  return await eventAndEvalStore.getEvaluators(eventid, brcode);
 };
 
 
@@ -88,7 +88,7 @@ const addAttendee = async () => {
     let status = true;
 
     try {
-      const response = await trainingAndEvalStore.addAttendeesToTraining(formData);
+      const response = await eventAndEvalStore.addAttendeesToEvent(formData);
       status = false;
 
       $q.notify({
@@ -97,6 +97,7 @@ const addAttendee = async () => {
       });
       //
       data.selected_attendees = [];
+      branch_code.value = '';
       await getBranches();
     } catch (error) {
 
@@ -120,7 +121,7 @@ const printAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await trainingAndEvalStore.printAssessment(row_id.value);
+    const response = await eventAndEvalStore.printAssessment(row_id.value);
     const { responseURL } = response?.request;
 
     if (responseURL) {
@@ -143,21 +144,23 @@ const removeAttendee = async () => {
   isLoading.value = true;
 
   try {
-    const response = await trainingAndEvalStore.removeAttendeeFromTraining(row_id.value);
+    const response = await eventAndEvalStore.removeAttendeeFromEvent(row_id.value);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
+    branch_code.value = '';
     await getBranches();
+
     rows.value = [];
     dump_val.value = [];
 
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `Printing has failed!`,
+      message: `Action has failed!`,
     });
   }
   isLoading.value = false;

@@ -569,10 +569,10 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Trainings",
+        linkLabel: "Events",
         icon: "assignment_ind",
         title: "Events",
-        MenuCode: "601600",
+        MenuCode: "601700",
       },
       component: () => import("pages/Tasks/EventEvaluation/EventEvalPage.vue"),
     },
@@ -582,7 +582,7 @@ export const tasks = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Trainings",
+        title: "Events",
       },
       component: () => import("pages/Tasks/EventEvaluation/EventEvalAdd.vue"),
     },
@@ -592,7 +592,7 @@ export const tasks = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Trainings",
+        title: "Events",
       },
       component: () => import("pages/Tasks/EventEvaluation/EventEvalEdit.vue"),
     },
@@ -602,7 +602,7 @@ export const tasks = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Training Evaluation",
+        title: "Event Evaluation",
       },
       component: () =>
         import("pages/Tasks/EventEvaluation/Evaluators/EvaluatorPage.vue"),

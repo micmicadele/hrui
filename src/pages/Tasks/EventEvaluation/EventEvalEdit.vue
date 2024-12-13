@@ -6,7 +6,7 @@ import { onMounted, reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
-import TrainingAndEvalForm from "./TrainingAndEvalForm.vue";
+import EventEvalForm from "./EventEvalForm.vue";
 
 const link = redirect();
 const trainingAndEvalStore = useTrainingAndEvalStore();
@@ -127,7 +127,7 @@ const storeData = async () => {
         @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <TrainingAndEvalForm :data="details" :bond_data="bond_data" :action="storeData" :dialog="dialog"
+    <EventEvalForm :data="details" :bond_data="bond_data" :action="storeData" :dialog="dialog"
       :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

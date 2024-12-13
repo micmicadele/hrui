@@ -4,11 +4,11 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import AssessmentForm from "src/pages/Tasks/TrainingAndEvaluation/Evaluators/AssessmentForm.vue";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
-import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useEventAndEvalStore } from "src/stores/Tasks/EventEvaluation/event-eval-store";
 
-const trainingAndEvalStore = useTrainingAndEvalStore();
+const eventEvalStore = useEventAndEvalStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const event_id = router.currentRoute.value.params.eventid;
@@ -45,7 +45,7 @@ const $q = useQuasar();
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await trainingAndEvalStore.getAssessmentDetails(
+    const response = await eventEvalStore.getAssessmentDetails(
       event_id,
       empid
     );
@@ -76,7 +76,7 @@ const storeData = async () => {
 
 
   try {
-    const response = await trainingAndEvalStore.updateAssessment(
+    const response = await eventEvalStore.updateAssessment(
       formData,
       event_id
     );

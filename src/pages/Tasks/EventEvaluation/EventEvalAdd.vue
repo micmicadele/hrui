@@ -4,11 +4,11 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useTrainingAndEvalStore } from "src/stores/Tasks/TrainingAndEvaluation/training-and-eval-store";
-import TrainingAndEvalForm from "./TrainingAndEvalForm.vue";
+import EventEvalForm from "./EventEvalForm.vue";
+import { useEventAndEvalStore } from "src/stores/Tasks/EventEvaluation/event-eval-store";
 
 const link = redirect();
-const trainingAndEvalStore = useTrainingAndEvalStore();
+const eventEvalStore = useEventAndEvalStore();
 const isSubmitting = ref(false);
 const empid = SessionStorage.getItem("auth-store");
 
@@ -16,34 +16,20 @@ const initialValue = {
   event_name: "",
   event_date_time: "",
   event_date_time_end: "",
-  type_of_event: 1,
   location: null,
-  Trainor: null,
   Branch: null,
-  meeting_id: null,
   questionnaire_id: null,
-  meeting_password: null,
   select_attendees: false,
   selected_attendees: [],
-  with_bond: false,
   status: 0,
   UserID: empid,
 };
-
-const bond_data = reactive({
-  Remarks: "",
-  StartBond: "",
-  EndBond: "",
-  Reportdate: "",
-  Amount: 0,
-  copy: "201 File/",
-});
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "Save New Training?",
+  title: "Save New Event?",
   label: "Save",
 });
 
@@ -51,25 +37,15 @@ const data = reactive(initialValue);
 const $q = useQuasar();
 
 const storeData = async () => {
-  //isSubmitting.value = true;
-
-  if (data.type_of_event == 1) {
-    data.location =
-      "Meeting ID:" +
-      (data?.meeting_id ? data.meeting_id : "Not Indicated") +
-      " | Password:" +
-      (data?.meeting_password ? data.meeting_password : "Not Indicated");
-  }
+  isSubmitting.value = true;
 
   const formData = {
     ...data,
-    bond_details: {
-      ...bond_data,
-    },
+
   };
 
   try {
-    const response = await trainingAndEvalStore.saveTraining(formData);
+    const response = await eventEvalStore.saveEvent(formData);
 
     $q.notify({
       type: "positive",
@@ -93,7 +69,6 @@ const storeData = async () => {
         @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <TrainingAndEvalForm :data="data" :bond_data="bond_data" :action="storeData" :dialog="dialog"
-      :isSubmitting="isSubmitting" />
+    <EventEvalForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

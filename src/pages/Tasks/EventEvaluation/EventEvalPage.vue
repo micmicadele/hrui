@@ -26,9 +26,8 @@ const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
 
 const getDetails = async (yr) => {
-  return await eventEvalStore.getAllTrainings(yr);
+  return await eventEvalStore.getAllEvent(yr);
 };
-
 
 const printAssessment = async () => {
   isLoading.value = true;
@@ -58,7 +57,7 @@ const forcePosting = async () => {
   isLoading.value = true;
 
   try {
-    const response = await eventEvalStore.forcePostingOfTraining(row_id.value);
+    const response = await eventEvalStore.forcePostingOfEvent(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -88,11 +87,11 @@ const affected_dialog = reactive({
   label: "Post",
 });
 
-const postTraining = async () => {
+const postEvent = async () => {
   isLoading.value = true;
 
   try {
-    const response = await eventEvalStore.postTraining(row_id.value);
+    const response = await eventEvalStore.postEvent(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -122,11 +121,11 @@ const postTraining = async () => {
   isLoading.value = false;
 };
 
-const deleteTraining = async () => {
+const deleteEvent = async () => {
   isLoading.value = true;
 
   try {
-    const response = await eventEvalStore.deleteTraining(row_id.value);
+    const response = await eventEvalStore.deleteEvent(row_id.value);
 
     $q.notify({
       type: "positive",
@@ -164,14 +163,14 @@ const confirmAction = (id, type) => {
       dialog.show = true;
       break;
     case "posting":
-      dialog.title = "Are you sure you want to post this training?";
-      dialog.action = postTraining;
+      dialog.title = "Are you sure you want to post this Event?";
+      dialog.action = postEvent;
       dialog.icon = "question_mark";
       dialog.show = true;
       break;
     case "delete":
-      dialog.title = "Are you sure you want to delete this training?";
-      dialog.action = deleteTraining;
+      dialog.title = "Are you sure you want to delete this Event?";
+      dialog.action = deleteEvent;
       dialog.icon = "delete";
       dialog.show = true;
       break;
@@ -218,7 +217,7 @@ onMounted(async () => {
       <template v-slot:top>
         <q-btn dense flat icon="add" label="New" color="primary" @click="link.add_page()">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Training
+            New Event
           </q-tooltip>
         </q-btn>
         <q-space />
@@ -286,7 +285,7 @@ onMounted(async () => {
             props.row.attending_branches.length == 0
           " dense round flat icon="delete" align="center" @click="confirmAction(props.row.event_id, 'delete')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Delete Training
+              Delete Event
             </q-tooltip>
           </q-btn>
 

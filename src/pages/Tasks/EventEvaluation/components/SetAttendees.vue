@@ -27,7 +27,7 @@ onMounted(async () => {
     <q-card style="width: 1200px; max-width: 80vw" class="q-pa-md">
       <div class="row">
         <div class="col q-pa-sm sub-header text-weight-bold" style="font-size: medium" align="left">
-          Add Attendees to Event/Training
+          Add Attendees to Event
         </div>
         <div class="col q-pa-sm sub-header text-weight-bold" style="font-size: medium" align="right">
           <q-btn flat icon="close" @click="dialog.action" />
@@ -50,16 +50,6 @@ onMounted(async () => {
             </q-input>
           </template>
 
-          <template v-slot:body-cell-action="props">
-            <q-td>
-              <q-checkbox :disable="data.with_bond == false" class="col-md-2 q-px-md"
-                v-model="props.row.exclude_bond" /> <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{
-                  props.row.exclude_bond == false
-                    ? "Training does not have a bond."
-                    : "Exclude from Bond"
-                }}
-              </q-tooltip> </q-td></template>
         </q-table>
       </div>
       <div align="right">

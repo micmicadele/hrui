@@ -37,12 +37,6 @@ export const select_attendees_col = [
     format: (val) => `${val}`,
     sortable: true,
   },
-  {
-    name: "action",
-    required: true,
-    label: "Exclude from Bond",
-    align: "left",
-  },
 ];
 
 export const columns = [
@@ -58,7 +52,7 @@ export const columns = [
   {
     name: "event_name",
     required: true,
-    label: "Event/Training",
+    label: "Event",
     align: "left",
     field: "event_name",
     format: (val) => `${val}`,
@@ -67,28 +61,10 @@ export const columns = [
   {
     name: "event_date_time",
     required: true,
-    label: "Event/Training Date",
+    label: "Event Date",
     align: "left",
     field: "event_date_time",
     format: (val) => `${makeDateTimeReadable(val)}`,
-    sortable: true,
-  },
-  {
-    name: "speaker",
-    required: true,
-    label: "Speaker",
-    align: "left",
-    field: "speaker",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
-  {
-    name: "type_of_event",
-    required: true,
-    label: "Type",
-    align: "left",
-    field: "type_of_event",
-    format: (val) => `${val}`,
     sortable: true,
   },
 

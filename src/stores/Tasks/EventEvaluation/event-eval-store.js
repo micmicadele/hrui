@@ -52,7 +52,7 @@ export const useEventAndEvalStore = defineStore(storeName, () => {
 
   const getEvaluators = async (event_id, brcode) => {
     const response = await api.get(
-      `/api/tasks/event/evaluators/${event_id}/${brcode}`
+      `/api/tasks/event-and-evaluation/evaluators/${event_id}/${brcode}`
     );
     const { data } = response;
 
@@ -69,47 +69,65 @@ export const useEventAndEvalStore = defineStore(storeName, () => {
 
   const getAssessmentDetails = async (event_id, empid) => {
     const response = await api.get(
-      `/api/tasks/event/show/${event_id}/${empid}`
+      `/api/tasks/event-and-evaluation/show/${event_id}/${empid}`
     );
     return response;
   };
 
   const updateAssessment = async (formData, id) => {
-    const response = await api.patch(`api/tasks/event/update/${id}`, formData);
+    const response = await api.patch(
+      `api/tasks/event-and-evaluation/update/${id}`,
+      formData
+    );
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(`/api/tasks/event/print/individual/${id}`);
+    const response = await api.get(
+      `/api/tasks/event-and-evaluation/print/individual/${id}`
+    );
     return response;
   };
 
   const printOverallAssessment = async (id) => {
-    const response = await api.get(`/api/tasks/event/print/overall/${id}`);
+    const response = await api.get(
+      `/api/tasks/event-and-evaluation/print/overall/${id}`
+    );
     return response;
   };
 
   const postEvent = async (id) => {
-    const response = await api.patch(`/api/tasks/event/post/${id}`);
+    const response = await api.patch(
+      `/api/tasks/event-and-evaluation/post/${id}`
+    );
     return response;
   };
 
   const forcePostingOfEvent = async (id) => {
-    const response = await api.patch(`/api/tasks/event/force-post/${id}`);
+    const response = await api.patch(
+      `/api/tasks/event-and-evaluation/force-post/${id}`
+    );
     return response;
   };
 
   const removeAttendeeFromEvent = async (id) => {
-    const response = await api.patch(`/api/tasks/event/remove-attendee/${id}`);
+    const response = await api.patch(
+      `/api/tasks/event-and-evaluation/remove-attendee/${id}`
+    );
     return response;
   };
 
   const deleteEvent = async (id) => {
-    const response = await api.patch(`/api/tasks/event/delete-event/${id}`);
+    const response = await api.patch(
+      `/api/tasks/event-and-evaluation/delete-event/${id}`
+    );
     return response;
   };
 
   const addAttendeesToEvent = async (formData) => {
-    const response = await api.post(`/api/tasks/event/add-attendees`, formData);
+    const response = await api.post(
+      `/api/tasks/event-and-evaluation/add-attendees`,
+      formData
+    );
     return response;
   };
 
