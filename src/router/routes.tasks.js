@@ -561,5 +561,64 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/WorkSuspension/WorkSusEdit.vue"),
     },
+    //event
+    {
+      path: "/tasks/event-evaluation",
+      name: "hr-route-event-evaluation-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Trainings",
+        icon: "assignment_ind",
+        title: "Events",
+        MenuCode: "601600",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalPage.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-add",
+      name: "hr-route-event-evaluation-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalAdd.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation/:eventid",
+      name: "hr-route-event-evaluation-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Trainings",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalEdit.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-evaluator/:eventid",
+      name: "hr-route-event-evaluation-evaluator-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Training Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EventEvaluation/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-assessment/:eventid/:empid",
+      name: "hr-route-event-evaluation-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Feedback Form",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/EventEvaluation/Evaluators/EvaluatorAssessment.vue"
+        ),
+    },
   ],
 };
