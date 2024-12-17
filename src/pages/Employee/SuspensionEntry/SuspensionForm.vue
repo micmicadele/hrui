@@ -250,7 +250,7 @@ onMounted(() => {
                   {{ props.row.done == 1 ? 'Suspension is already tagged as done' : 'Remove filed suspension' }}
                 </q-tooltip>
               </q-btn>
-              <q-btn v-if="props.row.done == 0 && props.row.is_new == false && data.value.is_hr == true" dense round
+              <q-btn v-if="props.row.done == 0 && props.row.is_new == false && data.is_hr == true" dense round
                 flat icon="check" color="green" align="center" @click="confirmAction(props.row, 'tag')">
                 <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                   {{ 'Tag as done' }}
