@@ -59,3 +59,11 @@ export const shortenDate = (date_time) => {
 export const makeDateReadableBasic = (date) => {
   return moment(date).format("LL");
 };
+
+export const newDateTimeForMonitoring = (date_time) => {
+  return moment(date_time).format("YYYY-MM-DD hh:mm A");
+};
+
+export const newDateForMonitoring = (date_time) => {
+  return moment(date_time).format("YYYY-MM-DD");
+};
