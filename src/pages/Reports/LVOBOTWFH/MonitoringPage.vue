@@ -4,7 +4,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { columns, signatories } from "./constants/columns";
 import { checkTypeVal, typesOptions } from "./constants/constants";
-import { ref, reactive, onMounted } from "vue";
+import { ref, reactive, onMounted , watch} from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { redirect } from "./constants/route-names.js";
 import { truncateData } from "src/hooks/dataManipulation";
@@ -175,6 +175,16 @@ const dateLimiter = (date, type) => {
     );
   }
 };
+
+watch(
+  () => lvobotwfh.Type,
+  (newVal, oldVal) => {
+   
+    if (newVal != "") {
+    data_dump.row = [];
+    }
+  }
+);
 
 onMounted(async () => {
   fetching.value = true;
