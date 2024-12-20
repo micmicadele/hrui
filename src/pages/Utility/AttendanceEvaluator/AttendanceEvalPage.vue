@@ -187,8 +187,9 @@ const updateTimeID = async (data, type) => {
 
     $q.notify({
       type: "positive",
-      message: `${response?.data.message + " " + "Re-Extracting Data, Please Wait..."
-        }`,
+      message: `${
+        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
+      }`,
     });
 
     const extractedDtr = await fetchDTR(
@@ -527,8 +528,9 @@ const updateDateAndTime = async () => {
 
     $q.notify({
       type: "positive",
-      message: `${response?.data.message + " " + "Re-Extracting Data, Please Wait..."
-        }`,
+      message: `${
+        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
+      }`,
     });
     editingOfDateTime.value = "";
     selectedRow.value = null;
@@ -671,7 +673,11 @@ const showConfirm = (modalType, data) => {
 </script>
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
-  <EditingOfLogs :data="massEditOfLogs" :rows="rows" :is_finalized="is_finalized" />
+  <EditingOfLogs
+    :data="massEditOfLogs"
+    :rows="rows"
+    :is_finalized="is_finalized"
+  />
   <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
     <!-- for editing of time logs -->
@@ -682,13 +688,26 @@ const showConfirm = (modalType, data) => {
             Editing of Log for {{ makeDateReadable(selectedRow.trdate) }}
           </div>
           <div class="col-12 q-pa-md">
-            <q-input outline :label="'Date and Time'" v-model="editingOfDateTime">
+            <q-input
+              outline
+              :label="'Date and Time'"
+              v-model="editingOfDateTime"
+            >
               <template v-slot:prepend>
                 <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
                     <q-date v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
@@ -697,10 +716,19 @@ const showConfirm = (modalType, data) => {
 
               <template v-slot:append>
                 <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
                     <q-time v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-time>
                   </q-popup-proxy>
@@ -710,20 +738,36 @@ const showConfirm = (modalType, data) => {
           </div>
         </div>
         <div class="q-pa-lg" align="right">
-          <q-btn label="Update Log" color="primary" @click="showConfirm('TimeLogs')" />
+          <q-btn
+            label="Update Log"
+            color="primary"
+            @click="showConfirm('TimeLogs')"
+          />
         </div>
       </q-card>
     </q-dialog>
     <!-- end -->
     <q-dialog v-model="pending">
       <q-card style="width: 100%">
-        <q-card-section v-if="extractType == 'OB'" class="q-pa-lg" style="font-weight: bold">
+        <q-card-section
+          v-if="extractType == 'OB'"
+          class="q-pa-lg"
+          style="font-weight: bold"
+        >
           <div class="row">
             Pending {{ extractType }}
-            <q-table class="col-md-12 col-xs-12 q-mt-sm q-mb-md" :rows="subOBRows" :columns="obCols">
+            <q-table
+              class="col-md-12 col-xs-12 q-mt-sm q-mb-md"
+              :rows="subOBRows"
+              :columns="obCols"
+            >
             </q-table>
             Unedited {{ extractType }}
-            <q-table class="col-md-12 col-xs-12 q-mt-sm" :rows="subRows" :columns="subCols">
+            <q-table
+              class="col-md-12 col-xs-12 q-mt-sm"
+              :rows="subRows"
+              :columns="subCols"
+            >
             </q-table>
           </div>
           <q-card-actions align="right">
@@ -731,12 +775,16 @@ const showConfirm = (modalType, data) => {
           </q-card-actions>
         </q-card-section>
 
-        <q-card-section v-if="
-          extractType != 'OB' &&
-          extractType != 'TID' &&
-          extractType != 'Finalize' &&
-          extractType != 'Logs'
-        " class="q-pa-lg" style="font-weight: bold">
+        <q-card-section
+          v-if="
+            extractType != 'OB' &&
+            extractType != 'TID' &&
+            extractType != 'Finalize' &&
+            extractType != 'Logs'
+          "
+          class="q-pa-lg"
+          style="font-weight: bold"
+        >
           Pending {{ extractType }}
           <q-table :rows="subRows" :columns="subCols"> </q-table>
           <q-card-actions align="right">
@@ -744,25 +792,63 @@ const showConfirm = (modalType, data) => {
           </q-card-actions>
         </q-card-section>
 
-        <q-card-section v-else-if="extractType == 'TID'" class="q-pa-md" style="font-weight: bold">
+        <q-card-section
+          v-else-if="extractType == 'TID'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
           <div class="q-px-sm">Change Time ID Details</div>
           <div>
-            <q-input outlined label="Select Date Range" dense v-model="InputedRange" class="col-xs-12 col-lg-2 q-ma-sm">
+            <q-input
+              outlined
+              label="Select Date Range"
+              dense
+              v-model="InputedRange"
+              class="col-xs-12 col-lg-2 q-ma-sm"
+            >
               <template v-slot:append>
                 <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                    <q-date v-model="TimeIdRange" @update:model-value="getRange" range>
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-date
+                      v-model="TimeIdRange"
+                      @update:model-value="getRange"
+                      range
+                    >
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
                 </q-icon>
               </template>
             </q-input>
-            <q-select use-input label="Select Time ID" dense outlined class="col-xs-12 col-lg-2 q-ma-sm"
-              :options="info.timeid" hide-selected fill-input v-model="currentTimeID" @filter="(val, update, abort) => filterFn(val, update, abort, 'timeid')
-                " option-label="label" option-value="value" emit-value map-options>
+            <q-select
+              use-input
+              label="Select Time ID"
+              dense
+              outlined
+              class="col-xs-12 col-lg-2 q-ma-sm"
+              :options="info.timeid"
+              hide-selected
+              fill-input
+              v-model="currentTimeID"
+              @filter="
+                (val, update, abort) => filterFn(val, update, abort, 'timeid')
+              "
+              option-label="label"
+              option-value="value"
+              emit-value
+              map-options
+            >
               <template v-slot:no-option>
                 <q-item>
                   <q-item-section class="text-black">
@@ -771,11 +857,20 @@ const showConfirm = (modalType, data) => {
                 </q-item>
               </template>
             </q-select>
-            <q-btn flat label="Change" color="primary" @click="showConfirm('BatchTimeId')" />
+            <q-btn
+              flat
+              label="Change"
+              color="primary"
+              @click="showConfirm('BatchTimeId')"
+            />
           </div>
         </q-card-section>
         <!-- finalize -->
-        <q-card-section v-else-if="extractType == 'Finalize'" class="q-pa-md" style="font-weight: bold">
+        <q-card-section
+          v-else-if="extractType == 'Finalize'"
+          class="q-pa-md"
+          style="font-weight: bold"
+        >
           <div class="q-pa-sm">
             Are you sure you want to finalize the DTR of
             {{ selectedBranch }} for {{ selectedMonth.label }}?
@@ -791,7 +886,11 @@ const showConfirm = (modalType, data) => {
       <q-card style="max-width: 100%">
         <q-card-section>
           Filed {{ colSel }}
-          <q-table hide-bottom :rows="leaveData" :columns="fileColumns"></q-table>
+          <q-table
+            hide-bottom
+            :rows="leaveData"
+            :columns="fileColumns"
+          ></q-table>
         </q-card-section>
       </q-card>
     </q-dialog>
@@ -801,18 +900,38 @@ const showConfirm = (modalType, data) => {
         <div class="q-px-md q-pt-md q-mx-md text-bold">
           Remarks for {{ makeDateReadable(selectedRow.trdate) }}
         </div>
-        <q-card-section v-if="selectedRow.Remarks == '' || selectedRow.Remarks == null">
-          <q-input outlined type="text" class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md" label="Remarks"
-            v-model="updateRemarks.Remarks" />
+        <q-card-section
+          v-if="selectedRow.Remarks == '' || selectedRow.Remarks == null"
+        >
+          <q-input
+            outlined
+            type="text"
+            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+            label="Remarks"
+            v-model="updateRemarks.Remarks"
+          />
           <div align="right">
-            <q-btn label="Save" @click="showConfirm('Remarks')" color="primary" />
+            <q-btn
+              label="Save"
+              @click="showConfirm('Remarks')"
+              color="primary"
+            />
           </div>
         </q-card-section>
         <q-card-section v-else>
-          <q-input outlined type="text" class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md" label="Remarks"
-            v-model="updateRemarks.Remarks" />
+          <q-input
+            outlined
+            type="text"
+            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+            label="Remarks"
+            v-model="updateRemarks.Remarks"
+          />
           <div align="right">
-            <q-btn label="Update" @click="showConfirm('Remarks')" color="primary" />
+            <q-btn
+              label="Update"
+              @click="showConfirm('Remarks')"
+              color="primary"
+            />
           </div>
         </q-card-section>
       </q-card>
@@ -824,12 +943,20 @@ const showConfirm = (modalType, data) => {
       <q-card v-if="editType == 'Remarks'">
         <q-card-section class="row items-center">
           <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm">Are you sure you want to update remarks ?.</span>
+          <span class="q-ml-sm"
+            >Are you sure you want to update remarks ?.</span
+          >
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn flat label="Confirm" color="primary" v-close-popup @click="saveOrUpdateRemarks(updateRemarks)" />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="saveOrUpdateRemarks(updateRemarks)"
+          />
         </q-card-actions>
       </q-card>
 
@@ -837,7 +964,8 @@ const showConfirm = (modalType, data) => {
       <q-card v-if="editType == 'BatchTimeId'">
         <q-card-section class="row items-center">
           <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm">Are you sure you want to update all time ID in range of
+          <span class="q-ml-sm"
+            >Are you sure you want to update all time ID in range of
             {{
               "(" +
               shortenDate(TimeIdRange.from) +
@@ -845,58 +973,93 @@ const showConfirm = (modalType, data) => {
               shortenDate(TimeIdRange.to) +
               ")"
             }}
-            ?.</span>
+            ?.</span
+          >
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn flat label="Confirm" color="primary" v-close-popup @click="
-            updateTimeID(
-              {
-                empid: selectedEmployee,
-              },
-              'Range'
-            )
-            " />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="
+              updateTimeID(
+                {
+                  empid: selectedEmployee,
+                },
+                'Range'
+              )
+            "
+          />
         </q-card-actions>
       </q-card>
       <!-- TimeLogs -->
       <q-card v-if="editType == 'TimeLogs'">
         <q-card-section class="row items-center">
           <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm">Are you sure you want to update time logs ?.</span>
+          <span class="q-ml-sm"
+            >Are you sure you want to update time logs ?.</span
+          >
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn flat label="Confirm" color="primary" v-close-popup @click="updateDateAndTime()" />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="updateDateAndTime()"
+          />
         </q-card-actions>
       </q-card>
       <!-- Time Id Individual -->
       <q-card v-if="editType == 'TimeIdIndi'">
         <q-card-section class="row items-center">
           <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm">Are you sure you want to update time ID ?.</span>
+          <span class="q-ml-sm"
+            >Are you sure you want to update time ID ?.</span
+          >
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn flat label="Confirm" color="primary" v-close-popup @click="updateTimeID(currEmp, 'Single')" />
+          <q-btn
+            flat
+            label="Confirm"
+            color="primary"
+            v-close-popup
+            @click="updateTimeID(currEmp, 'Single')"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
 
     <!-- Confirmation -->
     <div class="q-py-xs" style="max-width: 100%">
-      <q-expansion-item dense class="shadow-1 overflow-hidden" style="border-radius: 4px" icon="person" label="Profile"
-        header-class="bg-blue-7 text-white" expand-icon-class="text-white" @update:model-value="onHide"
-        hide-expand-icon>
+      <q-expansion-item
+        dense
+        class="shadow-1 overflow-hidden"
+        style="border-radius: 4px"
+        icon="person"
+        label="Profile"
+        header-class="bg-blue-7 text-white"
+        expand-icon-class="text-white"
+        @update:model-value="onHide"
+        hide-expand-icon
+      >
         <template v-slot:header v-if="hide">
           <table align="left">
             <tr>
               <td :loading="imgload">
-                <q-img class="q-ma-sm" :src="empImg" spinner-color="white"
-                  style="border-radius: 300px; width: 50px; height: 50px" />
+                <q-img
+                  class="q-ma-sm"
+                  :src="empImg"
+                  spinner-color="white"
+                  style="border-radius: 300px; width: 50px; height: 50px"
+                />
               </td>
               <td>
                 <p style="font-size: small">
@@ -908,37 +1071,46 @@ const showConfirm = (modalType, data) => {
           <table align="center" v-if="$q.screen.gt.xs">
             <tr>
               <td>
-                <p class="q-ma-sm q-pa-sm" style="
+                <p
+                  class="q-ma-sm q-pa-sm"
+                  style="
                     background-color: rgb(13, 181, 223);
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="sick" size="20px"></q-icon> SL CREDITS:
                   {{ employee_info.SL }}
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm" style="
+                <p
+                  class="q-ma-sm q-pa-sm"
+                  style="
                     background-color: rgb(84, 146, 251);
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="cottage" size="20px"></q-icon> VL CREDITS:
                   {{ employee_info.VL }}
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm" style="
+                <p
+                  class="q-ma-sm q-pa-sm"
+                  style="
                     background-color: rgb(13, 181, 223);
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="directions_walk" size="20px"></q-icon>FILED EL:
                   {{ employee_info.EL }}
                 </p>
@@ -948,54 +1120,69 @@ const showConfirm = (modalType, data) => {
           <table v-if="$q.screen.gt.sm">
             <tr>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-blue" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-blue"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="hotel" size="20px"></q-icon> REST DAY
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-yellow" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-yellow"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="redeem" size="20px"></q-icon> HOLIDAY
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-orange" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-orange"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="night_shelter" size="20px"></q-icon> REST DAY +
                   HOLIDAY
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-red" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-red"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="person_off" size="20px"></q-icon> WORK
                   SUSPENSION
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-green" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-green"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
                   BUSINESS LUNCH
                 </p>
@@ -1008,25 +1195,77 @@ const showConfirm = (modalType, data) => {
           <q-card-section>
             <div class="row justify-center">
               <div class="row col-xs-12">
-                <q-select dense outlined class="col-xs-12 col-lg-1 q-ma-sm" :options="info.pay_freq"
-                  label="Pay Frequency" v-model="employeePayFreq" @update:model-value="() => onChangeParams()"
-                  option-label="label" option-value="value" emit-value />
-                <q-select dense outlined class="col-xs-12 col-lg-1 q-ma-sm" :options="info.eRem" label="Employee Status"
-                  v-model="employeeStatus" @update:model-value="() => onChangeParams()" option-label="label"
-                  option-value="value" emit-value />
-                <q-select dense outlined class="col-xs-12 col-lg-2 q-ma-sm" :options="months" label="Select Month"
-                  v-model="selectedMonth" map-options option-label="label" option-value="value" />
-                <q-select dense outlined class="col-xs-12 col-lg-2 q-ma-sm" :options="[
-                  { label: +selectedYear - 1, value: +selectedYear - 1 },
-                  { label: +selectedYear, value: +selectedYear },
-                  { label: +selectedYear + 1, value: +selectedYear + 1 },
-                ]" label="Year" v-model="selectedYear" option-label="label" option-value="value" emit-value
-                  map-options />
-                <q-select use-input label="Select Branch" dense outlined class="col-xs-12 col-lg-2 q-ma-sm"
-                  @update:model-value="(e) => onChangeOfBranch(e)" :options="info.branches" hide-selected fill-input
-                  v-model="selectedBranch" @filter="(val, update, abort) =>
-                    filterFn(val, update, abort, 'branches')
-                    " option-label="label" option-value="value" emit-value map-options>
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-1 q-ma-sm"
+                  :options="info.pay_freq"
+                  label="Pay Frequency"
+                  v-model="employeePayFreq"
+                  @update:model-value="() => onChangeParams()"
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                />
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-1 q-ma-sm"
+                  :options="info.eRem"
+                  label="Employee Status"
+                  v-model="employeeStatus"
+                  @update:model-value="() => onChangeParams()"
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                />
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  :options="months"
+                  label="Select Month"
+                  v-model="selectedMonth"
+                  map-options
+                  option-label="label"
+                  option-value="value"
+                />
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  :options="[
+                    { label: +selectedYear - 1, value: +selectedYear - 1 },
+                    { label: +selectedYear, value: +selectedYear },
+                    { label: +selectedYear + 1, value: +selectedYear + 1 },
+                  ]"
+                  label="Year"
+                  v-model="selectedYear"
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                  map-options
+                />
+                <q-select
+                  use-input
+                  label="Select Branch"
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  @update:model-value="(e) => onChangeOfBranch(e)"
+                  :options="info.branches"
+                  hide-selected
+                  fill-input
+                  v-model="selectedBranch"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'branches')
+                  "
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                  map-options
+                >
                   <template v-slot:no-option>
                     <q-item>
                       <q-item-section class="text-black">
@@ -1036,11 +1275,27 @@ const showConfirm = (modalType, data) => {
                   </template>
                 </q-select>
 
-                <q-select :readonly="info.employee_state" use-input label="Select Employee" dense outlined
-                  class="col-xs-12 col-lg-2 q-ma-sm" :options="info.employees" hide-selected fill-input
-                  v-model="selectedEmployee" @update:model-value="onChangeOfEmployee()" @filter="(val, update, abort) =>
-                    filterFn(val, update, abort, 'employees')
-                    " option-label="label" option-value="value" emit-value map-options>
+                <q-select
+                  :readonly="info.employee_state"
+                  use-input
+                  label="Select Employee"
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  :options="info.employees"
+                  hide-selected
+                  fill-input
+                  v-model="selectedEmployee"
+                  @update:model-value="onChangeOfEmployee()"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'employees')
+                  "
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                  map-options
+                >
                   <template v-slot:no-option>
                     <q-item>
                       <q-item-section class="text-black">
@@ -1050,8 +1305,14 @@ const showConfirm = (modalType, data) => {
                   </template>
                 </q-select>
 
-                <ButtonSelection :state="disbExtract" v-bind:class="'col-xs-12 col-lg-1 q-ma-sm'" :data="pendingFilings"
-                  :mainFunction="mainClick" :subFunction="subClick" :is_finalized="is_finalized" />
+                <ButtonSelection
+                  :state="disbExtract"
+                  v-bind:class="'col-xs-12 col-lg-1 q-ma-sm'"
+                  :data="pendingFilings"
+                  :mainFunction="mainClick"
+                  :subFunction="subClick"
+                  :is_finalized="is_finalized"
+                />
               </div>
             </div>
 
@@ -1059,25 +1320,40 @@ const showConfirm = (modalType, data) => {
               <table class="col-xs-12 col-sm-6 col-md-1" align="left">
                 <tr class="align-center">
                   <td align="center">
-                    <q-img class="q-pa-xs" :src="empImg" spinner-color="white"
-                      style="border-radius: 150px; width: 200px; height: 200px" />
+                    <q-img
+                      class="q-pa-xs"
+                      :src="empImg"
+                      spinner-color="white"
+                      style="border-radius: 150px; width: 200px; height: 200px"
+                    />
                   </td>
                 </tr>
               </table>
               <table class="col-xs-12 col-sm-6 col-md-3" align="left">
                 <tr>
                   <td>
-                    <div v-if="$q.screen.gt.md" class="row items-start example-container">
-                      <div class="example-cell text-weight-bold" tabindex="0" style="
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
+                    >
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
                           font-size: 14px;
                           border-radius: 10%;
                           background-color: black;
                           color: white;
-                        ">
+                        "
+                      >
                         {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
                       </div>
                       &nbsp;
-                      <div class="example-cell" tabindex="0" style="font-size: 14px">
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
                         {{
                           employee_info?.Wname
                             ? " - " + employee_info?.Wname
@@ -1085,17 +1361,29 @@ const showConfirm = (modalType, data) => {
                         }}
                       </div>
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
-                      <div class="example-cell text-weight-bold" tabindex="0" style="
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
                           font-size: 14px;
                           border-radius: 10%;
                           background-color: black;
                           color: white;
-                        ">
+                        "
+                      >
                         {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
                       </div>
                       &nbsp;
-                      <div class="example-cell" tabindex="0" style="font-size: 14px">
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
                         {{
                           employee_info?.Wname
                             ? " - " + employee_info?.Wname
@@ -1104,21 +1392,37 @@ const showConfirm = (modalType, data) => {
                       </div>
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" class="row items-start example-container" style="font-size: 14px">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
+                      style="font-size: 14px"
+                    >
                       {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" style="font-size: 16px" class="row items-start example-container">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 16px"
+                      class="row items-start example-container"
+                    >
                       {{
                         employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
                           : "-"
                       }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{
                         employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
@@ -1126,15 +1430,22 @@ const showConfirm = (modalType, data) => {
                       }}
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" style="font-size: 14px"
-                      class="text-weight-bold row items-start example-container">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 14px"
+                      class="text-weight-bold row items-start example-container"
+                    >
                       {{
                         employee_info?.YearsInService
                           ? employee_info?.YearsInService
                           : "-"
                       }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{
                         employee_info?.YearsInService
                           ? employee_info?.YearsInService
@@ -1147,12 +1458,15 @@ const showConfirm = (modalType, data) => {
               <table class="col-xs-12 col-sm-6 col-md-4" align="center">
                 <tr>
                   <td style="font-weight: bold" align="center">
-                    <div class="q-mx-sm q-pa-xs" style="
+                    <div
+                      class="q-mx-sm q-pa-xs"
+                      style="
                         border-radius: 10%;
                         background-color: rgb(13, 181, 223);
                         color: white;
                         font-size: 20px;
-                      ">
+                      "
+                    >
                       <p><q-icon name="sick" size="20px"></q-icon></p>
                       <p align="center" style="font-size: 25px">
                         {{ employee_info?.SL ? employee_info?.SL : "-" }}
@@ -1162,12 +1476,15 @@ const showConfirm = (modalType, data) => {
                     </div>
                   </td>
                   <td style="font-weight: bold" align="center">
-                    <div class="q-mx-sm q-pa-xs" style="
+                    <div
+                      class="q-mx-sm q-pa-xs"
+                      style="
                         border-radius: 10%;
                         background-color: rgb(84, 146, 251);
                         color: white;
                         font-size: 20px;
-                      ">
+                      "
+                    >
                       <p><q-icon name="cottage" size="20px"></q-icon></p>
                       <p align="center" style="font-size: 25px">
                         {{ employee_info?.VL ? employee_info?.VL : "-" }}
@@ -1177,12 +1494,15 @@ const showConfirm = (modalType, data) => {
                     </div>
                   </td>
                   <td style="font-weight: bold" align="center">
-                    <div class="q-mx-sm q-pa-xs" style="
+                    <div
+                      class="q-mx-sm q-pa-xs"
+                      style="
                         border-radius: 10%;
                         background-color: rgb(13, 181, 223);
                         color: white;
                         font-size: 20px;
-                      ">
+                      "
+                    >
                       <p>
                         <q-icon name="directions_walk" size="20px"></q-icon>
                       </p>
@@ -1227,9 +1547,23 @@ const showConfirm = (modalType, data) => {
         </q-card>
       </q-expansion-item>
     </div>
-    <q-table dense :rows="rows" :columns="cols" :rows-per-page-options="[0, 0]" no-data-label="No Records Available.">
+    <q-table
+      dense
+      :rows="rows"
+      :columns="cols"
+      :rows-per-page-options="[0, 0]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn v-if="rows.length > 0" dense flat icon="print" label="Print" color="primary" @click="print()">
+        <q-btn
+          v-if="rows.length > 0"
+          dense
+          flat
+          icon="print"
+          label="Print"
+          color="primary"
+          @click="print()"
+        >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Print DTR
           </q-tooltip>
@@ -1237,12 +1571,19 @@ const showConfirm = (modalType, data) => {
       </template>
       <template v-slot:body="props">
         <q-tr :props="props" :class="styles(props.row)">
-          <q-td key="trdate" :props="props" @click="selectRowAction(props.row, 'Remarks')">
+          <q-td
+            key="trdate"
+            :props="props"
+            @click="selectRowAction(props.row, 'Remarks')"
+          >
             <div class="row">
               <div class="col-4 q-mx-sm">
                 {{ formatDate(props.row.trdate) }}
               </div>
-              <div class="col-4" v-if="props.row.Remarks !== null && props.row.Remarks !== ''">
+              <div
+                class="col-4"
+                v-if="props.row.Remarks !== null && props.row.Remarks !== ''"
+              >
                 <q-badge color="black">
                   <q-icon name="chat_bubble" color="white" />
                 </q-badge>
@@ -1250,38 +1591,75 @@ const showConfirm = (modalType, data) => {
             </div>
           </q-td>
           <!-- TIME LOGS START -->
-          <q-td :props="props" key="in" @click="selectRowAction(props.row, 'in1')">
+          <q-td
+            :props="props"
+            key="in"
+            @click="selectRowAction(props.row, 'in1')"
+          >
             {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
           </q-td>
-          <q-td key="out" :props="props" @click="selectRowAction(props.row, 'out1')">
+          <q-td
+            key="out"
+            :props="props"
+            @click="selectRowAction(props.row, 'out1')"
+          >
             {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
           </q-td>
-          <q-td key="in2" :props="props" @click="selectRowAction(props.row, 'in2')">
+          <q-td
+            key="in2"
+            :props="props"
+            @click="selectRowAction(props.row, 'in2')"
+          >
             {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
           </q-td>
-          <q-td key="out2" :props="props" @click="selectRowAction(props.row, 'out2')">
+          <q-td
+            key="out2"
+            :props="props"
+            @click="selectRowAction(props.row, 'out2')"
+          >
             {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
           </q-td>
           <!-- TIME LOGS END -->
-          <q-td key="late" :props="props">{{
-            props.row?.late ? props.row.late + "m" : "-"
-          }}</q-td>
+          <q-td
+            key="late"
+            :props="props"
+            v-bind:class="props.row?.late ? 'text-red' : 'text-black'"
+            >{{ props.row?.late ? props.row.late + "m" : "-" }}</q-td
+          >
 
-          <q-td key="ut" :props="props">{{
-            props.row?.ut ? props.row.ut + "m" : "-"
-          }}</q-td>
+          <q-td
+            key="ut"
+            :props="props"
+            v-bind:class="props.row?.ut ? 'text-red' : 'text-black'"
+            >{{ props.row?.ut ? props.row.ut + "m" : "-" }}</q-td
+          >
 
-          <q-td class="text-weight-bolder" v-bind:class="props.row?.absent ? 'text-red' : 'text-black'" key="absent"
-            :props="props">{{ props.row?.absent ? props.row.absent + "d" : "-" }}</q-td>
+          <q-td
+            class="text-weight-bolder"
+            v-bind:class="props.row?.absent ? 'text-red' : 'text-black'"
+            key="absent"
+            :props="props"
+            >{{ props.row?.absent ? props.row.absent + "d" : "-" }}</q-td
+          >
 
           <q-td>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
 
-          <q-td key="ob" :props="props" v-if="props.row.ob != 0" @click="showData('OB', props.row.obInfo)">{{
-            props.row?.ob ? props.row.ob + "d" : "-" }}</q-td>
+          <q-td
+            key="ob"
+            :props="props"
+            v-if="props.row.ob != 0"
+            @click="showData('OB', props.row.obInfo)"
+            >{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td
+          >
           <q-td v-else>{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td>
 
-          <q-td key="ot" :props="props" v-if="props.row.ot != 0" @click="showData('OT', props.row.otInfo)">{{
-            props.row?.ot ? props.row.ot + "m" : "-" }}</q-td>
+          <q-td
+            key="ot"
+            :props="props"
+            v-if="props.row.ot != 0"
+            @click="showData('OT', props.row.otInfo)"
+            >{{ props.row?.ot ? props.row.ot + "m" : "-" }}</q-td
+          >
           <q-td v-else>{{ props.row?.ot ? props.row.ot + "m" : "-" }}</q-td>
 
           <q-td key="otcode" :props="props">{{
@@ -1291,19 +1669,47 @@ const showConfirm = (modalType, data) => {
             props.row?.nd ? props.row.nd + "m" : "-"
           }}</q-td>
 
-          <q-td key="sl" :props="props" v-if="props.row.sl != 0" @click="showData('SL', props.row.slInfo)">{{
-            props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
-          <q-td v-else-if="props.row.noSL == 1" @click="showData('SL', props.row.slInfo)">
-            <q-avatar size="sm" color="warning" icon="warning" text-color="white">
-              <q-tooltip> Exhausted SL </q-tooltip></q-avatar>
+          <q-td
+            key="sl"
+            :props="props"
+            v-if="props.row.sl != 0"
+            @click="showData('SL', props.row.slInfo)"
+            >{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td
+          >
+          <q-td
+            v-else-if="props.row.noSL == 1"
+            @click="showData('SL', props.row.slInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted SL </q-tooltip></q-avatar
+            >
           </q-td>
           <q-td v-else>{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
 
-          <q-td key="vl" :props="props" v-if="props.row.vl != 0" @click="showData('VL', props.row.vlInfo)">{{
-            props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
-          <q-td v-else-if="props.row.noVL == 1" @click="showData('VL', props.row.vlInfo)">
-            <q-avatar size="sm" color="warning" icon="warning" text-color="white">
-              <q-tooltip> Exhausted VL </q-tooltip></q-avatar>
+          <q-td
+            key="vl"
+            :props="props"
+            v-if="props.row.vl != 0"
+            @click="showData('VL', props.row.vlInfo)"
+            >{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td
+          >
+          <q-td
+            v-else-if="props.row.noVL == 1"
+            @click="showData('VL', props.row.vlInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted VL </q-tooltip></q-avatar
+            >
           </q-td>
           <q-td v-else>{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
@@ -1314,16 +1720,35 @@ const showConfirm = (modalType, data) => {
             props.row?.pml ? props.row.pml + "d" : "-"
           }}</q-td>
 
-          <q-td key="el" :props="props" v-if="props.row.el != 0" @click="showData('EL', props.row.elInfo)">{{
-            props.row?.el ? props.row.el + "d" : "-" }}</q-td>
-          <q-td v-else-if="props.row.noEL == 1" @click="showData('EL', props.row.elInfo)">
-            <q-avatar size="sm" color="warning" icon="warning" text-color="white">
-              <q-tooltip> Exhausted EL </q-tooltip></q-avatar>
+          <q-td
+            key="el"
+            :props="props"
+            v-if="props.row.el != 0"
+            @click="showData('EL', props.row.elInfo)"
+            >{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td
+          >
+          <q-td
+            v-else-if="props.row.noEL == 1"
+            @click="showData('EL', props.row.elInfo)"
+          >
+            <q-avatar
+              size="sm"
+              color="warning"
+              icon="warning"
+              text-color="white"
+            >
+              <q-tooltip> Exhausted EL </q-tooltip></q-avatar
+            >
           </q-td>
           <q-td v-else>{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
 
-          <q-td key="wfh" :props="props" v-if="props.row.wfh != 0" @click="showData('WFH', props.row.wfhInfo)">{{
-            props.row?.wfh ? props.row.wfh + "d" : "-" }}</q-td>
+          <q-td
+            key="wfh"
+            :props="props"
+            v-if="props.row.wfh != 0"
+            @click="showData('WFH', props.row.wfhInfo)"
+            >{{ props.row?.wfh ? props.row.wfh + "d" : "-" }}</q-td
+          >
           <q-td v-else>{{ props.row?.wfh ? props.row.wfh + "d" : "-" }}</q-td>
 
           <q-td key="timeid" :props="props">
@@ -1333,9 +1758,24 @@ const showConfirm = (modalType, data) => {
 
             <q-popup-edit v-model="currentTimeID">
               {{ makeDateReadable(props.row.trdate) }}
-              <q-select use-input label="Select Time ID" dense outlined class="col-xs-12 col-lg-2 q-ma-sm"
-                :options="info.timeid" hide-selected fill-input v-model="currentTimeID" @filter="(val, update, abort) => filterFn(val, update, abort, 'timeid')
-                  " option-label="label" option-value="value" emit-value map-options>
+              <q-select
+                use-input
+                label="Select Time ID"
+                dense
+                outlined
+                class="col-xs-12 col-lg-2 q-ma-sm"
+                :options="info.timeid"
+                hide-selected
+                fill-input
+                v-model="currentTimeID"
+                @filter="
+                  (val, update, abort) => filterFn(val, update, abort, 'timeid')
+                "
+                option-label="label"
+                option-value="value"
+                emit-value
+                map-options
+              >
                 <template v-slot:no-option>
                   <q-item>
                     <q-item-section class="text-black">
@@ -1344,7 +1784,12 @@ const showConfirm = (modalType, data) => {
                   </q-item>
                 </template>
               </q-select>
-              <q-btn flat label="Change" color="primary" @click="showConfirm('TimeIdIndi', props.row)" />
+              <q-btn
+                flat
+                label="Change"
+                color="primary"
+                @click="showConfirm('TimeIdIndi', props.row)"
+              />
               <!-- <q-btn
                 flat
                 label="Change"
