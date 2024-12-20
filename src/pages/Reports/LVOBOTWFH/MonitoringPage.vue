@@ -13,7 +13,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import moment from "moment";
-import { newDateTimeForMonitoring } from "src/hooks/dateTimeFormatter";
+import { newDateForMonitoring, newDateTimeForMonitoring } from "src/hooks/dateTimeFormatter";
 
 const InitialValues = {
   Employee: "",
@@ -260,11 +260,13 @@ onMounted(async () => {
           <q-td :props="props">
             {{
               lvobotwfh.Type == "OBT"
-                ? newDateTimeForMonitoring(props.row.first_date) +
+                ? (newDateTimeForMonitoring(props.row.first_date) +
                 " | " +
                 (props.row.second_date == ""
                   ? "No Arrival Date Set"
-                  : newDateTimeForMonitoring(props.row.second_date))
+                  : newDateTimeForMonitoring(props.row.second_date))) 
+                  : lvobotwfh.Type == "LV"
+                  ? newDateForMonitoring(props.row.first_date) + " | " + newDateForMonitoring(props.row.second_date)
                 : newDateTimeForMonitoring(props.row.first_date) + " | " + newDateTimeForMonitoring(props.row.second_date)
             }}
           </q-td>
