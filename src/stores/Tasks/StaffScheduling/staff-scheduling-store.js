@@ -40,6 +40,14 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const generateSchedule = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/staff-scheduling/generate-schedule`,
+      formData
+    );
+    return response;
+  };
+
   const fetchBranchEmployees = async (formData) => {
     const response = await api.post(
       `/api/tasks/staff-scheduling/branch/employees`,
@@ -54,5 +62,6 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     getStaffSched,
     updateStaffSched,
     fetchBranchEmployees,
+    generateSchedule,
   };
 });

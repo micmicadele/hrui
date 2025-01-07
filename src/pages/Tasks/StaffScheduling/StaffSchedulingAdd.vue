@@ -16,61 +16,73 @@ const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
-    Employee: '',
-    division: '',
-    Branches: '',
-    period_from: '',
-    period_to: '',
-    staff: [],
-    UserID: empid,
+  Employees: [],
+  Branches: "",
+  period_from: "",
+  period_to: "",
+  staff: [],
+  UserID: empid,
 };
 
 const dialog = reactive({
-    show: false,
-    action: null,
-    icon: "save",
-    title: "Save this schedule?",
-    label: "Save",
+  show: false,
+  action: null,
+  icon: "save",
+  title: "Save this schedule?",
+  label: "Save",
 });
 
 const data = reactive(initialValue);
 
-
 const storeData = async () => {
-    isSubmitting.value = true;
+  isSubmitting.value = true;
 
+  const formData = {
+    ...data,
+  };
 
-    const formData = {
-        ...data,
-    };
+  console.log(formData);
+  isSubmitting.value = false;
+  return;
+  try {
+    const response = await staffSchedStore.saveStaffSched(formData);
 
-    console.log(formData);
-    return;
-    try {
-        const response = await staffSchedStore.saveStaffSched(formData);
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
 
-        $q.notify({
-            type: "positive",
-            message: `${response.data.message}`,
-        });
-
-        link.dashboard_page();
-    } catch (error) {
-        $q.notify({
-            type: "negative",
-            message: `${error.response.data.message}`,
-        });
-    }
-    isSubmitting.value = false;
+    link.dashboard_page();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isSubmitting.value = false;
 };
+
+validate;
 </script>
 <template>
-    <PageWrapper>
-        <div class="flex">
-            <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-                @click="link.dashboard_page" />
-            <PageTitle />
-        </div>
-        <StaffSchedulingForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
-    </PageWrapper>
+  <PageWrapper>
+    <div class="flex">
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
+      <PageTitle />
+    </div>
+    <StaffSchedulingForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
+  </PageWrapper>
 </template>

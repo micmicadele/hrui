@@ -3,12 +3,11 @@ import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { useStaffSchedStore } from "src/stores/Tasks/StaffScheduling/staff-scheduling-store";
-import { onMounted, reactive, ref, toRefs, watch } from "vue";
+import { reactive, ref, toRefs, watch } from "vue";
 import { sched_col } from "./constants/columns";
-import { makeid } from "src/hooks/utilities";
 import { useQuasar } from "quasar";
-import { useTimeScheduleStore } from "src/stores/Libraries/TimeSchedule/time-schedule-store";
 import moment from "moment";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
   data: Object,
@@ -20,60 +19,18 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const $q = useQuasar();
-const staffSchedStore = useStaffSchedStore();
-const timeIDStore = useTimeScheduleStore();
-const loading = ref(false);
 const row_val = ref(null);
+const staffSchedStore = useStaffSchedStore();
+const is_loading = ref(false);
 const employee = reactive({
   val: [],
   opt: [],
 });
 
-const time_sched = reactive({
-  val: [],
-  opt: [],
-});
-
-const filterFn = (val, update, abort, type) => {
-  update(() => {
-    const needle = val.toLocaleLowerCase();
-
-    switch (type) {
-      case 'ee':
-        employee.val = employee.opt.filter(
-          (v) => (v.wname.toLocaleLowerCase().indexOf(needle) > -1)
-        );
-        break;
-      case 'id':
-        time_sched.val = time_sched.opt.filter(
-          (v) => (v.descript.toLocaleLowerCase().indexOf(needle) > -1)
-        );
-        break;
-
-    }
-  });
-};
-
-const getTimeID = async () => {
-  loading.value = true;
-
-  try {
-    const response = await timeIDStore.getAllTimeSchedule();
-
-    time_sched.val = response;
-    time_sched.opt = await time_sched.val;
-  } catch (err) {
-    //
-  }
-  loading.value = false;
-  return;
-
-};
-
 const getDetails = async (Branch) => {
-  loading.value = true;
+  is_loading.value = true;
   const formData = {
-    Branches: Branch
+    Branches: Branch,
   };
 
   const response = await staffSchedStore.fetchBranchEmployees(formData);
@@ -83,147 +40,121 @@ const getDetails = async (Branch) => {
   employee.val = data;
   employee.opt = await employee.val;
 
-  loading.value = false;
+  is_loading.value = false;
   return;
 };
 
-const addEmployee = () => {
+const filterFn = (val, update, abort, type) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
 
-  if (data.value.Employee) {
-
-    const details = employee.val.find((val) => +val.EmpID === +data.value.Employee);
-
-    if (details) {
-      const ee_details = {
-        row_key: makeid(4),
-        EmpID: details?.EmpID,
-        wname: details?.wname,
-        mondayID: null,
-        tuesdayID: null,
-        wednesdayID: null,
-        thursdayID: null,
-        fridayID: null,
-        saturdayID: null,
-        sundayID: null,
-      };
-
-      //validate if existing in table
-      const is_invalid = data.value.staff.filter((val) => +val.EmpID === data.value.Employee);
-
-      if (is_invalid?.length > 0) {
-        //notify
-        $q.notify({
-          type: 'negative',
-          message: 'Employee is already in the table.'
-        });
-        return;
-      }
-
-      data.value.staff.push(ee_details);
-
-      let new_emp_list = employee.opt.filter((val) => +val.EmpID !== +data.value.Employee);
-      employee.val = new_emp_list;
-      employee.opt = new_emp_list;
-
-      data.value.Employee = '';
-      return;
+    switch (type) {
+      case "ee":
+        employee.val = employee.opt.filter(
+          (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
     }
+  });
+};
 
+const generateSchedule = async () => {
+  is_loading.value = true;
+  console.log(data.value.Branches);
+  if (data.value?.Branches == "" || !data.value.Branches) {
     $q.notify({
-      type: 'negative',
-      message: 'Something went wrong, please try again.'
+      type: "negative",
+      message: `Please indicate branch.`,
     });
+
+    is_loading.value = false;
     return;
   }
 
+  const formData = {
+    Branches: data.value?.Branches,
+    Employees: data.value?.Employees ? data.value.Employees : [],
+  };
+
+  try {
+    const response = await staffSchedStore.generateSchedule(formData);
+
+    data.value.staff = response?.data ? response.data.sched : [];
+    data.value.Employees = response?.data ? response.data.Employees : [];
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data.message}`,
+    });
+  }
+  is_loading.value = false;
+  return;
 };
 
-const removeRow = () => {
+const removeRow = async () => {
   if (row_val.value) {
-    data.value.staff = data.value.staff.filter((val) => val.row_key !== row_val.value.row_key);
+    data.value.staff = data.value.staff.filter(
+      (val) => val.row_key !== row_val.value.row_key
+    );
 
-    let ee_details = { EmpID: row_val.value.EmpID, wname: row_val.value.wname };
-    employee.val.push(ee_details);
-    employee.opt.push(ee_details);
+    data.value.Employees = data.value.Employees.filter(
+      (val) => val !== row_val.value.empid
+    );
+
+    if (data.value.Employees?.length > 0) {
+      await generateSchedule();
+    }
 
     row_val.value = null;
     return;
   }
 
   $q.notify({
-    type: 'negative',
-    message: 'Something went wrong, please try again.'
+    type: "negative",
+    message: "Something went wrong, please try again.",
   });
   return;
 };
 
 const confirmAction = (data, type) => {
-
   row_val.value = data;
   dialog.value.show = true;
 
   switch (type) {
-    case 'remove':
-      dialog.value.title = 'Remove this row?';
-      dialog.value.icon = 'info';
-      dialog.value.label = 'Confirm';
+    case "remove":
+      dialog.value.title = "Remove this row?";
+      dialog.value.icon = "info";
+      dialog.value.label = "Confirm";
       dialog.value.action = removeRow;
       break;
-    case 'save':
-      dialog.value.title = 'Save this schedule?';
-      dialog.value.icon = 'save';
-      dialog.value.label = 'Save';
+    case "save":
+      dialog.value.title = "Save this schedule?";
+      dialog.value.icon = "save";
+      dialog.value.label = "Save";
       dialog.value.action = action;
       break;
-    case 'add':
-      dialog.value.title = 'Add this employee?';
-      dialog.value.icon = 'save';
-      dialog.value.label = 'Save';
-      dialog.value.action = addEmployee;
+    case "generate":
+      dialog.value.title = "Generate schedule for this branch?";
+      dialog.value.icon = "downloading";
+      dialog.value.label = "Generate";
+      dialog.value.action = generateSchedule;
       break;
-  }
-
-};
-
-const dateLimiter = (date, type) => {
-  if (type == "start") {
-    return (
-      date <=
-      (data.value.period_to == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.period_to)
-    );
-  }
-
-  if (type == "end") {
-    return (
-      date >=
-      (data.value.period_from == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.period_from)
-    );
   }
 };
 
 watch(
   () => data.value.Branches,
   async (newVal, oldVal) => {
-
     if (newVal != "") {
       data.value.staff = [];
-      data.value.Employee = '';
+      data.value.Employees = [];
       employee.opt = [];
       employee.val = [];
       await getDetails(newVal);
     }
   }
 );
-
-onMounted(async () => {
-
-  await getTimeID();
-
-});
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -231,125 +162,294 @@ onMounted(async () => {
       <p class="text-subtitle2">Schedule Details</p>
 
       <div class="row">
-        <BranchSelector :data="data" :css="'col-xs-12 col-md-6'" :custom_label="'Branch'" />
-
-        <q-select :loading=loading :disable="employee.val.length == 0" outlined use-input
-          class="col-xs-12 col-md-6 q-pa-md" @filter="(val, update, abort) => { filterFn(val, update, abort, 'ee') }"
-          :options="employee.val" label="Select Employee" v-model="data.Employee" option-label="wname"
-          option-value="EmpID" emit-value map-options>
+        <BranchSelector
+          :data="data"
+          :css="'col-xs-12 col-md-4'"
+          :custom_label="'Branch'"
+        />
+        <q-input
+          class="col-xs-12 col-md-4 q-pa-md"
+          outlined
+          label="Period From"
+          v-model="data.period_from"
+          mask="date"
+        >
           <template v-slot:append>
-            <q-icon color="primary" name="add" class="cursor-pointer" @click.stop="confirmAction(null, 'add')" />
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.period_from">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
           </template>
-        </q-select>
+        </q-input>
+        <q-input
+          class="col-xs-12 col-md-4 q-pa-md"
+          outlined
+          label="Period From"
+          v-model="data.period_to"
+          mask="date"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.period_to">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
       </div>
       <div class="row">
-        <q-input class="col-xs-12 col-md-6 q-pa-md" outlined label="Period From" v-model="data.period_from" mask="date">
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                <q-date v-model="data.period_from" :options="(date) => dateLimiter(date, 'start')">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input class="col-xs-12 col-md-6 q-pa-md" outlined label="Period From" v-model="data.period_to" mask="date">
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                <q-date v-model="data.period_to" :options="(date) => dateLimiter(date, 'end')">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
+        <q-select
+          :loading="is_loading"
+          :disable="employee.val.length == 0"
+          outlined
+          use-input
+          class="col-12 q-pa-md"
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'ee');
+            }
+          "
+          :options="employee.val"
+          label="Select Employees"
+          v-model="data.Employees"
+          option-label="wname"
+          option-value="EmpID"
+          emit-value
+          map-options
+          multiple
+        >
+        </q-select>
+      </div>
+      <div class="q-mt-md" align="right">
+        <q-btn
+          :label="'Generate Schedule'"
+          :disable="data.Branches == ''"
+          :icon="'downloading'"
+          color="primary"
+          @click="confirmAction(null, 'generate')"
+          :loading="submitting"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            {{
+              data.Branches == ""
+                ? "Please indicate branch"
+                : data.staff.length == 0
+                ? "Generate Schedule"
+                : "Re-generate Schedule"
+            }}
+          </q-tooltip></q-btn
+        >
       </div>
     </CardContainer>
     <CardContainer>
       <div>
-        <q-table :dense="$q.screen.lt.md" flat :rows="data.staff" :columns="sched_col" row-key="row_key"
-          :rows-per-page-options="[0]" :loading="submitting">
-          <!-- mon -->
-          <template v-slot:body-cell-mon="props">
+        <q-table
+          :dense="$q.screen.lt.md"
+          flat
+          title="Schedule"
+          :rows="data.staff"
+          :columns="sched_col"
+          row-key="row_key"
+          :rows-per-page-options="[0]"
+          :loading="submitting"
+        >
+          <template v-slot:body-cell-in1="props">
             <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Monday ID" v-model="props.row.mondayID" option-label="descript" option-value="timeid" emit-value
-                map-options />
-
+              <q-input
+                class="q-pa-md"
+                dense
+                outlined
+                v-model="props.row.in1"
+                mask="time"
+                :rules="['time']"
+              >
+                <template v-slot:append>
+                  <q-icon name="access_time" class="cursor-pointer">
+                    <q-popup-proxy
+                      cover
+                      transition-show="scale"
+                      transition-hide="scale"
+                    >
+                      <q-time v-model="props.row.in1">
+                        <div class="row items-center justify-end">
+                          <q-btn
+                            v-close-popup
+                            label="Close"
+                            color="primary"
+                            flat
+                          />
+                        </div>
+                      </q-time>
+                    </q-popup-proxy>
+                  </q-icon>
+                </template>
+              </q-input>
             </q-td>
           </template>
-
-          <!-- tue -->
-          <template v-slot:body-cell-tue="props">
+          <template v-slot:body-cell-out1="props">
             <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Tuesday ID" v-model="props.row.tuesdayID" option-label="descript" option-value="timeid"
-                emit-value map-options />
-
+              <q-input
+                dense
+                class="q-pa-md"
+                outlined
+                v-model="props.row.out1"
+                mask="time"
+                :rules="['time']"
+              >
+                <template v-slot:append>
+                  <q-icon name="access_time" class="cursor-pointer">
+                    <q-popup-proxy
+                      cover
+                      transition-show="scale"
+                      transition-hide="scale"
+                    >
+                      <q-time v-model="props.row.out1">
+                        <div class="row items-center justify-end">
+                          <q-btn
+                            v-close-popup
+                            label="Close"
+                            color="primary"
+                            flat
+                          />
+                        </div>
+                      </q-time>
+                    </q-popup-proxy>
+                  </q-icon>
+                </template>
+              </q-input>
+            </q-td> </template
+          ><template v-slot:body-cell-in2="props">
+            <q-td>
+              <q-input
+                dense
+                class="q-pa-md"
+                outlined
+                v-model="props.row.in2"
+                mask="time"
+                :rules="['time']"
+              >
+                <template v-slot:append>
+                  <q-icon name="access_time" class="cursor-pointer">
+                    <q-popup-proxy
+                      cover
+                      transition-show="scale"
+                      transition-hide="scale"
+                    >
+                      <q-time v-model="props.row.in2">
+                        <div class="row items-center justify-end">
+                          <q-btn
+                            v-close-popup
+                            label="Close"
+                            color="primary"
+                            flat
+                          />
+                        </div>
+                      </q-time>
+                    </q-popup-proxy>
+                  </q-icon>
+                </template>
+              </q-input>
             </q-td>
           </template>
-          <!-- wed -->
-          <template v-slot:body-cell-wed="props">
+          <template v-slot:body-cell-out2="props">
             <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Wednesday ID" v-model="props.row.wednesdayID" option-label="descript" option-value="timeid"
-                emit-value map-options />
-
+              <q-input
+                dense
+                class="q-pa-md"
+                outlined
+                v-model="props.row.out2"
+                mask="time"
+                :rules="['time']"
+              >
+                <template v-slot:append>
+                  <q-icon name="access_time" class="cursor-pointer">
+                    <q-popup-proxy
+                      cover
+                      transition-show="scale"
+                      transition-hide="scale"
+                    >
+                      <q-time v-model="props.row.out2">
+                        <div class="row items-center justify-end">
+                          <q-btn
+                            v-close-popup
+                            label="Close"
+                            color="primary"
+                            flat
+                          />
+                        </div>
+                      </q-time>
+                    </q-popup-proxy>
+                  </q-icon>
+                </template>
+              </q-input>
             </q-td>
           </template>
-          <!-- thur -->
-          <template v-slot:body-cell-thur="props">
+          <template v-slot:body-cell-restday="props">
             <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Thursday ID" v-model="props.row.thursdayID" option-label="descript" option-value="timeid"
-                emit-value map-options />
-
+              <q-select
+                multiple
+                dense
+                outlined
+                v-model="props.row.rest_days"
+                :options="[
+                  { label: 'Monday', value: '1' },
+                  { label: 'Tuesday', value: '2' },
+                  { label: 'Wednesday', value: '3' },
+                  { label: 'Thursday', value: '4' },
+                  { label: 'Friday', value: '5' },
+                  { label: 'Saturday', value: '6' },
+                  { label: 'Sunday', value: '7' },
+                ]"
+                :label="`Select ${props.row.no_of_rd_days} rest day${
+                  props.row.no_of_rd_days == 1 ? '' : 's'
+                }`"
+                :max-values="props.row.no_of_rd_days"
+              >
+                <q-tooltip
+                  content-class="bg-grey-9 text-white"
+                  :offset="[5, 5]"
+                >
+                  {{
+                    `Select ${props.row.no_of_rd_days} rest day${
+                      props.row.no_of_rd_days == 1 ? "" : "s"
+                    }`
+                  }}
+                </q-tooltip></q-select
+              >
             </q-td>
           </template>
-          <!-- fri -->
-          <template v-slot:body-cell-fri="props">
-            <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Friday ID" v-model="props.row.fridayID" option-label="descript" option-value="timeid" emit-value
-                map-options />
-
-            </q-td>
-          </template>
-          <!-- sat -->
-          <template v-slot:body-cell-sat="props">
-            <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Saturday ID" v-model="props.row.saturdayID" option-label="descript" option-value="timeid"
-                emit-value map-options />
-            </q-td>
-          </template>
-          <!-- sun -->
-          <template v-slot:body-cell-sun="props">
-            <q-td>
-              <q-select dense borderless hide-selected fill-input use-input class="col-xs-12 col-md-6 q-pa-md"
-                @filter="(val, update, abort) => { filterFn(val, update, abort, 'id') }" :options="time_sched.val"
-                label="Sunday ID" v-model="props.row.sundayID" option-label="descript" option-value="timeid" emit-value
-                map-options />
-            </q-td>
-          </template>
-
           <template v-slot:body-cell-action="props">
             <q-td>
-              <q-btn color="red" dense round flat icon="remove" align="center"
-                @click="confirmAction(props.row, 'remove')">
-                <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              <q-btn
+                color="red"
+                dense
+                round
+                flat
+                icon="remove"
+                align="center"
+                @click="confirmAction(props.row, 'remove')"
+              >
+                <q-tooltip
+                  content-class="bg-grey-9 text-white"
+                  :offset="[5, 5]"
+                >
                   Remove
                 </q-tooltip>
               </q-btn>
@@ -358,12 +458,27 @@ onMounted(async () => {
         </q-table>
       </div>
       <div class="q-mt-md" align="right">
-        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="confirmAction(null, 'save')"
-          :loading="submitting" />
+        <q-btn
+          :disable="data.staff.length == 0"
+          :label="'Save'"
+          :icon="'save'"
+          color="primary"
+          @click="confirmAction(null, 'save')"
+          :loading="submitting"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            {{
+              data.staff.length == 0
+                ? "No generated schedule, can`t save"
+                : "Save Schedule"
+            }}
+          </q-tooltip></q-btn
+        >
       </div>
     </CardContainer>
 
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
+    <LoadingComponent :isSubmitting="is_loading" />
   </q-form>
 </template>
