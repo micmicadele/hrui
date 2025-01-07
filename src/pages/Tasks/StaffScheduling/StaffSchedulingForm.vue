@@ -339,6 +339,7 @@ watch(
             <q-td>
               <q-input
                 dense
+                :disable="props.row.in2 == '-'"
                 class="q-pa-md"
                 outlined
                 v-model="props.row.in2"
@@ -373,6 +374,7 @@ watch(
               <q-input
                 dense
                 class="q-pa-md"
+                :disable="props.row.in2 == '-'"
                 outlined
                 v-model="props.row.out2"
                 mask="time"
@@ -420,6 +422,9 @@ watch(
                 :label="`Select ${props.row.no_of_rd_days} rest day${
                   props.row.no_of_rd_days == 1 ? '' : 's'
                 }`"
+                option-value="value"
+                emit-value
+                map-options
                 :max-values="props.row.no_of_rd_days"
               >
                 <q-tooltip

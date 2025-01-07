@@ -1,4 +1,4 @@
-import { makeDateTimeReadable } from "src/hooks/dateTimeFormatter";
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -16,7 +16,7 @@ export const columns = [
     label: "From",
     align: "left",
     field: "period_from",
-    format: (val) => `${val ? makeDateTimeReadable(val) : ""}`,
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
     sortable: true,
   },
   {
@@ -25,7 +25,7 @@ export const columns = [
     label: "To",
     align: "left",
     field: "period_to",
-    format: (val) => `${val ? makeDateTimeReadable(val) : ""}`,
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
     sortable: true,
   },
   {

@@ -41,9 +41,18 @@ const storeData = async () => {
     ...data,
   };
 
-  console.log(formData);
-  isSubmitting.value = false;
-  return;
+  const valid = validate();
+
+  if (valid) {
+    $q.notify({
+      type: "negative",
+      message: `${valid.message}`,
+    });
+
+    isSubmitting.value = false;
+    return;
+  }
+
   try {
     const response = await staffSchedStore.saveStaffSched(formData);
 
@@ -62,7 +71,35 @@ const storeData = async () => {
   isSubmitting.value = false;
 };
 
-validate;
+const validate = () => {
+  if (data.Branches == "") {
+    return { message: "Please indicate branch." };
+  }
+
+  if (data.period_from == "" || data.period_to == "") {
+    return { message: "Please complete date period." };
+  }
+
+  for (const sched of data.staff) {
+    if (sched.in1 === "") {
+      return { message: "Please complete all the required details." };
+    }
+
+    if (sched.in1 !== "" && sched.out1 === "") {
+      return { message: "Please complete all the required details." };
+    }
+
+    if (sched.in2 !== "" && sched.out2 === "") {
+      return { message: "Please complete all the required details." };
+    }
+
+    if (sched.rest_days.length !== sched.no_of_rd_days) {
+      return { message: "Please indicate all rest days." };
+    }
+  }
+
+  return;
+};
 </script>
 <template>
   <PageWrapper>
