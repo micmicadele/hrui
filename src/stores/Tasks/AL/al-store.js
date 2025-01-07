@@ -25,9 +25,9 @@ export const useALStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printAccountability = async (empid) => {
+  const printAccountability = async (empid, type) => {
     const response = await api.get(
-      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}`
+      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}/${type}`
     );
     return response;
   };

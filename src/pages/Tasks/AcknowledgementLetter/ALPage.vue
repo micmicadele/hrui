@@ -103,17 +103,36 @@ const printAL = async () => {
       "status=1,toolbar=1,menubar=1"
     );
 
-    const accountabilityResponse = await ALStore.printAccountability(formData.empid);
+    const accountabilityResponse = await ALStore.printAccountability(
+      formData.empid,
+      "ho"
+    );
 
     const { responseURL: accountResponse } = accountabilityResponse?.request;
 
     //clearance forms
     window.open(
       accountResponse,
-      `accountability_forms_${formData.empid}`,
+      `accountability_form_ho_${formData.empid}`,
       "status=1,toolbar=1,menubar=1"
     );
 
+    const accountabilityResponseBr = await ALStore.printAccountability(
+      formData.empid,
+      "br"
+    );
+    const { data: brResponse } = accountabilityResponseBr;
+    const { responseURL: accountResponseBr } =
+      accountabilityResponseBr?.request;
+
+    //clearance forms
+    if (!brResponse?.status && brResponse?.status != "no") {
+      window.open(
+        accountResponseBr,
+        `accountability_form_br_${formData.empid}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
     $q.notify({
       type: "positive",
       message: `Printing Documents Now...`,
@@ -130,7 +149,12 @@ const printAL = async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <ALForm :data="data" :action="printAL" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <ALForm
+      :data="data"
+      :action="printAL"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
   <LoadingComponent :isSubmitting="isSubmitting" />
 </template>
