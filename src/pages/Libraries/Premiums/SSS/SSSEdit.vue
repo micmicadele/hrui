@@ -5,7 +5,7 @@ import { redirect } from "./constants/route-names";
 import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import { usePositionStore } from "../../../stores/Libraries/Positions/position-store";
+import { useSSSStore } from "../../../../stores/Libraries/SSS/sss-store";
 import PositionForm from "./SSSForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
@@ -25,14 +25,14 @@ const dialog = reactive({
 
 const router = useRouter();
 const details = reactive(initialValue);
-const positionStore = usePositionStore();
+const positionStore = useSSSStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
 const position_id = router.currentRoute.value.params.id;
 
 const getDetails = async () => {
-  const response = await positionStore.getPosition(position_id);
+  const response = await positionStore.getSSS(position_id);
 
   const { data } = response;
 
@@ -57,7 +57,7 @@ const update = async () => {
   };
 
   try {
-    const response = await positionStore.updatePosition(formData, position_id);
+    const response = await positionStore.updateSSS(formData, position_id);
 
     $q.notify({
       type: "positive",
