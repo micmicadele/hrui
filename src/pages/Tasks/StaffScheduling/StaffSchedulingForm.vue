@@ -6,7 +6,6 @@ import { useStaffSchedStore } from "src/stores/Tasks/StaffScheduling/staff-sched
 import { reactive, ref, toRefs, watch } from "vue";
 import { sched_col } from "./constants/columns";
 import { useQuasar } from "quasar";
-import moment from "moment";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({

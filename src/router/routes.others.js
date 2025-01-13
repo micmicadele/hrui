@@ -32,5 +32,16 @@ export const others = {
       component: () =>
         import("pages/Others/SuspensionEntryApproval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/staff-schedule-approval/:type/:empid",
+      name: "hr-route-staff-schedule-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Staff Schedules for Approval",
+      },
+      component: () =>
+        import("pages/Tasks/StaffScheduling/Approval/PendingApprovals.vue"),
+    },
   ],
 };

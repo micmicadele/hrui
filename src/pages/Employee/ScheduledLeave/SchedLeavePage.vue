@@ -153,7 +153,10 @@ const editRow = async () => {
     const { data: sched_details } = response;
 
     if (sched_details) {
-      const ee_res = await schedLeaveStore.getEmployeeDetails(emp_id);
+      const ee_res = await schedLeaveStore.getEmployeeDetails(
+        emp_id,
+        details.nyear
+      );
 
       const { data: ee_details } = ee_res;
 
@@ -312,59 +315,92 @@ onMounted(async () => {
     <CardContainer>
       <div class="row">
         <div class="col-12 q-pa-md">
-          <q-expansion-item v-model="leaveSchedules.show" icon="flight" label="Scheduled Leave"
-            caption="Leave Tracker: Keep an eye on who's out and when.">
+          <q-expansion-item
+            v-model="leaveSchedules.show"
+            icon="flight"
+            label="Scheduled Leave"
+            caption="Leave Tracker: Keep an eye on who's out and when."
+          >
             <q-card>
               <q-card-section>
                 <q-splitter class="row" v-model="leaveSchedules.splitterModel">
                   <template v-slot:before>
                     <div class="col-12 row q-pa-md">
-                      <q-date class="col-12 q-pa-sm" v-model="leaveSchedules.date" :events="(date) => eventsFn(leaveSchedules.events, date)
-                        " event-color="red" />
+                      <q-date
+                        class="col-12 q-pa-sm"
+                        v-model="leaveSchedules.date"
+                        :events="
+                          (date) => eventsFn(leaveSchedules.events, date)
+                        "
+                        event-color="red"
+                      />
                     </div>
                   </template>
 
                   <template v-slot:after>
-                    <q-tab-panels class="col-xs-12 col-md-6" v-model="leaveSchedules.date" animated
-                      transition-prev="jump-up" transition-next="jump-up">
-                      <q-tab-panel class="col-xs-12" v-for="(ee_deets, index) in leaveSchedules.events" :key="index"
-                        :name="ee_deets.date">
+                    <q-tab-panels
+                      class="col-xs-12 col-md-6"
+                      v-model="leaveSchedules.date"
+                      animated
+                      transition-prev="jump-up"
+                      transition-next="jump-up"
+                    >
+                      <q-tab-panel
+                        class="col-xs-12"
+                        v-for="(ee_deets, index) in leaveSchedules.events"
+                        :key="index"
+                        :name="ee_deets.date"
+                      >
                         <div class="text-h4 q-mb-md">
                           <b style="font-size: x-large">
                             Employees with Scheduled Leave
                           </b>
-                          <p style="
+                          <p
+                            style="
                               font-size: medium;
                               font-style: italic;
                               font-weight: bold;
                               font-family: 'Courier New', Courier, monospace;
-                            ">
+                            "
+                          >
                             ({{ makeDateReadable(leaveSchedules.date) }})
                           </p>
                           <q-list bordered>
-                            <q-item clickable @click="
-                              openLeaveDetails({
-                                ...ee_involved,
-                                src: leaveSchedules.imageURLS[
-                                  ee_involved.EmpID
-                                ],
-                              })
-                              " v-ripple v-for="(ee_involved, index) in ee_deets.ee" :key="index">
+                            <q-item
+                              clickable
+                              @click="
+                                openLeaveDetails({
+                                  ...ee_involved,
+                                  src: leaveSchedules.imageURLS[
+                                    ee_involved.EmpID
+                                  ],
+                                })
+                              "
+                              v-ripple
+                              v-for="(ee_involved, index) in ee_deets.ee"
+                              :key="index"
+                            >
                               <q-item-section avatar>
                                 <q-avatar rounded>
-                                  <img :src="leaveSchedules.imageURLS[
-                                    ee_involved.EmpID
-                                  ]
-                                    " />
+                                  <img
+                                    :src="
+                                      leaveSchedules.imageURLS[
+                                        ee_involved.EmpID
+                                      ]
+                                    "
+                                  />
                                 </q-avatar>
                               </q-item-section>
-                              <q-item-section style="
+                              <q-item-section
+                                style="
                                   font-size: small;
                                   font-style: italic;
                                   font-weight: bold;
                                   font-family: 'Courier New', Courier, monospace;
-                                ">
-                                {{ ee_involved.Name }}</q-item-section>
+                                "
+                              >
+                                {{ ee_involved.Name }}</q-item-section
+                              >
                             </q-item>
                           </q-list>
                         </div>
@@ -378,10 +414,22 @@ onMounted(async () => {
         </div>
       </div>
     </CardContainer>
-    <q-table :dense="$q.screen.lt.md" :rows="rows.data" :columns="columns" row-key="id" :filter="filter"
-      :loading="loading" :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows.data"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn-dropdown class="col-xs-12 col-md-2" color="primary" label="Schedule">
+        <q-btn-dropdown
+          class="col-xs-12 col-md-2"
+          color="primary"
+          label="Schedule"
+        >
           <q-list>
             <q-item clickable v-close-popup @click="link.add_page()">
               <q-item-section avatar>
@@ -392,7 +440,11 @@ onMounted(async () => {
               </q-item-section>
             </q-item>
 
-            <q-item clickable v-close-popup @click="clickAction(null, 'print-all')">
+            <q-item
+              clickable
+              v-close-popup
+              @click="clickAction(null, 'print-all')"
+            >
               <q-item-section avatar>
                 <q-avatar icon="print" color="primary" text-color="white" />
               </q-item-section>
@@ -403,19 +455,49 @@ onMounted(async () => {
           </q-list>
         </q-btn-dropdown>
         <q-space />
-        <q-tabs v-if="!$q.screen.lt.md" v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+        <q-tabs
+          v-if="!$q.screen.lt.md"
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="For Approval" />
           <q-tab :ripple="{ color: 'primary' }" name="2" label="Posted" />
-          <q-tab :ripple="{ color: 'primary' }" name="3" label="Disapproved" /> </q-tabs><q-space />
-        <q-select outlined dense class="col-xs-12 col-md-2 q-pa-sm" :options="[
-          { label: +details.nyear - 2, value: +details.nyear - 2 },
-          { label: +details.nyear - 1, value: +details.nyear - 1 },
-          { label: +details.nyear, value: +details.nyear },
-          { label: +details.nyear + 1, value: +details.nyear + 1 },
-          { label: +details.nyear + 2, value: +details.nyear + 2 },
-        ]" label="Year" v-model="details.nyear" option-label="label" option-value="value" emit-value map-options />
-        <q-input class="col-xs-12 col-md-2 q-pa-sm" outlined dense debounce="300" v-model="filter" placeholder="Search">
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="3"
+            label="Disapproved"
+          /> </q-tabs
+        ><q-space />
+        <q-select
+          outlined
+          dense
+          class="col-xs-12 col-md-2 q-pa-sm"
+          :options="[
+            { label: +details.nyear - 2, value: +details.nyear - 2 },
+            { label: +details.nyear - 1, value: +details.nyear - 1 },
+            { label: +details.nyear, value: +details.nyear },
+            { label: +details.nyear + 1, value: +details.nyear + 1 },
+            { label: +details.nyear + 2, value: +details.nyear + 2 },
+          ]"
+          label="Year"
+          v-model="details.nyear"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
+        <q-input
+          class="col-xs-12 col-md-2 q-pa-sm"
+          outlined
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -428,7 +510,14 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="edit" align="center" @click="clickAction(props.row.id, 'edit')">
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="clickAction(props.row.id, 'edit')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Re - Schedule
             </q-tooltip>

@@ -75,10 +75,11 @@ const route_directory = {
   7: "hr-route-approval-dashboard",
   8: "hr-route-scheduled-leave-approval-dashboard",
   9: "hr-route-suspension-entry-approval-dashboard",
+  12: "hr-route-staff-schedule-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
-  if (type == 7 || type == 8 || type == 9) {
+  if (type == 7 || type == 8 || (type == 9) | (type == 12)) {
     router.push({
       name: route_directory[type],
       params: { type: type, empid: emp_id.value },
@@ -95,12 +96,28 @@ const handleRedirect = (type) => {
   <div class="q-py-sm q-px-sm">
     <HelpButton />
     <!-- Notif -->
-    <q-btn title="Notifications" icon="notifications" dense round flat class="self-end bg-primary">
+    <q-btn
+      title="Notifications"
+      icon="notifications"
+      dense
+      round
+      flat
+      class="self-end bg-primary"
+    >
       <q-badge color="red" floating rounded>{{ counter }}</q-badge>
       <q-menu transition-show="flip-right" transition-hide="flip-left">
-        <q-list v-if="counter > 0" bordered style="min-width: 300px; max-height: 500px">
-          <q-item clickable v-ripple v-for="data in rows" :key="data.id"
-            @click="() => handleRedirect(data.transaction_type)">
+        <q-list
+          v-if="counter > 0"
+          bordered
+          style="min-width: 300px; max-height: 500px"
+        >
+          <q-item
+            clickable
+            v-ripple
+            v-for="data in rows"
+            :key="data.id"
+            @click="() => handleRedirect(data.transaction_type)"
+          >
             <q-item-section side class="text-weight-bolder">
               <div>
                 <q-icon color="primary" name="info" />
@@ -119,7 +136,11 @@ const handleRedirect = (type) => {
         </q-list>
 
         <!-- if no notif -->
-        <q-list v-if="counter == 0" bordered style="min-width: 300px; max-height: 500px">
+        <q-list
+          v-if="counter == 0"
+          bordered
+          style="min-width: 300px; max-height: 500px"
+        >
           <q-item clickable v-ripple>
             <q-item-section side class="text-weight-bolder">
               <div>No notifications yet.</div>

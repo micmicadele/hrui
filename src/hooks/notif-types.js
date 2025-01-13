@@ -8,6 +8,7 @@ export const type = {
   7: "Calamity Fund Dismemberment",
   8: "Scheduled Leave Approval",
   9: "Suspension Entry Approval",
+  12: "Staff Schedule for Approval",
 };
 
 export const features = {

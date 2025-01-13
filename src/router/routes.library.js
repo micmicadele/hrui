@@ -371,5 +371,31 @@ export const library = {
       component: () =>
         import("pages/Libraries/Questionnaire/QuestionnaireEdit.vue"),
     },
+    //sss
+    {
+      path: "/libraries/sss",
+      name: "hr-route-sss-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "SSS",
+        icon: "event_available",
+        title: "SSS Library",
+        MenuCode: "901100",
+      },
+      component: () => import("pages/Libraries/Premiums/SSS/SSSPage.vue"),
+    },
+    {
+      path: "/libraries/sss-profiling/:id",
+      name: "hr-route-sss-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "SSS",
+        title: "SSS Library",
+      },
+      component: () => import("pages/Libraries/Premiums/SSS/SSSEdit.vue"),
+    },
   ],
 };

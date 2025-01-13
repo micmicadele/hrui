@@ -56,6 +56,32 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getForApproval = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/staff-scheduling/for-approval/${empid}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const approveSched = async (formData) => {
+    const response = await api.patch(
+      `/api/tasks/staff-scheduling/approve`,
+      formData
+    );
+    return response;
+  };
+
   return {
     saveStaffSched,
     getAllStaffSched,
@@ -63,5 +89,7 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     updateStaffSched,
     fetchBranchEmployees,
     generateSchedule,
+    getForApproval,
+    approveSched,
   };
 });
