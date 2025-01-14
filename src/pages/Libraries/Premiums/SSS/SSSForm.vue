@@ -59,7 +59,7 @@ const form_Col = {
           :rows-per-page-options="[0]"
           no-data-label="No data yet."
         >
-          <template v-slot:top>
+          <template v-slot:bottom>
             <q-btn
               class="q-pb-md"
               dense
