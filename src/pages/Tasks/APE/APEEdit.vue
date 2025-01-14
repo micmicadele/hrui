@@ -68,7 +68,7 @@ const getDetails = async () => {
     } = data;
 
     details.id = id;
-    details.empId = empId;
+    details.empId = +empId;
     details.year = year;
     details.clinical = clinical;
     details.medical = medical;

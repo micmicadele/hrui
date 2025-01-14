@@ -111,7 +111,7 @@ const UploadPhoto = async (event) => {
 
     <table class="row items-center">
       <tr class="col-12 row items-center">
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <input
             v-if="data.is_editing == true"
             type="file"
@@ -129,14 +129,14 @@ const UploadPhoto = async (event) => {
               style="border-radius: 200px; width: 200px; height: 200px"
           /></label>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <q-input label="Employee ID" outlined readonly v-model="data.EmpID">
             <template v-slot:prepend>
               <q-icon name="badge" />
             </template>
           </q-input>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <q-input
             label="Branch Assignment"
             outlined
@@ -148,21 +148,21 @@ const UploadPhoto = async (event) => {
             </template>
           </q-input>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <q-input label="KTF Equity" outlined readonly v-model="data.KTF">
             <template v-slot:prepend>
               <q-icon name="savings" />
             </template>
           </q-input>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <q-input label="Basic Salary" outlined readonly v-model="data.BSAmt">
             <template v-slot:prepend>
               <q-icon name="payments" />
             </template>
           </q-input>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-md">
+        <td class="col-xs-12 col-md-2 q-pa-xs">
           <q-input
             label="Length of Service"
             outlined
@@ -181,25 +181,25 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="First Name"
         v-model="data.Fname"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Middle Name"
         v-model="data.Mname"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Last Name"
         v-model="data.Lname"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Suffix"
         v-model="data.Suffix"
       />
@@ -208,13 +208,13 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Nickname"
         v-model="data.NickN"
       />
       <q-select
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         :options="gender"
         label="Gender"
         v-model="data.Sex"
@@ -225,13 +225,13 @@ const UploadPhoto = async (event) => {
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Place of Birth"
         v-model="data.POB"
       />
 
       <q-input
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Date of Birth"
         outlined
         v-model="data.DOB"
@@ -258,25 +258,25 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Religion"
         v-model="data.Religion"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Citizenship"
         v-model="data.Citizen"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Height"
         v-model="data.Height"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Weight"
         v-model="data.Weight"
       />
@@ -285,7 +285,7 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         :options="civilStatus"
         label="Civil Status"
         v-model="data.CStatus"
@@ -296,7 +296,7 @@ const UploadPhoto = async (event) => {
       />
 
       <q-input
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Date of Marriage"
         outlined
         :readonly="!(data.CStatus == 'Married')"
@@ -327,9 +327,16 @@ const UploadPhoto = async (event) => {
       <q-input
         outlined
         :readonly="!(data.CStatus == 'Married')"
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Spouse"
         v-model="data.Spouse"
+      />
+      <q-input
+       :readonly="!(data.CStatus == 'Married')"
+        outlined
+        class="col-xs-12 col-md-3 q-pa-xs"
+        label="Occupation"
+        v-model="data.JOB"
       />
     </div>
   </CardContainer>
@@ -339,39 +346,39 @@ const UploadPhoto = async (event) => {
     <div class="row">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="House Number"
         v-model="data.hunit"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Street"
         v-model="data.hstreet"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Lot"
         v-model="data.hlot"
       />
 
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Building"
         v-model="data.hbuilding"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Subdivision"
         v-model="data.hsubd"
       />
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.h.region"
         label="Region"
         v-model="data.hregion"
@@ -391,7 +398,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.h.province"
         label="Province"
         v-model="data.hprovince"
@@ -411,7 +418,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.h.city"
         label="City"
         v-model="data.hcity"
@@ -431,7 +438,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.h.brgy"
         label="Barangay"
         v-model="data.hbrgy"
@@ -465,39 +472,39 @@ const UploadPhoto = async (event) => {
     <div class="row">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="House Number"
         v-model="data.punit"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Street"
         v-model="data.pstreet"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Lot"
         v-model="data.plot"
       />
 
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Building"
         v-model="data.pbuilding"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Subdivision"
         v-model="data.psubd"
       />
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.p.region"
         label="Region"
         v-model="data.pregion"
@@ -517,7 +524,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.p.province"
         label="Province"
         v-model="data.pprovince"
@@ -537,7 +544,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.p.city"
         label="City"
         v-model="data.pcity"
@@ -557,7 +564,7 @@ const UploadPhoto = async (event) => {
 
       <q-select
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         :options="address_data.p.brgy"
         label="Barangay"
         v-model="data.pbrgy"
@@ -580,19 +587,19 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Mobile Number"
         v-model="data.HTelno"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Telephone Number (Province)"
         v-model="data.PTelno"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Email Address"
         v-model="data.EMailAddress"
       />
@@ -604,19 +611,14 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Contact Person"
         v-model="data.ConPer"
       />
+   
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
-        label="Occupation"
-        v-model="data.ConNum"
-      />
-      <q-input
-        outlined
-        class="col-xs-12 col-md-4 q-py-md q-px-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="In Case of Emergency: Contact"
         v-model="data.ConNum"
       />
@@ -625,13 +627,13 @@ const UploadPhoto = async (event) => {
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-py-md q-px-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Father's Name"
         v-model="data.Father"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-py-md q-px-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Mother's Name"
         v-model="data.Mother"
       />

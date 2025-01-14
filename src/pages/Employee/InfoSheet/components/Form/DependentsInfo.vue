@@ -92,7 +92,7 @@ const showDialog = (no) => {
           <q-td>
             <q-input
               outlined
-              class="q-pa-md"
+              class="q-pa-xs"
               label="Name"
               v-model="props.row.DepName"
             />
@@ -103,7 +103,7 @@ const showDialog = (no) => {
           <q-td>
             <q-input
               outlined
-              class="q-pa-md"
+              class="q-pa-xs"
               label="Relationship"
               v-model="props.row.DepRelation"
             />
@@ -114,7 +114,7 @@ const showDialog = (no) => {
           <q-td>
             <q-input
               outlined
-              class="q-pa-md"
+              class="q-pa-xs"
               label="Date of Birth"
               v-model="props.row.DepDOB"
               mask="date"
@@ -146,7 +146,7 @@ const showDialog = (no) => {
           <q-td>
             <q-input
               outlined
-              class="q-pa-md"
+              class="q-pa-xs"
               label="Remarks"
               v-model="props.row.remarks"
             />

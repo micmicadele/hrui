@@ -18,27 +18,27 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="School"
         v-model="data.ESchool"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="From"
         type="number"
         v-model="data.EFrom"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="To"
         type="number"
         v-model="data.Eto"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Remarks"
         v-model="data.ERemarks"
       />
@@ -48,27 +48,27 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="School"
         v-model="data.HSchool"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="From"
         type="number"
         v-model="data.HFrom"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="To"
         type="number"
         v-model="data.HTo"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Remarks"
         v-model="data.HRemarks"
       />
@@ -78,39 +78,39 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="School"
         v-model="data.CSchool"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="From"
         type="number"
         v-model="data.CFrom"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="To"
         type="number"
         v-model="data.CTo"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Course"
         v-model="data.CCourse"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="PRC License"
         v-model="data.PRCLicense"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="Remarks"
         v-model="data.CRemarks"
       />
@@ -120,33 +120,33 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="School"
         v-model="data.VSchool"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="From"
         type="number"
         v-model="data.VFrom"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="To"
         type="number"
         v-model="data.VTo"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Course"
         v-model="data.VCourse"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Remarks"
         v-model="data.VRemarks"
       />
@@ -156,33 +156,33 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="School"
         v-model="data.GradSchool1"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="From"
         type="number"
         v-model="data.GradFrom1"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="To"
         type="number"
         v-model="data.GradTo1"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Course"
         v-model="data.GradCourse1"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Remarks"
         v-model="data.GradRemarks1"
       />
@@ -192,33 +192,33 @@ const { data } = toRefs(props);
     <div class="row items-center">
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="School"
         v-model="data.GradSchool2"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="From"
         type="number"
         v-model="data.GradFrom2"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-4 q-pa-xs"
         label="To"
         type="number"
         v-model="data.GradTo2"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Course"
         v-model="data.GradCourse2"
       />
       <q-input
         outlined
-        class="col-xs-12 col-md-6 q-pa-md"
+        class="col-xs-12 col-md-6 q-pa-xs"
         label="Remarks"
         v-model="data.GradRemarks2"
       />
