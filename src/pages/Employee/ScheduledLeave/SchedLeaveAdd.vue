@@ -43,7 +43,10 @@ const $q = useQuasar();
 const getEE = async () => {
   isSubmitting.value = true;
   try {
-    const response = await schedLeaveStore.getEmployeeDetails(emp_id, data.nyear);
+    const response = await schedLeaveStore.getEmployeeDetails(
+      emp_id,
+      data.nyear
+    );
 
     const { data: details } = response;
 
@@ -97,14 +100,14 @@ const storeData = async () => {
       return;
     }
 
-    if (sched.totalLeave <= 0) {
-      loading.value = false;
-      $q.notify({
-        type: "negative",
-        message: `Invalid leave dates, all days selected are not working days.`,
-      });
-      return;
-    }
+    // if (sched.totalLeave <= 0) {
+    //   loading.value = false;
+    //   $q.notify({
+    //     type: "negative",
+    //     message: `Invalid leave dates, all days selected are not working days.`,
+    //   });
+    //   return;
+    // }
   });
 
   try {
@@ -134,19 +137,29 @@ watch(
   async (newVal, oldVal) => {
     if (newVal != oldVal) {
       await getEE();
-
     }
-
   }
 );
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <SchedLeaveForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <SchedLeaveForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
 </template>
