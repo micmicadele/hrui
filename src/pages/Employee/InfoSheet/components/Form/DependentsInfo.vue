@@ -63,6 +63,7 @@ const showDialog = (no) => {
   dialog.action = removeRow;
   dialog.show = true;
 };
+
 </script>
 <template>
   <CardContainer>

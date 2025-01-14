@@ -67,17 +67,23 @@ const getApproverDetails = async () => {
   const { data: details } = response;
 
   if (details) {
-    const { EmpId, Manager, Supervisor, Executive1, Executive2, Executive3 } =
-      details;
+    const {
+      EmpId,
+      Manager,
+      Supervisor,
+      Executive1,
+      Executive2,
+      Executive3,
+      CategDesc,
+    } = details;
 
-    Object.assign(data, details);
-
-    data.EmpId = +EmpId;
+    data.EmpId = +data.EmpId;
     data.Executive1 = +Executive1;
     data.Executive2 = +Executive2;
     data.Executive3 = +Executive3;
     data.Manager = +Manager;
     data.Supervisor = +Supervisor;
+    data.CategDesc = CategDesc;
   }
 
   isSubmitting.value = false;
@@ -104,7 +110,12 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <ApproverEnrollmentForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <ApproverEnrollmentForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
 
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
