@@ -15,6 +15,7 @@ let initialValue = {
   SSS: [],
   MPF: [],
   type: "SSS",
+  key: "SConID",
 };
 
 const router = useRouter();
@@ -73,6 +74,7 @@ const update = async () => {
 onMounted(async () => {
   await getDetails();
   details.type = type;
+  details.key = type === "SSS" ? "SConID" : "uid";
 });
 </script>
 <template>

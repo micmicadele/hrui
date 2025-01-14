@@ -1,7 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { toRefs } from "vue";
+import { onMounted, ref, toRefs } from "vue";
 import { premiums } from "./constants/columns";
 import { makeid } from "src/hooks/utilities";
 
@@ -19,20 +19,17 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const removeRow = async (curr_row) => {
-  data.value[data.value.type] = await data.value[data.value.type].filter(
-    (obj) => {
-      return obj.SConID !== curr_row;
-    }
-  );
+const removeRow = (curr_row) => {
+  console.log(data.value.type, curr_row);
+  data.value[data.value.type] = data.value[data.value.type].filter((obj) => {
+    return obj[data.value.key] !== curr_row;
+  });
 };
 
 const addRow = () => {
-  const idKey = data.value.type === "SSS" ? "SConID" : "uid";
-
   data.value[data.value.type].push(
     form_Col[data.value.type].reduce((obj, key) => {
-      obj[idKey] = makeid(4, "numbers");
+      obj[data.value.key] = makeid(4, "numbers");
       obj[key] = 0;
       return obj;
     }, {})
@@ -98,7 +95,7 @@ const form_Col = {
                 flat
                 icon="remove"
                 align="center"
-                @click="removeRow(props.row.SConID)"
+                @click="removeRow(props.row[data.key])"
               >
                 <q-tooltip
                   content-class="bg-grey-9 text-white"
