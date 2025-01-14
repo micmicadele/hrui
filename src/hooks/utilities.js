@@ -14,10 +14,10 @@ export const reArrangeArray = (array) => {
   return [];
 };
 
-export const makeid = (length) => {
+export const makeid = (length, type = "string") => {
   let result = "";
-  const characters =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const strings = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  const characters = `${type == "string" ? strings : ""}0123456789`;
   const charactersLength = characters.length;
   let counter = 0;
   while (counter < length) {

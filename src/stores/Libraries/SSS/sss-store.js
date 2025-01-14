@@ -4,11 +4,6 @@ import { api } from "src/boot/axios";
 const storeName = "sss-profiling-store";
 
 export const useSSSStore = defineStore(storeName, () => {
-  const saveSSSs = async (formData) => {
-    const response = await api.post(`/api/libraries/sss`, formData);
-    return response;
-  };
-
   const getAllSSS = async (type) => {
     const response = await api.get(`/api/libraries/sss/${type}`);
     const { data } = response;
@@ -24,20 +19,13 @@ export const useSSSStore = defineStore(storeName, () => {
     return [];
   };
 
-  const updateSSS = async (formData, id) => {
-    const response = await api.patch(`api/libraries/sss/${id}`, formData);
-    return response;
-  };
-
-  const getSSS = async (id) => {
-    const response = await api.get(`/api/libraries/sss/${id}`);
+  const updateSSS = async (formData) => {
+    const response = await api.post(`api/libraries/sss`, formData);
     return response;
   };
 
   return {
-    saveSSSs,
     getAllSSS,
     updateSSS,
-    getSSS,
   };
 });

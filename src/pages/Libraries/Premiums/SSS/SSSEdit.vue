@@ -2,7 +2,7 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
 import { useSSSStore } from "../../../../stores/Libraries/SSS/sss-store";
@@ -12,59 +12,54 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 const link = redirect();
 
 let initialValue = {
-  Positn: "",
+  SSS: [],
+  MPF: [],
+  type: "SSS",
 };
+
+const router = useRouter();
+const details = reactive(initialValue);
+const sssStore = useSSSStore();
+const isSubmitting = ref(false);
+const UserID = SessionStorage.getItem("auth-store");
+const $q = useQuasar();
+const type = router.currentRoute.value.params.id;
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "update",
-  title: "Update Position Details?",
+  title: `Update ${type} Details?`,
   label: "Update",
 });
 
-const router = useRouter();
-const details = reactive(initialValue);
-const positionStore = useSSSStore();
-const pageLoaded = ref(false);
-const isSubmitting = ref(false);
-const $q = useQuasar();
-const position_id = router.currentRoute.value.params.id;
-
 const getDetails = async () => {
-  const response = await positionStore.getSSS(position_id);
+  isSubmitting.value = true;
+  const response = await sssStore.getAllSSS(type);
 
-  const { data } = response;
-
-  if (data) {
-    const { Positn } = data;
-
-    details.Positn = Positn;
+  if (response) {
+    details[type] = response;
   }
 
-  pageLoaded.value = true;
+  isSubmitting.value = false;
 };
-
-onMounted(async () => {
-  await getDetails();
-});
 
 const update = async () => {
   isSubmitting.value = true;
 
   const formData = {
-    ...details,
+    data: { ...details[type] },
+    UserID: UserID,
+    type: details.type,
   };
 
   try {
-    const response = await positionStore.updateSSS(formData, position_id);
+    const response = await sssStore.updateSSS(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
-
-    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -74,6 +69,11 @@ const update = async () => {
 
   isSubmitting.value = false;
 };
+
+onMounted(async () => {
+  await getDetails();
+  details.type = type;
+});
 </script>
 <template>
   <PageWrapper>
@@ -96,6 +96,6 @@ const update = async () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
-  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

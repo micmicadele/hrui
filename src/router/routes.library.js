@@ -374,7 +374,7 @@ export const library = {
     //sss
     {
       path: "/libraries/sss",
-      name: "hr-route-sss-dashboard",
+      name: "hr-route-sss-library-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Libraries",
@@ -388,7 +388,7 @@ export const library = {
     },
     {
       path: "/libraries/sss-profiling/:id",
-      name: "hr-route-sss-edit",
+      name: "hr-route-sss-library-edit",
       meta: {
         requiresAuth: true,
         show: false,
