@@ -24,6 +24,10 @@ const initialValue = {
   Executive3: 0,
   UserID: empid,
   CategDesc: "",
+  PWord: "123456",
+  nPort: "50001",
+  Enrolled: 1,
+  Area: 1,
 };
 
 const dialog = reactive({
