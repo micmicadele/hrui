@@ -332,7 +332,7 @@ const UploadPhoto = async (event) => {
         v-model="data.Spouse"
       />
       <q-input
-       :readonly="!(data.CStatus == 'Married')"
+        :readonly="!(data.CStatus == 'Married')"
         outlined
         class="col-xs-12 col-md-3 q-pa-xs"
         label="Occupation"
@@ -615,7 +615,7 @@ const UploadPhoto = async (event) => {
         label="Contact Person"
         v-model="data.ConPer"
       />
-   
+
       <q-input
         outlined
         class="col-xs-12 col-md-6 q-pa-xs"

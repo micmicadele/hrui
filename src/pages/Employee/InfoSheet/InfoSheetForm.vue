@@ -35,7 +35,13 @@ const showDialog = () => {
     <FormDialog :dialog="dialog" />
     <!-- save form -->
     <div align="right">
-      <q-btn :label="'Save'" :icon="'save'" color="primary" @click="showDialog" :loading="submitting" />
+      <q-btn
+        :label="'Save'"
+        :icon="'save'"
+        color="primary"
+        @click="showDialog"
+        :loading="submitting"
+      />
     </div>
   </q-form>
 </template>
