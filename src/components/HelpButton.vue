@@ -9,9 +9,9 @@ const showDialog = ref(false);
 const title = ref(route.currentRoute.value.meta.title);
 
 const openDialog = () => {
-  if (title.value !== "Home") {
-    showDialog.value = true;
-  }
+  console.log(title);
+
+  showDialog.value = true;
 };
 
 const closeDialog = () => {
@@ -27,7 +27,6 @@ watch(
 </script>
 <template>
   <q-btn
-    disable
     @click="openDialog()"
     class="glossy mobile-hide"
     round
@@ -58,7 +57,7 @@ watch(
         <q-pdfviewer
           error-string="Download the PDF to view it"
           type="html5"
-          src="https://www.africau.edu/images/default/sample.pdf"
+          :src="`http://127.0.0.1:8000/${title}.pdf`"
         />
       </div>
     </q-card>

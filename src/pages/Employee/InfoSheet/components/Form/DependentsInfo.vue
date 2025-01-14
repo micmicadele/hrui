@@ -91,6 +91,7 @@ const showDialog = (no) => {
         <template v-slot:body-cell-DepName="props">
           <q-td>
             <q-input
+              dense
               outlined
               class="q-pa-xs"
               label="Name"
@@ -102,6 +103,7 @@ const showDialog = (no) => {
         <template v-slot:body-cell-DepRelation="props">
           <q-td>
             <q-input
+              dense
               outlined
               class="q-pa-xs"
               label="Relationship"
@@ -113,6 +115,7 @@ const showDialog = (no) => {
         <template v-slot:body-cell-DepDOB="props">
           <q-td>
             <q-input
+              dense
               outlined
               class="q-pa-xs"
               label="Date of Birth"
@@ -145,6 +148,7 @@ const showDialog = (no) => {
         <template v-slot:body-cell-remarks="props">
           <q-td>
             <q-input
+              dense
               outlined
               class="q-pa-xs"
               label="Remarks"

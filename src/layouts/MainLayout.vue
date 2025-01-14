@@ -1,10 +1,50 @@
 <script setup>
-import { ref } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { ref, onMounted, onUnmounted, watch } from "vue";
+
 import EssentialLink from "src/components/EssentialLink.vue";
 import NotifBanner from "src/components/NotifBanner.vue";
 import SelectRoute from "src/components/Selectors/SelectRoute.vue";
+const router = useRouter();
+const route = useRoute();
 
 const drawer = ref(false);
+
+const showBackToTop = ref(false);
+
+const handleScroll = () => {
+  const scrollPosition = window.scrollY + window.innerHeight;
+  const pageHeight = document.documentElement.scrollHeight;
+
+  showBackToTop.value = scrollPosition >= pageHeight - pageHeight * 0.1; // Adjust threshold
+};
+
+onMounted(() => {
+  window.addEventListener("scroll", handleScroll);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+});
+
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};
+// Handle Page Changes
+const handlePageChange = () => {
+  showBackToTop.value = false; // Reset button visibility
+  window.scrollTo({ top: 0, behavior: "smooth" }); // Scroll to the top
+};
+// Watch for route changes
+watch(
+  () => route.fullPath,
+  () => {
+    handlePageChange();
+  }
+);
 </script>
 
 <template>
@@ -61,5 +101,15 @@ const drawer = ref(false);
         <q-space />
       </div>
     </q-footer>
+
+    <q-btn
+      v-if="showBackToTop"
+      round
+      fab
+      color="primary"
+      icon="arrow_upward"
+      @click="scrollToTop"
+      style="position: fixed; bottom: 50px; right: 30px"
+    />
   </q-layout>
 </template>
