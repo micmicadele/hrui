@@ -16,7 +16,7 @@ const utilityStore = useUtilityStore();
 const { data, isRange, css } = toRefs(props);
 
 const getDetails = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 

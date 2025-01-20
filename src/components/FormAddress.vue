@@ -1,6 +1,6 @@
 <script setup>
 import { useAddress } from "src/hooks/useAddress";
-import CardCointainer from "src/components/CardCointainer.vue";
+import CardContainer from "src/components/CardContainer.vue";
 import { toRefs, ref } from "vue";
 
 const props = defineProps({
@@ -13,7 +13,7 @@ const { data, isFetched, handleCitiesOnChange, handleRegionOnChange } =
   useAddress();
 </script>
 <template>
-  <CardCointainer>
+  <CardContainer>
     <p class="text-subtitle2">Address</p>
     <div class="row">
       <q-input
@@ -108,5 +108,5 @@ const { data, isFetched, handleCitiesOnChange, handleRegionOnChange } =
         ]"
       />
     </div>
-  </CardCointainer>
+  </CardContainer>
 </template>

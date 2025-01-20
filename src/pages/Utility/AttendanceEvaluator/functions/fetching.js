@@ -26,7 +26,7 @@ export const fetchData = () => {
   const info = reactive(data);
 
   const fetchBranches = async () => {
-    const response = await utilityStore.getAllBranches();
+    const response = await utilityStore.getAllBranches("all");
 
     info.employees = [];
     info.branches = response;

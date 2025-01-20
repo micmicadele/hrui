@@ -41,7 +41,7 @@ const initialValue = {
 const data = reactive(initialValue);
 
 const getDetails = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 
@@ -59,6 +59,8 @@ const saveMenu = async () => {
   isSubmitting.value = true;
   let arr = selected.value.map((value) => value.menu_code);
   data.codes = arr.join(",");
+
+  data.Branches = data.Branches?.length > 0 ? data.Branches.join(",") : null;
 
   if (data.codes == "") {
     $q.notify({
@@ -104,8 +106,9 @@ watch(
       isSubmitting.value = true;
       selected.value = [];
       const arr = await getUAC(newVal);
+      const { codes, branches, pay_freq, access_level } = arr;
 
-      arr.forEach((existing) => {
+      codes.forEach((existing) => {
         const matchingItem = rows.value.find(
           (all) => all.menu_code == existing.code
         );
@@ -113,6 +116,10 @@ watch(
           selected.value.push(matchingItem);
         }
       });
+
+      data.Branches = branches;
+      data.PayFreq = pay_freq;
+      data.user_access = +access_level;
       isSubmitting.value = false;
     }
   }
@@ -142,8 +149,7 @@ const populateMenus = () => {
 
 onMounted(async () => {
   populateMenus();
-  branches.value.row = await getDetails();
-  branches.value.dump = await branches.value.row;
+  branches.value.row = branches.value.dump = await getDetails();
 });
 </script>
 <template>

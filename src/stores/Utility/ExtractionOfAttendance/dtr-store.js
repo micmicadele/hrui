@@ -24,23 +24,9 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return [];
   };
 
-  const printAttendance = async (formData) => {
+  const printAttendanceSummary = async (formData) => {
     const response = await api.get(
-      `/api/utility/print/generate-attendance/${formData.month}/${formData.year}/${formData.division}/${formData.pay_freq}`
-    );
-    return response;
-  };
-
-  const printMonthlies = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Monthly`
-    );
-    return response;
-  };
-
-  const printSemi = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/Semi-Monthly`
+      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/${formData.pay_freq}`
     );
     return response;
   };
@@ -51,12 +37,26 @@ export const useAttendanceStore = defineStore(storeName, () => {
     );
     return response;
   };
+
+  const getRequests = async (formData) => {
+    const response = await api.get(
+      `/api/utility/dtr/get-refinalization-requests/${formData.pay_month}/${formData.pay_year}`
+    );
+    return response;
+  };
+
+  const requestForRefinalization = async (formData) => {
+    const response = await api.post(`/api/utility/dtr/re-finalize`, formData);
+    return response;
+  };
+
   return {
     extractDTR,
     getCutoffs,
-    printMonthlies,
-    printSemi,
-    printAttendance,
+    printAttendanceSummary,
+    getRequests,
     printTMANEReport,
+    getRequests,
+    requestForRefinalization,
   };
 });

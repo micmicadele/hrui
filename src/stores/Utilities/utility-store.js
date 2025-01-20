@@ -20,8 +20,12 @@ export const useUtilityStore = defineStore(storeName, () => {
     }
     return [];
   };
-  const getAllBranches = async () => {
-    const response = await api.get(`/api/utility/libraries/branches`);
+  const getAllBranches = async (type) => {
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    const response = await api.get(
+      `/api/utility/libraries/branches/${employee_id}/${type}`
+    );
     const { data } = response;
 
     if (data.length > 0) {

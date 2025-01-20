@@ -29,7 +29,7 @@ const showDialog = () => {
 };
 
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
 
   selectProps.division = response;
   selectProps.div_opt = response;
@@ -47,18 +47,17 @@ const filterFn = (val, update, abort, type) => {
     const needle = val.toLocaleLowerCase();
 
     switch (type) {
-      case 'div':
+      case "div":
         selectProps.div_opt = selectProps.division.filter(
           (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
-      case 'questions':
+      case "questions":
         selectProps.quest_opt = selectProps.questionnaire.filter(
           (v) => v.name.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
     }
-
   });
 };
 
@@ -98,26 +97,64 @@ onMounted(async () => {
       <p class="text-subtitle2">Event Details</p>
       <!-- event details -->
       <div class="row">
-        <q-checkbox v-if="data.selected_attendees == 0" class="col-md-2 q-px-md" v-model="data.select_attendees"
-          label="Set Attendees" />
-        <q-btn v-else class="col-md-2" icon="visibility" flat label="View Attendees" @click="openAttendeesList" />
+        <q-checkbox
+          v-if="data.selected_attendees == 0"
+          class="col-md-2 q-px-md"
+          v-model="data.select_attendees"
+          label="Set Attendees"
+        />
+        <q-btn
+          v-else
+          class="col-md-2"
+          icon="visibility"
+          flat
+          label="View Attendees"
+          @click="openAttendeesList"
+        />
       </div>
       <div class="row">
-        <q-input outlined class="col-xs-12 col-md-6 q-py-md q-px-md" label="Event Name" v-model="data.event_name" />
-        <q-select outlined @filter="(val, update, abort) => { filterFn(val, update, abort, 'questions') }"
-          class="col-xs-12 col-md-6 q-py-md q-px-md" :options="selectProps.quest_opt" label="Select Questionnaire"
-          v-model="data.questionnaire_id" option-label="name" option-value="head_uid" use-input emit-value map-options>
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Event Name"
+          v-model="data.event_name"
+        />
+        <q-select
+          outlined
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'questions');
+            }
+          "
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="selectProps.quest_opt"
+          label="Select Questionnaire"
+          v-model="data.questionnaire_id"
+          option-label="name"
+          option-value="head_uid"
+          use-input
+          emit-value
+          map-options
+        >
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>
             </q-item>
           </template>
         </q-select>
-        <q-input outlined label="Event Date and Time Start" class="col-xs-12 col-md-6 q-py-md q-px-md"
-          v-model="data.event_date_time">
+        <q-input
+          outlined
+          label="Event Date and Time Start"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="data.event_date_time"
+        >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-date v-model="data.event_date_time" mask="YYYY-MM-DD HH:mm">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -129,7 +166,11 @@ onMounted(async () => {
 
           <template v-slot:append>
             <q-icon name="access_time" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-time v-model="data.event_date_time" mask="YYYY-MM-DD HH:mm">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -140,12 +181,23 @@ onMounted(async () => {
           </template>
         </q-input>
         <!-- end -->
-        <q-input outlined label="Event Date and Time End" class="col-xs-12 col-md-6 q-py-md q-px-md"
-          v-model="data.event_date_time_end">
+        <q-input
+          outlined
+          label="Event Date and Time End"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="data.event_date_time_end"
+        >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                <q-date v-model="data.event_date_time_end" mask="YYYY-MM-DD HH:mm">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date
+                  v-model="data.event_date_time_end"
+                  mask="YYYY-MM-DD HH:mm"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -156,8 +208,15 @@ onMounted(async () => {
 
           <template v-slot:append>
             <q-icon name="access_time" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                <q-time v-model="data.event_date_time_end" mask="YYYY-MM-DD HH:mm">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-time
+                  v-model="data.event_date_time_end"
+                  mask="YYYY-MM-DD HH:mm"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -169,10 +228,28 @@ onMounted(async () => {
       </div>
       <!-- speaker -->
       <div class="row">
-        <q-select :disable="data.selected_attendees.length > 0" multiple outlined use-chips stack-label
-          @filter="(val, update, abort) => { filterFn(val, update, abort, 'div') }"
-          class="col-xs-12 col-md-6 q-py-md q-px-md" :options="selectProps.div_opt" label="Select Branches"
-          v-model="data.Branch" option-label="brloc" option-value="brcode" use-input fill-input emit-value map-options>
+        <q-select
+          :disable="data.selected_attendees.length > 0"
+          multiple
+          outlined
+          use-chips
+          stack-label
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'div');
+            }
+          "
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="selectProps.div_opt"
+          label="Select Branches"
+          v-model="data.Branch"
+          option-label="brloc"
+          option-value="brcode"
+          use-input
+          fill-input
+          emit-value
+          map-options
+        >
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-black"> No results </q-item-section>
@@ -180,11 +257,22 @@ onMounted(async () => {
           </template>
         </q-select>
 
-        <q-input outlined class="col-xs-12 col-md-6 q-py-md q-px-md" label="Event Location" v-model="data.location" />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          label="Event Location"
+          v-model="data.location"
+        />
       </div>
 
       <div align="right">
-        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="isSubmitting" />
+        <q-btn
+          :label="dialog.label"
+          :icon="dialog.icon"
+          color="primary"
+          @click="showDialog"
+          :loading="isSubmitting"
+        />
       </div>
     </CardContainer>
 

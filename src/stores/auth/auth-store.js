@@ -42,17 +42,31 @@ export const useAuthStore = defineStore(storeName, () => {
 
   const getUAC = async (empid) => {
     const response = await api.get(`/api/init/showAssignedUAC/${empid}`);
-    const { data } = response;
+    const { codes, branches, pay_freq, access_level } = response?.data;
 
-    if (data.length > 0) {
-      const result = data.map((uac, index) => ({
-        no: index + 1,
-        ...uac,
-      }));
+    if (response?.data) {
+      let result;
+      if (codes.length > 0) {
+        result = codes.map((uac, index) => ({
+          no: index + 1,
+          ...uac,
+        }));
+      }
 
-      return result;
+      return {
+        codes: result,
+        branches: branches,
+        pay_freq: pay_freq,
+        access_level: access_level,
+      };
     }
-    return [];
+
+    return {
+      codes: [],
+      branches: null,
+      pay_freq: null,
+      access_level: 0,
+    };
   };
 
   return {

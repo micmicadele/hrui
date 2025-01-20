@@ -20,7 +20,7 @@ const getPositions = async () => {
   return response;
 };
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 

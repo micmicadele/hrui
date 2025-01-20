@@ -143,7 +143,7 @@ const handleRedirect = (type) => {
         >
           <q-item clickable v-ripple>
             <q-item-section side class="text-weight-bolder">
-              <div>No notifications yet.</div>
+              <div>No notifications.</div>
             </q-item-section>
           </q-item>
         </q-list>
