@@ -33,9 +33,10 @@ const viewStatus = async () => {
   //
   currentData.value = "";
   selectedRow.value = "";
+
   $q.notify({
     type: "negative",
-    message: `No Data found.`,
+    message: `No payroll status encoded.`,
   });
 };
 

@@ -187,24 +187,35 @@ const UploadPhoto = async (event) => {
             </template>
           </q-input>
         </td>
-        <td class="col-xs-12 col-md-2 q-pa-xs">
-          <q-input
-            dense
-            label="Length of Service"
-            outlined
-            readonly
-            v-model="data.YearsInService"
-          >
-            <template v-slot:prepend>
-              <q-icon name="date_range" />
-            </template>
-          </q-input>
-        </td>
       </tr>
     </table>
 
     <!-- info -->
     <div class="row items-center">
+      <q-input
+        class="col-xs-12 col-md-6 q-pa-xs"
+        dense
+        label="Age"
+        outlined
+        readonly
+        v-model="data.CurrentAge"
+      >
+        <template v-slot:prepend>
+          <q-icon name="date_range" />
+        </template>
+      </q-input>
+      <q-input
+        class="col-xs-12 col-md-6 q-pa-xs"
+        dense
+        label="Length of Service"
+        outlined
+        readonly
+        v-model="data.YearsInService"
+      >
+        <template v-slot:prepend>
+          <q-icon name="date_range" />
+        </template>
+      </q-input>
       <q-input
         dense
         outlined

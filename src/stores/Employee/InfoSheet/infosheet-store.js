@@ -54,6 +54,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const getLibraries = async (type) => {
+    let url = `branches\{}`
     const response = await api.get(`/api/utility/libraries/${type}`);
 
     const { data } = response;
