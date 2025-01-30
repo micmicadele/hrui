@@ -7,6 +7,8 @@ import { columns, expandedColumn } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -18,6 +20,7 @@ const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
 const tab = ref("");
 const year = ref(new Date().getFullYear());
+
 const dump_val = ref([]);
 
 watch(
@@ -31,11 +34,19 @@ watch(
 );
 
 const getDetails = async () => {
-  if (is_hr == 0) {
-    return await useLedgerStore.getEmployeeLeave(emp_id, year.value);
-  } else if (is_hr == 1) {
-    return await useLedgerStore.getAllLeave(year.value);
-  }
+  loading.value = true;
+  let response = [];
+
+  // if (+is_hr == 0) {
+  //   response = await useLedgerStore.getEmployeeLeave(emp_id, year.value);
+  // } else if (+is_hr == 1) {
+  //   response = await useLedgerStore.getAllLeave(year.value);
+  // }
+  console.log(response);
+  rows.value = response;
+  dump_val.value = response;
+  loading.value = false;
+  return;
 };
 
 // for year filter
@@ -43,12 +54,9 @@ watch(
   () => year.value,
   async (newVal, oldVal) => {
     if (newVal != "") {
-      loading.value = true;
       rows.value = [];
       tab.value = "";
-      rows.value = await getDetails(year.value);
-      dump_val.value = await rows.value;
-      loading.value = false;
+      await getDetails();
     }
   }
 );
@@ -92,10 +100,57 @@ const generateExcel = async () => {
   }
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", dialog.data.file);
+  formData.append("UserID", emp_id);
+  formData.append("year", dialog.data.year);
+
+  if (dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await useLedgerStore.uploadExcelFile(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
+    });
+
+    dialog.data.file = null;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
   loading.value = false;
+  return;
+};
+
+const dialog = reactive({
+  show: false,
+  action: uploadExcel,
+  data: { file: null, year: year.value },
+  icon: "upload_file",
+  title: "Upload Leave Credits",
+  label: "Upload",
+});
+
+onMounted(async () => {
+  await getDetails();
 });
 </script>
 <template>
@@ -143,16 +198,48 @@ onMounted(async () => {
           />
         </q-tabs>
         <q-space />
-        <q-btn
-          class="bg-primary text-white"
-          flat
-          align="center"
-          @click="generateExcel"
-          >Generate Excel
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
+        <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
+          <q-list>
+            <q-item clickable v-close-popup>
+              <q-item-section>
+                <q-btn
+                  class="bg-primary text-white"
+                  flat
+                  align="center"
+                  @click="generateExcel"
+                  >Generate Excel
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Generate Excel
+                  </q-tooltip>
+                </q-btn>
+              </q-item-section> </q-item
+            ><q-item clickable v-close-popup>
+              <q-item-section>
+                <q-btn
+                  class="bg-primary text-white"
+                  flat
+                  align="center"
+                  @click="
+                    () => {
+                      dialog.show = true;
+                    }
+                  "
+                  >Upload Excel
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Upload Excel
+                  </q-tooltip>
+                </q-btn>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
+
         <q-space />
         <q-select
           borderless
@@ -232,5 +319,7 @@ onMounted(async () => {
         </q-tr>
       </template>
     </q-table>
+    <LoadingComponent :isSubmitting="loading" />
+    <ExcelUploadDialog :dialog="dialog" />
   </PageWrapper>
 </template>

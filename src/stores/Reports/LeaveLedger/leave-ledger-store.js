@@ -58,6 +58,14 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
     return response;
   };
 
+  const uploadExcelFile = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/upload-audited-and-finalized-leave-report`,
+      formData
+    );
+    return response;
+  };
+
   const editLeave = async (formData, EmpID) => {
     const response = await api.post(
       `/api/reports/leave-ledger/edit-leave-credits/${EmpID}`,
@@ -69,6 +77,7 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
   return {
     getAllLeave,
     editLeave,
+    uploadExcelFile,
     extractLeave,
     getEmployeeLeave,
     generateLeaveDetails,

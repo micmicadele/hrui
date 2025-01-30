@@ -174,7 +174,7 @@ onMounted(async () => {
           :css="'col-12'"
           :customLabel="'Employee'"
         />
-        <q-select
+        <!-- <q-select
           outlined
           fill-input
           use-input
@@ -211,7 +211,7 @@ onMounted(async () => {
           emit-value
           map-options
         >
-        </q-select>
+        </q-select> -->
         <div class="col-12 q-px-md">
           <fieldset class="custom-fieldset">
             <legend class="custom-legend">Access Level</legend>
