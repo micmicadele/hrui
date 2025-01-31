@@ -54,8 +54,15 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const getLibraries = async (type) => {
-    let url = `branches\{}`;
-    const response = await api.get(`/api/utility/libraries/${type}`);
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    let url = `branches/${employee_id}/all`;
+
+    if (type !== "branches") {
+      url = `/api/utility/libraries/${type}`;
+    }
+
+    const response = await api.get(url);
 
     const { data } = response;
 
@@ -122,8 +129,22 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const uploadExcelFile = async (formData, type) => {
+    let url = `awards-and-recognition`;
+
+    if (type == "employee records") {
+      url = `records`;
+    }
+
+    const response = await api.post(
+      `/api/employee/${url}/upload-excel-file`,
+      formData
+    );
+    return response;
+  };
   return {
     saveImage,
+    uploadExcelFile,
     fetchGeneratedVCard,
     getContributionStatus,
     updateContriStatus,

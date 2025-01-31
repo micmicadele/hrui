@@ -12,6 +12,8 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
 import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import { useRecordsStore } from "src/stores/Employee/Records/records-store";
+import { useAwardsAndRecogStore } from "src/stores/Employee/AwardsAndRecognition/awards-and-recog-store";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -238,13 +240,51 @@ const excel_upload_dialog = reactive({
   type: "",
   action: null,
   data: { file: null },
-  icon: "",
+  icon: "upload_file",
   title: "",
   label: "Upload",
 });
 
 const uploadExcel = async () => {
-  console.log("hit");
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await InfoSheetStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
+    });
+
+    dialog.data.file = null;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
+  loading.value = false;
+  return;
 };
 
 const confirmItemClick = (type) => {
@@ -253,7 +293,6 @@ const confirmItemClick = (type) => {
     return;
   }
 
-  excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
   excel_upload_dialog.action = uploadExcel;
 
   switch (type) {
@@ -281,6 +320,7 @@ const confirmItemClick = (type) => {
       break;
   }
 
+  excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
   excel_upload_dialog.show = true;
 };
 

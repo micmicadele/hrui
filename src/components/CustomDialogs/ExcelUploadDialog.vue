@@ -1,17 +1,56 @@
 <script setup>
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import CardContainer from "../CardContainer.vue";
-import { toRefs } from "vue";
+import { reactive, toRefs, watch } from "vue";
+import LoadingComponent from "../LoadingComponent.vue";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
+const $q = useQuasar();
+const data = reactive({
+  rows: [],
+  loading: false,
+});
+
+const utilitiesStore = useUtilityStore();
+
+const extractFile = async () => {
+  data.loading = true;
+
+  const formData = new FormData();
+
+  formData.append("file", dialog.value.data.file);
+
+  try {
+    const response = await utilitiesStore.extractExcelFile(formData);
+    data.rows = response.data;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message | "An Error Occured"}`,
+    });
+  }
+  data.loading = false;
+};
 
 const closePopup = () => {
   dialog.value.data.file = null;
   dialog.value.show = !dialog.value.show;
+  data.rows = [];
 };
+
+watch(
+  () => dialog.value.data.file,
+  async (newVal, oldVal) => {
+    if (newVal) {
+      extractFile();
+    }
+  }
+);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -29,11 +68,11 @@ const closePopup = () => {
           <!-- Additional rows -->
           <div class="row q-ml-sm">
             <span
-              >To be able to upload the {{ data.type }} you must follow the ff
+              >To be able to upload the {{ dialog.type }} you must follow the ff
               header format:
             </span>
             <ul>
-              <li v-for="item in items" :key="item">{{ item }}</li>
+              <li v-for="item in dialog.header" :key="item">{{ item }}</li>
             </ul>
           </div>
         </q-card-section>
@@ -50,8 +89,15 @@ const closePopup = () => {
             </template>
           </q-file>
         </div>
-
-        <div class="col-12">
+        <q-table
+          v-if="data.rows.length > 0"
+          dense
+          title="Preview of Uploaded Data"
+          class="col-12 q-pa-lg q-mt-sm"
+          :rows="data.rows"
+          row-key="no"
+        />
+        <div class="col-12 q-px-lg">
           <q-card-actions align="right">
             <q-btn
               dense
@@ -62,16 +108,21 @@ const closePopup = () => {
               @click="closePopup"
             />
             <q-btn
+              :disable="data.rows.length === 0"
               dense
               flat
               :label="dialog.label"
               color="primary"
               @click="dialog.action"
               v-close-popup
-            />
+              ><q-tooltip v-if="data.rows.length === 0"
+                >No File Uploaded yet.</q-tooltip
+              ></q-btn
+            >
           </q-card-actions>
         </div>
       </div>
     </CardContainer>
+    <LoadingComponent :isSubmitting="data.loading" />
   </q-dialog>
 </template>

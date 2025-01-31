@@ -270,7 +270,17 @@ export const useUtilityStore = defineStore(storeName, () => {
 
     return response;
   };
+
+  const extractExcelFile = async (formData) => {
+    const response = await api.post(
+      `api/utility/libraries/extract-excel-file`,
+      formData
+    );
+
+    return response;
+  };
   return {
+    extractExcelFile,
     getAllEmployees,
     getAllBranches,
     getActiveEmployees,
