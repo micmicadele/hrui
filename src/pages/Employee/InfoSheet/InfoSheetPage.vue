@@ -267,7 +267,7 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-
+    2;
     $q.notify({
       type: "positive",
       message: `${
