@@ -6,7 +6,11 @@ const storeName = "evaluation-data-fetching-store";
 
 export const useEvalDataFetch = defineStore(storeName, () => {
   const getAllBranches = async () => {
-    const response = await api.get(`/api/utility/libraries/branches`);
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    const response = await api.get(
+      `/api/utility/libraries/branches/${employee_id}/all`
+    );
     const { data } = response;
 
     if (data.length > 0) {

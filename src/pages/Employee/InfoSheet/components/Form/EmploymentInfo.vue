@@ -374,10 +374,10 @@ onMounted(async () => {
       <q-select
         dense
         outlined
+        use-input
         class="col-xs-12 col-md-3 q-pa-xs"
         label="Time Schedule"
         v-model="data.TimeID"
-        use-input
         :options="libraries.time_id"
         hide-selected
         fill-input

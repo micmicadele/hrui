@@ -126,6 +126,7 @@ const getDetails = async () => {
       details[key] = primary[key];
     }
     details["LevelID"] = +primary["LevelID"];
+    details["TimeID"] = +primary["TimeID"];
   }
 
   isSubmitting.value = false;
