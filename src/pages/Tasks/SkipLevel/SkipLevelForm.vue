@@ -29,8 +29,8 @@ const getManagers = async () => {
   return response;
 };
 
-const getSupervisors = async (empid) => {
-  const response = await utilityStore.getSupervisors(empid);
+const getActiveEmployees = async (empid) => {
+  const response = await utilityStore.getActiveEmployees();
   return response;
 };
 
@@ -56,8 +56,8 @@ const filterSupervisors = (val, update, abort) => {
 
 const onChangeManager = async (data) => {
   if (data) {
-    supervisors.value = await getSupervisors(data.EmpID);
-    EvaluatorsOptions.value = await getSupervisors(data.EmpID);
+    supervisors.value = await getActiveEmployees();
+    EvaluatorsOptions.value = await getActiveEmployees();
   } else {
     supervisors.value = [];
     EvaluatorsOptions.value = [];

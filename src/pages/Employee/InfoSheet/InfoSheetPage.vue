@@ -11,6 +11,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
 import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -231,6 +232,58 @@ const confirmAction = async (EmpID, type) => {
   }
 };
 
+const excel_upload_dialog = reactive({
+  show: false,
+  header: [],
+  type: "",
+  action: null,
+  data: { file: null },
+  icon: "",
+  title: "",
+  label: "Upload",
+});
+
+const uploadExcel = async () => {
+  console.log("hit");
+};
+
+const confirmItemClick = (type) => {
+  if (type == "new") {
+    link.add_page();
+    return;
+  }
+
+  excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
+  excel_upload_dialog.action = uploadExcel;
+
+  switch (type) {
+    case "records":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Date : 'from'",
+        "Company : 'company'",
+        "Division : 'division'",
+        "Department : 'department'",
+        "Position : 'position'",
+        "Salary : 'salary'",
+        "Remarks : 'remarks'",
+      ];
+      excel_upload_dialog.type = "employee records";
+      break;
+    case "awards":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Award/Recognition : 'award'",
+        "Date : 'date'",
+        "Remarks : 'remarks'",
+      ];
+      excel_upload_dialog.type = "employee awards and recognition";
+      break;
+  }
+
+  excel_upload_dialog.show = true;
+};
+
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await rows.value;
@@ -254,15 +307,57 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
+        <q-btn-dropdown
           v-if="is_hr == 1"
-          dense
-          flat
-          icon="add"
-          label="New"
+          split
           color="primary"
-          @click="link.add_page()"
-        />
+          push
+          no-caps
+          icon="add"
+          label="New Employee"
+          @click="confirmItemClick('new')"
+        >
+          <q-list>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmItemClick('records')"
+            >
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Records </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-close-popup @click="confirmItemClick('awards')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Awards and Recognitions </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -399,5 +494,6 @@ onMounted(async () => {
     <QRDialog :dialog="qr_dialog" />
     <ContributionStatusDialog :dialog="contri_dialog" />
     <FormDialog :dialog="dialog" />
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
   </PageWrapper>
 </template>

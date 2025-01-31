@@ -142,6 +142,12 @@ const uploadExcel = async () => {
 
 const dialog = reactive({
   show: false,
+  header: [
+    "Employee ID : 'empid'",
+    "Earned Sick Leave : 'sl'",
+    "Earned Vacation Leave : 'vl'",
+  ],
+  type: "leave credits",
   action: uploadExcel,
   data: { file: null, year: year.value },
   icon: "upload_file",

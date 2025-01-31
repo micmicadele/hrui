@@ -29,13 +29,11 @@ const closePopup = () => {
           <!-- Additional rows -->
           <div class="row q-ml-sm">
             <span
-              >To be able to upload the leave credits you must follow the ff
+              >To be able to upload the {{ data.type }} you must follow the ff
               header format:
             </span>
             <ul>
-              <li>Employee ID : "empid"</li>
-              <li>Earned Sick Leave : "sl"</li>
-              <li>Earned Vacation Leave : "vl"</li>
+              <li v-for="item in items" :key="item">{{ item }}</li>
             </ul>
           </div>
         </q-card-section>
@@ -51,17 +49,6 @@ const closePopup = () => {
               <q-icon name="attach_file" />
             </template>
           </q-file>
-          <q-select
-            readonly
-            class="q-pa-xs"
-            outlined
-            label="Year (Can't be changed)"
-            v-model="dialog.data.year"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-          />
         </div>
 
         <div class="col-12">
