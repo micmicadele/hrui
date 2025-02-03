@@ -40,6 +40,7 @@ onMounted(async () => {
     outlined
     fill-input
     use-input
+    hide-selected
     :multiple="isRange"
     v-bind:class="css"
     class="q-pa-md"

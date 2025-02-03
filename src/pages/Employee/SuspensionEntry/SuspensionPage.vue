@@ -134,7 +134,6 @@ onMounted(async () => {
             <q-item
               clickable
               v-close-popup
-              v-if="is_hr == 1"
               dense
               flat
               icon="add"

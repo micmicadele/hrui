@@ -27,6 +27,18 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/StaffScheduling/StaffSchedulingAdd.vue"),
     },
+    {
+      path: "/tasks/staff-scheduling-edit/:id",
+      name: "hr-route-staff-scheduling-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        icon: "assignment_ind",
+        title: "Staff Scheduling",
+      },
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingEdit.vue"),
+    },
     // MRF
     {
       path: "/tasks/manpower-request",

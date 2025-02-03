@@ -82,7 +82,15 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printSchedule = async (id, empid) => {
+    const response = await api.get(
+      `/api/tasks/staff-scheduling/print-schedule/${id}/${empid}`
+    );
+    return response;
+  };
+
   return {
+    printSchedule,
     saveStaffSched,
     getAllStaffSched,
     getStaffSched,

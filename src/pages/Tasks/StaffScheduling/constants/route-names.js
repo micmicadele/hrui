@@ -11,5 +11,11 @@ export const redirect = () => {
     return router.push({ name: "hr-route-staff-scheduling-add" });
   };
 
-  return { dashboard_page, add_page };
+  const edit_page = (id) => {
+    return router.push({
+      name: "hr-route-staff-scheduling-edit",
+      params: { id: id },
+    });
+  };
+  return { dashboard_page, add_page, edit_page };
 };
