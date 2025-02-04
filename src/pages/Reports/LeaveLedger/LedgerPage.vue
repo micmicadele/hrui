@@ -37,12 +37,12 @@ const getDetails = async () => {
   loading.value = true;
   let response = [];
 
-  // if (+is_hr == 0) {
-  //   response = await useLedgerStore.getEmployeeLeave(emp_id, year.value);
-  // } else if (+is_hr == 1) {
-  //   response = await useLedgerStore.getAllLeave(year.value);
-  // }
-  console.log(response);
+  if (+is_hr == 0) {
+    response = await useLedgerStore.getEmployeeLeave(emp_id, year.value);
+  } else if (+is_hr == 1) {
+    response = await useLedgerStore.getAllLeave(year.value);
+  }
+
   rows.value = response;
   dump_val.value = response;
   loading.value = false;
