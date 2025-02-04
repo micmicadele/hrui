@@ -3,7 +3,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
-import { columns, expandedColumn } from "./constants/columns";
+import { columns, expandedColumn, usedLeaveCol } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
@@ -294,7 +294,6 @@ onMounted(async () => {
         <q-tr :props="props">
           <q-td auto-width>
             <q-btn
-              :disable="props.row.adj.length == 0"
               size="sm"
               color="primary"
               round
@@ -311,10 +310,23 @@ onMounted(async () => {
           <q-td colspan="100%">
             <div class="text-left">
               <q-table
+                title="Adjusted Leave"
                 :dense="$q.screen.lt.md"
                 :rows="props.row.adj ? props.row.adj : []"
                 :columns="expandedColumn"
                 row-key="adjnumber"
+                :hide-pagination="true"
+                :rows-per-page-options="[0]"
+                no-data-label="No Records Available."
+              >
+              </q-table>
+              <q-table
+                class="q-mt-sm"
+                title="Used Leave"
+                :dense="$q.screen.lt.md"
+                :rows="props.row.used_leave ? props.row.used_leave : []"
+                :columns="usedLeaveCol"
+                row-key="month_order"
                 :hide-pagination="true"
                 :rows-per-page-options="[0]"
                 no-data-label="No Records Available."
