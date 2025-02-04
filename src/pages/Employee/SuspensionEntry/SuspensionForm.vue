@@ -274,6 +274,7 @@ onMounted(() => {
           <template v-slot:body-cell-action="props">
             <q-td>
               <q-btn
+                v-if="data.is_hr == true || props.row.is_new == true"
                 :disabled="props.row.done == 1 ? true : false"
                 dense
                 round
