@@ -39,18 +39,24 @@ const fetchData = async () => {
   isSubmitting.value = true;
   try {
     const response = await staffSchedStore.getStaffSched(staff_sched_id);
+    let staff = [];
+    let ee = [];
 
-    console.log(response);
-    // data.Employees = response.data.Employees;
-    // data.Branches = response.data.Branches;
-    // data.period_from = response.data.period_from;
-    // data.period_to = response.data.period_to;
-    // data.staff = response.data.staff;
+    data.Branches = response.data.division;
+    data.period_from = response.data.period_from;
+    data.period_to = response.data.period_to;
+
+    response.data.body.forEach((item) => {
+      staff = [...staff, { ...item }]; // Reassign to trigger reactivity
+      ee = [...ee, +item.EmpID];
+    });
+
+    data.staff = staff;
+    data.Employees = ee;
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${error?.response?.data.message | "An Error Occured"}`,
     });
   }
   isSubmitting.value = false;
@@ -64,6 +70,7 @@ const storeData = async () => {
     ...data,
   };
 
+  console.log(formData);
   const valid = validate();
 
   if (valid) {
@@ -77,7 +84,10 @@ const storeData = async () => {
   }
 
   try {
-    const response = await staffSchedStore.saveStaffSched(formData);
+    const response = await staffSchedStore.updateStaffSched(
+      formData,
+      staff_sched_id
+    );
 
     $q.notify({
       type: "positive",
@@ -116,7 +126,7 @@ const validate = () => {
       return { message: "Please complete all the required details." };
     }
 
-    if (sched.rest_days.length !== sched.no_of_rd_days) {
+    if (sched.rest_days.length !== +sched.no_of_rd_days) {
       return { message: "Please indicate all rest days." };
     }
   }

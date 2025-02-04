@@ -25,6 +25,7 @@ const employee = reactive({
   val: [],
   opt: [],
 });
+const isFirstRun = ref(true);
 
 const getDetails = async (Branch) => {
   is_loading.value = true;
@@ -81,7 +82,6 @@ const generateSchedule = async () => {
     data.value.staff = response?.data ? response.data.sched : [];
     data.value.Employees = response?.data ? response.data.Employees : [];
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error?.response?.data.message}`,
@@ -145,9 +145,14 @@ const confirmAction = (data, type) => {
 watch(
   () => data.value.Branches,
   async (newVal, oldVal) => {
-    if (newVal != "") {
-      data.value.staff = [];
-      data.value.Employees = [];
+    if (newVal != "" && newVal != oldVal) {
+      if (!isFirstRun.value) {
+        data.value.staff = [];
+        data.value.Employees = [];
+      } else {
+        isFirstRun.value = false;
+      }
+
       employee.opt = [];
       employee.val = [];
       await getDetails(newVal);
