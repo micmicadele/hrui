@@ -173,7 +173,7 @@ onMounted(async () => {
         >
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
-          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Disapproved" />
         </q-tabs>
         <q-space />
         <q-input
@@ -201,7 +201,7 @@ onMounted(async () => {
             flat
             icon="visibility"
             align="center"
-            @click="display_information(props.row.RecordNo)"
+            @click="display_information(props.row.UniqueId)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Details
