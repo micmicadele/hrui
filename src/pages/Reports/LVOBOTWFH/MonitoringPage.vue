@@ -29,6 +29,7 @@ const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
 const link = redirect();
+const row_val = ref(null);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const EmpID = SessionStorage.getItem("auth-store");
 
@@ -44,7 +45,7 @@ const data_dump = reactive({
 const show = reactive({
   show: false,
   action: null,
-  icon: "archive",
+  icon: "",
   title: "",
 });
 
@@ -88,13 +89,51 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action, type) => {
+const cancelFiling = async () => {
+  fetching.value = true;
+
+  const formData = {
+    first_date: row_val.value["first_date"],
+    type: lvobotwfh.Type,
+    RecordNo: row_val.value["RecordNo"],
+    UserID: EmpID,
+  };
+
+  try {
+    const response = await lvobotwfhStore.deleteLVOBOTWFH(formData);
+
+    if (response) {
+      extract();
+    }
+    //
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e?.response?.data.message | "An Error Occured"}`,
+    });
+  }
+  fetching.value = false;
+};
+
+const showDialog = (action, type, row = null) => {
   const valid = validator(type);
+  row_val.value = row;
+
   if (valid) {
-    show.title =
-      `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
-    show.show = true;
+    switch (type) {
+      case "cancel":
+        show.title = `Cancel this filing?`;
+        show.icon = "cancel";
+        break;
+      default:
+        show.icon = "archive";
+        show.title =
+          `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+
+        break;
+    }
     show.action = action;
+    show.show = true;
   }
 };
 
@@ -280,11 +319,6 @@ onMounted(async () => {
       </div>
 
       <div class="text-right q-mt-sm q-mr-sm">
-        <!-- <q-btn class="q-mr-sm" color="primary" icon="add" label="Create Application" @click="
-          showDialog(() => {
-            link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
-          }, 'Create')
-          " /> -->
         <q-btn
           class="q-mr-sm"
           color="primary"
@@ -383,22 +417,29 @@ onMounted(async () => {
 
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
-            <ChipStatus :status="+props.row.status" />
+            <ChipStatus
+              :status="props.row.is_deleted == 1 ? 99 : +props.row.status"
+            />
           </q-td>
         </template>
 
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
+              :disable="props.row.is_deleted == 1"
               dense
               round
               flat
-              icon="delete"
+              icon="cancel"
               align="center"
-              @click="deleteFiling(props.row)"
+              @click="showDialog(cancelFiling, 'cancel', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "Remove Filing" }}
+                {{
+                  props.row.is_deleted == 1
+                    ? "Already Cancelled"
+                    : "Cancel Filing"
+                }}
               </q-tooltip>
             </q-btn>
           </q-td>

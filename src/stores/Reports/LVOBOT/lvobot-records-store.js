@@ -44,9 +44,21 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteLVOBOTWFH = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/remove-filed-lvobotwfh`,
+      formData
+    );
+
+    const { data } = response;
+
+    return data;
+  };
+
   return {
     getEmployees,
     getLVOBOTWFH,
     printAll,
+    deleteLVOBOTWFH,
   };
 });
