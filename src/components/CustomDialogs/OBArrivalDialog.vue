@@ -20,11 +20,11 @@ const closePopup = () => {
 };
 
 const minMaxDate = (date) => {
-  let min = moment(dialog.value.data.first_date).format("YYYY/MM/DD");
+  let min = moment(dialog.value.data.first_date).format("YYYY/MM/DD HH:mm");
 
   let max = moment(dialog.value.data.first_date)
     .add("days", dialog.value.data.ActNoDays)
-    .format("YYYY/MM/DD");
+    .format("YYYY/MM/DD HH:mm");
 
   return date >= min && date <= max;
 };
@@ -103,7 +103,7 @@ const minMaxDate = (date) => {
                       mask="YYYY/MM/DD
                     HH:mm"
                       :default-year-month="
-                        moment(dialog.data.ArvDate).format('YYYY/MM')
+                        moment(dialog.data.first_date).format('YYYY/MM')
                       "
                       :options="(date) => minMaxDate(date)"
                     />
@@ -112,7 +112,7 @@ const minMaxDate = (date) => {
                     <q-time
                       v-model="dialog.data.ArvDate"
                       :default-year-month="
-                        moment(dialog.data.ArvDate).format('YYYY/MM')
+                        moment(dialog.data.first_date).format('YYYY/MM')
                       "
                       mask="YYYY/MM/DD HH:mm"
                     />
