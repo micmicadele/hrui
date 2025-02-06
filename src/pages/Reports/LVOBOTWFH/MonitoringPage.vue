@@ -17,6 +17,7 @@ import {
   newDateForMonitoring,
   newDateTimeForMonitoring,
 } from "src/hooks/dateTimeFormatter";
+import OBArrivalDialog from "src/components/CustomDialogs/OBArrivalDialog.vue";
 
 const InitialValues = {
   Employee: "",
@@ -47,6 +48,15 @@ const show = reactive({
   action: null,
   icon: "",
   title: "",
+});
+
+const arrival_dialog = reactive({
+  show: false,
+  data: {},
+  action: null,
+  icon: "pin_drop",
+  label: "Save",
+  title: "Set Arrival Date",
 });
 
 const getDetails = async () => {
@@ -105,14 +115,18 @@ const cancelFiling = async () => {
     if (response) {
       extract();
     }
-    //
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
   } catch (e) {
     $q.notify({
       type: "negative",
-      message: `${e?.response?.data.message | "An Error Occured"}`,
+      message: `${e?.response?.data?.message || "An Error Occured"}`,
     });
   }
   fetching.value = false;
+  return;
 };
 
 const showDialog = (action, type, row = null) => {
@@ -120,20 +134,35 @@ const showDialog = (action, type, row = null) => {
   row_val.value = row;
 
   if (valid) {
-    switch (type) {
-      case "cancel":
-        show.title = `Cancel this filing?`;
-        show.icon = "cancel";
-        break;
-      default:
-        show.icon = "archive";
-        show.title =
-          `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+    if (type != "arrival") {
+      switch (type) {
+        case "cancel":
+          show.title = `Cancel this filing?`;
+          show.icon = "cancel";
+          break;
+        case "arrival":
+          show.title = `Set Arrival Date?`;
+          show.icon = "pin_drop";
+          break;
+        default:
+          show.icon = "archive";
+          show.title =
+            `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
 
-        break;
+          break;
+      }
+      show.action = action;
+      show.show = true;
+    } else {
+      arrival_dialog.data = {
+        ...row,
+        ArvDate: moment(row.first_date).format("YYYY/MM/DD"),
+        ActNoDays: 0,
+        accomplishment: "",
+      };
+      arrival_dialog.action = obArrival;
+      arrival_dialog.show = true;
     }
-    show.action = action;
-    show.show = true;
   }
 };
 
@@ -167,6 +196,42 @@ const validator = (type) => {
   }
 
   return true;
+};
+
+const obArrival = async () => {
+  // fetching.value = true;
+
+  const formData = {
+    RecordNo: row_val.value.RecordNo,
+    ArvDate: arrival_dialog.data.ArvDate,
+    ActNoDays: arrival_dialog.data.ActNoDays,
+    accomplishment: arrival_dialog.data.accomplishment,
+    UserID: EmpID,
+  };
+
+  console.log(formData);
+  return;
+  try {
+    const response = await lvobotwfhStore.setArrivalDate(formData);
+
+    if (response) {
+      extract();
+    }
+
+    //
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+
+  fetching.value = false;
+  return;
 };
 
 const printAll = async () => {
@@ -268,6 +333,11 @@ onMounted(async () => {
           v-model="lvobotwfh.start_date"
           mask="date"
           :rules="['date']"
+          :default-year-month="
+            moment(
+              lvobotwfh.start_date ? lvobotwfh.start_date : lvobotwfh.end_date
+            ).format('YYYY/MM')
+          "
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -296,6 +366,11 @@ onMounted(async () => {
           v-model="lvobotwfh.end_date"
           mask="date"
           :rules="['date']"
+          :default-year-month="
+            moment(
+              lvobotwfh.end_date ? lvobotwfh.end_date : lvobotwfh.start_date
+            ).format('YYYY/MM')
+          "
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -442,6 +517,25 @@ onMounted(async () => {
                 }}
               </q-tooltip>
             </q-btn>
+
+            <q-btn
+              v-if="lvobotwfh.Type == 'OBT'"
+              :disable="props.row.second_date == '' && props.row.status == 1"
+              dense
+              round
+              flat
+              icon="pin_drop"
+              align="center"
+              @click="showDialog(obArrival, 'arrival', props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{
+                  props.row.second_date == ""
+                    ? "Arrival date has been set."
+                    : "Set Arrival Date for OBT"
+                }}
+              </q-tooltip>
+            </q-btn>
           </q-td>
         </template></q-table
       >
@@ -449,4 +543,5 @@ onMounted(async () => {
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />
+  <OBArrivalDialog :dialog="arrival_dialog" />
 </template>
