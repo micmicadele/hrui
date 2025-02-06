@@ -43,5 +43,18 @@ export const others = {
       component: () =>
         import("pages/Tasks/StaffScheduling/Approval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/refinalization-request-approval/:type/:empid",
+      name: "hr-route-refinalization-request-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Refinalization Requests for Approval",
+      },
+      component: () =>
+        import(
+          "pages/Utility/ExtractionOfAttendance/Approval/PendingApprovals.vue"
+        ),
+    },
   ],
 };

@@ -155,10 +155,10 @@ const showDialog = (action, type, row = null) => {
       show.show = true;
     } else {
       arrival_dialog.data = {
-        ...row,
-        ArvDate: moment(row.first_date).format("YYYY/MM/DD"),
         ActNoDays: 0,
+        ArvDate: moment(row.first_date).format("YYYY/MM/DD"),
         accomplishment: "",
+        ...row,
       };
       arrival_dialog.action = obArrival;
       arrival_dialog.show = true;
@@ -333,11 +333,6 @@ onMounted(async () => {
           v-model="lvobotwfh.start_date"
           mask="date"
           :rules="['date']"
-          :default-year-month="
-            moment(
-              lvobotwfh.start_date ? lvobotwfh.start_date : lvobotwfh.end_date
-            ).format('YYYY/MM')
-          "
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -366,11 +361,6 @@ onMounted(async () => {
           v-model="lvobotwfh.end_date"
           mask="date"
           :rules="['date']"
-          :default-year-month="
-            moment(
-              lvobotwfh.end_date ? lvobotwfh.end_date : lvobotwfh.start_date
-            ).format('YYYY/MM')
-          "
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
