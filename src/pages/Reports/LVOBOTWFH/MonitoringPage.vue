@@ -33,6 +33,7 @@ const link = redirect();
 const row_val = ref(null);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const EmpID = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const lvobotwfh = reactive(InitialValues);
 
@@ -199,7 +200,7 @@ const validator = (type) => {
 };
 
 const obArrival = async () => {
-  // fetching.value = true;
+  fetching.value = true;
 
   const formData = {
     RecordNo: row_val.value.RecordNo,
@@ -209,8 +210,6 @@ const obArrival = async () => {
     UserID: EmpID,
   };
 
-  console.log(formData);
-  return;
   try {
     const response = await lvobotwfhStore.setArrivalDate(formData);
 
@@ -491,6 +490,7 @@ onMounted(async () => {
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
+              v-if="is_hr == 1"
               :disable="props.row.is_deleted == 1"
               dense
               round
