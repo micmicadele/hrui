@@ -20,11 +20,11 @@ const closePopup = () => {
 };
 
 const minMaxDate = (date) => {
-  let min = moment(dialog.value.data.first_date).format("YYYY/MM/DD HH:mm");
+  let min = moment(dialog.value.data.first_date).format("YYYY/MM/DD");
 
   let max = moment(dialog.value.data.first_date)
     .add("days", dialog.value.data.ActNoDays)
-    .format("YYYY/MM/DD HH:mm");
+    .format("YYYY/MM/DD");
 
   return date >= min && date <= max;
 };
@@ -43,14 +43,18 @@ const minMaxDate = (date) => {
           </div>
 
           <table class="col-12">
-            <tr>
-              <th>Departure Date</th>
-              <th>Particulars</th>
-            </tr>
-            <tr>
-              <td>{{ makeDateTimeReadable(dialog.data.first_date) }}</td>
-              <td>{{ dialog.data.particulars }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Departure Date</th>
+                <th>Particulars</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ makeDateTimeReadable(dialog.data.first_date) }}</td>
+                <td>{{ dialog.data.particulars }}</td>
+              </tr>
+            </tbody>
           </table>
         </q-card-section>
 
@@ -100,8 +104,7 @@ const minMaxDate = (date) => {
                     <!-- Date Picker -->
                     <q-date
                       v-model="dialog.data.ArvDate"
-                      mask="YYYY/MM/DD
-                    HH:mm"
+                      mask="YYYY/MM/DD HH:mm"
                       :default-year-month="
                         moment(dialog.data.first_date).format('YYYY/MM')
                       "
@@ -111,9 +114,6 @@ const minMaxDate = (date) => {
                     <!-- Time Picker -->
                     <q-time
                       v-model="dialog.data.ArvDate"
-                      :default-year-month="
-                        moment(dialog.data.first_date).format('YYYY/MM')
-                      "
                       mask="YYYY/MM/DD HH:mm"
                     />
                   </div>
@@ -121,7 +121,6 @@ const minMaxDate = (date) => {
               </q-icon>
             </template>
           </q-input>
-
           <q-input
             outlined
             label="Accomplishment"
