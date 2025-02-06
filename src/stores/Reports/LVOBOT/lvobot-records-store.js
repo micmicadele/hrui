@@ -50,9 +50,25 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
       formData
     );
 
-    const { data } = response;
+    return response;
+  };
 
-    return data;
+  const setArrivalDate = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/set-arrival-date`,
+      formData
+    );
+
+    return response;
+  };
+
+  const fetchFiledApplication = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/fetch-filed-lvobotwfh`,
+      formData
+    );
+
+    return response;
   };
 
   return {
@@ -60,5 +76,7 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     getLVOBOTWFH,
     printAll,
     deleteLVOBOTWFH,
+    setArrivalDate,
+    fetchFiledApplication,
   };
 });

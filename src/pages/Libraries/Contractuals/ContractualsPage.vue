@@ -61,7 +61,7 @@ const tagAsInactive = async () => {
   } catch (e) {
     $q.notify({
       type: "negative",
-      message: `${error?.response?.data?.message | "An error occurred."}`,
+      message: `${error?.response?.data?.message || "An error occurred."}`,
     });
   }
 
