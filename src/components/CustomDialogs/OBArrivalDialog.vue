@@ -43,14 +43,18 @@ const minMaxDate = (date) => {
           </div>
 
           <table class="col-12">
-            <tr>
-              <th>Departure Date</th>
-              <th>Particulars</th>
-            </tr>
-            <tr>
-              <td>{{ makeDateTimeReadable(dialog.data.first_date) }}</td>
-              <td>{{ dialog.data.particulars }}</td>
-            </tr>
+            <thead>
+              <tr>
+                <th>Departure Date</th>
+                <th>Particulars</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ makeDateTimeReadable(dialog.data.first_date) }}</td>
+                <td>{{ dialog.data.particulars }}</td>
+              </tr>
+            </tbody>
           </table>
         </q-card-section>
 
@@ -117,7 +121,6 @@ const minMaxDate = (date) => {
               </q-icon>
             </template>
           </q-input>
-
           <q-input
             outlined
             label="Accomplishment"

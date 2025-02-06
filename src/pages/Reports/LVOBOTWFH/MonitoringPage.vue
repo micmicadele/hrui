@@ -510,7 +510,10 @@ onMounted(async () => {
 
             <q-btn
               v-if="lvobotwfh.Type == 'OBT'"
-              :disable="props.row.second_date == '' && props.row.status == 1"
+              :disable="
+                (props.row.second_date != '' && props.row.status == 1) ||
+                props.row.is_deleted == 1
+              "
               dense
               round
               flat
