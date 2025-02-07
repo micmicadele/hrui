@@ -23,6 +23,8 @@ const initialValue = {
   dateApe: "",
   followUpClinical: "",
   followUpMedical: "",
+  clinicalRecommendations: "",
+  followUpRecommendations: "",
   deadlineMedical: "",
   dateFollowUp: "",
   addedBy: "",
@@ -65,6 +67,8 @@ const getDetails = async () => {
       followUpClinical,
       followUpMedical,
       deadlineMedical,
+      clinicalRecommendations,
+      followUpRecommendations,
     } = data;
 
     details.id = id;
@@ -80,6 +84,8 @@ const getDetails = async () => {
     details.status = status;
     details.followUpClinical = followUpClinical;
     details.followUpMedical = followUpMedical;
+    details.clinicalRecommendations = clinicalRecommendations;
+    details.followUpRecommendations = followUpRecommendations;
     details.deadlineMedical = deadlineMedical
       ? moment(deadlineMedical).format("YYYY-MM-DD")
       : "";
