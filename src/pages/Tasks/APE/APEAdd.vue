@@ -51,6 +51,8 @@ const clearForm = () => {
   data.followUpClinical = "";
   data.followUpMedical = "";
   data.status = 0;
+  data.clinicalRecommendations = "";
+  data.followUpRecommendations = "";
 };
 
 const storeData = async () => {

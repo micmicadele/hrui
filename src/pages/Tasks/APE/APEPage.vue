@@ -107,7 +107,7 @@ const tagAPEasDone = async () => {
       message: `${response.data.message}`,
     });
 
-    rows.value = await getDetails();
+    rows.value = await getDetails(filterVal.year);
     dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
