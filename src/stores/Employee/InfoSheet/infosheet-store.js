@@ -56,7 +56,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const getLibraries = async (type) => {
     const employee_id = sessionStorage.getItem("hr_emp_id");
 
-    let url = `branches/${employee_id}/all`;
+    let url = `/api/utility/libraries/branches/${employee_id}/all`;
 
     if (type !== "branches") {
       url = `/api/utility/libraries/${type}`;

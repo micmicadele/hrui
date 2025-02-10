@@ -4,6 +4,8 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, ref, toRefs } from "vue";
 import { medicalAssessment } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useQuasar } from "quasar";
+import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 
 const props = defineProps({
   data: Object,
@@ -14,16 +16,13 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 const options = ref([]);
+const $q = useQuasar();
 const employees = ref([]);
 const branches = ref([]);
 const division = ref("");
 const is_selected = ref(false);
+const apeStore = useAPEStore();
 const utilityStore = useUtilityStore();
-
-const showDialog = () => {
-  dialog.value.show = true;
-  dialog.value.action = action;
-};
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -64,6 +63,54 @@ const filterFn = (val, update, abort) => {
   });
 };
 
+const confirmAction = async (type) => {
+  dialog.value.show = true;
+  switch (type) {
+    case "save":
+      dialog.value.action = action;
+      dialog.value.title = "Save New APE?";
+      dialog.value.label = "Save";
+      break;
+    case "generate":
+      dialog.value.action = generateForm;
+      dialog.value.title = "Generate Form?";
+      break;
+  }
+};
+
+const generateForm = async () => {
+  submitting.value = true;
+  const formData = {
+    empId: data.value.empId,
+    year: data.value.year,
+  };
+
+  try {
+    const print = await apeStore.printNoticeForAPE({
+      EmpID: formData.empId,
+      year: formData.year,
+    });
+
+    const { responseURL } = print?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e}`,
+      // message: `${e.response.data.message}`,
+    });
+  }
+
+  submitting.value = false;
+};
+
 onMounted(async () => {
   if (data.value.action == "edit") {
     employees.value = await getDetails();
@@ -76,7 +123,27 @@ onMounted(async () => {
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Annual Physical Examination Details</p>
+      <div class="row">
+        <p class="text-subtitle2">Annual Physical Examination Details</p>
+        <q-space />
+        <q-btn
+          :label="'Generate Form'"
+          :icon="'print'"
+          color="primary"
+          v-if="
+            data.action == `edit` &&
+            data.status == 0 &&
+            data.deadlineMedical != ``
+          "
+          @click="confirmAction('generate')"
+          :loading="submitting"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate APE Form
+          </q-tooltip></q-btn
+        >
+      </div>
+
       <div class="row">
         <q-select
           v-if="data.action == 'save'"
@@ -169,8 +236,15 @@ onMounted(async () => {
           type="textarea"
           outlined
           class="col-12 q-py-md q-px-md q-pb-md"
-          label="Clinical Assessment and Recommendations"
+          label="Clinical Assessment"
           v-model="data.clinical"
+        />
+        <q-input
+          type="textarea"
+          outlined
+          class="col-12 q-py-md q-px-md q-pb-md"
+          label="Clinical Recommendations ( Use `|` to separate recommendations )"
+          v-model="data.clinicalRecommendations"
         />
 
         <q-input
@@ -211,8 +285,15 @@ onMounted(async () => {
           type="textarea"
           outlined
           class="col-12 q-py-md q-px-md q-pb-md"
-          label="Follow-up Clinical Assessment and Recommendations"
+          label="Follow-up Clinical Assessment"
           v-model="data.followUpClinical"
+        />
+        <q-input
+          type="textarea"
+          outlined
+          class="col-12 q-py-md q-px-md q-pb-md"
+          label="Follow-up Clinical Recommendations ( Use `|` to separate recommendations )"
+          v-model="data.followUpRecommendations"
         />
 
         <q-input
@@ -244,7 +325,7 @@ onMounted(async () => {
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
-          @click="showDialog"
+          @click="confirmAction('save')"
           :loading="submitting"
         />
       </div>
