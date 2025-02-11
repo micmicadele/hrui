@@ -30,7 +30,6 @@ const getJobDescription = async (empid) => {
 
     return response;
   } catch (error) {
-    console.log(error.response.data.message);
     $q.notify({
       type: "negative",
       message: `${error.response.data?.message}`,
@@ -182,7 +181,6 @@ const rank = {
                   v-for="(colItem, colIndex) in filteredColumns(row.row, col)"
                   :key="colIndex"
                 >
-                  {{ console.log(filteredColumns(row.row, col)) }}
                   <div class="col" align="center">
                     <q-item
                       v-if="colItem.empid !== ''"

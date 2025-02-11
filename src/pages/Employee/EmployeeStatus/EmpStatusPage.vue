@@ -78,42 +78,17 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Inactive"
-            label="Inactive"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="Inactive" label="Inactive" />
         </q-tabs>
         <q-space />
-        <q-input
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input class="q-pl-md" borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -126,14 +101,7 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="visibility"
-            align="center"
-            @click="showDialog(props.row)"
-          >
+          <q-btn dense round flat icon="visibility" align="center" @click="showDialog(props.row)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Payroll Status
             </q-tooltip>
@@ -156,31 +124,17 @@ onMounted(async () => {
           <div class="row col-12">
             <div class="col-12 q-pa-sm">
               <div style="text-align: left; text-justify: inter-word">
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: small"
-                >
+                <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
                   Name of Employee: {{ selectedRow.wname }}
                 </div>
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: small"
-                >
+                <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
                   Employee Status:
                   {{ selectedRow.eRem }}
                 </div>
               </div>
             </div>
-            <q-table
-              class="col-12 q-mt-md q-pt-sm"
-              title="Employee Status History"
-              dense
-              :rows="currentData"
-              :columns="emp_status"
-              row-key="no"
-              :rows-per-page-options="[0]"
-              no-data-label="No data yet."
-            >
+            <q-table class="col-12 q-mt-md q-pt-sm" title="Employee Status History" dense :rows="currentData"
+              :columns="emp_status" row-key="no" :rows-per-page-options="[0]" no-data-label="No data yet.">
             </q-table>
           </div>
         </q-card-section>
