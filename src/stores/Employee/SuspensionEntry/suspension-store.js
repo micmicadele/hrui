@@ -23,8 +23,8 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
   const getSuspensionsForApproval = async (EmpID, is_hr) => {
     let apiRoute = `/api/employee/suspension-entry/non-hr/${EmpID}`;
 
-    switch (is_hr) {
-      case 1 || "1":
+    switch (true) {
+      case is_hr == 1 || is_hr == "1":
         apiRoute = "/api/employee/suspension-entry/";
         break;
       default:
