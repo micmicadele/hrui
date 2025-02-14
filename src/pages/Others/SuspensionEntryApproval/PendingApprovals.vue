@@ -91,31 +91,82 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[0]" selection="multiple" v-model:selected="selected"
-      no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[0]"
+      selection="multiple"
+      v-model:selected="selected"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn dense color="primary" label="Approve" v-if="selected.length > 0" size="small" class="q-pa-sm q-mr-sm"
-          icon="thumb_up" @click="confirmAction({ action: 'approve', Data: selected })" />
-        <q-btn dense color="red" size="small" label="Disapprove" class="q-pa-sm" v-if="selected.length > 0"
-          icon="thumb_down" @click="confirmAction({ action: 'disapprove', Data: selected })" />
+        <q-btn
+          dense
+          color="primary"
+          label="Approve"
+          v-if="selected.length > 0"
+          size="small"
+          class="q-pa-sm q-mr-sm"
+          icon="thumb_up"
+          @click="confirmAction({ action: 'approve', Data: selected })"
+        />
+        <q-btn
+          dense
+          color="red"
+          size="small"
+          label="Disapprove"
+          class="q-pa-sm"
+          v-if="selected.length > 0"
+          icon="thumb_down"
+          @click="confirmAction({ action: 'disapprove', Data: selected })"
+        />
         <q-space />
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
         </q-input>
       </template>
+      <template v-slot:body-cell-dates="props">
+        <q-td :props="props">
+          <div v-for="(date, index) in props.row.susDates" :key="index">
+            {{ date }}
+            <br v-if="index !== props.row.susDates.length - 1" />
+          </div>
+        </q-td>
+      </template>
 
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">
         <q-td :props="props">
-          <q-btn dense round flat icon="thumb_up" color="primary"
-            @click="confirmAction({ action: 'approve', Data: [props.row] })">
+          <q-btn
+            dense
+            round
+            flat
+            icon="thumb_up"
+            color="primary"
+            @click="confirmAction({ action: 'approve', Data: [props.row] })"
+          >
             <q-tooltip>Approve</q-tooltip>
           </q-btn>
 
-          <q-btn dense round flat color="red" icon="thumb_down"
-            @click="confirmAction({ action: 'disapprove', Data: [props.row] })">
+          <q-btn
+            dense
+            round
+            flat
+            color="red"
+            icon="thumb_down"
+            @click="confirmAction({ action: 'disapprove', Data: [props.row] })"
+          >
             <q-tooltip>Disapprove</q-tooltip>
           </q-btn>
         </q-td>
