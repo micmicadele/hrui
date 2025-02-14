@@ -86,6 +86,7 @@ onMounted(async () => {
   await sessionStorage.setItem("hr_emp_id", empid);
   rows.value = await getDetails();
   loading.value = false;
+  console.log(rows.value);
 });
 </script>
 <template>

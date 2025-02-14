@@ -40,6 +40,15 @@ export const columns = [
   },
 
   {
+    name: "totalDaysFiled",
+    required: true,
+    label: "Total Days",
+    align: "left",
+    field: "totalDaysFiled",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",
