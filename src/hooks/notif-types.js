@@ -10,6 +10,7 @@ export const type = {
   9: "Suspension Entry Approval",
   12: "Staff Schedule for Approval",
   13: "Refinalization Requests for Approval",
+  14: "Requests for corporate email!",
 };
 
 export const features = {
