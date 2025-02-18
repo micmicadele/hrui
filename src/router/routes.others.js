@@ -67,5 +67,16 @@ export const others = {
       component: () =>
         import("pages/Employee/InfoSheet/RequestsForEmail/PendingRequests.vue"),
     },
+    {
+      path: "/others/request-for-tech-assessment/:type/:empid",
+      name: "hr-route-request-assessment-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "MRF: Requests for technical assessment",
+      },
+      component: () =>
+        import("pages/Tasks/MRF/TechAssessment/PendingRequests.vue"),
+    },
   ],
 };
