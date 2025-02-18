@@ -34,6 +34,7 @@ const initialValue = {
   HTelno: "",
   PTelno: "",
   Email: "",
+  corp_email: "",
   Sex: "",
   Blood: "",
   Height: "",

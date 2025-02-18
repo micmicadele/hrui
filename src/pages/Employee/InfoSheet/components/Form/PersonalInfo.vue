@@ -659,23 +659,30 @@ const UploadPhoto = async (event) => {
       <q-input
         dense
         outlined
-        class="col-xs-12 col-md-4 q-pa-xs"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Mobile Number"
         v-model="data.HTelno"
       />
       <q-input
         dense
         outlined
-        class="col-xs-12 col-md-4 q-pa-xs"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Telephone Number (Province)"
         v-model="data.PTelno"
       />
       <q-input
         dense
         outlined
-        class="col-xs-12 col-md-4 q-pa-xs"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Email Address"
         v-model="data.EMailAddress"
+      />
+      <q-input
+        dense
+        outlined
+        class="col-xs-12 col-md-3 q-pa-xs"
+        label="Corporate Email Address"
+        v-model="data.corp_email"
       />
     </div>
 

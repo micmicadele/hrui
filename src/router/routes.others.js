@@ -56,5 +56,16 @@ export const others = {
           "pages/Utility/ExtractionOfAttendance/Approval/PendingApprovals.vue"
         ),
     },
+    {
+      path: "/others/request-for-email/:type/:empid",
+      name: "hr-route-request-email-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Requests for Corporate Email",
+      },
+      component: () =>
+        import("pages/Employee/InfoSheet/RequestsForEmail/PendingRequests.vue"),
+    },
   ],
 };
