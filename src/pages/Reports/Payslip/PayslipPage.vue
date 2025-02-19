@@ -14,7 +14,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const InitialValues = {
   Employee: "",
-  Division: "",
+  Branches: "",
   pay_freq: "",
   type: "extract",
 };
@@ -43,7 +43,7 @@ const extract = async () => {
     empid: payslip.Employee,
     month: payslip.month,
     year: payslip.year,
-    division: payslip.Division,
+    division: payslip.Branches,
     payfreq: payslip.pay_freq,
     type: payslip.type,
   };
@@ -107,7 +107,7 @@ const validator = () => {
   }
 
   if (payslip.type == "batch") {
-    if (payslip.Division == "") {
+    if (payslip.Branches == "") {
       $q.notify({
         type: "negative",
         message: `Division is required!`,
@@ -130,7 +130,7 @@ const printBatchPayslips = async () => {
 
   const formData = {
     UserID: emp_id,
-    division: payslip.Division,
+    division: payslip.Branches,
     payfreq: payslip.pay_freq,
     month: row_val.value.pmonth,
     year: row_val.value.pyear,
@@ -145,7 +145,7 @@ const printBatchPayslips = async () => {
       window.open(
         responseURL,
         "batchPAYSLIP_" +
-          formData.division +
+          formData.Branches +
           "_" +
           formData.pay_freq +
           "_FOR_" +
@@ -224,13 +224,13 @@ watch(
           v-if="payslip.type == 'extract'"
           :data="payslip"
           :css="'col-xs-12 q-pa-md'"
-          :custom_label="'Employee'"
+          :customLabel="'Employee'"
         />
         <BranchSelector
           v-if="payslip.type == 'batch'"
           :data="payslip"
           :css="'col-xs-12 col-md-6 q-pa-md'"
-          :custom_label="'Branch'"
+          :customLabel="'Branch'"
         />
         <q-select
           use-input
