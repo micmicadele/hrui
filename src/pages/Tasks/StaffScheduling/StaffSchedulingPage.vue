@@ -18,6 +18,7 @@ const row_val = ref();
 
 const staffSchedStore = useStaffSchedStore();
 const emp_id = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const rows = reactive({
   val: [],
@@ -33,7 +34,7 @@ const details = reactive({
 const getDetails = async () => {
   loading.value = true;
 
-  const response = await staffSchedStore.getAllStaffSched(emp_id);
+  const response = await staffSchedStore.getAllStaffSched(emp_id, is_hr);
 
   loading.value = false;
   return response;
@@ -176,7 +177,7 @@ onMounted(async () => {
         <q-td>
           <q-btn
             dense
-            :disable="props.row.status == 3 || props.row.status == 2"
+            v-if="props.row.status == 0"
             round
             flat
             icon="edit"

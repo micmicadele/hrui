@@ -12,8 +12,10 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAllStaffSched = async (empid) => {
-    const response = await api.get(`/api/tasks/staff-scheduling/${empid}`);
+  const getAllStaffSched = async (empid, is_hr) => {
+    const response = await api.get(
+      `/api/tasks/staff-scheduling/${empid}/${is_hr}`
+    );
     const { data } = response;
 
     if (data.length > 0) {
