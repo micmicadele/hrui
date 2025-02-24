@@ -70,7 +70,6 @@ const storeData = async () => {
     ...data,
   };
 
-  console.log(formData);
   const valid = validate();
 
   if (valid) {
