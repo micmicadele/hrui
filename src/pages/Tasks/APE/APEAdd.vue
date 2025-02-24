@@ -62,6 +62,10 @@ const storeData = async () => {
     data.status = 1;
   }
 
+  if (data.dateFollowUp != "") {
+    data.status = 2;
+  }
+
   const formData = {
     ...data,
   };
