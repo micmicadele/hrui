@@ -102,12 +102,12 @@ const update = async () => {
   isSubmitting.value = true;
   if (details.medical == "Class A" || details.followUpMedical == "Class A") {
     details.status = 1;
-  } else if (
-    details.medical == "Class B" ||
-    details.followUpMedical == "Class B"
-  ) {
-    details.status = 1;
   }
+
+  if (details.dateFollowUp != "" && details.status == 0) {
+    details.status = 2;
+  }
+
   const formData = {
     ...details,
   };

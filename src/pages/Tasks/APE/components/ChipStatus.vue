@@ -9,4 +9,7 @@ defineProps({ status: Number });
   <q-chip color="green" size="12px" text-color="black" v-show="status === 1">
     Done
   </q-chip>
+  <q-chip color="amber" size="12px" text-color="black" v-show="status === 2">
+    For Follow Up Checkup
+  </q-chip>
 </template>

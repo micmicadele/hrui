@@ -66,6 +66,10 @@ const groupOptions = [
     label: "Not Encoded",
     value: "NotEncoded",
   },
+  {
+    label: "Due for Follow Up",
+    value: "FollowUp",
+  },
 ];
 </script>
 <template>
