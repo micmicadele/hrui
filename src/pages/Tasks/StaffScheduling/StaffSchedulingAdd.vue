@@ -7,6 +7,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import StaffSchedulingForm from "./StaffSchedulingForm.vue";
 import { useStaffSchedStore } from "src/stores/Tasks/StaffScheduling/staff-scheduling-store";
+import AffectedEmployees from "src/components/CustomDialogs/AffectedEmployees.vue";
 
 const link = redirect();
 const $q = useQuasar();
@@ -32,6 +33,11 @@ const dialog = reactive({
   icon: "save",
   title: "Save this schedule?",
   label: "Save",
+});
+
+const affected = reactive({
+  show: false,
+  rows: [],
 });
 
 const data = reactive(initialValue);
@@ -69,6 +75,8 @@ const storeData = async () => {
       type: "negative",
       message: `${error.response.data.message}`,
     });
+    affected.rows = error.response?.data?.data;
+    affected.show = true;
   }
   isSubmitting.value = false;
 };
@@ -123,5 +131,6 @@ const validate = () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <AffectedEmployees :data="affected" />
   </PageWrapper>
 </template>

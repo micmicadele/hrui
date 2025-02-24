@@ -143,26 +143,44 @@ const removeRow = async () => {
 
 const confirmAction = (data, type) => {
   row_val.value = data;
-  dialog.value.show = true;
 
   switch (type) {
     case "remove":
-      dialog.value.title = "Remove this row?";
-      dialog.value.icon = "info";
-      dialog.value.label = "Confirm";
-      dialog.value.action = removeRow;
+      $q.dialog({
+        title: "Confirm",
+        message: "Remove this row?",
+        cancel: true,
+        persistent: true,
+      })
+        .onOk(() => {
+          removeRow();
+        })
+        .onCancel(() => {
+          //
+        });
+
       break;
     case "save":
+      dialog.value.show = true;
       dialog.value.title = "Save this schedule?";
       dialog.value.icon = "save";
       dialog.value.label = "Save";
       dialog.value.action = action;
       break;
     case "generate":
-      dialog.value.title = "Generate schedule for this branch?";
-      dialog.value.icon = "downloading";
-      dialog.value.label = "Generate";
-      dialog.value.action = generateSchedule;
+      $q.dialog({
+        title: "Generate",
+        message: "Generate schedule for this branch?",
+        cancel: true,
+        persistent: true,
+      })
+        .onOk(() => {
+          generateSchedule();
+        })
+        .onCancel(() => {
+          //
+        });
+
       break;
   }
 };
