@@ -1,11 +1,10 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { useStaffSchedStore } from "src/stores/Tasks/StaffScheduling/staff-scheduling-store";
-import { reactive, ref, toRefs, watch } from "vue";
+import { onMounted, reactive, ref, toRefs, watch } from "vue";
 import { sched_col } from "./constants/columns";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
@@ -21,11 +20,30 @@ const $q = useQuasar();
 const row_val = ref(null);
 const staffSchedStore = useStaffSchedStore();
 const is_loading = ref(false);
+const empid = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 const employee = reactive({
   val: [],
   opt: [],
 });
+
+const branches = reactive({
+  val: [],
+  opt: [],
+});
+
 const isFirstRun = ref(true);
+
+const getBranches = async () => {
+  is_loading.value = true;
+  const response = await staffSchedStore.fetchBranch(empid, is_hr);
+
+  const { data } = response;
+
+  branches.val = branches.opt = data;
+  is_loading.value = false;
+  return;
+};
 
 const getDetails = async (Branch) => {
   is_loading.value = true;
@@ -52,6 +70,11 @@ const filterFn = (val, update, abort, type) => {
       case "ee":
         employee.val = employee.opt.filter(
           (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      case "branch":
+        branches.val = branches.opt.filter(
+          (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
         );
         break;
     }
@@ -159,6 +182,10 @@ watch(
     }
   }
 );
+
+onMounted(async () => {
+  await getBranches();
+});
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -166,11 +193,32 @@ watch(
       <p class="text-subtitle2">Schedule Details</p>
 
       <div class="row">
-        <BranchSelector
-          :data="data"
-          :css="'col-xs-12 col-md-4'"
-          :custom_label="'Branch'"
-        />
+        <q-select
+          outlined
+          fill-input
+          use-input
+          hide-selected
+          class="col-xs-12 col-md-4 q-pa-md"
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'branch');
+            }
+          "
+          :options="branches.val"
+          label="Select Branch"
+          v-model="data.Branches"
+          option-label="brloc"
+          option-value="brloc"
+          emit-value
+          map-options
+        >
+          <template v-if="data.Branches" v-slot:append>
+            <q-icon
+              name="cancel"
+              @click.stop.prevent="data.Branches = null"
+              class="cursor-pointer"
+            /> </template
+        ></q-select>
         <q-input
           class="col-xs-12 col-md-4 q-pa-md"
           outlined
