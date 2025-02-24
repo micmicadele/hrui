@@ -70,6 +70,16 @@ const getDetails = async () => {
   fetching.value = false;
 };
 
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    data_dump["dump_val"] = data_dump["employees"].filter(
+      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
 const extract = async () => {
   fetching.value = true;
 
@@ -306,12 +316,16 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-pa-sm"
-          :options="data_dump.employees"
+          :options="data_dump.dump_val"
           label="Employee *"
           v-model="lvobotwfh.Employee"
           option-label="Wname"
           option-value="EmpID"
+          @filter="filterFn"
           emit-value
+          use-input
+          fill-input
+          hide-selected
           map-options
         />
         <q-select

@@ -176,6 +176,7 @@ onMounted(async () => {
         <q-td>
           <q-btn
             dense
+            :disable="props.row.status == 3 || props.row.status == 2"
             round
             flat
             icon="edit"
