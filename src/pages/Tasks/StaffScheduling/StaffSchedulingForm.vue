@@ -6,6 +6,7 @@ import { onMounted, reactive, ref, toRefs, watch } from "vue";
 import { sched_col } from "./constants/columns";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import moment from "moment";
 
 const props = defineProps({
   data: Object,
@@ -17,6 +18,7 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const $q = useQuasar();
+const minDate = moment().format("YYYY/MM/DD");
 const row_val = ref(null);
 const staffSchedStore = useStaffSchedStore();
 const is_loading = ref(false);
@@ -275,7 +277,10 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.period_from">
+                <q-date
+                  v-model="data.period_from"
+                  :options="(date) => date >= minDate"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -298,7 +303,10 @@ onMounted(async () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.period_to">
+                <q-date
+                  v-model="data.period_to"
+                  :options="(date) => date >= minDate"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
