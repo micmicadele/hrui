@@ -33,7 +33,7 @@ const details = reactive({
 const getDetails = async () => {
   loading.value = true;
 
-  const response = await staffSchedStore.getAllStaffSched();
+  const response = await staffSchedStore.getAllStaffSched(emp_id);
 
   loading.value = false;
   return response;

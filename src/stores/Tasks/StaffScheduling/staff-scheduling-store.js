@@ -12,8 +12,8 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getAllStaffSched = async () => {
-    const response = await api.get(`/api/tasks/staff-scheduling`);
+  const getAllStaffSched = async (empid) => {
+    const response = await api.get(`/api/tasks/staff-scheduling/${empid}`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -89,6 +89,13 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const fetchBranch = async (empid, is_hr) => {
+    const response = await api.get(
+      `/api/tasks/staff-scheduling/branches/${empid}/${is_hr}`
+    );
+    return response;
+  };
+
   return {
     printSchedule,
     saveStaffSched,
@@ -99,5 +106,6 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     generateSchedule,
     getForApproval,
     approveSched,
+    fetchBranch,
   };
 });
