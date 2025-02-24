@@ -14,6 +14,7 @@ const staffSchedStore = useStaffSchedStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
   Employees: [],
@@ -22,6 +23,7 @@ const initialValue = {
   period_to: "",
   staff: [],
   UserID: empid,
+  is_hr: is_hr,
 };
 
 const dialog = reactive({
