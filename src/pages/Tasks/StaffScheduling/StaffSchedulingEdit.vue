@@ -56,7 +56,7 @@ const fetchData = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error?.response?.data.message | "An Error Occured"}`,
+      message: `${error?.response?.data.message || "An Error Occured"}`,
     });
   }
   isSubmitting.value = false;

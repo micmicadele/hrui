@@ -50,6 +50,27 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return response;
   };
 
+  const approveRefinalization = async (formData) => {
+    const response = await api.patch(`/api/utility/dtr/approve`, formData);
+    return response;
+  };
+
+  const getForApproval = async (empid) => {
+    const response = await api.get(`/api/utility/dtr/for-approval/${empid}`);
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   return {
     extractDTR,
     getCutoffs,
@@ -58,5 +79,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
     printTMANEReport,
     getRequests,
     requestForRefinalization,
+    approveRefinalization,
+    getForApproval,
   };
 });

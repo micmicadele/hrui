@@ -51,15 +51,17 @@ const clearForm = () => {
   data.followUpClinical = "";
   data.followUpMedical = "";
   data.status = 0;
+  data.clinicalRecommendations = "";
+  data.followUpRecommendations = "";
 };
 
 const storeData = async () => {
   isSubmitting.value = true;
+
   if (data.medical == "Class A" || data.followUpMedical == "Class A") {
     data.status = 1;
-  } else if (data.medical == "Class B" || data.followUpMedical == "Class B") {
-    data.status = 1;
   }
+
   const formData = {
     ...data,
   };

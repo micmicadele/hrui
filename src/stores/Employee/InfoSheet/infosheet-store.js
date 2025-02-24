@@ -56,7 +56,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const getLibraries = async (type) => {
     const employee_id = sessionStorage.getItem("hr_emp_id");
 
-    let url = `branches/${employee_id}/all`;
+    let url = `/api/utility/libraries/branches/${employee_id}/all`;
 
     if (type !== "branches") {
       url = `/api/utility/libraries/${type}`;
@@ -142,6 +142,32 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     );
     return response;
   };
+
+  const fetchRequestsForEmail = async () => {
+    const response = await api.get(
+      `/api/employee/information-sheet/get-requests-for-email`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const setEmail = async (formData) => {
+    const response = await api.post(
+      `/api/employee/information-sheet/set-email`,
+      formData
+    );
+    return response;
+  };
+
   return {
     saveImage,
     uploadExcelFile,
@@ -156,5 +182,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     updateEmployeeInformation,
     printPersonnelRecord,
     resetUserPassword,
+    setEmail,
+    fetchRequestsForEmail,
   };
 });

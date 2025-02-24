@@ -269,6 +269,7 @@ onMounted(async () => {
           map-options
         />
         <q-input
+          class="col-xs-12 col-md-2 q-pa-sm"
           outlined
           dense
           debounce="300"

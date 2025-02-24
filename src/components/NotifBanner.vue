@@ -76,10 +76,21 @@ const route_directory = {
   8: "hr-route-scheduled-leave-approval-dashboard",
   9: "hr-route-suspension-entry-approval-dashboard",
   12: "hr-route-staff-schedule-approval-dashboard",
+  13: "hr-route-refinalization-request-approval-dashboard",
+  14: "hr-route-request-email-dashboard",
+  15: "hr-route-request-assessment-dashboard",
 };
 
 const handleRedirect = (type) => {
-  if (type == 7 || type == 8 || (type == 9) | (type == 12)) {
+  if (
+    type == 7 ||
+    type == 8 ||
+    type == 9 ||
+    type == 12 ||
+    type == 13 ||
+    type == 14 ||
+    type == 15
+  ) {
     router.push({
       name: route_directory[type],
       params: { type: type, empid: emp_id.value },

@@ -56,7 +56,7 @@ const printSchedule = async () => {
     $q.notify({
       type: "negative",
       message: `${
-        error?.response?.data?.message | "Failed to print schedule."
+        error?.response?.data?.message || "Failed to print schedule."
       } `,
     });
   }

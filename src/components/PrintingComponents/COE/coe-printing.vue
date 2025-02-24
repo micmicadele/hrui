@@ -123,7 +123,7 @@ if (coe.type == 2 || coe.type == 3) {
             ? employee.separatedate.trim()
             : `${year}-${month}-${date}`
         )
-  } as a ${employee.positn.trim()}.</p><p class="q-pl-xl"><span class="q-pl-xl">This certification </span> 
+  } as a ${employee.positn.trim()}.</p><p class="q-pl-xl"><span class="q-pl-xl">This certification </span>
     is being issued upon the request of ${
       employee.prefixName + " " + employee.lname
     } as
@@ -161,7 +161,7 @@ if (coe.type == 2 || coe.type == 3) {
     <p class="q-pr-xl text-bold text-uppercase">
       MS. {{ employee.hrmd.trim() }}
     </p>
-    <div class="q-pr-xl">
+    <div class="q-pr-xl" style="margin-top: -15px">
       <p class="q-pr-xl">{{ employee.hrmd_pos.trim() }}</p>
     </div>
   </div>

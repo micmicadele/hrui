@@ -156,6 +156,7 @@ onMounted(async () => {
       <PageTitle />
     </div>
     <q-table
+      class="q-pa-sm"
       :dense="$q.screen.lt.md"
       :rows="data.row"
       :columns="unrendered_suspension_columns"

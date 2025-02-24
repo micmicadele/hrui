@@ -31,7 +31,7 @@ const extractFile = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error?.response?.data?.message | "An Error Occured"}`,
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
     });
   }
   data.loading = false;

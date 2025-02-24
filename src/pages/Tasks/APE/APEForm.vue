@@ -1,9 +1,11 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, ref, toRefs } from "vue";
+import { onMounted, reactive, ref, toRefs } from "vue";
 import { medicalAssessment } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useQuasar } from "quasar";
+import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
 
 const props = defineProps({
   data: Object,
@@ -14,16 +16,19 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 const options = ref([]);
-const employees = ref([]);
-const branches = ref([]);
+const $q = useQuasar();
+
+const util_data = reactive({
+  employees: [],
+  employees_opt: [],
+  branches: [],
+  branches_opt: [],
+});
+
 const division = ref("");
 const is_selected = ref(false);
+const apeStore = useAPEStore();
 const utilityStore = useUtilityStore();
-
-const showDialog = () => {
-  dialog.value.show = true;
-  dialog.value.action = action;
-};
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -35,18 +40,20 @@ const getEmployeesOfBranch = async (branch) => {
     branch: branch,
     year: data.value.year,
   };
+
   const response = await utilityStore.getEmployeeBranch(formData);
   if (response.length > 0) {
     is_selected.value = true;
   }
-  employees.value = response;
-  options.value = response;
+
+  util_data.employees = util_data.employees_opt = response;
+
   return;
 };
 
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches("all");
-  return response;
+  util_data.branches = util_data.branches_opt =
+    await utilityStore.getAllBranches("all");
 };
 
 const handleBranchOnchange = async (e) => {
@@ -54,40 +61,114 @@ const handleBranchOnchange = async (e) => {
   getEmployeesOfBranch(e);
 };
 
-const filterFn = (val, update, abort) => {
+const filterFn = (val, update, abort, type, key) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    options.value = employees.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    util_data[type + "_opt"] = util_data[type].filter(
+      (v) => v[key].toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
 
+const confirmAction = async (type) => {
+  dialog.value.show = true;
+  switch (type) {
+    case "save":
+      dialog.value.action = action;
+      dialog.value.title = "Save New APE?";
+      dialog.value.label = "Save";
+      break;
+    case "generate":
+      dialog.value.action = generateForm;
+      dialog.value.title = "Generate Form?";
+      break;
+  }
+};
+
+const generateForm = async () => {
+  submitting.value = true;
+  const formData = {
+    empId: data.value.empId,
+    year: data.value.year,
+  };
+
+  try {
+    const print = await apeStore.printNoticeForAPE({
+      EmpID: formData.empId,
+      year: formData.year,
+    });
+
+    const { responseURL } = print?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e || "An Error Occured"}`,
+      // message: `${e.response.data.message}`,
+    });
+  }
+
+  submitting.value = false;
+};
+
 onMounted(async () => {
   if (data.value.action == "edit") {
-    employees.value = await getDetails();
-    options.value = await getDetails();
+    util_data.employees = util_data.employees_opt = await getDetails();
   } else {
-    branches.value = await getBranches();
+    await getBranches();
   }
 });
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Annual Physical Examination Details</p>
+      <div class="row">
+        <p class="text-subtitle2">Annual Physical Examination Details</p>
+        <q-space />
+        <q-btn
+          :label="'Generate Form'"
+          :icon="'print'"
+          color="primary"
+          v-if="
+            data.action == `edit` &&
+            data.status == 0 &&
+            data.deadlineMedical != ``
+          "
+          @click="confirmAction('generate')"
+          :loading="submitting"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Generate APE Form
+          </q-tooltip></q-btn
+        >
+      </div>
+
       <div class="row">
         <q-select
           v-if="data.action == 'save'"
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="branches"
+          :options="util_data.branches_opt"
           label="Select Division"
           v-model="division"
           option-label="brloc"
           option-value="brloc"
           emit-value
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) =>
+              filterFn(val, update, abort, 'branches', 'brloc')
+          "
           map-options
           @update:model-value="handleBranchOnchange"
         />
@@ -98,11 +179,14 @@ onMounted(async () => {
           outlined
           v-bind:class="data.action == 'save' ? 'col-md-6' : 'col-md-12'"
           class="col-xs-12 q-py-md q-px-md"
-          :options="options"
+          :options="util_data.employees_opt"
           hide-selected
           fill-input
           v-model="data.empId"
-          @filter="filterFn"
+          @filter="
+            (val, update, abort) =>
+              filterFn(val, update, abort, 'employees', 'wname')
+          "
           option-label="wname"
           option-value="EmpID"
           emit-value
@@ -169,9 +253,23 @@ onMounted(async () => {
           type="textarea"
           outlined
           class="col-12 q-py-md q-px-md q-pb-md"
-          label="Clinical Assessment and Recommendations"
+          label="Clinical Assessment"
           v-model="data.clinical"
         />
+        <q-input
+          type="textarea"
+          outlined
+          class="red-label col-12 q-py-md q-px-md q-pb-md"
+          label="Clinical Recommendations ( Use `|` (Pipe/Vertical Bar) to separate recommendations )"
+          v-model="data.clinicalRecommendations"
+        >
+          <template v-slot:label>
+            <span>Clinical Recommendations</span>
+            <span class="text-red">
+              ( Use `|` (Pipe/Vertical Bar) to separate recommendations )</span
+            >
+          </template>
+        </q-input>
 
         <q-input
           outlined
@@ -211,9 +309,23 @@ onMounted(async () => {
           type="textarea"
           outlined
           class="col-12 q-py-md q-px-md q-pb-md"
-          label="Follow-up Clinical Assessment and Recommendations"
+          label="Follow-up Clinical Assessment"
           v-model="data.followUpClinical"
         />
+        <q-input
+          type="textarea"
+          outlined
+          class="col-12 q-py-md q-px-md q-pb-md"
+          label="Follow-up Clinical Recommendations ( Use `|` (Pipe/Vertical Bar) to separate recommendations )"
+          v-model="data.followUpRecommendations"
+        >
+          <template v-slot:label>
+            <span>Follow-up Clinical Recommendations</span>
+            <span class="text-red">
+              ( Use `|` (Pipe/Vertical Bar) to separate recommendations )</span
+            >
+          </template>
+        </q-input>
 
         <q-input
           outlined
@@ -244,7 +356,7 @@ onMounted(async () => {
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
-          @click="showDialog"
+          @click="confirmAction('save')"
           :loading="submitting"
         />
       </div>

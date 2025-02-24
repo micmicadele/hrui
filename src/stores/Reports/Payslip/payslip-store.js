@@ -4,15 +4,15 @@ import { api } from "src/boot/axios";
 const storeName = "payslip";
 
 export const usePayslipStore = defineStore(storeName, () => {
-  const print = async (formData, type = "individual") => {
-    let route = `/api/reports/payslip/print-batch/${formData.month}/${formData.year}/${formData.division}/${formData.payfreq}/${formData.UserID}/${formData.type}`;
+  const print = async (formData, type = "extract") => {
+    let route = `/api/reports/payslip/print-batch/${formData.month}/${formData.year}/${formData.division}/${formData.payfreq}/${formData.UserID}`;
 
     switch (type) {
-      case "individual":
+      case "extract":
         route = `/api/reports/payslip/print-individual/${formData.month}/${formData.year}/${formData.empid}/${formData.UserID}/officer`;
         break;
       default:
-        route = `/api/reports/payslip/print-batch/${formData.month}/${formData.year}/${formData.division}/${formData.payfreq}/${formData.UserID}/${formData.type}`;
+        route = `/api/reports/payslip/print-batch/${formData.month}/${formData.year}/${formData.division}/${formData.payfreq}/${formData.UserID}`;
         break;
     }
 

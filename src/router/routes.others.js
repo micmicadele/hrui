@@ -43,5 +43,40 @@ export const others = {
       component: () =>
         import("pages/Tasks/StaffScheduling/Approval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/refinalization-request-approval/:type/:empid",
+      name: "hr-route-refinalization-request-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Refinalization Requests for Approval",
+      },
+      component: () =>
+        import(
+          "pages/Utility/ExtractionOfAttendance/Approval/PendingApprovals.vue"
+        ),
+    },
+    {
+      path: "/others/request-for-email/:type/:empid",
+      name: "hr-route-request-email-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Requests for Corporate Email",
+      },
+      component: () =>
+        import("pages/Employee/InfoSheet/RequestsForEmail/PendingRequests.vue"),
+    },
+    {
+      path: "/others/request-for-tech-assessment/:type/:empid",
+      name: "hr-route-request-assessment-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "MRF: Requests for technical assessment",
+      },
+      component: () =>
+        import("pages/Tasks/MRF/TechAssessment/PendingRequests.vue"),
+    },
   ],
 };
