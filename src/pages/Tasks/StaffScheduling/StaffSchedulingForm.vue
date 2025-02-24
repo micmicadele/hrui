@@ -165,6 +165,48 @@ const confirmAction = (data, type) => {
   }
 };
 
+const correctTimeFormat = (row, field) => {
+  const time = row[field];
+  if (!time) return; // Skip if no input
+
+  // Extract hours and minutes
+  let [hours, minutes] = time.split(":").map(Number);
+
+  // Ensure hours are within valid range
+  if (hours < 0) hours = 0;
+  if (hours > 24) hours = 24;
+
+  // Reset minutes to 0 (removing minutes entirely)
+  minutes = 0;
+
+  // Update the field with corrected time format
+  row[field] = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
+    2,
+    "0"
+  )}`;
+};
+
+const validateTime = (value) => {
+  if (!value) return true;
+
+  const timePattern = /^([0-1]?[0-9]|2[0-4]):[0-5][0-9]$/;
+  if (!timePattern.test(value)) {
+    return "Invalid time format";
+  }
+
+  const [hours, mins] = value.split(":").map(Number);
+
+  if (hours < 0 || hours > 24) {
+    return "Time must be between 00:00 and 24:00";
+  }
+
+  if (mins > 0) {
+    return "Minutes must be 00";
+  }
+
+  return true;
+};
+
 watch(
   () => data.value.Branches,
   async (newVal, oldVal) => {
@@ -283,10 +325,15 @@ onMounted(async () => {
           v-model="data.Employees"
           option-label="wname"
           option-value="EmpID"
+          use-chips
           emit-value
           map-options
           multiple
         >
+          <template v-slot:selected="scope">
+            <!-- Display the selected option's label -->
+            <span class="text-red text-bold">{{ scope?.opt?.wname }}</span>
+          </template>
         </q-select>
       </div>
       <div class="q-mt-md" align="right">
@@ -329,8 +376,9 @@ onMounted(async () => {
                 dense
                 outlined
                 v-model="props.row.in1"
-                mask="time"
-                :rules="['time']"
+                mask="##:##"
+                :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'in1')"
               >
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
@@ -362,8 +410,9 @@ onMounted(async () => {
                 class="q-pa-md"
                 outlined
                 v-model="props.row.out1"
-                mask="time"
-                :rules="['time']"
+                mask="##:##"
+                :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'out1')"
               >
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
@@ -395,8 +444,9 @@ onMounted(async () => {
                 class="q-pa-md"
                 outlined
                 v-model="props.row.in2"
-                mask="time"
-                :rules="['time']"
+                mask="##:##"
+                :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'in2')"
               >
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
@@ -429,8 +479,9 @@ onMounted(async () => {
                 :disable="props.row.in2 == '-'"
                 outlined
                 v-model="props.row.out2"
-                mask="time"
-                :rules="['time']"
+                mask="##:##"
+                :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'out2')"
               >
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
