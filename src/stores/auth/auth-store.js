@@ -45,7 +45,7 @@ export const useAuthStore = defineStore(storeName, () => {
     const { codes, branches, pay_freq, access_level } = response?.data;
 
     if (response?.data) {
-      let result;
+      let result = [];
       if (codes.length > 0) {
         result = codes.map((uac, index) => ({
           no: index + 1,

@@ -106,6 +106,7 @@ watch(
       isSubmitting.value = true;
       selected.value = [];
       const arr = await getUAC(newVal);
+
       const { codes, branches, pay_freq, access_level } = arr;
 
       codes.forEach((existing) => {
