@@ -473,7 +473,9 @@ onMounted(async () => {
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)
-                : ""
+                : newDateTimeForMonitoring(props.row.first_date) +
+                  " | " +
+                  newDateTimeForMonitoring(props.row.second_date)
             }}
           </q-td>
         </template>
