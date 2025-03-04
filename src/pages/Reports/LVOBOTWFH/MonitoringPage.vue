@@ -466,7 +466,7 @@ onMounted(async () => {
               lvobotwfh.Type == "OBT"
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
-                  (props.row.second_date == ""
+                  ((props.row.second_date == "" && props.row.second_date == null)
                     ? "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
                 : lvobotwfh.Type == "LV"
@@ -525,8 +525,7 @@ onMounted(async () => {
             <q-btn
               v-if="lvobotwfh.Type == 'OBT'"
               :disable="
-                (props.row.second_date != '' && props.row.status == 1) ||
-                props.row.is_deleted == 1
+                ((props.row.second_date != '' && props.row.second_date != null))
               "
               dense
               round
@@ -537,7 +536,7 @@ onMounted(async () => {
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
-                  props.row.second_date == ""
+                  props.row.second_date == "" || props.row.second_date == null
                     ? "Arrival date has been set."
                     : "Set Arrival Date for OBT"
                 }}

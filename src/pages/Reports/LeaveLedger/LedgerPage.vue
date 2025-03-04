@@ -42,7 +42,7 @@ const getDetails = async () => {
   } else if (+is_hr == 1) {
     response = await useLedgerStore.getAllLeave(year.value);
   }
-
+ 
   rows.value = response;
   dump_val.value = response;
   loading.value = false;
