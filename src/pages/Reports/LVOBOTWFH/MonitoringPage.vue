@@ -463,19 +463,17 @@ onMounted(async () => {
         <template v-slot:body-cell-dates="props">
           <q-td :props="props">
             {{
-              lvobotwfh.Type == "OBT"
+              lvobotwfh.Type === "OBT"
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
-                  (props.row.second_date == "" && props.row.second_date == null
+                  (props.row.second_date === "1900-01-01 00:00:00.000"
                     ? "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
-                : lvobotwfh.Type == "LV"
+                : lvobotwfh.Type === "LV"
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)
-                : newDateTimeForMonitoring(props.row.first_date) +
-                  " | " +
-                  newDateTimeForMonitoring(props.row.second_date)
+                : ""
             }}
           </q-td>
         </template>
@@ -521,22 +519,19 @@ onMounted(async () => {
                 }}
               </q-tooltip>
             </q-btn>
-
             <q-btn
-              v-if="lvobotwfh.Type == 'OBT'"
-              :disable="
-                props.row.second_date != '' && props.row.second_date != null
-              "
+              v-if="lvobotwfh.Type === 'OBT'"
+              :disable="props.row.second_date != '1900-01-01 00:00:00.000'"
               dense
               round
               flat
               icon="pin_drop"
               align="center"
-              @click="showDialog(obArrival, 'arrival', props.row)"
+              @click="console.log(props.row.second_date)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
-                  props.row.second_date == "" || props.row.second_date == null
+                  props.row.second_date === "1900-01-01 00:00:00.000"
                     ? "Arrival date has been set."
                     : "Set Arrival Date for OBT"
                 }}
