@@ -536,7 +536,7 @@ onMounted(async () => {
               flat
               icon="pin_drop"
               align="center"
-              @click="console.log(props.row.second_date)"
+              @click="showDialog(props.row, 'arrival')"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
