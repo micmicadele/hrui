@@ -541,8 +541,8 @@ onMounted(async () => {
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
                   props.row.second_date === "1900-01-01 00:00:00.000"
-                    ? "Arrival date has been set."
-                    : "Set Arrival Date for OBT"
+                    ? "Set Arrival Date for OBT"
+                    : "Arrival date has been set."
                 }}
               </q-tooltip>
             </q-btn>
