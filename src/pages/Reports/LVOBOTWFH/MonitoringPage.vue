@@ -536,7 +536,7 @@ onMounted(async () => {
               flat
               icon="pin_drop"
               align="center"
-              @click="showDialog(props.row, 'arrival')"
+              @click="showDialog(obArrival, 'arrival', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
