@@ -52,8 +52,6 @@ onMounted(async () => {
           outlined
           class="col-12 q-pa-md"
           :options="options"
-          hide-selected
-          fill-input
           label="Employee"
           v-model="data.EmpId"
           @filter="filterFn"
@@ -74,6 +72,7 @@ onMounted(async () => {
         <q-select
           use-input
           outlined
+          clearable
           class="col-12 q-pa-md"
           :options="options"
           hide-selected
@@ -96,6 +95,7 @@ onMounted(async () => {
         <!-- Manager -->
         <q-select
           use-input
+          clearable
           outlined
           class="col-12 q-pa-md"
           :options="options"
@@ -120,6 +120,7 @@ onMounted(async () => {
         <q-select
           use-input
           outlined
+          clearable
           class="col-12 q-pa-md"
           :options="options"
           hide-selected
@@ -142,6 +143,7 @@ onMounted(async () => {
         <q-select
           use-input
           outlined
+          clearable
           class="col-12 q-pa-md"
           :options="options"
           hide-selected
@@ -162,6 +164,7 @@ onMounted(async () => {
         </q-select>
         <!-- Executive3 -->
         <q-select
+          clearable
           use-input
           outlined
           class="col-12 q-pa-md"
