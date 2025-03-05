@@ -315,7 +315,7 @@ onMounted(async () => {
       <div class="row">
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
+          class="col-xs-12 col-md-4 q-pa-sm"
           :options="data_dump.dump_val"
           label="Employee *"
           v-model="lvobotwfh.Employee"
@@ -328,9 +328,16 @@ onMounted(async () => {
           hide-selected
           map-options
         />
+        <q-input
+          outlined
+          label="Employee ID"
+          readonly
+          class="col-xs-12 col-md-4 q-pa-sm"
+          v-model="lvobotwfh.Employee"
+        />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
+          class="col-xs-12 col-md-4 q-pa-sm"
           :options="typesOptions"
           label="Type *"
           v-model="lvobotwfh.Type"
