@@ -151,7 +151,7 @@ onMounted(async () => {
       <q-select
         dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-xs"
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Department"
         v-model="data.Department"
         use-input
@@ -172,10 +172,17 @@ onMounted(async () => {
           </q-item>
         </template>
       </q-select>
+      <q-input
+        dense
+        outlined
+        class="col-xs-12 col-md-2 q-pa-xs"
+        label="Job Classification"
+        v-model="data.job_classification"
+      />
       <q-select
         dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-xs"
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Position"
         v-model="data.Positn"
         use-input
