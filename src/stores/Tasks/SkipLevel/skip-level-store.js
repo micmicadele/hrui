@@ -74,6 +74,22 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     return response;
   };
 
+  const extractExcel = async (year) => {
+    const response = await api.get(
+      `/api/tasks/skip-level/extract-excel/overall/${year}`
+    );
+
+    const { data } = response;
+
+    if (data?.length > 0) {
+      let result = data.map((item, index) => ({ ...item }));
+
+      return result;
+    }
+
+    return [];
+  };
+
   return {
     getAllSkipLevel,
     saveSkipLevel,
@@ -83,5 +99,6 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     printAssessment,
     printOverallAssessment,
     postAssessment,
+    extractExcel,
   };
 });

@@ -10,6 +10,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -22,7 +23,6 @@ const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
-
 
 const getDetails = async (year) => {
   return await skipLevelStore.getAllSkipLevel(year);
@@ -71,6 +71,28 @@ const postAssessment = async () => {
   isLoading.value = false;
 };
 
+const extractExcel = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.extractExcel(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `Downloading excel file now...`,
+    });
+
+    exportDataToCSV(response, `SKIP_LEVEL_RESULTS_${row_id.value}`);
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response.data.message || "An Error Occured"}`,
+    });
+  }
+  isLoading.value = false;
+  return;
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -93,6 +115,11 @@ const confirmAction = (id, type) => {
       dialog.action = postAssessment;
       dialog.icon = "publish";
       dialog.title = "Post Assessment Results?";
+      break;
+    case "extract_excel":
+      dialog.action = extractExcel;
+      dialog.icon = "publish";
+      dialog.title = "Extract Excel Results?";
       break;
   }
 };
@@ -131,32 +158,94 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn dense flat icon="add" label="New" color="primary" @click="link.add_page()">
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
+        <q-btn-dropdown
+          split
+          color="primary"
+          push
+          no-caps
+          icon="add"
+          label="New"
+          @click="link.add_page()"
+        >
+          <q-list>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction(year, 'extract_excel')"
+            >
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Extract Excel</q-item-label>
+                <q-item-label caption>Summary of Results</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Generate Excel file for current year
+              </q-tooltip></q-item
+            ></q-list
+          ></q-btn-dropdown
+        >
+
         <q-space />
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
-        <q-select borderless dense class="col-2 q-pr-xl" :options="[
-          { label: +year - 1, value: +year - 1 },
-          { label: +year, value: +year },
-          { label: +year + 1, value: +year + 1 },
-        ]" label="Filter by Year" v-model="year" option-label="label" option-value="value" emit-value map-options>
+        <q-select
+          borderless
+          dense
+          class="col-2 q-pr-xl"
+          :options="[
+            { label: +year - 1, value: +year - 1 },
+            { label: +year, value: +year },
+            { label: +year + 1, value: +year + 1 },
+          ]"
+          label="Filter by Year"
+          v-model="year"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
           <template v-slot:append>
             <q-icon name="filter_alt" />
           </template>
         </q-select>
         <!-- Search -->
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -169,7 +258,11 @@ onMounted(async () => {
               ? truncateData(props.row.not_posted, 24)
               : "COMPLETED"
           }}
-          <q-tooltip v-if="props.row.not_posted" content-class="bg-grey-9 text-white" :offset="[5, 5]">
+          <q-tooltip
+            v-if="props.row.not_posted"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
             {{ props.row.not_posted }}
           </q-tooltip>
         </q-td>
@@ -182,14 +275,28 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn v-if="props.row.status == 0" dense round flat icon="publish" align="center"
-            @click="confirmAction(props.row.id, 'post')">
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="publish"
+            align="center"
+            @click="confirmAction(props.row.id, 'post')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Post Assessment
             </q-tooltip>
           </q-btn>
-          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="print" align="center"
-            @click="confirmAction(props.row.id, 'print')">
+          <q-btn
+            :disable="props.row.status == 0 ? true : false"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.id, 'print')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
@@ -198,7 +305,14 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon="group" align="center" @click="link.evaluators_page(props.row.id)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="group"
+            align="center"
+            @click="link.evaluators_page(props.row.id)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Evaluators
             </q-tooltip>
