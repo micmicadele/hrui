@@ -267,7 +267,6 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-    2;
     $q.notify({
       type: "positive",
       message: `${
@@ -275,7 +274,7 @@ const uploadExcel = async () => {
       }`,
     });
 
-    dialog.data.file = null;
+    excel_upload_dialog.data.file = null;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -317,6 +316,14 @@ const confirmItemClick = (type) => {
         "Remarks : 'remarks'",
       ];
       excel_upload_dialog.type = "employee awards and recognition";
+      break;
+
+    case "class":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Job Classification : 'job_classification'",
+      ];
+      excel_upload_dialog.type = "job classification";
       break;
   }
 
@@ -389,6 +396,23 @@ onMounted(async () => {
               </q-item-section>
               <q-item-section>
                 <q-item-label>Employee Awards and Recognitions </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-close-popup @click="confirmItemClick('class')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Class </q-item-label>
                 <q-item-label caption>Upload Excel</q-item-label>
               </q-item-section>
               <q-item-section side>
