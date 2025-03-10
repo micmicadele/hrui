@@ -67,6 +67,7 @@ const initialValue = {
   eReason: "",
   Mother: "",
   Father: "",
+  job_classification: "",
   dateMe: "",
   Spouse: "",
   permanency: "",

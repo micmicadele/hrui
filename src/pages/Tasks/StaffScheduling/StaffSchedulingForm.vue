@@ -18,7 +18,7 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const $q = useQuasar();
-const minDate = moment().format("YYYY/MM/DD");
+const minDate = moment().format("YYYY/MM/01");
 const row_val = ref(null);
 const staffSchedStore = useStaffSchedStore();
 const is_loading = ref(false);
@@ -255,50 +255,20 @@ onMounted(async () => {
       <p class="text-subtitle2">Schedule Details</p>
 
       <div class="row">
-        <q-select
-          outlined
-          fill-input
-          use-input
-          hide-selected
-          class="col-xs-12 col-md-4 q-pa-md"
-          @filter="
-            (val, update, abort) => {
-              filterFn(val, update, abort, 'branch');
-            }
-          "
-          :options="branches.val"
-          label="Select Branch"
-          v-model="data.Branches"
-          option-label="brloc"
-          option-value="brloc"
-          emit-value
-          map-options
-        >
+        <q-select outlined fill-input use-input hide-selected class="col-xs-12 col-md-4 q-pa-md" @filter="
+          (val, update, abort) => {
+            filterFn(val, update, abort, 'branch');
+          }
+        " :options="branches.val" label="Select Branch" v-model="data.Branches" option-label="brloc"
+          option-value="brloc" emit-value map-options>
           <template v-if="data.Branches" v-slot:append>
-            <q-icon
-              name="cancel"
-              @click.stop.prevent="data.Branches = null"
-              class="cursor-pointer"
-            /> </template
-        ></q-select>
-        <q-input
-          class="col-xs-12 col-md-4 q-pa-md"
-          outlined
-          label="Period From"
-          v-model="data.period_from"
-          mask="date"
-        >
+            <q-icon name="cancel" @click.stop.prevent="data.Branches = null" class="cursor-pointer" />
+          </template></q-select>
+        <q-input class="col-xs-12 col-md-4 q-pa-md" outlined label="Period From" v-model="data.period_from" mask="date">
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="data.period_from"
-                  :options="(date) => date >= minDate"
-                >
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-date v-model="data.period_from" :options="(date) => date >= minDate">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -307,24 +277,11 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
-        <q-input
-          class="col-xs-12 col-md-4 q-pa-md"
-          outlined
-          label="Period From"
-          v-model="data.period_to"
-          mask="date"
-        >
+        <q-input class="col-xs-12 col-md-4 q-pa-md" outlined label="Period From" v-model="data.period_to" mask="date">
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="data.period_to"
-                  :options="(date) => date >= minDate"
-                >
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-date v-model="data.period_to" :options="(date) => date >= minDate">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -335,27 +292,13 @@ onMounted(async () => {
         </q-input>
       </div>
       <div class="row">
-        <q-select
-          :loading="is_loading"
-          :disable="employee.val.length == 0"
-          outlined
-          use-input
-          class="col-12 q-pa-md"
+        <q-select :loading="is_loading" :disable="employee.val.length == 0" outlined use-input class="col-12 q-pa-md"
           @filter="
             (val, update, abort) => {
               filterFn(val, update, abort, 'ee');
             }
-          "
-          :options="employee.val"
-          label="Select Employees"
-          v-model="data.Employees"
-          option-label="wname"
-          option-value="EmpID"
-          use-chips
-          emit-value
-          map-options
-          multiple
-        >
+          " :options="employee.val" label="Select Employees" v-model="data.Employees" option-label="wname"
+          option-value="EmpID" use-chips emit-value map-options multiple>
           <template v-slot:selected="scope">
             <!-- Display the selected option's label -->
             <span class="text-red text-bold">{{ scope?.opt?.wname }}</span>
@@ -363,64 +306,33 @@ onMounted(async () => {
         </q-select>
       </div>
       <div class="q-mt-md" align="right">
-        <q-btn
-          :label="'Generate Schedule'"
-          :disable="data.Branches == ''"
-          :icon="'downloading'"
-          color="primary"
-          @click="confirmAction(null, 'generate')"
-          :loading="submitting"
-        >
+        <q-btn :label="'Generate Schedule'" :disable="data.Branches == ''" :icon="'downloading'" color="primary"
+          @click="confirmAction(null, 'generate')" :loading="submitting">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             {{
               data.Branches == ""
                 ? "Please indicate branch"
                 : data.staff.length == 0
-                ? "Generate Schedule"
-                : "Re-generate Schedule"
+                  ? "Generate Schedule"
+                  : "Re-generate Schedule"
             }}
-          </q-tooltip></q-btn
-        >
+          </q-tooltip></q-btn>
       </div>
     </CardContainer>
     <CardContainer>
       <div>
-        <q-table
-          :dense="$q.screen.lt.md"
-          flat
-          title="Schedule"
-          :rows="data.staff"
-          :columns="sched_col"
-          row-key="row_key"
-          :rows-per-page-options="[0]"
-          :loading="submitting"
-        >
+        <q-table :dense="$q.screen.lt.md" flat title="Schedule" :rows="data.staff" :columns="sched_col"
+          row-key="row_key" :rows-per-page-options="[0]" :loading="submitting">
           <template v-slot:body-cell-in1="props">
             <q-td>
-              <q-input
-                class="q-pa-md"
-                dense
-                outlined
-                v-model="props.row.in1"
-                mask="##:##"
-                :rules="[validateTime]"
-                @blur="() => correctTimeFormat(props.row, 'in1')"
-              >
+              <q-input class="q-pa-md" dense outlined v-model="props.row.in1" mask="##:##" :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'in1')">
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
                       <q-time v-model="props.row.in1">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-time>
                     </q-popup-proxy>
@@ -431,64 +343,30 @@ onMounted(async () => {
           </template>
           <template v-slot:body-cell-out1="props">
             <q-td>
-              <q-input
-                dense
-                class="q-pa-md"
-                outlined
-                v-model="props.row.out1"
-                mask="##:##"
-                :rules="[validateTime]"
-                @blur="() => correctTimeFormat(props.row, 'out1')"
-              >
+              <q-input dense class="q-pa-md" outlined v-model="props.row.out1" mask="##:##" :rules="[validateTime]"
+                @blur="() => correctTimeFormat(props.row, 'out1')">
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
                       <q-time v-model="props.row.out1">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-time>
                     </q-popup-proxy>
                   </q-icon>
                 </template>
               </q-input>
-            </q-td> </template
-          ><template v-slot:body-cell-in2="props">
+            </q-td> </template><template v-slot:body-cell-in2="props">
             <q-td>
-              <q-input
-                dense
-                :disable="props.row.in2 == '-'"
-                class="q-pa-md"
-                outlined
-                v-model="props.row.in2"
-                mask="##:##"
-                :rules="[validateTime]"
-                @blur="() => correctTimeFormat(props.row, 'in2')"
-              >
+              <q-input dense :disable="props.row.in2 == '-'" class="q-pa-md" outlined v-model="props.row.in2"
+                mask="##:##" :rules="[validateTime]" @blur="() => correctTimeFormat(props.row, 'in2')">
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
                       <q-time v-model="props.row.in2">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-time>
                     </q-popup-proxy>
@@ -499,31 +377,14 @@ onMounted(async () => {
           </template>
           <template v-slot:body-cell-out2="props">
             <q-td>
-              <q-input
-                dense
-                class="q-pa-md"
-                :disable="props.row.in2 == '-'"
-                outlined
-                v-model="props.row.out2"
-                mask="##:##"
-                :rules="[validateTime]"
-                @blur="() => correctTimeFormat(props.row, 'out2')"
-              >
+              <q-input dense class="q-pa-md" :disable="props.row.in2 == '-'" outlined v-model="props.row.out2"
+                mask="##:##" :rules="[validateTime]" @blur="() => correctTimeFormat(props.row, 'out2')">
                 <template v-slot:append>
                   <q-icon name="access_time" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
                       <q-time v-model="props.row.out2">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-time>
                     </q-popup-proxy>
@@ -534,56 +395,29 @@ onMounted(async () => {
           </template>
           <template v-slot:body-cell-restday="props">
             <q-td>
-              <q-select
-                multiple
-                dense
-                outlined
-                v-model="props.row.rest_days"
-                :options="[
-                  { label: 'Monday', value: '1' },
-                  { label: 'Tuesday', value: '2' },
-                  { label: 'Wednesday', value: '3' },
-                  { label: 'Thursday', value: '4' },
-                  { label: 'Friday', value: '5' },
-                  { label: 'Saturday', value: '6' },
-                  { label: 'Sunday', value: '7' },
-                ]"
-                :label="`Select ${props.row.no_of_rd_days} rest day${
-                  props.row.no_of_rd_days == 1 ? '' : 's'
-                }`"
-                option-value="value"
-                emit-value
-                map-options
-                :max-values="props.row.no_of_rd_days"
-              >
-                <q-tooltip
-                  content-class="bg-grey-9 text-white"
-                  :offset="[5, 5]"
-                >
+              <q-select multiple dense outlined v-model="props.row.rest_days" :options="[
+                { label: 'Monday', value: '1' },
+                { label: 'Tuesday', value: '2' },
+                { label: 'Wednesday', value: '3' },
+                { label: 'Thursday', value: '4' },
+                { label: 'Friday', value: '5' },
+                { label: 'Saturday', value: '6' },
+                { label: 'Sunday', value: '7' },
+              ]" :label="`Select ${props.row.no_of_rd_days} rest day${props.row.no_of_rd_days == 1 ? '' : 's'
+                }`" option-value="value" emit-value map-options :max-values="props.row.no_of_rd_days">
+                <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                   {{
-                    `Select ${props.row.no_of_rd_days} rest day${
-                      props.row.no_of_rd_days == 1 ? "" : "s"
+                    `Select ${props.row.no_of_rd_days} rest day${props.row.no_of_rd_days == 1 ? "" : "s"
                     }`
                   }}
-                </q-tooltip></q-select
-              >
+                </q-tooltip></q-select>
             </q-td>
           </template>
           <template v-slot:body-cell-action="props">
             <q-td>
-              <q-btn
-                color="red"
-                dense
-                round
-                flat
-                icon="remove"
-                align="center"
-                @click="confirmAction(props.row, 'remove')"
-              >
-                <q-tooltip
-                  content-class="bg-grey-9 text-white"
-                  :offset="[5, 5]"
-                >
+              <q-btn color="red" dense round flat icon="remove" align="center"
+                @click="confirmAction(props.row, 'remove')">
+                <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                   Remove
                 </q-tooltip>
               </q-btn>
@@ -592,22 +426,15 @@ onMounted(async () => {
         </q-table>
       </div>
       <div class="q-mt-md" align="right">
-        <q-btn
-          :disable="data.staff.length == 0"
-          :label="'Save'"
-          :icon="'save'"
-          color="primary"
-          @click="confirmAction(null, 'save')"
-          :loading="submitting"
-        >
+        <q-btn :disable="data.staff.length == 0" :label="'Save'" :icon="'save'" color="primary"
+          @click="confirmAction(null, 'save')" :loading="submitting">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             {{
               data.staff.length == 0
                 ? "No generated schedule, can`t save"
                 : "Save Schedule"
             }}
-          </q-tooltip></q-btn
-        >
+          </q-tooltip></q-btn>
       </div>
     </CardContainer>
 

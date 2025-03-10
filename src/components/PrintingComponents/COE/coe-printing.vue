@@ -25,7 +25,9 @@ const DateDisplayFormat = (date, type = "long") => {
 
 const fullName = `${employee.prefixName} ${employee.fname.trim()} ${
   employee.mname.trim() != "" ? employee.mname.trim().substring(0, 1) + "." : ""
-} ${employee.lname.trim()}`;
+} ${employee.lname.trim()}${
+  employee.suffix.trim() != "" ? " " + employee.suffix.trim() : ""
+}`;
 
 const newDate = new Date();
 const date = newDate.getDate();

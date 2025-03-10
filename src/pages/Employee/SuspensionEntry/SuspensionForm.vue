@@ -18,9 +18,10 @@ const props = defineProps({
 
 const year = ref(new Date().getFullYear());
 const minDate = moment(year.value + "/01/01").format("YYYY/MM/DD");
+const inputDate = ref("");
 const $q = useQuasar();
 const violations = ref([]);
-const date_picker = ref();
+const date_picker = ref([]);
 const no_of_days_required = ref(0);
 const fetching_violations = ref(true);
 const row_id = ref("");
@@ -59,7 +60,8 @@ const handleEmployeeChange = async (EmpID) => {
 
 const handleViolationSelection = async (e) => {
   data.value.SuspensionDates = [];
-  date_picker.value = "";
+  date_picker.value = [];
+  inputDate.value = "";
   no_of_days_required.value = getNumbersFromString(e.penalty);
 
   const sus_dates = await violations.value.filter((obj) => {
@@ -86,28 +88,30 @@ watch(
 
 const addSuspensionDate = async () => {
   if (
-    date_picker.value != "" &&
+    date_picker.value.length > 0 &&
     date_picker.value != null &&
     data.value.SuspensionDates.length < no_of_days_required.value
   ) {
     //check if existing
-    const dump_arr = await data.value.SuspensionDates.filter((obj) => {
-      return obj.date == date_picker.value;
-    });
+    date_picker.value.forEach((date) => {
+      const dump_arr = data.value.SuspensionDates.filter((obj) => {
+        return obj.date == date;
+      });
 
-    if (dump_arr.length == 0) {
-      data.value.SuspensionDates.push({
-        id: makeid(3),
-        date: date_picker.value,
-        done: 0,
-        is_new: true,
-      });
-    } else {
-      $q.notify({
-        type: "negative",
-        message: `Suspension date is already selected`,
-      });
-    }
+      if (dump_arr.length == 0) {
+        data.value.SuspensionDates.push({
+          id: makeid(3),
+          date: date,
+          done: 0,
+          is_new: true,
+        });
+      } else {
+        $q.notify({
+          type: "negative",
+          message: `Suspension date is already selected`,
+        });
+      }
+    });
   } else {
     $q.notify({
       type: "negative",
@@ -119,7 +123,9 @@ const addSuspensionDate = async () => {
           : "Invalid Suspension date",
     });
   }
-  date_picker.value = "";
+
+  inputDate.value = "";
+  date_picker.value = [];
 };
 
 const removeRow = async () => {
@@ -195,6 +201,10 @@ const confirmAction = async (row, action) => {
   }
 };
 
+const updateInputValue = () => {
+  inputDate.value = date_picker.value.join(", ");
+};
+
 onMounted(() => {
   if (data.value.is_hr == false) {
     handleEmployeeChange(data.value.EmpID);
@@ -228,11 +238,11 @@ onMounted(() => {
       <p class="text-subtitle2">Suspension Dates</p>
       <div class="row q-mb-md">
         <q-input
+          readonly
           class="col-xs-12 col-md-6 q-pa-md"
           outlined
           label="Desired Suspension Date"
-          v-model="date_picker"
-          mask="date"
+          v-model="inputDate"
         >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
@@ -241,7 +251,12 @@ onMounted(() => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="date_picker">
+                <q-date
+                  v-model="date_picker"
+                  multiple
+                  mask="YYYY-MM-DD"
+                  @update:model-value="updateInputValue"
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>

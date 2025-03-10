@@ -315,7 +315,7 @@ onMounted(async () => {
       <div class="row">
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
+          class="col-xs-12 col-md-4 q-pa-sm"
           :options="data_dump.dump_val"
           label="Employee *"
           v-model="lvobotwfh.Employee"
@@ -328,9 +328,16 @@ onMounted(async () => {
           hide-selected
           map-options
         />
+        <q-input
+          outlined
+          label="Employee ID"
+          readonly
+          class="col-xs-12 col-md-4 q-pa-sm"
+          v-model="lvobotwfh.Employee"
+        />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-pa-sm"
+          class="col-xs-12 col-md-4 q-pa-sm"
           :options="typesOptions"
           label="Type *"
           v-model="lvobotwfh.Type"
@@ -463,13 +470,13 @@ onMounted(async () => {
         <template v-slot:body-cell-dates="props">
           <q-td :props="props">
             {{
-              lvobotwfh.Type == "OBT"
+              lvobotwfh.Type === "OBT"
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
-                  (props.row.second_date == ""
+                  (props.row.second_date === "1900-01-01 00:00:00.000"
                     ? "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
-                : lvobotwfh.Type == "LV"
+                : lvobotwfh.Type === "LV"
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)
@@ -521,13 +528,9 @@ onMounted(async () => {
                 }}
               </q-tooltip>
             </q-btn>
-
             <q-btn
-              v-if="lvobotwfh.Type == 'OBT'"
-              :disable="
-                (props.row.second_date != '' && props.row.status == 1) ||
-                props.row.is_deleted == 1
-              "
+              v-if="lvobotwfh.Type === 'OBT'"
+              :disable="props.row.second_date != '1900-01-01 00:00:00.000'"
               dense
               round
               flat
@@ -537,9 +540,9 @@ onMounted(async () => {
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
-                  props.row.second_date == ""
-                    ? "Arrival date has been set."
-                    : "Set Arrival Date for OBT"
+                  props.row.second_date === "1900-01-01 00:00:00.000"
+                    ? "Set Arrival Date for OBT"
+                    : "Arrival date has been set."
                 }}
               </q-tooltip>
             </q-btn>

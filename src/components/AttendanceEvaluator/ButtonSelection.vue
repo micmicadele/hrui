@@ -15,7 +15,13 @@ const { data, mainFunction, subFunction, state, is_finalized } = toRefs(props);
 
 <template>
   <div style="border-radius: 4px">
-    <q-btn-dropdown :disable="state" class="bg-blue-7 q-mx-xs" split @click="mainFunction" auto-close>
+    <q-btn-dropdown
+      :disable="state"
+      class="bg-blue-7 q-mx-xs"
+      split
+      @click="mainFunction"
+      auto-close
+    >
       <template v-slot:label>
         <div class="row items-center no-wrap">
           <div class="text-center">Extract</div>
@@ -51,7 +57,11 @@ const { data, mainFunction, subFunction, state, is_finalized } = toRefs(props);
             data.pending_pml.length
           }}</q-badge>
           <q-item-section avatar>
-            <q-avatar icon="baby_changing_station" color="blue" text-color="white" />
+            <q-avatar
+              icon="baby_changing_station"
+              color="blue"
+              text-color="white"
+            />
           </q-item-section>
           <q-item-section>
             <q-item-label>Paternity Leave</q-item-label>
@@ -108,9 +118,17 @@ const { data, mainFunction, subFunction, state, is_finalized } = toRefs(props);
             <q-item-label>Edit All Logs</q-item-label>
           </q-item-section>
         </q-item>
-        <q-item clickable @click="subFunction('Finalize')" :disable="is_finalized == 1">
+        <q-item
+          clickable
+          @click="subFunction('Finalize')"
+          :disable="is_finalized == 1"
+        >
           <q-item-section avatar>
-            <q-avatar icon="verified" :color="is_finalized == 0 ? 'blue' : 'green'" text-color="white" />
+            <q-avatar
+              icon="verified"
+              :color="is_finalized == 0 ? 'blue' : 'green'"
+              text-color="white"
+            />
           </q-item-section>
           <q-item-section>
             <q-item-label>{{
