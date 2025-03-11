@@ -397,5 +397,42 @@ export const library = {
       },
       component: () => import("pages/Libraries/Premiums/SSS/SSSEdit.vue"),
     },
+    //job class
+    {
+      path: "/libraries/job-class",
+      name: "hr-route-job-class-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Job Classifications",
+        icon: "event_available",
+        title: "Job Classifications Profiling",
+        MenuCode: "901200",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClasspage.vue"),
+    },
+    {
+      path: "/libraries/job-class-profiling",
+      name: "hr-route-job-class-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Job Classificiations",
+        title: "Job Classificiations Profiling",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClassAdd.vue"),
+    },
+    {
+      path: "/libraries/job-class-profiling/:id",
+      name: "hr-route-job-class-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Job Classification",
+        title: "Job Classification Profiling",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClassEdit.vue"),
+    },
   ],
 };

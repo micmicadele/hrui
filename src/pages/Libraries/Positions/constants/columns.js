@@ -18,6 +18,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "class_id",
+    required: true,
+    label: "Job Classification",
+    align: "left",
+    field: "class_id",
+    format: (val) => `${val ? val : "No Job Class Tagged"}`,
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",
