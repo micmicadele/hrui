@@ -64,7 +64,7 @@ const filterFn = (val, update, abort, type) => {
     switch (type) {
       case "job_classification":
         libraries.class = libraries.class_copy.filter(
-          (v) => v.job_classification.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.job_classification.indexOf(needle) > -1
         );
         break;
       case "positions":
