@@ -14,6 +14,7 @@ export const useExtractDtrFetch = defineStore(storeName, () => {
     if (data.raw.length > 0) {
       const result = data.raw.map((dt) => ({
         ...dt,
+        pml: dt.pl + dt.ml,
       }));
 
       return { rows: result, summary: data.summary };

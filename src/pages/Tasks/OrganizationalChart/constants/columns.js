@@ -36,3 +36,10 @@ export const columns = [
     align: "left",
   },
 ];
+
+export const rank = {
+  1: "Executive",
+  2: "Manager",
+  3: "Supervisor",
+  4: "Rank & File",
+};

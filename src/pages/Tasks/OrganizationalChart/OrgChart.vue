@@ -40,10 +40,16 @@ const getJobDescription = async (empid) => {
 };
 
 const getOrganization = async () => {
-  const response = await orgChartStore.getOrganization(head_uid);
-
-  data.rows = response.rows;
-  data.cols = response.cols;
+  try {
+    const response = await orgChartStore.getOrganization(head_uid);
+    data.rows = response.rows;
+    data.cols = response.cols;
+  } catch (err) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
   return;
 };
 
@@ -63,57 +69,6 @@ const confirmAction = async (empid) => {
   }
 };
 
-//get image (check all formats)
-const getImage = (empid) => {
-  return new Promise((resolve, reject) => {
-    const filetype = [".png", ".jpg", ".jpeg"];
-    let foundUrl = false;
-
-    const checkNextImage = (index) => {
-      if (index >= filetype.length || foundUrl) {
-        // If foundUrl is true or we've checked all file types, resolve with the result
-        if (foundUrl) {
-          resolve(img_val);
-        } else {
-          reject("Image not found");
-        }
-        return;
-      }
-
-      const type = filetype[index];
-      const sample = "http://172.28.1.2/photo/" + empid + type;
-      const img = new Image();
-      img.src = sample;
-
-      img.onload = function () {
-        foundUrl = true;
-        resolve(sample);
-      };
-
-      img.onerror = function () {
-        checkNextImage(index + 1); // Check the next file type
-      };
-    };
-
-    // Start checking images
-    checkNextImage(0);
-  });
-};
-
-//returns the images and pushes them into an array to be dynamically called below in html
-const returnImage = async () => {
-  for (let i = 0; i < data.cols.length; i++) {
-    try {
-      const url = await getImage(data.cols[i].empid);
-
-      imageURLS.value[data.cols[i].empid] = url;
-    } catch (error) {
-      imageURLS.value[data.cols[i].empid] = placeholder;
-      return;
-    }
-  }
-};
-
 //filter Columns
 const filteredColumns = (row, col) => {
   const result = data.cols.filter(
@@ -130,17 +85,7 @@ onMounted(async () => {
   //get unique columns from the column array
   uniqueCols.value = Array.from(new Set(data.cols.map((col) => col.col)));
   loading.value = false;
-
-  //set images
-  // await returnImage();
 });
-
-const rank = {
-  1: "Executive",
-  2: "Manager",
-  3: "Supervisor",
-  4: "Rank & File",
-};
 </script>
 <template>
   <JDPopup :dialog="dialog" />

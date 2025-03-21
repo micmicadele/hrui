@@ -569,6 +569,10 @@ onMounted(async () => {
           <q-td key="vl">{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
           <q-td key="sl">{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
+          <q-td key="pml">{{
+            props.row?.pml ? props.row.pml + "d" : "-"
+          }}</q-td>
+          <q-td key="bl">{{ props.row?.bl ? props.row.bl + "d" : "-" }}</q-td>
 
           <q-td key="ob">{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td>
 
@@ -623,6 +627,9 @@ onMounted(async () => {
             <th>EL</th>
             <th>SL</th>
             <th>VL</th>
+            <th>PML</th>
+            <th>BL</th>
+
             <th>HOL</th>
             <th>RD</th>
           </tr>
@@ -633,6 +640,8 @@ onMounted(async () => {
             <td>{{ summary["el"] }}</td>
             <td>{{ summary["sl"] }}</td>
             <td>{{ summary["vl"] }}</td>
+            <td>{{ summary["pl"] + summary["ml"] }}</td>
+            <td>{{ summary["bl"] }}</td>
             <td>{{ summary["hol"] }}</td>
             <td>{{ summary["rd"] }}</td>
           </tr>

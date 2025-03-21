@@ -474,7 +474,9 @@ onMounted(async () => {
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
                   (props.row.second_date === "1900-01-01 00:00:00.000"
-                    ? "No Arrival Date Set"
+                    ? props.row.is_deleted == 1
+                      ? "Cancelled"
+                      : "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
                 : lvobotwfh.Type === "LV"
                 ? newDateForMonitoring(props.row.first_date) +
@@ -530,7 +532,10 @@ onMounted(async () => {
             </q-btn>
             <q-btn
               v-if="lvobotwfh.Type === 'OBT'"
-              :disable="props.row.second_date != '1900-01-01 00:00:00.000'"
+              :disable="
+                props.row.second_date != '1900-01-01 00:00:00.000' ||
+                props.row.is_deleted == 1
+              "
               dense
               round
               flat
