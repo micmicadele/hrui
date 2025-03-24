@@ -25,7 +25,7 @@ export const columns = [
     label: "Department",
     align: "left",
     field: "Department",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "Whole Division"}`,
     sortable: true,
   },
 

@@ -21,8 +21,11 @@ const row_id = ref("");
 const UserID = SessionStorage.getItem("auth-store");
 
 const getDetails = async () => {
+  loading.value = true;
   const response = await chartStore.getAllOrgs();
-  return response;
+  rows.value = dump_val.value = response;
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -66,9 +69,7 @@ const printOrgchart = async (headuid) => {
 };
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
@@ -139,7 +140,7 @@ onMounted(async () => {
             flat
             icon="visibility"
             align="center"
-            @click="link.view_page(props.row.head_uid)"
+            @click="link.edit_page(props.row.head_uid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View

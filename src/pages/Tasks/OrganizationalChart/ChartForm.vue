@@ -1,16 +1,17 @@
 <script setup>
-import CardContainer from "src/components/CardContainer.vue";
+import { useQuasar } from "quasar";
+import { rank } from "./constants/columns";
+import JDPopup from "./components/JDPopup.vue";
+import ImageView from "./components/ImageView.vue";
 import { ref, toRefs, onMounted, reactive } from "vue";
+import CardContainer from "src/components/CardContainer.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useQuasar } from "quasar";
-import BranchSelector from "src/components/Selectors/BranchSelector.vue";
-import DepartmentSelector from "src/components/Selectors/DepartmentSelector.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import ImageView from "./components/ImageView.vue";
+import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
-import JDPopup from "./components/JDPopup.vue";
-import { rank } from "./constants/columns";
+import DepartmentSelector from "src/components/Selectors/DepartmentSelector.vue";
+import OrgChartSelectEmp from "src/components/CustomDialogs/OrgChartSelectEmp.vue";
 
 const $q = useQuasar();
 const employees = reactive({
@@ -37,11 +38,20 @@ const jd_dialog = reactive({
   data: { name: "", position: "", levelid: "", jd: [] },
 });
 
+const alter_ee_dialog = reactive({
+  show: false,
+  icon: "edit",
+  title: "Employee Details",
+  label: "Save",
+  action: null,
+  data: { selectedEmp: null },
+});
+
 const getDetails = async () => {
-  loading.value;
+  loading.value = true;
   const response = await utilityStore.getActiveEmployees();
   employees.val = employees.options = response;
-  loading.value;
+  loading.value = false;
   return;
 };
 
@@ -84,12 +94,61 @@ const removeRow = async () => {
   data.value.rows = await data.value.rows.filter((obj) => {
     return obj.row !== curr_row.value;
   });
+
+  data.value.cols = await data.value.cols.filter((obj) => {
+    return obj.row !== curr_row.value.row;
+  });
+};
+
+const removeCol = async () => {
+  data.value.cols = await data.value.cols.filter((obj) => {
+    return obj.empid !== curr_row.value.empid;
+  });
+
+  return;
+};
+
+const changeColumn = () => {
+  const col_position = data.value.cols.findIndex(
+    (col) => col.empid === curr_row.value.empid
+  );
+
+  data.value.cols[col_position] = {
+    ...data.value.cols[col_position],
+    empid: alter_ee_dialog.data.selectedEmp.empid,
+    img_src: alter_ee_dialog.data.selectedEmp.img_src,
+    Name: alter_ee_dialog.data.selectedEmp.Name,
+    Position: alter_ee_dialog.data.selectedEmp.Position,
+  };
+
+  alter_ee_dialog.action = null;
+  alter_ee_dialog.data.selectedEmp = null;
+  alter_ee_dialog.show = false;
+  return;
+};
+
+const addEmployee = () => {
+  const new_col = {
+    row: curr_row.value.row,
+    col: curr_row.value.col,
+    empid: alter_ee_dialog.data.selectedEmp.empid,
+    img_src: alter_ee_dialog.data.selectedEmp.img_src,
+    Name: alter_ee_dialog.data.selectedEmp.Name,
+    img_visor: curr_row.value.img_visor,
+    Position: alter_ee_dialog.data.selectedEmp.Position,
+  };
+
+  data.value.cols.push(new_col);
+
+  alter_ee_dialog.action = null;
+  alter_ee_dialog.data.selectedEmp = null;
+  alter_ee_dialog.show = false;
+  return;
 };
 
 const showDialog = (row = null, type) => {
   dialog.value.show = true;
   curr_row.value = row;
-
   switch (type) {
     case "save":
       dialog.value.icon = "save";
@@ -103,10 +162,8 @@ const showDialog = (row = null, type) => {
       break;
     case "remove_col":
       dialog.value.icon = "delete";
-      dialog.value.title = "Are you sure you want to remove this row?";
-      dialog.value.action = () => {
-        console.log(row);
-      };
+      dialog.value.title = "Are you sure you want to remove this employee?";
+      dialog.value.action = removeCol;
       break;
     case "job_description":
       dialog.value.icon = "visibility";
@@ -114,10 +171,20 @@ const showDialog = (row = null, type) => {
         "Are you sure you want to view his/her job description?";
       dialog.value.action = getJobDescription;
       break;
+    case "change_col":
+      dialog.value.show = false;
+      alter_ee_dialog.show = true;
+      alter_ee_dialog.icon = "edit";
+      alter_ee_dialog.label = "Change";
+      alter_ee_dialog.action = changeColumn;
+      break;
     case "add_employee":
-      dialog.value.icon = "add";
-      dialog.value.title = "";
-      dialog.value.action = () => console.log("t");
+      dialog.value.show = false;
+      alter_ee_dialog.icon = "add";
+      alter_ee_dialog.show = true;
+      alter_ee_dialog.label = "Add";
+      alter_ee_dialog.action = addEmployee;
+      break;
   }
 };
 
@@ -132,7 +199,6 @@ const filteredColumns = (row, col) => {
 
 onMounted(async () => {
   await getDetails();
-  loading.value = isSubmitting.value;
 });
 </script>
 <template>
@@ -191,6 +257,28 @@ onMounted(async () => {
                 >
                   <q-avatar size="32px">
                     <ImageView :imgSrc="col.img_visor" />
+                    <template v-slot:right>
+                      <div class="q-gutter-md">
+                        <q-btn
+                          class="text-black"
+                          size="small"
+                          icon="change_circle"
+                          color="amber"
+                          @click="showDialog(colItem, 'change_col')"
+                        >
+                          Change
+                        </q-btn>
+                        <q-btn
+                          class="text-black"
+                          size="small"
+                          color="red"
+                          icon="delete"
+                          @click="showDialog(colItem, 'remove_col')"
+                        >
+                          Remove
+                        </q-btn>
+                      </div>
+                    </template>
                   </q-avatar>
                   <!-- Loop through filtered columns and display them horizontally -->
                   <template
@@ -275,7 +363,12 @@ onMounted(async () => {
                               size="small"
                               icon="add"
                               color="green"
-                              @click="showDialog(null, 'add_employee')"
+                              @click="
+                                showDialog(
+                                  { col: col.col, row: row.row },
+                                  'add_employee'
+                                )
+                              "
                               >Add Employee
                             </q-btn>
                           </div>
@@ -291,6 +384,7 @@ onMounted(async () => {
       </div>
     </CardContainer>
   </q-form>
+  <OrgChartSelectEmp :dialog="alter_ee_dialog" />
   <JDPopup :dialog="jd_dialog" />
   <FormDialog :dialog="dialog" />
   <LoadingComponent :isLoading="!loading" />

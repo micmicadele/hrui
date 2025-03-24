@@ -23,6 +23,7 @@ const initialValue = {
   UserID: empid,
   rows: [],
   cols: [],
+  head_uid: null,
   uniqueCols: [],
   is_hr: is_hr == 1 ? true : false,
 };
@@ -102,6 +103,7 @@ watch(
     if (newBranches != "" || newDepartment != "") {
       data.rows = [];
       data.cols = [];
+      data.uniqueCols = [];
       await getOrgChart();
     }
   }

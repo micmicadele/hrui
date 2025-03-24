@@ -40,7 +40,7 @@ export const useChartStore = defineStore(storeName, () => {
       `/api/tasks/organizational-chart/show/${id}`
     );
 
-    return response.data;
+    return response;
   };
 
   const getOrganizationalChart = async (formData) => {
@@ -83,6 +83,26 @@ export const useChartStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getAllEmployees = async () => {
+    const response = await api.get(
+      `/api/tasks/organizational-chart/employee-list`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((org, index) => ({
+        label: org.Name,
+        value: org,
+        ...org,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
   return {
     getOrganizationalChart,
     getAllOrgs,
@@ -91,5 +111,6 @@ export const useChartStore = defineStore(storeName, () => {
     saveOrganization,
     updateOrganization,
     printOrgChart,
+    getAllEmployees,
   };
 });

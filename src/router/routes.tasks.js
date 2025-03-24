@@ -329,16 +329,7 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
     },
-    {
-      path: "/tasks/organizational-chart-view/:id",
-      name: "hr-route-organizational-chart-view",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Organizational Chart",
-      },
-      component: () => import("pages/Tasks/OrganizationalChart/OrgChart.vue"),
-    },
+
     //training
     {
       path: "/tasks/training-and-evaluation",

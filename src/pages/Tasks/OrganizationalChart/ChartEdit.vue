@@ -20,24 +20,50 @@ const org_id = router.currentRoute.value.params.id;
 const initialValue = {
   rows: [],
   cols: [],
-  division: "",
+  uniqueCols: [],
+  Branches: "",
   org_name: "",
   Department: "",
   UserID: empid,
+  head_uid: org_id,
   is_hr: is_hr == 1 ? true : false,
 };
 
 const details = reactive(initialValue);
 
 const getDetails = async () => {
-  const response = await chartStore.getOrganization(org_id);
+  isSubmitting.value = true;
+  try {
+    const response = await chartStore.getOrganization(org_id);
 
-  const { data } = response;
+    const { data } = response;
 
-  if (data) {
-    for (let key in data) {
-      details[key] = data[key];
+    if (data) {
+      for (let key in data) {
+        details[key] = data[key];
+      }
+
+      details["Branches"] = data["division"];
+      // Get unique columns from the column array
+      details.uniqueCols = Array.from(
+        details.cols
+          .reduce((map, col) => {
+            if (!map.has(col.col)) {
+              map.set(col.col, {
+                col: col.col,
+                img_visor: col.img_visor,
+              });
+            }
+            return map;
+          }, new Map())
+          .values()
+      );
     }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
   }
 
   isSubmitting.value = false;
@@ -47,6 +73,8 @@ const storeData = async () => {
   isSubmitting.value = true;
 
   try {
+    const response = await chartStore.saveOrganization(details);
+
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
@@ -88,7 +116,7 @@ onMounted(async () => {
       <PageTitle />
     </div>
     <ChartForm
-      :data="data"
+      :data="details"
       :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
