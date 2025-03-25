@@ -103,6 +103,15 @@ export const useChartStore = defineStore(storeName, () => {
     return [];
   };
 
+  const deleteOrgChart = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/organizational-chart/delete-org`,
+      formData
+    );
+
+    return response;
+  };
+
   return {
     getOrganizationalChart,
     getAllOrgs,
@@ -112,5 +121,6 @@ export const useChartStore = defineStore(storeName, () => {
     updateOrganization,
     printOrgChart,
     getAllEmployees,
+    deleteOrgChart,
   };
 });

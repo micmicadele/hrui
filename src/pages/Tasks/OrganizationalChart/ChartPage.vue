@@ -68,6 +68,54 @@ const printOrgchart = async (headuid) => {
   loading.value = false;
 };
 
+const removeRow = async () => {
+  loading.value = true;
+
+  const formData = {
+    head_uid: row_id.value,
+    user_id: UserID,
+  };
+
+  try {
+    const response = await chartStore.deleteOrgChart(formData);
+    await getDetails();
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  loading.value = false;
+  return;
+};
+
+const confirmAction = (uid, action) => {
+  row_id.value = uid;
+  $q.dialog({
+    dark: false,
+    title: "Confirm",
+    message: "Would you like to remove this orgnanization?",
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(async () => {
+      if (action == "delete") {
+        await removeRow();
+      }
+    })
+    .onCancel(() => {
+      //no action
+    })
+    .onDismiss(() => {
+      //no action
+    });
+};
+
 onMounted(async () => {
   await getDetails();
 });
@@ -156,6 +204,19 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            color="red"
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.head_uid, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
             </q-tooltip>
           </q-btn>
         </q-td>
