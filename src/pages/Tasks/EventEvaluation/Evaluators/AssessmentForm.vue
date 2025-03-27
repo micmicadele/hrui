@@ -22,19 +22,16 @@ const showDialog = (stat) => {
 };
 
 const createOptions = (string) => {
-
-  if (string == '') {
+  if (string == "") {
     return [];
   }
 
-  const arr = string.split(',');
+  const arr = string.split(",");
 
   return arr.map((dt) => ({
     label: dt,
     value: dt,
   }));
-
-
 };
 </script>
 <template>
@@ -43,10 +40,9 @@ const createOptions = (string) => {
       <div class="row">
         <div class="q-px-md col-12">
           <div class="row justify-between">
-            <div class="col-12" style="height: 70px;">
-              <q-img :src="EGGroupLogo" style="height: 70px;" fit="scale-down" />
+            <div class="col-12" style="height: 70px">
+              <q-img :src="EGGroupLogo" style="height: 70px" fit="scale-down" />
             </div>
-
           </div>
         </div>
         <!-- HEADER -->
@@ -68,12 +64,16 @@ const createOptions = (string) => {
           </tr>
         </table>
 
-        <div class="q-pa-md col-12" style="text-align: justify; text-justify: inter-word">
+        <div
+          class="q-pa-md col-12"
+          style="text-align: justify; text-justify: inter-word"
+        >
           <span class="instructions">
             Thank you for joining our {{ data.event_name }}. Your feedback is
             valuable to us as we strive to improve our future events. Please
             take a few minutes to complete this survey. Your responses will
-            remain anonymous.</span>
+            remain anonymous.</span
+          >
         </div>
 
         <!-- ASSESSMENT -->
@@ -82,22 +82,39 @@ const createOptions = (string) => {
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>Please complete this evaluation form.</span>
             </div>
-
-
           </div>
 
-          <div v-for="(question, index) in data.question" :key="index" class="row justify-center">
-            <div class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
+          <div
+            v-for="(question, index) in data.question"
+            :key="index"
+            class="row justify-center"
+          >
+            <div
+              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
               <span class="text-weght-bold">{{ index + 1 }}. </span>
-              <span>
-                {{ question.question }}</span>
+              <span> {{ question.question }}</span>
             </div>
-            <div class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder" align="center">
+            <div
+              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+              align="center"
+            >
+              <q-option-group
+                v-if="question.type != 'text'"
+                v-model="question.answer"
+                :options="createOptions(question.options)"
+                color="primary"
+                inline
+              />
 
-              <q-option-group v-if="question.type != 'text'" v-model="question.answer"
-                :options="createOptions(question.options)" color="primary" inline />
-
-              <q-input v-else v-model="question.answer" label="Answer" outlined type="text" />
+              <q-input
+                v-else
+                v-model="question.answer"
+                label="Answer"
+                outlined
+                type="text"
+              />
             </div>
           </div>
 
@@ -106,19 +123,35 @@ const createOptions = (string) => {
             <div class="col-12 bg-blue-8 q-pa-sm text-weight-bolder text-white">
               <span>COMMENTS</span>
             </div>
-            <div class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder" style="font-size: large">
-              <span>Please use the space below to provide any additional comments
-                or feedback you have about the event/training.</span>
+            <div
+              class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
+              style="font-size: large"
+            >
+              <span
+                >Please use the space below to provide any additional comments
+                or feedback you have about the event/training.</span
+              >
             </div>
-            <q-input class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder" v-model="data.comments"
-              label="Comments" outlined type="textarea" maxlength="255" />
+            <q-input
+              class="div-border col-12 blue-grey-13 q-pa-sm text-weight-bolder"
+              v-model="data.comments"
+              label="Comments"
+              outlined
+              type="textarea"
+              maxlength="255"
+            />
           </div>
         </div>
       </div>
 
       <div class="q-mt-md" align="right">
-        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog(false)"
-          :loading="submitting" />
+        <q-btn
+          :label="dialog.label"
+          :icon="dialog.icon"
+          color="primary"
+          @click="showDialog(false)"
+          :loading="submitting"
+        />
       </div>
     </CardContainer>
 

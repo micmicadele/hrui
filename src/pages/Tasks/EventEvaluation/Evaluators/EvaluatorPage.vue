@@ -25,7 +25,7 @@ const event_id = router.currentRoute.value.params.eventid;
 const tab = ref("");
 const branch_code = ref("");
 const dump_val = ref([]);
-const empid = SessionStorage.getItem('auth-store');
+const empid = SessionStorage.getItem("auth-store");
 
 const selectProps = reactive({
   division: [],
@@ -35,8 +35,8 @@ const selectProps = reactive({
 const data = reactive({
   event_id: event_id,
   with_bond: false,
-  event_name: '',
-  event_date_time: '',
+  event_name: "",
+  event_date_time: "",
   selected_attendees: [],
   UserID: empid,
 });
@@ -62,7 +62,6 @@ const getDetails = async (eventid, brcode) => {
   return await eventAndEvalStore.getEvaluators(eventid, brcode);
 };
 
-
 const attendee_dialog = reactive({
   show: false,
   action: null,
@@ -71,50 +70,50 @@ const attendee_dialog = reactive({
   label: "Confirm",
 });
 
-
 const addAttendee = async () => {
   $q.dialog({
     dark: false,
-    title: 'Confirm',
-    message: 'Would you like to add these new attendees?',
+    title: "Confirm",
+    message: "Would you like to add these new attendees?",
     cancel: true,
-    persistent: true
-  }).onOk(async () => {
-    isLoading.value = true;
-    const formData = {
-      ...data,
-    };
+    persistent: true,
+  })
+    .onOk(async () => {
+      isLoading.value = true;
+      const formData = {
+        ...data,
+      };
 
-    let status = true;
+      let status = true;
 
-    try {
-      const response = await eventAndEvalStore.addAttendeesToEvent(formData);
-      status = false;
+      try {
+        const response = await eventAndEvalStore.addAttendeesToEvent(formData);
+        status = false;
 
-      $q.notify({
-        type: "positive",
-        message: `${response?.data.message}`,
-      });
-      //
-      data.selected_attendees = [];
-      branch_code.value = '';
-      await getBranches();
-    } catch (error) {
+        $q.notify({
+          type: "positive",
+          message: `${response?.data.message}`,
+        });
+        //
+        data.selected_attendees = [];
+        branch_code.value = "";
+        await getBranches();
+      } catch (error) {
+        $q.notify({
+          type: "negative",
+          message: `${error.response?.data.message}`,
+        });
+      }
 
-      $q.notify({
-        type: "negative",
-        message: `${error.response?.data.message}`,
-      });
-    }
-
-    isLoading.value = false;
-    attendee_dialog.show = status;
-  }).onCancel(() => {
-    attendee_dialog.show = false;
-  }).onDismiss(() => {
-    //no action
-  });
-
+      isLoading.value = false;
+      attendee_dialog.show = status;
+    })
+    .onCancel(() => {
+      attendee_dialog.show = false;
+    })
+    .onDismiss(() => {
+      //no action
+    });
 };
 
 const printAssessment = async () => {
@@ -144,19 +143,20 @@ const removeAttendee = async () => {
   isLoading.value = true;
 
   try {
-    const response = await eventAndEvalStore.removeAttendeeFromEvent(row_id.value);
+    const response = await eventAndEvalStore.removeAttendeeFromEvent(
+      row_id.value
+    );
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
-    branch_code.value = '';
+    branch_code.value = "";
     await getBranches();
 
     rows.value = [];
     dump_val.value = [];
-
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -175,27 +175,25 @@ const dialog = reactive({
 });
 
 const confirmAction = (id, type) => {
-
   row_id.value = id;
   dialog.icon = type;
   switch (type) {
-    case 'print':
+    case "print":
       dialog.action = printAssessment;
-      dialog.title = 'Print Feedback Form?';
+      dialog.title = "Print Feedback Form?";
       break;
 
-    case 'delete':
+    case "delete":
       dialog.action = removeAttendee;
-      dialog.title = 'Remove this attendee?';
+      dialog.title = "Remove this attendee?";
       break;
 
-    case 'add':
+    case "add":
       attendee_dialog.action = addAttendee;
       break;
   }
 
-  type == 'add' ? attendee_dialog.show = true : dialog.show = true;
-
+  type == "add" ? (attendee_dialog.show = true) : (dialog.show = true);
 };
 
 watch(
@@ -230,35 +228,79 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20, 30, 40, 50]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn flat class="q-pa-sm" dense icon="add" align="center" color="primary" @click="confirmAction(null, 'add')">
+        <q-btn
+          flat
+          class="q-pa-sm"
+          dense
+          icon="add"
+          align="center"
+          color="primary"
+          @click="confirmAction(null, 'add')"
+        >
           Add Attendee
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Add Attendee
           </q-tooltip>
         </q-btn>
 
-
         <q-space />
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
         </q-tabs>
         <q-space />
-        <q-select borderless dense class=" q-px-sm" :options="selectProps.options" label="Filter by Branch"
-          v-model="branch_code" option-label="BrLoc" option-value="BrCode" emit-value map-options>
+        <q-select
+          borderless
+          dense
+          class="q-px-sm"
+          :options="selectProps.options"
+          label="Filter by Branch"
+          v-model="branch_code"
+          option-label="BrLoc"
+          option-value="BrCode"
+          emit-value
+          map-options
+        >
           <template v-slot:prepend>
             <q-icon name="filter_alt" />
           </template>
         </q-select>
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -272,8 +314,15 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="print" align="center"
-            @click="confirmAction(props.row.id, 'print')">
+          <q-btn
+            :disable="props.row.status == 0 ? true : false"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.id, 'print')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
@@ -282,7 +331,14 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon=" delete" align="center" @click="confirmAction(props.row.id, 'delete')">
+          <q-btn
+            dense
+            round
+            flat
+            icon=" delete"
+            align="center"
+            @click="confirmAction(props.row.id, 'delete')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Remove Attendee
             </q-tooltip>
