@@ -55,10 +55,10 @@ watch(
 <template>
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent>
-    <CardContainer>
+    <q-card style="width: 1100px; max-width: 80vw">
       <div class="row">
-        <q-card-section class="column">
-          <div class="row items-center">
+        <q-card-section>
+          <div class="col-12 items-center">
             <q-avatar :icon="dialog.icon" text-color="black" />
             <span class="q-ml-sm">{{ dialog.title }}</span>
           </div>
@@ -66,7 +66,7 @@ watch(
             * Please note that only Excel files are accepted.
           </p>
           <!-- Additional rows -->
-          <div class="row q-ml-sm">
+          <div class="col-12 q-ml-sm" align="left">
             <span
               >To be able to upload the {{ dialog.type }} you must follow the ff
               header format:
@@ -90,6 +90,7 @@ watch(
           </q-file>
         </div>
         <q-table
+          flat
           v-if="data.rows.length > 0"
           dense
           title="Preview of Uploaded Data"
@@ -122,7 +123,7 @@ watch(
           </q-card-actions>
         </div>
       </div>
-    </CardContainer>
+    </q-card>
     <LoadingComponent :isSubmitting="data.loading" />
   </q-dialog>
 </template>

@@ -30,7 +30,15 @@ const row_val = ref(null);
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await InfoSheetStore.getAllEmployees(is_hr, emp_id);
+  rows.value = dump_val.value = await InfoSheetStore.getAllEmployees(
+    is_hr,
+    emp_id
+  );
+
+  //default tab
+  rows.value = rows.value.filter((row) => row.status == "Active");
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -332,12 +340,7 @@ const confirmItemClick = (type) => {
 };
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-
-  //default tab
-  rows.value = rows.value.filter((row) => row.status == "Active");
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
