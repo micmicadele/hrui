@@ -51,5 +51,19 @@ export const useSalaryEntryStore = defineStore(storeName, () => {
     return data;
   };
 
-  return { getEmployees, getSalaryInfo, saveSalary, getEmployeeSalaryInfo };
+  const uploadExcelFile = async (formData) => {
+    const response = await api.post(
+      `/api/employee/salary-information/upload-excel-file`,
+      formData
+    );
+    return response;
+  };
+
+  return {
+    getEmployees,
+    getSalaryInfo,
+    saveSalary,
+    getEmployeeSalaryInfo,
+    uploadExcelFile,
+  };
 });
