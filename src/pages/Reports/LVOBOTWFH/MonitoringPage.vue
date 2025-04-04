@@ -117,6 +117,7 @@ const cancelFiling = async () => {
     first_date: row_val.value["first_date"],
     type: lvobotwfh.Type,
     RecordNo: row_val.value["RecordNo"],
+    EmpId: row_val.value["EmpId"],
     UserID: EmpID,
   };
 
