@@ -15,6 +15,10 @@ import {
   TAG_CHOICES_2,
   TAG_CHOICES_3,
 } from "./constants/questions";
+import {
+  makeDateReadable,
+  makeDateReadableBasic,
+} from "src/hooks/dateTimeFormatter";
 
 const props = defineProps({
   data: Object,
@@ -107,7 +111,7 @@ const levels = {
                       ? "Date Hired:"
                       : "Araw ng pagkakatanggap:"
                   }}
-                  {{ data.dHired }}
+                  {{ makeDateReadableBasic(data.dHired) }}
                 </div>
                 <div
                   class="row q-px-sm sub-header text-weight-bold"
@@ -194,7 +198,7 @@ const levels = {
                       ? "Separation Date:"
                       : "Araw ng pagliban:"
                   }}
-                  {{ data.separation }}
+                  {{ makeDateReadableBasic(data.separation) }}
                 </span>
                 <span
                   class="row q-px-sm sub-header text-weight-bold"
