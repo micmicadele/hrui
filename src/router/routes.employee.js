@@ -258,6 +258,28 @@ export const employees = {
       component: () =>
         import("pages/Employee/EmployeeStatus/EmpStatusPage.vue"),
     },
+    {
+      path: "/employee/employee-status",
+      name: "hr-route-employee-status-add",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: false,
+        title: "New Employee Status",
+      },
+      component: () => import("pages/Employee/EmployeeStatus/EmpStatusAdd.vue"),
+    },
+    {
+      path: "/employee/employee-status/:id",
+      name: "hr-route-employee-entry-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Edit Employee Status",
+      },
+      component: () =>
+        import("pages/Employee/EmployeeStatus/EmpStatusEdit.vue"),
+    },
     //salary entry
     {
       path: "/employee/employee-salary-entry",

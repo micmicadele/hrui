@@ -10,7 +10,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 <template>
   <PageWrapper>
     <PageTitle />
-    <template v-if="is_hr">
+    <template v-if="is_hr == 1">
       <HRAnalytics />
     </template>
     <template v-else>
