@@ -1,4 +1,7 @@
-import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+import {
+  makeDateReadableBasic,
+  makeDateTimeReadable,
+} from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -7,7 +10,7 @@ export const columns = [
     label: "Application Date",
     align: "left",
     field: "date_filed",
-    format: (val) => `${makeDateReadableBasic(val)}`,
+    format: (val) => `${makeDateTimeReadable(val)}`,
     sortable: true,
   },
   {

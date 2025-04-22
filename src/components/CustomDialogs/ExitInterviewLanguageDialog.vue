@@ -1,5 +1,6 @@
 <script setup>
 import { toRefs } from "vue";
+import { useQuasar } from "quasar";
 import CardContainer from "../CardContainer.vue";
 import EntryInterviewLogo from "src/assets/entry_interview.png";
 
@@ -8,6 +9,20 @@ const props = defineProps({
 });
 
 const { dialog } = toRefs(props);
+
+const $q = useQuasar();
+
+const confirmAction = (type) => {
+  if (dialog.value.email == "" || dialog.value.contact_number == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please indicate Email and Contact Number.`,
+    });
+    return;
+  }
+
+  dialog.value.action(type);
+};
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -82,16 +97,14 @@ const { dialog } = toRefs(props);
           flat
           label="Tagalog"
           color="primary"
-          @click="dialog.action('TAGALOG')"
-          v-close-popup
+          @click="confirmAction('TAGALOG')"
         />
         <q-btn
           dense
           flat
           label="English"
           color="primary"
-          @click="dialog.action('ENGLISH')"
-          v-close-popup
+          @click="confirmAction('ENGLISH')"
         />
       </q-card-actions>
     </CardContainer>

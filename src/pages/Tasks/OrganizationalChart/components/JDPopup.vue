@@ -55,7 +55,9 @@ watch(
             text-color="white"
             style="font-size: small"
           >
-            {{ dialog.data.position }}
+            {{ dialog.data.position }} &nbsp;<span class="text-black"
+              >({{ dialog.data.job_classification }})</span
+            >
           </q-chip>
           <br />
           <q-chip

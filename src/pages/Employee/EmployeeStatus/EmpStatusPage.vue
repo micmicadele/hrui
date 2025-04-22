@@ -3,107 +3,260 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
-import { columns, emp_status } from "./constants/columns";
+import {
+  emp_status,
+  new_hire_col,
+  rto_col,
+  separate_col,
+  sl_ml_sus_col,
+} from "./constants/columns";
 import { useEmployeeStatusStore } from "src/stores/Employee/Status/employee-status-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import ChipStatus from "./components/ChipStatus.vue";
+import { redirect } from "./constants/route-names";
 
-const rows = ref([]);
-const $q = useQuasar();
-const loading = ref(true);
-const filter = ref("");
 const employeeStatusStore = useEmployeeStatusStore();
+const $q = useQuasar();
+const link = redirect();
+const loading = ref(true);
 const selectedRow = ref("");
-const currentData = ref("");
-const info_modal = ref(false);
 const tab = ref("");
-const dump_val = ref([]);
+const data = reactive({
+  year: new Date().getFullYear(),
+  month: new Date().getMonth() + 1,
+  main: [],
+  dump: [],
+  filter: "",
+  columns: [],
+});
 
-const viewStatus = async () => {
-  const response = await employeeStatusStore.getEmployeeStatus(
-    selectedRow.value.EmpID
-  );
+const cancelStatus = async () => {
+  loading.value = true;
+  try {
+    const response = await employeeStatusStore.cancelEncodedStatus(
+      selectedRow.value
+    );
 
-  if (response.length >= 1) {
-    currentData.value = response;
-    info_modal.value = true;
-    return;
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message || `Status has been cancelled!`}`,
+    });
+
+    selectedRow.value = "";
+    await getDetails();
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
   }
-
-  //
-  currentData.value = "";
-  selectedRow.value = "";
-
-  $q.notify({
-    type: "negative",
-    message: `No payroll status encoded.`,
-  });
+  loading.value = false;
+  return;
 };
+
+const date_modal = reactive({
+  show: false,
+  action: null,
+  icon: "",
+  title: "",
+  label: "Go",
+});
 
 const dialog = reactive({
   show: false,
-  action: viewStatus,
-  icon: "visibility",
-  title: "View Employee's Payroll Status?",
-  label: "View",
+  action: null,
+  icon: "",
+  title: "",
+  label: "Go",
 });
 
-const showDialog = (data) => {
-  dialog.show = true;
+const showDialog = (type, data) => {
   selectedRow.value = data;
+
+  switch (type) {
+    case "add":
+      dialog.action = () => {
+        link.add_page();
+      };
+      dialog.icon = "add";
+      dialog.title = "Create new status?";
+      break;
+    case "edit":
+      dialog.action = () => {
+        link.edit_page(selectedRow.value);
+      };
+      dialog.icon = "edit";
+      dialog.title = "Edit this status?";
+      break;
+    case "cancel":
+      dialog.action = cancelStatus;
+      dialog.icon = "cancel";
+      dialog.title = "Cancel this status?";
+      break;
+  }
+
+  if (type == "date") {
+    date_modal.show = true;
+  } else {
+    dialog.show = true;
+  }
 };
 
 watch(
   () => tab.value,
   (newVal, oldVal) => {
-    rows.value = dump_val.value;
+    data.main = data.dump;
+
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.eRem == newVal);
+      colChange();
+      data.main = data.main.filter((row) => row.type == newVal);
     }
   }
 );
 
 const getDetails = async () => {
-  const response = await employeeStatusStore.getEmployees();
+  loading.value = true;
+  const response = await employeeStatusStore.getEmployees(
+    data.year,
+    data.month
+  );
 
-  return response;
+  tab.value = "";
+  data.main = [];
+  data.columns = [];
+  data.dump = response;
+  date_modal.show = false;
+  loading.value = false;
+  return;
+};
+
+const colChange = () => {
+  switch (1 == 1) {
+    case tab.value == "1":
+      data.columns = new_hire_col;
+      break;
+    case tab.value == "2":
+      data.columns = rto_col;
+      break;
+    case tab.value == "3":
+      data.columns = separate_col;
+      break;
+    case tab.value == "4" || tab.value == "5" || tab.value == "6":
+      data.columns = sl_ml_sus_col;
+      break;
+    default:
+      data.columns = [];
+      break;
+  }
+  return;
 };
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-  loading.value = false;
+  await getDetails();
+  colChange();
 });
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="data.main"
+      :columns="data.columns"
+      row-key="uid"
+      :filter="data.filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      :no-data-label="
+        tab != '' ? 'No Records Available.' : 'Please select an option'
+      "
+    >
       <template v-slot:top>
+        <q-btn
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="showDialog('add', null)"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            New
+          </q-tooltip>
+        </q-btn>
         <q-space />
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-          <q-tab :ripple="{ color: 'primary' }" name="Inactive" label="Inactive" />
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="1" label="New Hire" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="2"
+            label="Return to Work"
+          />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Separated" />
+          <q-tab :ripple="{ color: 'primary' }" name="4" label="Sick Leave" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="5"
+            label="Maternity Leave"
+          />
+          <q-tab :ripple="{ color: 'primary' }" name="6" label="Suspension" />
         </q-tabs>
         <q-space />
-        <q-input class="q-pl-md" borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-btn
+          dense
+          flat
+          icon="filter_alt"
+          color="primary"
+          @click="showDialog('date', null)"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Filter Date
+          </q-tooltip>
+        </q-btn>
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="data.filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
         </q-input>
       </template>
-      <template v-slot:body-cell-eRem="props">
-        <q-td :props="props">
-          <ChipStatus :status="props.row.eRem" />
-        </q-td>
-      </template>
+
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="visibility" align="center" @click="showDialog(props.row)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="showDialog('edit', props.row.uid)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              View Payroll Status
+              Edit Payroll Status
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="cancel"
+            align="center"
+            @click="showDialog('cancel', props.row.uid)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Cancel Payroll Status
             </q-tooltip>
           </q-btn>
         </q-td>
@@ -114,33 +267,56 @@ onMounted(async () => {
     <FormDialog :dialog="dialog" />
 
     <!-- Dialog -->
-    <q-dialog v-model="info_modal">
-      <q-card style="width: 1100px; max-width: 80vw">
-        <q-card-section>
-          <div class="text-h6">Employee Status</div>
-        </q-card-section>
+    <q-dialog v-model="date_modal.show" persistent>
+      <q-card style="width: 550; max-width: 80vw">
+        <!-- date filter -->
+        <q-card-section class="q-pa-md">
+          <div class="row items-center justify-between">
+            <q-select
+              outlined
+              class="col-12 q-pa-md"
+              :options="[
+                { label: 'January', value: 1 },
+                { label: 'February', value: 2 },
+                { label: 'March', value: 3 },
+                { label: 'April', value: 4 },
+                { label: 'May', value: 5 },
+                { label: 'June', value: 6 },
+                { label: 'July', value: 7 },
+                { label: 'August', value: 8 },
+                { label: 'September', value: 9 },
+                { label: 'October', value: 10 },
+                { label: 'November', value: 11 },
+                { label: 'December', value: 12 },
+              ]"
+              label="Month"
+              v-model="data.month"
+              option-label="label"
+              option-value="value"
+              emit-value
+              map-options
+            />
 
-        <q-card-section class="q-pt-none">
-          <div class="row col-12">
-            <div class="col-12 q-pa-sm">
-              <div style="text-align: left; text-justify: inter-word">
-                <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
-                  Name of Employee: {{ selectedRow.wname }}
-                </div>
-                <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
-                  Employee Status:
-                  {{ selectedRow.eRem }}
-                </div>
-              </div>
-            </div>
-            <q-table class="col-12 q-mt-md q-pt-sm" title="Employee Status History" dense :rows="currentData"
-              :columns="emp_status" row-key="no" :rows-per-page-options="[0]" no-data-label="No data yet.">
-            </q-table>
+            <q-select
+              outlined
+              class="col-12 q-pa-md"
+              :options="[
+                { value: data.year - 1 },
+                { value: data.year },
+                { value: data.year + 1 },
+              ]"
+              label="Year"
+              v-model="data.year"
+              option-label="value"
+              option-value="value"
+              emit-value
+              map-options
+            />
           </div>
         </q-card-section>
-
         <q-card-actions align="right" class="bg-white text-indigo-14">
-          <q-btn flat label="OK" v-close-popup />
+          <q-btn flat label="Cancel" color="red" v-close-popup />
+          <q-btn flat label="Filter" color="primary" @click="getDetails()" />
         </q-card-actions>
       </q-card>
     </q-dialog>

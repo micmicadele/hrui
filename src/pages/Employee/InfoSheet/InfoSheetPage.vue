@@ -30,7 +30,15 @@ const row_val = ref(null);
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await InfoSheetStore.getAllEmployees(is_hr, emp_id);
+  rows.value = dump_val.value = await InfoSheetStore.getAllEmployees(
+    is_hr,
+    emp_id
+  );
+
+  //default tab
+  rows.value = rows.value.filter((row) => row.status == "Active");
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -267,7 +275,6 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-    2;
     $q.notify({
       type: "positive",
       message: `${
@@ -275,7 +282,7 @@ const uploadExcel = async () => {
       }`,
     });
 
-    dialog.data.file = null;
+    excel_upload_dialog.data.file = null;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -318,6 +325,14 @@ const confirmItemClick = (type) => {
       ];
       excel_upload_dialog.type = "employee awards and recognition";
       break;
+
+    case "class":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Job Classification : 'job_classification'",
+      ];
+      excel_upload_dialog.type = "job classification";
+      break;
   }
 
   excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
@@ -325,12 +340,7 @@ const confirmItemClick = (type) => {
 };
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-
-  //default tab
-  rows.value = rows.value.filter((row) => row.status == "Active");
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
@@ -389,6 +399,23 @@ onMounted(async () => {
               </q-item-section>
               <q-item-section>
                 <q-item-label>Employee Awards and Recognitions </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-close-popup @click="confirmItemClick('class')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Class </q-item-label>
                 <q-item-label caption>Upload Excel</q-item-label>
               </q-item-section>
               <q-item-section side>

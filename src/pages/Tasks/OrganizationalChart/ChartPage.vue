@@ -21,8 +21,11 @@ const row_id = ref("");
 const UserID = SessionStorage.getItem("auth-store");
 
 const getDetails = async () => {
+  loading.value = true;
   const response = await chartStore.getAllOrgs();
-  return response;
+  rows.value = dump_val.value = response;
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -65,10 +68,64 @@ const printOrgchart = async (headuid) => {
   loading.value = false;
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+const removeRow = async () => {
+  loading.value = true;
+
+  const formData = {
+    head_uid: row_id.value,
+    user_id: UserID,
+  };
+
+  try {
+    const response = await chartStore.deleteOrgChart(formData);
+    await getDetails();
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
   loading.value = false;
+  return;
+};
+
+const confirmAction = (uid, action) => {
+  row_id.value = uid;
+  $q.dialog({
+    dark: false,
+    title: "Confirm",
+    message: `Would you like to ${action} this orgnanization?`,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(async () => {
+      switch (action) {
+        case "delete":
+          await removeRow();
+          break;
+        case "print":
+          await printOrgchart(uid);
+          break;
+        case "view":
+          link.edit_page(uid);
+          break;
+      }
+    })
+    .onCancel(() => {
+      //no action
+    })
+    .onDismiss(() => {
+      //no action
+    });
+};
+
+onMounted(async () => {
+  await getDetails();
 });
 </script>
 <template>
@@ -139,7 +196,7 @@ onMounted(async () => {
             flat
             icon="visibility"
             align="center"
-            @click="link.view_page(props.row.head_uid)"
+            @click="confirmAction(props.row.head_uid, 'view')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View
@@ -151,10 +208,22 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="printOrgchart(props.row.head_uid)"
+            @click="confirmAction(props.row.head_uid, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.head_uid, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
             </q-tooltip>
           </q-btn>
         </q-td>

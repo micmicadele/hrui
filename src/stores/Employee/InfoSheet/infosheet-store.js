@@ -130,10 +130,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const uploadExcelFile = async (formData, type) => {
-    let url = `awards-and-recognition`;
+    let url = "awards-and-recognition";
 
-    if (type == "employee records") {
-      url = `records`;
+    switch (type) {
+      case "job classification":
+        url = "information-sheet/job-classification";
+        break;
+      case "employee records":
+        url = "records";
     }
 
     const response = await api.post(

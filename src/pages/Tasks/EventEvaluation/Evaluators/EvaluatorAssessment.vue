@@ -45,10 +45,7 @@ const $q = useQuasar();
 const getDetails = async () => {
   isSubmitting.value = true;
   try {
-    const response = await eventEvalStore.getAssessmentDetails(
-      event_id,
-      empid
-    );
+    const response = await eventEvalStore.getAssessmentDetails(event_id, empid);
 
     const { data } = response;
 
@@ -58,7 +55,6 @@ const getDetails = async () => {
       }
     }
   } catch (error) {
-
     isSubmitting.value = false;
     return;
   }
@@ -74,12 +70,8 @@ const storeData = async () => {
     ...details,
   };
 
-
   try {
-    const response = await eventEvalStore.updateAssessment(
-      formData,
-      event_id
-    );
+    const response = await eventEvalStore.updateAssessment(formData, event_id);
 
     $q.notify({
       type: "positive",
@@ -106,7 +98,12 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <AssessmentForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <AssessmentForm
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

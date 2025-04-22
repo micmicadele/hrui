@@ -12,7 +12,7 @@ import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vu
 
 const rows = ref([]);
 const $q = useQuasar();
-const loading = ref(true);
+const loading = ref(false);
 const filter = ref("");
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -42,7 +42,7 @@ const getDetails = async () => {
   } else if (+is_hr == 1) {
     response = await useLedgerStore.getAllLeave(year.value);
   }
- 
+
   rows.value = response;
   dump_val.value = response;
   loading.value = false;
@@ -50,16 +50,16 @@ const getDetails = async () => {
 };
 
 // for year filter
-watch(
-  () => year.value,
-  async (newVal, oldVal) => {
-    if (newVal != "") {
-      rows.value = [];
-      tab.value = "";
-      await getDetails();
-    }
-  }
-);
+// watch(
+//   () => year.value,
+//   async (newVal, oldVal) => {
+//     if (newVal != "") {
+//       rows.value = [];
+//       tab.value = "";
+//       await getDetails();
+//     }
+//   }
+// );
 
 const generateExcel = async () => {
   if (rows.value.length > 0) {
@@ -160,7 +160,7 @@ const dialog = reactive({
 });
 
 onMounted(async () => {
-  await getDetails();
+  // await getDetails();
 });
 </script>
 <template>

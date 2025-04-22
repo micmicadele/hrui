@@ -40,7 +40,7 @@ export const useChartStore = defineStore(storeName, () => {
       `/api/tasks/organizational-chart/show/${id}`
     );
 
-    return response.data;
+    return response;
   };
 
   const getOrganizationalChart = async (formData) => {
@@ -68,16 +68,52 @@ export const useChartStore = defineStore(storeName, () => {
         name: ee_details.Wname,
         levelid: ee_details.LevelID,
         position: ee_details.Positn,
+        job_classification: ee_details.job_classification,
         jd: result,
       };
     }
 
-    return { name: "", levelid: "", position: "", jd: [] };
+    return {
+      name: "",
+      levelid: "",
+      position: "",
+      job_classification: "",
+      jd: [],
+    };
   };
 
   const printOrgChart = async (headuid) => {
     const response = await api.get(
       `/api/tasks/organizational-chart/print-organizational-chart/${headuid}`
+    );
+
+    return response;
+  };
+
+  const getAllEmployees = async () => {
+    const response = await api.get(
+      `/api/tasks/organizational-chart/employee-list`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((org, index) => ({
+        label: org.Name,
+        value: org,
+        ...org,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const deleteOrgChart = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/organizational-chart/delete-org`,
+      formData
     );
 
     return response;
@@ -91,5 +127,7 @@ export const useChartStore = defineStore(storeName, () => {
     saveOrganization,
     updateOrganization,
     printOrgChart,
+    getAllEmployees,
+    deleteOrgChart,
   };
 });

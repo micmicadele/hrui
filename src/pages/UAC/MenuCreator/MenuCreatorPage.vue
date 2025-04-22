@@ -174,6 +174,7 @@ onMounted(async () => {
           :data="data"
           :css="'col-12'"
           :customLabel="'Employee'"
+          type="uac"
         />
         <!-- <q-select
           outlined
