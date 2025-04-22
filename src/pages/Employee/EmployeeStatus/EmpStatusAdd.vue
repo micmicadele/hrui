@@ -2,14 +2,12 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
-import { useQuasar, SessionStorage } from "quasar";
-import { useRouter } from "vue-router";
+import { reactive, ref } from "vue";
+import { SessionStorage } from "quasar";
 import EmpStatusForm from "./EmpStatusForm.vue";
 
 const link = redirect();
 const isSubmitting = ref(false);
-const router = useRouter();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
@@ -21,6 +19,7 @@ const initialValue = {
   separation: "",
   remarks: "",
   in_payroll: "",
+  uid: null,
   cancel: 0,
 };
 
@@ -33,7 +32,6 @@ const dialog = reactive({
 });
 
 const data = reactive(initialValue);
-const $q = useQuasar();
 </script>
 <template>
   <PageWrapper>

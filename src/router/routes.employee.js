@@ -259,7 +259,7 @@ export const employees = {
         import("pages/Employee/EmployeeStatus/EmpStatusPage.vue"),
     },
     {
-      path: "/employee/employee-status",
+      path: "/employee/employee-status-add",
       name: "hr-route-employee-status-add",
       meta: {
         requiresAuth: false,
