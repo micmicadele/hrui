@@ -35,7 +35,7 @@ const { data, action, dialog, isSubmitting } = toRefs(props);
 const jd_dialog = reactive({
   show: false,
   EmpID: null,
-  data: { name: "", position: "", levelid: "", jd: [] },
+  data: { name: "", position: "", levelid: "", job_classification: "", jd: [] },
 });
 
 const alter_ee_dialog = reactive({
@@ -71,7 +71,7 @@ const getJobDescription = async () => {
     const response = await orgChartStore.getJobDescriptionOfEmployee(
       curr_row.value?.empid
     );
-
+    console.log(response);
     if (response) {
       jd_dialog.data = response;
       jd_dialog.EmpID = curr_row.value?.empid;
@@ -316,6 +316,9 @@ onMounted(async () => {
                               style="font-size: small"
                             >
                               {{ colItem.Position }}
+                              &nbsp;<span class="text-black"
+                                >({{ colItem.job_classification }})</span
+                              >
                             </q-chip>
                           </q-item-label>
                           <q-item-label

@@ -47,7 +47,7 @@ const cancelStatus = async () => {
     console.log(error);
     $q.notify({
       type: "negative",
-      message: `N${error?.response?.message || "An Error Occured"}`,
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
     });
   }
   loading.value = false;

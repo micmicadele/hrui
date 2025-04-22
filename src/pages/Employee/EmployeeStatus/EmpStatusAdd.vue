@@ -3,24 +3,28 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
-import { SessionStorage } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import EmpStatusForm from "./EmpStatusForm.vue";
+import { useEmployeeStatusStore } from "src/stores/Employee/Status/employee-status-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
+const $q = useQuasar();
 const isSubmitting = ref(false);
+const empStatusStore = useEmployeeStatusStore();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
   UserID: empid,
-  empid: "",
+  Employee: "",
   reason: "",
   include: "",
   exclude: "",
   separation: "",
   remarks: "",
-  in_payroll: "",
   uid: null,
   cancel: 0,
+  posted: 0,
 };
 
 const dialog = reactive({
@@ -32,6 +36,33 @@ const dialog = reactive({
 });
 
 const data = reactive(initialValue);
+
+const saveStatus = async () => {
+  isSubmitting.value = true;
+
+  const formData = {
+    ...data,
+  };
+
+  try {
+    const response = await empStatusStore.saveEmployeeStatus(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message || `Status has been added!`}`,
+    });
+
+    link.dashboard_page();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+
+  isSubmitting.value = false;
+  return;
+};
 </script>
 <template>
   <PageWrapper>
@@ -49,9 +80,10 @@ const data = reactive(initialValue);
     </div>
     <EmpStatusForm
       :data="data"
-      :action="() => console.log('')"
+      :action="saveStatus"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

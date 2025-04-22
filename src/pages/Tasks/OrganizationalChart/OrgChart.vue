@@ -159,6 +159,9 @@ onMounted(async () => {
                             style="font-size: small"
                           >
                             {{ colItem.Position }}
+                            <span class="text-color-red">{{
+                              colItem.job_classification
+                            }}</span>
                           </q-chip>
                         </q-item-label>
                       </q-item-section>

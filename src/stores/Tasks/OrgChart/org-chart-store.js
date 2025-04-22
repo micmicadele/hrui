@@ -68,11 +68,18 @@ export const useChartStore = defineStore(storeName, () => {
         name: ee_details.Wname,
         levelid: ee_details.LevelID,
         position: ee_details.Positn,
+        job_classification: ee_details.job_classification,
         jd: result,
       };
     }
 
-    return { name: "", levelid: "", position: "", jd: [] };
+    return {
+      name: "",
+      levelid: "",
+      position: "",
+      job_classification: "",
+      jd: [],
+    };
   };
 
   const printOrgChart = async (headuid) => {

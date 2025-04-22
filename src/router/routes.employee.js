@@ -271,7 +271,7 @@ export const employees = {
     },
     {
       path: "/employee/employee-status/:id",
-      name: "hr-route-employee-entry-edit",
+      name: "hr-route-employee-status-edit",
       meta: {
         requiresAuth: false,
         show: false,

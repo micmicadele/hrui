@@ -2,7 +2,8 @@
 import CardContainer from "src/components/CardContainer.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { toRefs, computed } from "vue";
+import { toRefs, computed, watch } from "vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
   data: Object,
@@ -13,31 +14,59 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const isDisabled = computed(() => {
-  // Check if other inputs are filled
-  return data.value.exclude !== null && data.value.exclude !== "";
+// Computed property for separation-related reasons
+const isSeparated = computed(() => {
+  return [
+    "RETIRED",
+    "DECEASED",
+    "RESIGNED",
+    "TERMINATED",
+    "RETRENCHED",
+    "END OF CONTRACT",
+    "AWOL",
+  ].includes(data.value.reason);
 });
 
-const openPopup = (event) => {
-  console.log(isDisabled.value);
-
-  if (!isDisabled.value) {
-    // Open the popup programmatically
-    const popup = event.currentTarget.querySelector("q-popup-proxy");
-    console.log(popup);
-    if (popup && popup.show) popup.show(event);
+// Watchers to handle input dependencies and clear conflicting values
+watch(
+  () => data.value.reason,
+  (newReason) => {
+    if (!isSeparated.value) {
+      data.value.separation = null; // Clear separation if reason doesn't require it
+    }
   }
-};
+);
+
+watch(
+  () => data.value.include,
+  (newValue) => {
+    if (newValue) {
+      data.value.exclude = null;
+      data.value.separation = null;
+    }
+  }
+);
+
+watch(
+  () => data.value.exclude,
+  (newValue) => {
+    if (newValue) {
+      data.value.include = null;
+    }
+  }
+);
+
+// Computed properties for enabling/disabling fields
+const isSeparationDisabled = computed(
+  () => !isSeparated.value || !!data.value.include
+);
+
+const isIncludeDisabled = computed(() => !!data.value.exclude);
+const isExcludeDisabled = computed(() => !!data.value.include);
 
 const showDialog = () => {
-  if (data.value.reason === "") {
-    this.$q.notify({
-      type: "negative",
-      message: "Please select a reason.",
-    });
-  } else {
-    dialog.value.show = true;
-  }
+  dialog.value.show = true;
+  dialog.value.action = action;
 };
 </script>
 <template>
@@ -46,15 +75,13 @@ const showDialog = () => {
       <div class="row">
         <EmployeeSelector
           :data="data"
-          :css="'col-xs-12 col-md-4'"
+          :css="'col-xs-12 col-md-6'"
           :customLabel="'Employee'"
         />
-      </div>
-      <div class="row">
         <q-select
           outlined
           label="Select Reason"
-          class="col-xs-12 col-md-6 col-lg-3 q-pa-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           :options="[
             'AWOL',
             'RETIRED',
@@ -70,87 +97,71 @@ const showDialog = () => {
             'MATERNITY LEAVE',
             'EXHAUSTED VL/SL CREDIT',
           ]"
-          fill-input
           v-model="data.reason"
-          emit-value
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+        />
+      </div>
+      <div class="row">
         <q-input
-          class="col-xs-12 col-md-6 col-lg-3 q-pa-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           label="Separation Date"
           outlined
           readonly
+          :disable="isSeparationDisabled"
           v-model="data.separation"
-          @click="openPopup"
         >
           <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer" @click="openPopup">
+            <q-icon name="event">
               <q-popup-proxy
+                v-if="!isSeparationDisabled"
                 cover
                 transition-show="scale"
                 transition-hide="scale"
-                ref="popup"
               >
-                <q-date v-model="data.separation" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-        <q-input
-          class="col-xs-12 col-md-6 col-lg-3 q-pa-md"
-          label="Include to payroll"
-          outlined
-          readonly
-          v-model="data.include"
-          @click="openPopup"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer" @click="openPopup">
-              <q-popup-proxy
-                v-if="!isDisabled"
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-                ref="popup"
-              >
-                <q-date v-model="data.include" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
+                <q-date v-model="data.separation" mask="YYYY-MM-DD" />
               </q-popup-proxy>
             </q-icon>
           </template>
         </q-input>
 
         <q-input
-          class="col-xs-12 col-md-6 col-lg-3 q-pa-md"
-          label="Exclude to payroll"
+          class="col-xs-12 col-md-4 q-pa-md"
+          label="Include to payroll"
           outlined
           readonly
-          v-model="data.exclude"
+          :disable="isIncludeDisabled || !isSeparationDisabled"
+          v-model="data.include"
         >
           <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
+            <q-icon name="event">
               <q-popup-proxy
+                v-if="!isIncludeDisabled || !isSeparationDisabled"
                 cover
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.exclude" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
+                <q-date v-model="data.include" mask="YYYY-MM-DD" />
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+
+        <q-input
+          class="col-xs-12 col-md-4 q-pa-md"
+          label="Exclude to payroll"
+          outlined
+          readonly
+          :disable="isExcludeDisabled"
+          v-model="data.exclude"
+        >
+          <template v-slot:append>
+            <q-icon name="event">
+              <q-popup-proxy
+                v-if="!isExcludeDisabled"
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.exclude" mask="YYYY-MM-DD" />
               </q-popup-proxy>
             </q-icon>
           </template>

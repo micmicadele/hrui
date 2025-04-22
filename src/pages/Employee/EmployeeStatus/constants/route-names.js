@@ -14,7 +14,7 @@ export const redirect = () => {
   const edit_page = (uid) => {
     return router.push({
       name: "hr-route-employee-status-edit",
-      params: { uid: uid },
+      params: { id: uid },
     });
   };
   return { dashboard_page, add_page, edit_page };

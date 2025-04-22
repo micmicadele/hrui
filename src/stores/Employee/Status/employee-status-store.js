@@ -27,7 +27,9 @@ export const useEmployeeStatusStore = defineStore(storeName, () => {
   };
 
   const getEmployeeStatus = async (id) => {
-    const response = await api.get(`api/employee/status/show/${id}`);
+    const response = await api.get(
+      `api/employee/status/show/status/details/${id}`
+    );
 
     return response;
   };

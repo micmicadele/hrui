@@ -99,13 +99,21 @@ const confirmAction = (uid, action) => {
   $q.dialog({
     dark: false,
     title: "Confirm",
-    message: "Would you like to remove this orgnanization?",
+    message: `Would you like to ${action} this orgnanization?`,
     cancel: true,
     persistent: true,
   })
     .onOk(async () => {
-      if (action == "delete") {
-        await removeRow();
+      switch (action) {
+        case "delete":
+          await removeRow();
+          break;
+        case "print":
+          await printOrgchart(uid);
+          break;
+        case "view":
+          link.edit_page(uid);
+          break;
       }
     })
     .onCancel(() => {
@@ -188,7 +196,7 @@ onMounted(async () => {
             flat
             icon="visibility"
             align="center"
-            @click="link.edit_page(props.row.head_uid)"
+            @click="confirmAction(props.row.head_uid, 'view')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View
@@ -200,7 +208,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="printOrgchart(props.row.head_uid)"
+            @click="confirmAction(props.row.head_uid, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
@@ -208,7 +216,6 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             dense
-            color="red"
             round
             flat
             icon="delete"
