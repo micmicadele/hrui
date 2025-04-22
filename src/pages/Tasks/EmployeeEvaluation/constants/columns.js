@@ -1,0 +1,65 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "No",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "payfreq",
+    required: true,
+    label: "Pay Frequency",
+    align: "left",
+    field: "payfreq",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "evaltype",
+    required: true,
+    label: "Evaluation Type",
+    align: "left",
+    field: "evaltype",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "evalperiod",
+    required: true,
+    label: "Evaluation Period",
+    align: "left",
+    field: "evalperiod",
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

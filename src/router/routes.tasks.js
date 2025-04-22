@@ -623,5 +623,21 @@ export const tasks = {
           "pages/Tasks/EventEvaluation/Evaluators/EvaluatorAssessment.vue"
         ),
     },
+    //evaluation-monitoring
+    {
+      path: "/tasks/evaluation-monitoring",
+      name: "hr-route-evaluation-monitoring-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Evaluation Monitoring",
+        icon: "assignment_ind",
+        title: "Evaluation Monitoring",
+        MenuCode: "601800",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EmployeeEvalPage.vue"),
+    },
   ],
 };
