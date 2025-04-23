@@ -9,6 +9,9 @@ import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-l
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import LedgerDetailsDialog from "src/components/CustomDialogs/LedgerDetailsDialog.vue";
+import { paymonth } from "./constants/utils";
+import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -38,28 +41,43 @@ const getDetails = async () => {
   let response = [];
 
   if (+is_hr == 0) {
-    response = await useLedgerStore.getEmployeeLeave(emp_id, year.value);
+    response = await useLedgerStore.getEmployeeLeave(
+      emp_id,
+      filterDialog.data.year
+    );
   } else if (+is_hr == 1) {
-    response = await useLedgerStore.getAllLeave(year.value);
+    const formData = {
+      year: filterDialog.data.year,
+      division: filterDialog.data.division,
+    };
+    response = await useLedgerStore.getAllLeave(formData);
   }
 
-  rows.value = response;
-  dump_val.value = response;
+  dump_val.value = rows.value = response;
   loading.value = false;
   return;
 };
 
+const filterDialog = reactive({
+  show: false,
+  action: getDetails,
+  data: { division: "", year: new Date().getFullYear() },
+  icon: "filter_alt",
+  title: "Filter Data",
+  label: "Filter",
+});
+
 // for year filter
-// watch(
-//   () => year.value,
-//   async (newVal, oldVal) => {
-//     if (newVal != "") {
-//       rows.value = [];
-//       tab.value = "";
-//       await getDetails();
-//     }
-//   }
-// );
+watch(
+  () => filterDialog.data.year,
+  async (newVal, oldVal) => {
+    if (newVal != "") {
+      rows.value = [];
+      tab.value = "";
+      await getDetails();
+    }
+  }
+);
 
 const generateExcel = async () => {
   if (rows.value.length > 0) {
@@ -153,15 +171,45 @@ const dialog = reactive({
   ],
   type: "leave credits",
   action: uploadExcel,
-  data: { file: null, year: year.value },
+  data: { file: null, year: filterDialog.data.year },
   icon: "upload_file",
   title: "Upload Leave Credits",
   label: "Upload",
 });
 
-onMounted(async () => {
-  // await getDetails();
+const ledgerDetailsDialog = reactive({
+  show: false,
+  data: {},
+  type: "",
+  title: "Leave Ledger Details",
+  icon: "info",
 });
+
+const fetchDateDetails = async (row) => {
+  $q.dialog({
+    title: "Leave Ledger Details",
+    message: `Are you sure you want to view the details for the month of ${paymonth(
+      row.val
+    )}?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(async () => {
+    loading.value = true;
+
+    const response = await useLedgerStore.getFiledLeave({
+      EmpID: row.empid,
+      month: row.val,
+      year: filterDialog.data.year,
+    });
+
+    ledgerDetailsDialog.data = response;
+    ledgerDetailsDialog.type = paymonth(row.val);
+    ledgerDetailsDialog.show = true;
+    loading.value = false;
+  });
+
+  return;
+};
 </script>
 <template>
   <PageWrapper>
@@ -217,7 +265,8 @@ onMounted(async () => {
                   flat
                   align="center"
                   @click="generateExcel"
-                  >Generate Excel
+                >
+                  Generate Excel
                   <q-tooltip
                     content-class="bg-grey-9 text-white"
                     :offset="[5, 5]"
@@ -237,7 +286,8 @@ onMounted(async () => {
                       dialog.show = true;
                     }
                   "
-                  >Upload Excel
+                >
+                  Upload Excel
                   <q-tooltip
                     content-class="bg-grey-9 text-white"
                     :offset="[5, 5]"
@@ -251,26 +301,13 @@ onMounted(async () => {
         </q-btn-dropdown>
 
         <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
+        <q-btn
+          flat
+          class="q-pa-md"
+          icon="filter_alt"
+          @click="filterDialog.show = true"
+        />
+
         <q-input
           v-if="is_hr == 1"
           class="q-pl-md"
@@ -302,7 +339,11 @@ onMounted(async () => {
               color="primary"
               round
               dense
-              @click="props.expand = !props.expand"
+              @click="
+                () => {
+                  props.expand = !props.expand;
+                }
+              "
               :icon="props.expand ? 'remove' : 'add'"
             />
           </q-td>
@@ -314,17 +355,6 @@ onMounted(async () => {
           <q-td colspan="100%">
             <div class="text-left">
               <q-table
-                title="Adjusted Leave"
-                :dense="$q.screen.lt.md"
-                :rows="props.row.adj ? props.row.adj : []"
-                :columns="expandedColumn"
-                row-key="adjnumber"
-                :hide-pagination="true"
-                :rows-per-page-options="[0]"
-                no-data-label="No Records Available."
-              >
-              </q-table>
-              <q-table
                 class="q-mt-sm"
                 title="Used Leave"
                 :dense="$q.screen.lt.md"
@@ -335,6 +365,21 @@ onMounted(async () => {
                 :rows-per-page-options="[0]"
                 no-data-label="No Records Available."
               >
+                <template v-slot:body-cell-action="props">
+                  <q-td auto-width>
+                    <q-btn
+                      color="black"
+                      round
+                      flat
+                      icon="visibility"
+                      @click="
+                        () => {
+                          fetchDateDetails(props.row);
+                        }
+                      "
+                    />
+                  </q-td>
+                </template>
               </q-table>
             </div>
           </q-td>
@@ -342,6 +387,8 @@ onMounted(async () => {
       </template>
     </q-table>
     <LoadingComponent :isSubmitting="loading" />
+    <LedgerDetailsDialog :dialog="ledgerDetailsDialog" />
+    <LeaveLedgerFilter :dialog="filterDialog" />
     <ExcelUploadDialog :dialog="dialog" />
   </PageWrapper>
 </template>

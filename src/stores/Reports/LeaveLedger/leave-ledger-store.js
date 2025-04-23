@@ -4,8 +4,31 @@ import { api } from "src/boot/axios";
 const storeName = "leave-ledger-store";
 
 export const useLeaveLedgerStore = defineStore(storeName, () => {
-  const getAllLeave = async (year) => {
-    const response = await api.get(`/api/reports/leave-ledger/${year}`);
+  const getAllLeave = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/fetch-all`,
+      formData
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        no: index + 1,
+        ...data,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getFiledLeave = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/fetch-filed-leave`,
+      formData
+    );
+
     const { data } = response;
 
     if (data.length > 0) {
@@ -77,6 +100,7 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
   };
 
   return {
+    getFiledLeave,
     getAllLeave,
     editLeave,
     uploadExcelFile,
