@@ -51,9 +51,7 @@ onMounted(async () => {
             New Position
           </q-tooltip>
         </q-btn>
-
         <q-space />
-
         <q-input
           class="q-pl-md"
           borderless
@@ -67,7 +65,6 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
