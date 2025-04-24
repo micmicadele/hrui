@@ -164,17 +164,7 @@ export const useUtilityStore = defineStore(storeName, () => {
 
   const getJobDescription = async (id) => {
     const response = await api.get(`/api/utility/libraries/jd/${id}`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee, index) => ({
-        no: index + 1,
-        ...ee,
-      }));
-
-      return result;
-    }
-    return [];
+    return response;
   };
 
   const getExecutives = async () => {

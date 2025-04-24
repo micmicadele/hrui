@@ -9,6 +9,7 @@ import {
   levelOfEmploymentChoices,
 } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import JDPopUp from "./components/JDPopUp.vue";
 
 const props = defineProps({
   data: Object,
@@ -36,24 +37,19 @@ const showDialog = () => {
 
 const getDetails = async () => {
   const emp = await utilityStore.getActiveEmployees();
-  options["emp"].main = emp;
-  options["emp"].dup = emp;
+  options["emp"].dup = options["emp"].main = emp;
 
   const br = await utilityStore.getAllBranches("all");
-  options["branch"].main = br;
-  options["branch"].dup = br;
+  options["branch"].dup = options["branch"].main = br;
 
   const dept = await utilityStore.getDepartments();
-  options["dept"].main = dept;
-  options["dept"].dup = dept;
+  options["dept"].dup = options["dept"].main = dept;
 
   const pos = await utilityStore.getPositions();
-  options["pos"].main = pos;
-  options["pos"].dup = pos;
+  options["pos"].dup = options["pos"].main = pos;
 
   const exec = await utilityStore.getExecutives();
-  options["exec"].main = exec;
-  options["exec"].dup = exec;
+  options["exec"].dup = options["exec"].main = exec;
 };
 
 const filterFn = (val, update, abort, type, key) => {
@@ -89,8 +85,40 @@ watch(
   }
 );
 
+const jdDialogDetails = reactive({
+  show: false,
+  data: {},
+  title: "Job Description",
+  icon: "info",
+  label: "Close",
+});
+
+const handlePositionChange = async (e) => {
+  const selectedPosition = options["pos"].dup.find((pos) => pos.Positn === e);
+
+  if (selectedPosition) {
+    try {
+      const response = await utilityStore.getJobDescription(
+        selectedPosition.PosID
+      );
+
+      //add data to dialog
+      jdDialogDetails.data = response.data;
+    } catch (error) {
+      jdDialogDetails.data = [];
+      console.error("Error fetching job description:", error);
+    }
+  }
+
+  return;
+};
+
 onMounted(async () => {
   await getDetails();
+
+  if (data.value.position != "") {
+    await handlePositionChange(data.value.position);
+  }
 });
 </script>
 <template>
@@ -143,6 +171,7 @@ onMounted(async () => {
           use-input
           fill-input
           hide-selected
+          @update:model-value="handlePositionChange"
           @filter="
             (val, update, abort) => {
               filterFn(val, update, abort, 'pos', 'Positn');
@@ -154,7 +183,21 @@ onMounted(async () => {
           option-value="Positn"
           emit-value
           map-options
-        />
+        >
+          <template v-if="data.position != ''" v-slot:prepend>
+            <q-btn
+              class="q-mr-xs"
+              round
+              dense
+              flat
+              color="primary"
+              icon="info"
+              @click.stop="jdDialogDetails.show = true"
+            >
+              <q-tooltip>See Job Description</q-tooltip></q-btn
+            >
+          </template>
+        </q-select>
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
@@ -359,6 +402,7 @@ onMounted(async () => {
       </div>
     </CardContainer>
     <!--Dialog Component-->
+    <JDPopUp :dialog="jdDialogDetails" />
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>
