@@ -410,7 +410,7 @@ export const library = {
         title: "Job Classifications Profiling",
         MenuCode: "901200",
       },
-      component: () => import("pages/Libraries/JobClass/JobClasspage.vue"),
+      component: () => import("pages/Libraries/JobClass/JobClassPage.vue"),
     },
     {
       path: "/libraries/job-class-profiling",
@@ -433,6 +433,42 @@ export const library = {
         title: "Job Classification Profiling",
       },
       component: () => import("pages/Libraries/JobClass/JobClassEdit.vue"),
+    }, //payco
+    {
+      path: "/libraries/accident-type",
+      name: "hr-route-accident-type-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Accident Types",
+        title: "Accident Types",
+        MenuCode: "901300",
+      },
+      component: () => import("pages/Libraries/ILO/ILOPage.vue"),
+    },
+    {
+      path: "/libraries/accident-type-profiling",
+      name: "hr-route-accident-type-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+
+        title: "Accident Type Profiling",
+      },
+      component: () => import("pages/Libraries/ILO/ILOAdd.vue"),
+    },
+    {
+      path: "/libraries/accident-type-profiling/:id",
+      name: "hr-route-accident-type-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+
+        title: "Accident Type Profiling",
+      },
+      component: () => import("pages/Libraries/ILO/ILOEdit.vue"),
     },
   ],
 };
