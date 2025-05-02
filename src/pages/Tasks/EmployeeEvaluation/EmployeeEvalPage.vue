@@ -4,6 +4,7 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
+import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 
@@ -97,6 +98,11 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+      <template v-slot:body-cell-status="props">
+        <q-td :props="props">
+          <ChipStatus :status="+props.row.status" />
+        </q-td>
       </template>
     </q-table>
   </PageWrapper>
