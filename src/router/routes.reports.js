@@ -230,5 +230,52 @@ export const reports = {
       },
       component: () => import("pages/Reports/OTAuthorization/OTAuthPage.vue"),
     },
+
+    //WAIR
+    {
+      path: "/reports/wair",
+      name: "hr-route-wair-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "WAIR",
+        icon: "inventory_2",
+        title: "Work Accident/Illness Report",
+        MenuCode: "501200",
+      },
+      component: () => import("pages/Reports/WAIR/WAIRPage.vue"),
+    },
+    {
+      path: "/reports/wair-add",
+      name: "hr-route-wair-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Work Accident/Illness Report",
+      },
+      component: () => import("pages/Reports/WAIR/WAIRAdd.vue"),
+    },
+    {
+      path: "/reports/wair/:id",
+      name: "hr-route-wair-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Work Accident/Illness Report",
+      },
+      component: () => import("pages/Reports/WAIR/WAIREdit.vue"),
+    },
+    {
+      path: "/reports/wair/:id/:empid",
+      name: "hr-route-wair-feedback",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "WAIR Feedback Form",
+      },
+      component: () =>
+        import("pages/Reports/WAIR/Feedback/FeedbackAssessment.vue"),
+    },
   ],
 };

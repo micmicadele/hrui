@@ -22,21 +22,39 @@ const initialValue = {
   year: "",
   period: "",
   G1Q1: "",
+  G1Q1Comment: "",
   G1Q2: "",
+  G1Q2Comment: "",
   G1Q3: "",
+  G1Q3Comment: "",
   G1Q4: "",
+  G1Q4Comment: "",
   G1Q5: "",
+  G1Q5Comment: "",
   G1Q6: "",
+  G1Q6Comment: "",
+
   G2Q1: "",
+  G2Q1Comment: "",
   G2Q2: "",
+  G2Q2Comment: "",
   G2Q3: "",
+  G2Q3Comment: "",
   G2Q4: "",
+  G2Q4Comment: "",
   G2Q5: "",
+  G2Q5Comment: "",
+
   G3Q1: "",
+  G3Q1Comment: "",
   G3Q2: "",
+  G3Q2Comment: "",
   G3Q3: "",
+  G3Q3Comment: "",
   G3Q4: "",
+  G3Q4Comment: "",
   G3Q5: "",
+  G3Q5Comment: "",
 };
 
 const pushToHome = () => {
@@ -87,6 +105,22 @@ const getDetails = async () => {
         G3Q3,
         G3Q4,
         G3Q5,
+        G1Q1Comment,
+        G1Q2Comment,
+        G1Q3Comment,
+        G1Q4Comment,
+        G1Q5Comment,
+        G1Q6Comment,
+        G2Q1Comment,
+        G2Q2Comment,
+        G2Q3Comment,
+        G2Q4Comment,
+        G2Q5Comment,
+        G3Q1Comment,
+        G3Q2Comment,
+        G3Q3Comment,
+        G3Q4Comment,
+        G3Q5Comment,
       } = data;
 
       details.year = year;
@@ -94,21 +128,52 @@ const getDetails = async () => {
       details.evaluator_name = evaluee_name.trim();
       details.manager_name = manager_name.trim();
       details.G1Q1 = G1Q1;
+      details.G1Q1Comment = G1Q1Comment;
+
       details.G1Q2 = G1Q2;
+      details.G1Q2Comment = G1Q2Comment;
+
       details.G1Q3 = G1Q3;
+      details.G1Q3Comment = G1Q3Comment;
+
       details.G1Q4 = G1Q4;
+      details.G1Q4Comment = G1Q4Comment;
+
       details.G1Q5 = G1Q5;
+      details.G1Q5Comment = G1Q5Comment;
+
       details.G1Q6 = G1Q6;
+      details.G1Q6Comment = G1Q6Comment;
+
       details.G2Q1 = G2Q1;
+      details.G2Q1Comment = G2Q1Comment;
+
       details.G2Q2 = G2Q2;
+      details.G2Q2Comment = G2Q2Comment;
+
       details.G2Q3 = G2Q3;
+      details.G2Q3Comment = G2Q3Comment;
+
       details.G2Q4 = G2Q4;
+      details.G2Q4Comment = G2Q4Comment;
+
       details.G2Q5 = G2Q5;
+      details.G2Q5Comment = G2Q5Comment;
+
       details.G3Q1 = G3Q1;
+      details.G3Q1Comment = G3Q1Comment;
+
       details.G3Q2 = G3Q2;
+      details.G3Q2Comment = G3Q2Comment;
+
       details.G3Q3 = G3Q3;
+      details.G3Q3Comment = G3Q3Comment;
+
       details.G3Q4 = G3Q4;
+      details.G3Q4Comment = G3Q4Comment;
+
       details.G3Q5 = G3Q5;
+      details.G3Q5Comment = G3Q5Comment;
     }
   } catch (error) {
     pushToHome();

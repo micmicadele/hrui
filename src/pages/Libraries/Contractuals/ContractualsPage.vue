@@ -156,8 +156,8 @@ onMounted(async () => {
             dense
             flat
             round
-            color="negative"
-            icon="do_not_disturb_on"
+            color="black"
+            icon="change_circle"
             @click="confirmAction(props.row.empid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">

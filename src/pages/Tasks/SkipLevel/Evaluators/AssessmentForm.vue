@@ -134,9 +134,15 @@ const options = [
             >
               <span class="text-weght-bold">1.</span>
               <span
-                >Communicates clearly what i should do and what is
-                expected.</span
-              >
+                >Communicates clearly what i should do and what is expected.
+              </span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q1Comment"
+                outlined
+              />
             </div>
             <!-- 2 -->
             <div
@@ -155,6 +161,13 @@ const options = [
             >
               <span class="text-weght-bold">2.</span>
               <span>Does not over delegate or under delegate.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q2Comment"
+                outlined
+              />
             </div>
             <!-- 3-->
             <div
@@ -173,6 +186,13 @@ const options = [
             >
               <span class="text-weght-bold">3.</span>
               <span>Meets us regularly and runs meetings productively.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q3Comment"
+                outlined
+              />
             </div>
             <!-- 4 -->
             <div
@@ -191,6 +211,13 @@ const options = [
             >
               <span class="text-weght-bold">4.</span>
               <span>Asks for our opinion and concerns on our job.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q4Comment"
+                outlined
+              />
             </div>
             <!-- 5 -->
             <div
@@ -212,6 +239,13 @@ const options = [
                 >Rewards good performance and points out bad performance as it
                 is.</span
               >
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q5Comment"
+                outlined
+              />
             </div>
             <!--6 -->
             <div
@@ -230,6 +264,13 @@ const options = [
             >
               <span class="text-weght-bold">6.</span>
               <span>Decisive in making decisions.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G1Q6Comment"
+                outlined
+              />
             </div>
           </div>
         </div>
@@ -263,6 +304,13 @@ const options = [
             >
               <span class="text-weght-bold">1.</span>
               <span>His/her style or method motivates me to perform well.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G2Q1Comment"
+                outlined
+              />
             </div>
             <!-- 2 -->
             <div
@@ -283,6 +331,13 @@ const options = [
               <span
                 >Checks every now and then on how I am doing as a person.</span
               >
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G2Q2Comment"
+                outlined
+              />
             </div>
             <!-- 3-->
             <div
@@ -301,6 +356,13 @@ const options = [
             >
               <span class="text-weght-bold">3.</span>
               <span>Ensures good relationships among team members.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G2Q3Comment"
+                outlined
+              />
             </div>
             <!-- 4 -->
             <div
@@ -322,6 +384,13 @@ const options = [
                 >Shares personal growth experience or strategies for our
                 growth.</span
               >
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G2Q4Comment"
+                outlined
+              />
             </div>
             <!-- 5 -->
             <div
@@ -340,6 +409,13 @@ const options = [
             >
               <span class="text-weght-bold">5.</span>
               <span>An example of a hard working employee.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G2Q5Comment"
+                outlined
+              />
             </div>
           </div>
         </div>
@@ -376,6 +452,13 @@ const options = [
               <span
                 >Considerate of employees personal concerns/situations.</span
               >
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G3Q1Comment"
+                outlined
+              />
             </div>
             <!-- 2 -->
             <div
@@ -394,6 +477,13 @@ const options = [
             >
               <span class="text-weght-bold">2.</span>
               <span>Fair in dealing with each employee.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G3Q2Comment"
+                outlined
+              />
             </div>
             <!-- 3-->
             <div
@@ -412,6 +502,13 @@ const options = [
             >
               <span class="text-weght-bold">3.</span>
               <span>Can be approached for personal concerns.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G3Q3Comment"
+                outlined
+              />
             </div>
             <!-- 4 -->
             <div
@@ -430,6 +527,13 @@ const options = [
             >
               <span class="text-weght-bold">4.</span>
               <span>Likeable, mingles with us employees.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G3Q4Comment"
+                outlined
+              />
             </div>
             <!-- 5 -->
             <div
@@ -448,6 +552,13 @@ const options = [
             >
               <span class="text-weght-bold">5.</span>
               <span>Treats us with respect.</span>
+              <q-input
+                class="q-pa-xs"
+                dense
+                label="Comment"
+                v-model="data.G3Q5Comment"
+                outlined
+              />
             </div>
           </div>
         </div>

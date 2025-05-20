@@ -9,6 +9,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
+import DADialog from "./components/DADialog.vue";
 
 const disciplinaryActionStore = useDisciplinaryActionStore();
 
@@ -135,20 +136,59 @@ const dialog = reactive({
   label: "Confirm",
 });
 
+const extractSummaryOfDA = async () => {
+  loading.value = true;
+
+  const formData = {
+    ...summaryDialog.data,
+  };
+
+  try {
+    const response = await disciplinaryActionStore.extractSummaryOfDA(formData);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        "disciplinary_action_report_summary_" + formData.Employee,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    $q.dialog({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+};
+
+const summaryDialog = reactive({
+  show: false,
+  data: { Employee: null, date_from: "", date_to: "" },
+  action: extractSummaryOfDA,
+  title: "Extract all DA for a specific period",
+});
+
 const confirmAction = (id, type) => {
   dialog.title = "Are you sure you want to " + type + " this DA?";
-  dialog.show = true;
+
   details.row_id = id;
 
   switch (type) {
     case "print":
+      dialog.show = true;
       dialog.action = printDA;
-
       break;
     case "cancel":
+      dialog.show = true;
       dialog.action = cancelDA;
       break;
     case "edit":
+      dialog.show = true;
       dialog.action = () => {
         console.log("hit");
       };
@@ -159,8 +199,12 @@ const confirmAction = (id, type) => {
         console.log("hit");
       };
       break;
+    case "per_employee_summary":
+      summaryDialog.show = true;
+      break;
   }
 };
+
 // for year filter
 watch(
   () => details.year,
@@ -170,6 +214,7 @@ watch(
     }
   }
 );
+
 watch(
   () => tab.value,
   (newVal, oldVal) => {
@@ -235,6 +280,19 @@ onMounted(async () => {
                 <q-item-label>Extraction of Employees for DA</q-item-label>
               </q-item-section>
             </q-item>
+            <!-- extract DA per emp-->
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction(null, 'per_employee_summary')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="list_alt" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>DA Report per Employee</q-item-label>
+              </q-item-section>
+            </q-item>
           </q-list>
         </q-btn-dropdown>
 
@@ -296,19 +354,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print
-            </q-tooltip>
-          </q-btn>
-
-          <q-btn
             :disable="true"
             v-if="props.row.cancel == 0 && props.row.done == 0"
             dense
@@ -322,6 +367,19 @@ onMounted(async () => {
               Edit
             </q-tooltip>
           </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.UniqueId, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print
+            </q-tooltip>
+          </q-btn>
+
           <q-btn
             v-if="props.row.cancel == 0"
             dense
@@ -339,6 +397,7 @@ onMounted(async () => {
       </template>
     </q-table>
 
+    <DADialog :dialog="summaryDialog" />
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>

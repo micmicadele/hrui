@@ -1,4 +1,5 @@
 import { fixDecimal } from "src/hooks/peso-formatter";
+import { paymonth } from "./utils";
 
 export const columns = [
   {
@@ -135,66 +136,39 @@ export const expandedColumn = [
 
 export const usedLeaveCol = [
   {
-    name: "pay_period",
+    name: "val",
     required: true,
-    label: "Pay Period",
+    label: "Month",
     align: "left",
-    field: "pay_period",
-    format: (val) => `${val}`,
+    field: "val",
+    format: (val) => `${paymonth(val)}`,
     sortable: true,
   },
   {
-    name: "sum_el",
-    required: true,
-    label: "Emergency Leave",
-    align: "center",
-    field: "sum_el",
-    format: (val) => `${val ?? 0.0}`,
-    sortable: true,
-  },
-  {
-    name: "sum_vl",
+    name: "VL",
     required: true,
     label: "Vacation Leave",
     align: "center",
-    field: "sum_vl",
+    field: "VL",
     format: (val) => `${val ?? 0.0}`,
     sortable: true,
   },
   {
-    name: "sum_sl",
+    name: "SL",
     required: true,
     label: "Sick Leave",
     align: "center",
-    field: "sum_sl",
+    field: "SL",
     format: (val) => `${val ?? 0.0}`,
     sortable: true,
   },
   {
-    name: "sum_ml",
+    name: "action",
     required: true,
-    label: "Maternity Leave",
+    label: "Actions",
     align: "center",
-    field: "sum_ml",
-    format: (val) => `${val ?? 0.0}`,
-    sortable: true,
-  },
-  {
-    name: "sum_pl",
-    required: true,
-    label: "Paternity Leave",
-    align: "center",
-    field: "sum_pl",
-    format: (val) => `${val ?? 0.0}`,
-    sortable: true,
-  },
-  {
-    name: "sum_bl",
-    required: true,
-    label: "Bereavement Leave",
-    align: "center",
-    field: "sum_bl",
-    format: (val) => `${val ?? 0.0}`,
+    field: "action",
+    format: (val) => `${val}`,
     sortable: true,
   },
 ];

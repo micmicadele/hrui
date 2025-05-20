@@ -26,7 +26,7 @@ const getDetails = async () => {
 };
 
 const details = reactive({
-  corp_email: "",
+  corp_email: "xxx@eternalgardens.ph",
   EmpID: "",
   UserID: emp_id,
   ee_details: null,
@@ -49,7 +49,7 @@ const setEmail = async () => {
 
     await getDetails();
     details.EmpID = "";
-    details.corp_email = "";
+    details.corp_email = "xxx@eternalgardens.ph";
     details.ee_details = null;
   } catch (error) {
     $q.notify({

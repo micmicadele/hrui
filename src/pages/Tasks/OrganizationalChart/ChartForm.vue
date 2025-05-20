@@ -190,11 +190,21 @@ const showDialog = (row = null, type) => {
 
 //filter Columns
 const filteredColumns = (row, col) => {
-  const result = data.value.cols.filter(
+  const colData = data.value.cols.filter(
     (colItem) => colItem.row === row && colItem.col === col
   );
 
-  return result;
+  // Group by job_classification
+  const groupedByJobClass = colData.reduce((acc, emp) => {
+    const jobClass = emp.job_classification || "Others";
+    if (!acc[jobClass]) {
+      acc[jobClass] = [];
+    }
+    acc[jobClass].push(emp);
+    return acc;
+  }, {});
+
+  return groupedByJobClass;
 };
 
 onMounted(async () => {
@@ -240,115 +250,112 @@ onMounted(async () => {
     </CardContainer>
     <CardContainer>
       <p class="text-subtitle2">Organization Details</p>
+
       <div id="parent" class="q-px-md text-weight-bold text-h6" align="center">
-        <!-- Loop through each row -->
         <template v-for="(row, rowIndex) in data.rows" :key="rowIndex">
           <div>
             <hr v-if="rowIndex > 0" />
             {{ rank[row.row] }}
             <div class="row justify-center">
-              <!-- Loop through each unique col value -->
               <template v-for="col in data.uniqueCols">
-                <!-- Filter data.cols for columns with the current col value and row -->
                 <div
-                  v-if="filteredColumns(row.row, col.col).length > 0"
+                  v-if="
+                    Object.keys(filteredColumns(row.row, col.col)).length > 0
+                  "
                   class="q-pa-md"
                   :key="col.col"
                 >
                   <q-avatar size="32px">
                     <ImageView :imgSrc="col.img_visor" />
-                    <template v-slot:right>
-                      <div class="q-gutter-md">
-                        <q-btn
-                          class="text-black"
-                          size="small"
-                          icon="change_circle"
-                          color="amber"
-                          @click="showDialog(colItem, 'change_col')"
-                        >
-                          Change
-                        </q-btn>
-                        <q-btn
-                          class="text-black"
-                          size="small"
-                          color="red"
-                          icon="delete"
-                          @click="showDialog(colItem, 'remove_col')"
-                        >
-                          Remove
-                        </q-btn>
-                      </div>
-                    </template>
                   </q-avatar>
-                  <!-- Loop through filtered columns and display them horizontally -->
+
+                  <!-- Loop through job classifications -->
                   <template
-                    v-for="(colItem, colIndex) in filteredColumns(
+                    v-for="(employees, jobClass) in filteredColumns(
                       row.row,
                       col.col
                     )"
-                    :key="colIndex"
+                    :key="jobClass"
                   >
-                    <div class="col" align="center">
-                      <q-item v-if="colItem.empid !== ''" v-ripple>
-                        <q-item-section side>
-                          <q-btn round readonly>
-                            <q-avatar
-                              size="84px"
-                              clickable
-                              @click="showDialog(colItem, 'job_description')"
-                            >
-                              <ImageView :imgSrc="colItem.img_src" />
-                            </q-avatar>
-                          </q-btn>
-                        </q-item-section>
-                        <q-item-section align="left">
-                          <q-item-label>
-                            <span
-                              class="text-subtitle text-green text-weight-bolder q-px-sm"
-                              >{{ colItem.Name }}</span
-                            >
-                          </q-item-label>
-                          <q-item-label>
-                            <q-chip
-                              class="text-weight-bolder q-px-sm"
-                              color="blue"
-                              text-color="white"
-                              style="font-size: small"
-                            >
-                              {{ colItem.Position }}
-                              &nbsp;<span class="text-black"
-                                >({{ colItem.job_classification }})</span
-                              >
-                            </q-chip>
-                          </q-item-label>
-                          <q-item-label
-                            ><div class="q-gutter-md">
-                              <q-btn
-                                class="text-black"
-                                size="small"
-                                icon="change_circle"
-                                color="amber"
-                                @click="showDialog(colItem, 'change_col')"
-                              >
-                                Change
-                              </q-btn>
-                              <q-btn
-                                class="text-black"
-                                size="small"
-                                color="red"
-                                icon="delete"
-                                @click="showDialog(colItem, 'remove_col')"
-                              >
-                                Remove
-                              </q-btn>
-                            </div>
-                          </q-item-label>
-                        </q-item-section></q-item
+                    <div class="q-my-md">
+                      <p class="text-weight-bold text-blue text-subtitle">
+                        <q-chip
+                          color="primary"
+                          class="text-white"
+                          square
+                          icon="category"
+                        >
+                          {{ jobClass }}</q-chip
+                        >
+                      </p>
+
+                      <!-- Loop through employees in each job classification -->
+                      <template
+                        v-for="(colItem, colIndex) in employees"
+                        :key="colIndex"
                       >
+                        <div class="col" align="center">
+                          <q-item v-if="colItem.empid !== ''" v-ripple>
+                            <q-item-section side>
+                              <q-btn round readonly>
+                                <q-avatar
+                                  size="84px"
+                                  clickable
+                                  @click="
+                                    showDialog(colItem, 'job_description')
+                                  "
+                                >
+                                  <ImageView :imgSrc="colItem.img_src" />
+                                </q-avatar>
+                              </q-btn>
+                            </q-item-section>
+                            <q-item-section align="left">
+                              <q-item-label>
+                                <span
+                                  class="text-subtitle text-green text-weight-bolder q-px-sm"
+                                  >{{ colItem.Name }}</span
+                                >
+                              </q-item-label>
+                              <q-item-label>
+                                <q-chip
+                                  class="text-weight-bolder q-px-sm"
+                                  color="blue"
+                                  text-color="white"
+                                  style="font-size: small"
+                                >
+                                  {{ colItem.Position }}
+                                </q-chip>
+                              </q-item-label>
+                              <q-item-label>
+                                <div class="q-gutter-md">
+                                  <q-btn
+                                    class="text-black"
+                                    size="small"
+                                    icon="change_circle"
+                                    color="amber"
+                                    @click="showDialog(colItem, 'change_col')"
+                                  >
+                                    Change
+                                  </q-btn>
+                                  <q-btn
+                                    class="text-black"
+                                    size="small"
+                                    color="red"
+                                    icon="delete"
+                                    @click="showDialog(colItem, 'remove_col')"
+                                  >
+                                    Remove
+                                  </q-btn>
+                                </div>
+                              </q-item-label>
+                            </q-item-section>
+                          </q-item>
+                        </div>
+                      </template>
                     </div>
                   </template>
 
-                  <!-- ADD NEW EMPLOYEE -->
+                  <!-- Add Employee -->
                   <div class="col" align="center">
                     <q-item v-ripple>
                       <q-item-section side>
@@ -359,8 +366,8 @@ onMounted(async () => {
                         </q-btn>
                       </q-item-section>
                       <q-item-section align="left">
-                        <q-item-label
-                          ><div class="q-gutter-md">
+                        <q-item-label>
+                          <div class="q-gutter-md">
                             <q-btn
                               class="text-black"
                               size="small"
@@ -372,12 +379,13 @@ onMounted(async () => {
                                   'add_employee'
                                 )
                               "
-                              >Add Employee
+                            >
+                              Add Employee
                             </q-btn>
                           </div>
                         </q-item-label>
-                      </q-item-section></q-item
-                    >
+                      </q-item-section>
+                    </q-item>
                   </div>
                 </div>
               </template>

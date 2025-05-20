@@ -12,7 +12,7 @@ defineProps({ status: String });
     SEC
   </q-chip>
   <q-chip
-    color="red"
+    color="primary"
     size="12px"
     text-color="white"
     v-show="status === 'fav' || status === 'FAV'"

@@ -19,6 +19,54 @@ const getDetails = async () => {
   return response;
 };
 
+const printPositionDetails = async (position_id) => {
+  loading.value = true;
+  try {
+    const response = await positionStore.printPositionDetails(position_id);
+
+    const { responseURL } = response?.request;
+
+    if (responseURL) {
+      const win = window.open(
+        responseURL,
+        `job_description_${position_id}`,
+        "width=800,height=600"
+      );
+      if (win) {
+        win.focus();
+      } else {
+        $q.notify({
+          type: "negative",
+          message: "Print-out failed to open, Please allow popups.",
+        });
+      }
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: "Error printing position details.",
+    });
+  }
+
+  loading.value = false;
+  return;
+};
+const confirmAction = (val, type) => {
+  $q.dialog({
+    title: "Confirmation",
+    message: `Are you sure you want to ${type} the details of this position?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(async () => {
+    if (type === "edit") {
+      link.edit_page(val.PosID);
+    } else if (type === "print") {
+      //print
+      await printPositionDetails(val.PosID);
+    }
+  });
+};
+
 onMounted(async () => {
   rows.value = await getDetails();
   loading.value = false;
@@ -51,9 +99,7 @@ onMounted(async () => {
             New Position
           </q-tooltip>
         </q-btn>
-
         <q-space />
-
         <q-input
           class="q-pl-md"
           borderless
@@ -67,7 +113,6 @@ onMounted(async () => {
           </template>
         </q-input>
       </template>
-
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
@@ -76,10 +121,22 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="link.edit_page(props.row.PosID)"
+            @click="confirmAction(props.row, 'edit')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Job Description
             </q-tooltip>
           </q-btn>
         </q-td>

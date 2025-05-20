@@ -1,0 +1,35 @@
+export const columns = [
+  {
+    name: "code",
+    required: true,
+    label: "Code",
+    align: "left",
+    field: "code",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "accident_type",
+    required: true,
+    label: "Accident Type",
+    align: "left",
+    field: "accident_type",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "remarks",
+    required: true,
+    label: "Remarks",
+    align: "left",
+    field: "remarks",
+    format: (val) => `${val ? val : "No Remarks"}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
