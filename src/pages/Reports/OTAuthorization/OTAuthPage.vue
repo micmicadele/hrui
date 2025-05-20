@@ -6,7 +6,7 @@ import { ref, reactive, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useOvertimeAuthorizationStore } from "src/stores/Reports/OtAuth/ot-authorization-store";
+import { useOvertimeAuthorizationStore } from "src/stores/Reports/OTAuth/ot-authorization-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { columns } from "./constants/columns";
@@ -19,13 +19,12 @@ const rows = ref([]);
 const row_val = ref(null);
 const emp_id = SessionStorage.getItem("auth-store");
 
-
 const details = reactive({
-  start: '',
-  end: '',
+  start: "",
+  end: "",
   prepared: emp_id,
-  approved: '',
-  Employee: '',
+  approved: "",
+  Employee: "",
 });
 
 const show = reactive({
@@ -34,7 +33,6 @@ const show = reactive({
   icon: "archive",
   title: "",
 });
-
 
 const printOt = async () => {
   fetching.value = true;
@@ -75,12 +73,13 @@ const extractOt = async () => {
   };
 
   try {
-    const response = await otAuthStore.extractOvertime(JSON.stringify(formData));
+    const response = await otAuthStore.extractOvertime(
+      JSON.stringify(formData)
+    );
 
     const { data } = response;
 
     rows.value = data;
-
   } catch (error) {
     console.log(error);
     $q.notify({
@@ -92,7 +91,6 @@ const extractOt = async () => {
   fetching.value = false;
 };
 
-
 const showDialog = (act_type = "print") => {
   const valid = validator();
   if (valid) {
@@ -100,11 +98,9 @@ const showDialog = (act_type = "print") => {
     if (act_type == "print") {
       show.action = printOt;
       show.title = "Print overtime authorization?";
-    }
-    else if (act_type == "extract") {
+    } else if (act_type == "extract") {
       show.action = extractOt;
       show.title = "Extract filed overtime for the selected dates?";
-
     }
   }
 };
@@ -120,22 +116,26 @@ const validator = () => {
 
   return true;
 };
-
-
-
 </script>
 
 <template>
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-
       <div class="row">
-
-        <q-input class="col-xs-12 col-md-6 q-pa-md" label="Overtime From" outlined v-model="details.start">
+        <q-input
+          class="col-xs-12 col-md-6 q-pa-md"
+          label="Overtime From"
+          outlined
+          v-model="details.start"
+        >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-date v-model="details.start" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -146,11 +146,19 @@ const validator = () => {
           </template>
         </q-input>
 
-
-        <q-input class="col-xs-12 col-md-6 q-pa-md" label="Overtime From" outlined v-model="details.end">
+        <q-input
+          class="col-xs-12 col-md-6 q-pa-md"
+          label="Overtime From"
+          outlined
+          v-model="details.end"
+        >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-date v-model="details.end" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -162,32 +170,57 @@ const validator = () => {
         </q-input>
 
         <!-- signatory -->
-        <EmployeeSelector :data="details" :css="'col-xs-12 q-pa-md'" :customLabel="'Approved By'" />
+        <EmployeeSelector
+          :data="details"
+          :css="'col-xs-12 q-pa-md'"
+          :customLabel="'Approved By'"
+        />
       </div>
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn class="q-mr-sm" color="primary" icon="room_preferences" label="Extract" @click="() => {
-          showDialog('extract');
-        }
-          " />
+        <q-btn
+          class="q-mr-sm"
+          color="primary"
+          icon="room_preferences"
+          label="Extract"
+          @click="
+            () => {
+              showDialog('extract');
+            }
+          "
+        />
       </div>
     </CardContainer>
     <CardContainer v-if="rows.length > 0">
-      <q-table flat bordered dense :rows="rows" :columns="columns" row-key="id" :loading="fetching"
-        no-data-label="No Records available.">
+      <q-table
+        flat
+        bordered
+        dense
+        :rows="rows"
+        :columns="columns"
+        row-key="id"
+        :loading="fetching"
+        no-data-label="No Records available."
+      >
         <template v-slot:top>
-
           <q-space />
-          <q-btn class="q-mr-sm" color="primary" icon="print" label="Print" @click="() => {
-            showDialog('print');
-          }
-            " />
+          <q-btn
+            class="q-mr-sm"
+            color="primary"
+            icon="print"
+            label="Print"
+            @click="
+              () => {
+                showDialog('print');
+              }
+            "
+          />
         </template>
 
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
             <ChipStatus :status="+props.row.FinalStatus" />
-          </q-td>
-        </template></q-table>
+          </q-td> </template
+      ></q-table>
     </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />

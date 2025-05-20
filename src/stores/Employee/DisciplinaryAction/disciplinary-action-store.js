@@ -48,5 +48,15 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { getDA, cancelDA, printDA, extractDA };
+  const extractSummaryOfDA = async (formData) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/details/summary/${formData.Employee}/${
+        formData.date_from
+      }/${formData.date_to}/${0}`
+    );
+
+    return response;
+  };
+
+  return { getDA, cancelDA, printDA, extractDA, extractSummaryOfDA };
 });

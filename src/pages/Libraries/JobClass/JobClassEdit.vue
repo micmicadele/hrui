@@ -45,6 +45,7 @@ const getDetails = async () => {
       details.uid = job_class_id;
     }
   } catch (err) {
+    console.log(err);
     $q.notify({
       type: "negative",
       message: "No data found, redirecting back to dashboard...",

@@ -8,11 +8,13 @@ import WAIRForm from "./WAIRForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
-const isSubmitting = ref(false);
+const isSubmitting = ref(true);
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {};
+
+const data = reactive(initialValue);
 
 const dialog = reactive({
   show: false,
@@ -38,9 +40,9 @@ const dialog = reactive({
     </div>
     <WAIRForm
       :data="data"
-      :action="storeData"
+      :action="null"
       :dialog="dialog"
-      :isSubmitting="isSubmitting"
+      :submitting="isSubmitting"
     />
     <LoadingComponent :isSubmitting="!isSubmitting" />
   </PageWrapper>

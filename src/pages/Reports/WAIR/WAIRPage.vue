@@ -137,7 +137,7 @@ onMounted(async () => {
           borderless
           dense
           debounce="300"
-          v-model="filter"
+          v-model="utils.filter"
           placeholder="Search"
         >
           <template v-slot:append>
