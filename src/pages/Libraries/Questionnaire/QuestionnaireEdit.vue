@@ -9,14 +9,14 @@ import { useQuestionnaireStore } from "src/stores/Libraries/Questionnaire/questi
 import QuestionnaireForm from "./QuestionnaireForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { makeid } from "src/hooks/utilities";
+import { sub } from "date-fns";
 
 const link = redirect();
 
-
 let initialValue = {
-  head: { name: '', report_type: '' },
+  head: { name: "", report_type: "" },
   body: [],
-  state: 'editing',
+  state: "editing",
 };
 
 const dialog = reactive({
@@ -43,12 +43,28 @@ const getDetails = async () => {
   if (data) {
     Object.assign(details.head, data.head);
 
-    let result = data.body.map((b, index) => ({
-      ...b,
-      row_key: makeid(4),
-    }));
+    console.log(data.body);
+
+    let all = data.body;
+
+    data.body = data.body
+      .filter((item) => item.category === 1 || item.category === 2)
+      .map((item) => ({ ...item, qType: item.category }));
+
+    data.body.forEach((main) => {
+      all.forEach((sub) => {
+        if (sub.category == 3 && sub.categoryReference == main.id) {
+          main.sub_questions = main.sub_questions || [];
+          main.sub_questions.push(sub);
+        }
+      });
+    });
+
+    let result = data.body;
 
     Object.assign(details.body, result);
+
+    console.log(details.body);
   }
 
   pageLoaded.value = true;
@@ -66,7 +82,10 @@ const update = async () => {
   };
 
   try {
-    const response = await questionnaireStore.updateQuestionnaire(formData, head_uid);
+    const response = await questionnaireStore.updateQuestionnaire(
+      formData,
+      head_uid
+    );
 
     $q.notify({
       type: "positive",
@@ -87,12 +106,24 @@ const update = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page()" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page()"
+      />
       <PageTitle />
     </div>
 
-    <QuestionnaireForm :data="details" :action="update" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <QuestionnaireForm
+      :data="details"
+      :action="update"
+      :dialog="dialog"
+      :submitting="isSubmitting"
+    />
   </PageWrapper>
   <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>
