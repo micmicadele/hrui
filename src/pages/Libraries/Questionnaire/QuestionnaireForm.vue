@@ -493,6 +493,7 @@ onMounted(async () => {
       </div>
       <div align="right">
         <q-btn
+          v-if="data.can_edit == true && data.state == 'editing'"
           class="q-mt-md"
           color="primary"
           label="Save Questionnaire"
