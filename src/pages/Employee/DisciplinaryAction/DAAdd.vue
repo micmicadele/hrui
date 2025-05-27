@@ -7,6 +7,7 @@ import { useQuasar, SessionStorage } from "quasar";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import { useRouter } from "vue-router";
 import DAForm from "./DAForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const link = redirect();
 const disciplinaryAction = useDisciplinaryActionStore();
@@ -26,7 +27,7 @@ let initialValue = {
   susdates: "",
   memoserved: "",
   MemoFrom: "HRD",
-  PrevVio: "",
+  PrevVio: 0,
   details: "",
   UserID: emp_id,
 };
@@ -42,13 +43,6 @@ const dialog = reactive({
 const data = reactive(initialValue);
 const $q = useQuasar();
 
-const redirectToParent = (mrfID) => {
-  router.push({
-    name: "hr-route-applicant-monitoring-dashboard",
-    params: { mrfid: mrfID },
-  });
-};
-
 const storeData = async () => {
   isSubmitting.value = true;
 
@@ -57,15 +51,22 @@ const storeData = async () => {
   };
 
   try {
-    const response = await disciplinaryAction.saveApplicant(formData);
+    const response = await disciplinaryAction.saveDA(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
-    redirectToParent(mrfID);
+    for (const key in initialValue) {
+      if (key == "Employee" || key == "UserID" || key == "MemoFrom") {
+        continue;
+      }
+
+      data[key] = "";
+    }
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
@@ -94,5 +95,6 @@ const storeData = async () => {
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>
