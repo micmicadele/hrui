@@ -72,7 +72,7 @@ const fetchDADetails = async () => {
 const printDA = async () => {
   utils.loading = true;
   try {
-    const response = await daStore.printDA(row_val.value, data.value?.Employee);
+    const response = await daStore.printDA(row_val.value, data.value?.UserID);
 
     const { responseURL } = response?.request;
 
