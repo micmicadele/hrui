@@ -46,10 +46,14 @@ const fetchDADetails = async () => {
     const { data: details } = response || {};
 
     for (const key in data.value) {
+      if (key == "vid") {
+        data.value[key] = +details[key] || 0;
+        continue;
+      }
       data.value[key] = details[key] || "";
     }
 
-    data.value.Employee = details.empid;
+    data.value.Employee = +details.empid;
   } catch (error) {
     data.value.UniqueId = null;
 
@@ -171,7 +175,7 @@ const getPreviousViolation = async () => {
 
     data.value.violationtype = penalty_details?.type?.vtype || "";
     data.value.PrevVio = penalty_details?.PrevVio?.UniqueId || 0;
-    data.value.vid = penalty_details?.type?.vid || null;
+    data.value.vid = +penalty_details?.type?.vid || null;
     data.value.penalty = other_details?.current_penalty || "";
     data.value.description = penalty_details?.sub_type?.svtype || "";
     data.value.ordinal = other_details?.current_ordinal || 0;
