@@ -197,7 +197,8 @@ watchEffect(async () => {
     vid &&
     vdate &&
     Employee &&
-    (typeof vid === "number" || typeof vid === "integer")
+    (typeof vid === "number" || typeof vid === "integer") &&
+    !data.value?.UniqueId
   ) {
     await getPreviousViolation();
   }
