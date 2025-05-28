@@ -283,10 +283,7 @@ const confirmAction = (type, val) => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Memo Served on"
           v-model="data.memoserved"
-          mask="####-##-##"
-          fill-mask
-        >
-        </q-input>
+        />
         <q-input
           outlined
           readonly
