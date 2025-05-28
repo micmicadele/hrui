@@ -77,6 +77,9 @@ const storeData = async () => {
       type: "negative",
       message: `${error.response.data.message}`,
     });
+    if (typeof vid !== "number" || typeof vid !== "integer") {
+      data.vid = data.violationtype;
+    }
   }
   isSubmitting.value = false;
   return;
