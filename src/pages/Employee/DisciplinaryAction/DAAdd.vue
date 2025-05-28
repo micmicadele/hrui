@@ -16,6 +16,7 @@ const router = useRouter();
 const emp_id = SessionStorage.getItem("auth-store");
 
 let initialValue = {
+  UniqueId: null,
   Employee: null,
   empid: "",
   violationtype: "",
@@ -46,6 +47,11 @@ const $q = useQuasar();
 const storeData = async () => {
   isSubmitting.value = true;
 
+  if (typeof vid !== "number" || typeof vid !== "integer") {
+    data.violationtype = data.vid;
+    data.vid = 0;
+  }
+
   const formData = {
     ...data,
   };
@@ -66,13 +72,13 @@ const storeData = async () => {
       data[key] = "";
     }
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
     });
   }
   isSubmitting.value = false;
+  return;
 };
 </script>
 <template>

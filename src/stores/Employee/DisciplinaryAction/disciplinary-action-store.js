@@ -127,6 +127,14 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const fetchDAFromID = async (id) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/show-da/${id}`
+    );
+
+    return response;
+  };
+
   return {
     getDA,
     cancelDA,
@@ -138,5 +146,6 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     fetchPreviousViolations,
     fetchAllDA,
     saveDA,
+    fetchDAFromID,
   };
 });

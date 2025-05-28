@@ -8,6 +8,8 @@ import { onMounted, toRefs, watchEffect, reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { truncateData } from "src/hooks/dataManipulation";
 import ChipStatus from "./components/ChipStatus.vue";
+import { watch } from "vue";
+import { redirect } from "./constants/route-names";
 
 const props = defineProps({
   data: Object,
@@ -18,13 +20,16 @@ const props = defineProps({
 
 const { data, action, dialog, isSubmitting } = toRefs(props);
 
+const link = redirect();
 const UserID = SessionStorage.getItem("hr_emp_id");
 const $q = useQuasar();
 const row_val = ref(null);
 
 const options = reactive({
-  violationTypes: [],
+  violation: [],
+  violationCopy: [],
   penalties: [],
+  penaltiesCopy: [],
 });
 
 const utils = reactive({
@@ -33,6 +38,36 @@ const utils = reactive({
 });
 
 const daStore = useDisciplinaryActionStore();
+
+const fetchDADetails = async () => {
+  try {
+    const response = await daStore.fetchDAFromID(data.value.UniqueId);
+
+    const { data: details } = response || {};
+
+    for (const key in data.value) {
+      data.value[key] = details[key] || "";
+    }
+
+    data.value.Employee = details.empid;
+  } catch (error) {
+    data.value.UniqueId = null;
+
+    for (const key in data.value) {
+      if (key == "Employee" || key == "UserID" || key == "MemoFrom") {
+        continue;
+      }
+
+      data.value[key] = "";
+      $q.notify({
+        type: "negative",
+        message: `${error?.response?.data?.message || "No Data"}`,
+      });
+    }
+  }
+
+  return;
+};
 
 const printDA = async () => {
   utils.loading = true;
@@ -53,11 +88,23 @@ const printDA = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `${
+        error?.response?.data?.message || "An Error Occurred, Failed to Print"
+      }`,
     });
   }
   utils.loading = false;
   return;
+};
+
+const filterFn = (val, update, abort, type) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options[`${type}`] = options[`${type}Copy`].filter(
+      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
 const cancelDA = async () => {
@@ -81,7 +128,7 @@ const cancelDA = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `${error?.response?.data?.message || "An Error Occurred"}`,
     });
   }
   utils.loading = false;
@@ -92,9 +139,8 @@ const getDetails = async () => {
   const violations = await daStore.fetchViolationTypes();
   const penalties = await daStore.fetchPenalties();
 
-  options.violationTypes = violations;
-  options.penalties = penalties;
-
+  options.violationCopy = options.violation = violations;
+  options.penaltiesCopy = options.penalties = penalties;
   return;
 };
 
@@ -143,7 +189,12 @@ const getPreviousViolation = async () => {
 
 watchEffect(async () => {
   const { vid, vdate, Employee } = data.value || {};
-  if (vid && vdate && Employee) {
+  if (
+    vid &&
+    vdate &&
+    Employee &&
+    (typeof vid === "number" || typeof vid === "integer")
+  ) {
     await getPreviousViolation();
   }
 
@@ -152,8 +203,19 @@ watchEffect(async () => {
   }
 });
 
+watch(
+  () => data.value?.UniqueId,
+  async (newVal) => {
+    await fetchDADetails();
+  }
+);
+
 onMounted(async () => {
   await getDetails();
+
+  if (data.value?.UniqueId !== null) {
+    await fetchDADetails();
+  }
 });
 
 const confirmAction = (type, val) => {
@@ -178,10 +240,13 @@ const confirmAction = (type, val) => {
         case "printing":
           await printDA();
           break;
+        case "editing":
+          data.value.UniqueId = row_val.value;
+          link.edit_page(row_val.value);
+          break;
       }
     })
     .onCancel(() => {
-      console.log("Action cancelled");
       row_val.value = null;
     })
     .onDismiss(() => {
@@ -196,45 +261,31 @@ const confirmAction = (type, val) => {
       <div class="row">
         <EmployeeSelectorAll
           :data="data"
-          :css="'col-xs-12 col-md-6'"
+          :css="'col-xs-12 col-md-4'"
           :customLabel="'Employee'"
         />
 
         <q-input
           readonly
           outlined
-          class="col-xs-12 col-md-6 q-pa-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           label="Memorandum From"
           v-model="data.MemoFrom"
         />
         <q-input
           outlined
           readonly
-          class="col-xs-12 col-md-6 q-pa-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           label="Memo Served on"
           v-model="data.memoserved"
           mask="####-##-##"
           fill-mask
         >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.memoserved" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon> </template
-        ></q-input>
+        </q-input>
         <q-input
           outlined
           readonly
-          class="col-xs-12 col-md-6 q-pa-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           label="Date of Violation"
           v-model="data.vdate"
           mask="####-##-##"
@@ -257,18 +308,24 @@ const confirmAction = (type, val) => {
         ></q-input>
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="options.violationTypes"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          :options="options.violation"
           label="Violation"
           v-model="data.vid"
           option-label="label"
           option-value="value"
           emit-value
           map-options
+          use-input
+          clearable
+          new-value-mode="add"
+          @filter="
+            (val, update, abort) => filterFn(val, update, abort, 'violation')
+          "
         />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="options.penalties"
           label="Penalty"
           v-model="data.penalty"
@@ -276,6 +333,12 @@ const confirmAction = (type, val) => {
           option-value="value"
           emit-value
           map-options
+          use-input
+          clearable
+          new-value-mode="add"
+          @filter="
+            (val, update, abort) => filterFn(val, update, abort, 'penalties')
+          "
         />
         <q-input
           outlined
@@ -369,11 +432,21 @@ const confirmAction = (type, val) => {
     <template v-slot:body-cell-action="props">
       <q-td>
         <q-btn
-          :disable="props.row.cancel === 1"
           dense
           round
           flat
-          color="red"
+          icon="edit"
+          align="center"
+          @click="confirmAction('editing', props.row.UniqueId)"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Edit
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          dense
+          round
+          flat
           icon="cancel"
           align="center"
           @click="confirmAction('cancelling', props.row.UniqueId)"
