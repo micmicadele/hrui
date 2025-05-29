@@ -1,12 +1,12 @@
 <script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import AssessmentForm from "src/pages/Tasks/TrainingAndEvaluation/Evaluators/AssessmentForm.vue";
 import { onMounted, reactive, ref } from "vue";
 import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useEventAndEvalStore } from "src/stores/Tasks/EventEvaluation/event-eval-store";
+import AssessmentForm from "./AssessmentForm.vue";
 
 const eventEvalStore = useEventAndEvalStore();
 const isSubmitting = ref(false);
@@ -53,12 +53,38 @@ const getDetails = async () => {
       for (let key in data) {
         details[key] = data[key];
       }
+
+      let all = data.question;
+
+      details.question = data.question
+        .filter((item) => item.category === 1 || item.category === 2)
+        .map((item) => ({ ...item, qType: item.category }));
+
+      details.question.forEach((main) => {
+        all.forEach((sub) => {
+          if (
+            sub.category == 3 &&
+            sub.categoryReference == main.question_body_id
+          ) {
+            main.sub_questions = main.sub_questions || [];
+            main.sub_questions.push(sub);
+          }
+        });
+      });
+
+      console.log(data);
     }
   } catch (error) {
-    isSubmitting.value = false;
-    return;
+    console.log(error);
+
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+    pushToHome();
   }
   isSubmitting.value = false;
+  return;
 };
 
 const storeData = async () => {

@@ -68,5 +68,9 @@ onMounted(async () => {
         <q-item-section class="text-black"> No results </q-item-section>
       </q-item>
     </template>
+    <template v-slot:prepend>
+      <q-icon name="assignment_ind" class="cursor-pointer" />
+      {{ data.Employee ? data.Employee : "" }}
+    </template>
   </q-select>
 </template>

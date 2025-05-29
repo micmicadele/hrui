@@ -56,11 +56,36 @@ const getDetails = async () => {
       for (let key in data) {
         details[key] = data[key];
       }
+
+      console.log(data.question);
+      let all = data.question;
+
+      details.question = data.question
+        .filter((item) => item.category === 1 || item.category === 2)
+        .map((item) => ({ ...item, qType: item.category }));
+
+      details.question.forEach((main) => {
+        all.forEach((sub) => {
+          if (
+            sub.category == 3 &&
+            sub.categoryReference == main.question_body_id
+          ) {
+            main.sub_questions = main.sub_questions || [];
+            main.sub_questions.push(sub);
+          }
+        });
+      });
+
+      console.log(details);
     }
   } catch (error) {
+    console.log(error);
 
-    isSubmitting.value = false;
-    return;
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+    pushToHome();
   }
   isSubmitting.value = false;
 };
@@ -73,7 +98,6 @@ const storeData = async () => {
   const formData = {
     ...details,
   };
-
 
   try {
     const response = await trainingAndEvalStore.updateAssessment(
@@ -106,7 +130,12 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <AssessmentForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <AssessmentForm
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

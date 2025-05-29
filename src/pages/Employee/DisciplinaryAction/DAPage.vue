@@ -88,7 +88,7 @@ const cancelDA = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
     });
   }
   loading.value = false;
@@ -190,7 +190,7 @@ const confirmAction = (id, type) => {
     case "edit":
       dialog.show = true;
       dialog.action = () => {
-        console.log("hit");
+        link.edit_page(details.row_id);
       };
       break;
     case "summary_report":
@@ -354,8 +354,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="true"
-            v-if="props.row.cancel == 0 && props.row.done == 0"
             dense
             round
             flat
@@ -371,26 +369,24 @@ onMounted(async () => {
             dense
             round
             flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print
-            </q-tooltip>
-          </q-btn>
-
-          <q-btn
-            v-if="props.row.cancel == 0"
-            dense
-            round
-            flat
             icon="cancel"
             align="center"
             @click="confirmAction(props.row.UniqueId, 'cancel')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Cancel
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.UniqueId, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print
             </q-tooltip>
           </q-btn>
         </q-td>

@@ -31,12 +31,39 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const saveDA = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/save-da`,
+      formData
+    );
+
+    return response;
+  };
+
   const printDA = async (id, UserID) => {
     const response = await api.get(
       `api/employee/disciplinary-action/print/${id}/${UserID}`
     );
 
     return response;
+  };
+
+  const fetchAllDA = async (UserID) => {
+    const response = await api.get(
+      `api/employee/disciplinary-action/fetch/${UserID}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        ...data,
+      }));
+
+      return result;
+    }
+
+    return [];
   };
 
   const extractDA = async (formData) => {
@@ -58,5 +85,67 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
-  return { getDA, cancelDA, printDA, extractDA, extractSummaryOfDA };
+  const fetchViolationTypes = async () => {
+    const response = await api.get(`/api/utility/libraries/da-violations`);
+
+    const { data } = response;
+
+    if (data?.length > 0) {
+      const result = data.map((types, index) => ({
+        label: types.vtype,
+        value: types.vid,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const fetchPenalties = async () => {
+    const response = await api.get(`/api/utility/libraries/da-penalties`);
+
+    const { data } = response;
+
+    if (data?.length > 0) {
+      const result = data.map((penalties, index) => ({
+        label: penalties.penalty,
+        value: penalties.penalty,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const fetchPreviousViolations = async (vid, date, empid) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/details/${vid}/${date}/${empid}`
+    );
+
+    return response;
+  };
+
+  const fetchDAFromID = async (id) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/show-da/${id}`
+    );
+
+    return response;
+  };
+
+  return {
+    getDA,
+    cancelDA,
+    printDA,
+    extractDA,
+    extractSummaryOfDA,
+    fetchPenalties,
+    fetchViolationTypes,
+    fetchPreviousViolations,
+    fetchAllDA,
+    saveDA,
+    fetchDAFromID,
+  };
 });

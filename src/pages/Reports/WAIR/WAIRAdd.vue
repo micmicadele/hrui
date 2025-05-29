@@ -12,7 +12,10 @@ const isSubmitting = ref(true);
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
-const initialValue = {};
+const initialValue = {
+  no_of_male_employees: 0,
+  no_of_female_employees: 0,
+};
 
 const data = reactive(initialValue);
 

@@ -12,9 +12,9 @@ const questionnaireStore = useQuestionnaireStore();
 const isSubmitting = ref(false);
 
 const initialValue = {
-  head: { name: '', report_type: '' },
+  head: { name: "", report_type: "" },
   body: [],
-  state: 'adding',
+  state: "adding",
 };
 
 const dialog = reactive({
@@ -25,13 +25,13 @@ const dialog = reactive({
   label: "Save",
 });
 
-
 const data = reactive(initialValue);
 
 const $q = useQuasar();
 
 const storeData = async () => {
   isSubmitting.value = true;
+
   const formData = {
     ...data,
   };
@@ -57,10 +57,22 @@ const storeData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <QuestionnaireForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <QuestionnaireForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :submitting="isSubmitting"
+    />
   </PageWrapper>
 </template>

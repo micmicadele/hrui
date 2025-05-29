@@ -25,9 +25,7 @@ const createOptions = (string) => {
   if (string == "") {
     return [];
   }
-
   const arr = string.split(",");
-
   return arr.map((dt) => ({
     label: dt,
     value: dt,
@@ -84,37 +82,79 @@ const createOptions = (string) => {
             </div>
           </div>
 
-          <div
-            v-for="(question, index) in data.question"
-            :key="index"
-            class="row justify-center"
-          >
-            <div
-              class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
-              style="font-size: large"
-            >
-              <span class="text-weght-bold">{{ index + 1 }}. </span>
-              <span> {{ question.question }}</span>
-            </div>
-            <div
-              class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
-              align="center"
-            >
-              <q-option-group
-                v-if="question.type != 'text'"
-                v-model="question.answer"
-                :options="createOptions(question.options)"
-                color="primary"
-                inline
-              />
+          <div v-for="(question, index) in data.question" :key="index">
+            <div class="row justify-center" v-if="question.qType == 2">
+              <div
+                class="div-border col-12 blue-grey-13 q-pa-md text-weight-bolder"
+                style="font-size: large"
+              >
+                <span class="text-weight-bold">{{ index + 1 }}. </span>
+                <span> {{ question.question }}</span>
+                <div
+                  v-for="(sub_question, sub_index) in question.sub_questions"
+                  :key="sub_index"
+                  class="col-12 row justify-center"
+                >
+                  <div
+                    class="div-border col-7 blue-grey-13 q-pa-md q-pl-xl"
+                    style="font-size: large"
+                  >
+                    <span class="text-weight-bold"
+                      >{{ String.fromCharCode(64 + sub_index + 1) }}.
+                    </span>
+                    <span> {{ sub_question.question }}</span>
+                  </div>
+                  <div
+                    class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+                    align="center"
+                  >
+                    <q-option-group
+                      v-if="sub_question.type != 'text'"
+                      v-model="sub_question.answer"
+                      :options="createOptions(sub_question.options)"
+                      color="primary"
+                      inline
+                    />
 
-              <q-input
-                v-else
-                v-model="question.answer"
-                label="Answer"
-                outlined
-                type="text"
-              />
+                    <q-input
+                      v-else
+                      v-model="sub_question.answer"
+                      label="Answer"
+                      outlined
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row justify-center" v-else-if="question.qType == 1">
+              <div
+                class="div-border col-7 blue-grey-13 q-pa-md text-weight-bolder"
+                style="font-size: large"
+              >
+                <span class="text-weght-bold">{{ index + 1 }}. </span>
+                <span> {{ question.question }}</span>
+              </div>
+              <div
+                class="div-border col-5 blue-grey-13 q-pa-sm text-weight-bolder"
+                align="center"
+              >
+                <q-option-group
+                  v-if="question.type != 'text'"
+                  v-model="question.answer"
+                  :options="createOptions(question.options)"
+                  color="primary"
+                  inline
+                />
+
+                <q-input
+                  v-else
+                  v-model="question.answer"
+                  label="Answer"
+                  outlined
+                  type="text"
+                />
+              </div>
             </div>
           </div>
 
