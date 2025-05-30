@@ -48,8 +48,8 @@ const $q = useQuasar();
 const storeData = async () => {
   isSubmitting.value = true;
 
-  if (typeof vid !== "number" || typeof vid !== "integer") {
-    data.violationtype = data.vid;
+  if (typeof data.vid !== "number" || !Number.isInteger(data.vid)) {
+    data.violationtype = data.violationtype;
     data.vid = 0;
   }
 
@@ -77,7 +77,7 @@ const storeData = async () => {
       type: "negative",
       message: `${error.response.data.message}`,
     });
-    if (typeof vid !== "number" || typeof vid !== "integer") {
+    if (typeof data.vid !== "number" || !Number.isInteger(data.vid)) {
       data.vid = data.violationtype;
     }
   }
