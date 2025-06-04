@@ -18,7 +18,7 @@ const utilityStore = useUtilityStore();
 const { data, action, dialog, submitting } = toRefs(props);
 
 const getDetails = async () => {
-  const response = await utilityStore.getActiveEmployees();
+  const response = await utilityStore.getAllEmployees();
   return response;
 };
 

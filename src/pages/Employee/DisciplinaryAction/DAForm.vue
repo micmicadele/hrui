@@ -391,12 +391,6 @@ const confirmAction = (type, val) => {
                 list: 'only-icons',
                 options: ['left', 'center', 'right', 'justify'],
               },
-              {
-                label: $q.lang.editor.align,
-                icon: $q.iconSet.editor.align,
-                fixedLabel: true,
-                options: ['left', 'center', 'right', 'justify'],
-              },
             ],
             [
               'bold',
@@ -406,7 +400,7 @@ const confirmAction = (type, val) => {
               'subscript',
               'superscript',
             ],
-            ['quote', 'unordered', 'ordered', 'outdent', 'indent'],
+            ['quote', 'unordered', 'ordered', 'indent', 'outdent'],
           ]"
         />
 
