@@ -8,9 +8,6 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuestionnaireStore } from "src/stores/Libraries/Questionnaire/questionnaire-store";
 import QuestionnaireForm from "./QuestionnaireForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { makeid } from "src/hooks/utilities";
-import { sub } from "date-fns";
-import { utility } from "src/router/routes.utility";
 
 const link = redirect();
 
