@@ -136,7 +136,7 @@ if (coe.type == 2 || coe.type == 3) {
 }
 </script>
 <template>
-  <div class="q-my-md" style="margin-top: 30%">
+  <div class="q-my-md" style="margin-top: 25%">
     <!-- Letter content -->
     <p class="header text-h5">CERTIFICATION</p>
     <div class="q-pl-xl" align="left">

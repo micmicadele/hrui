@@ -10,6 +10,7 @@ import { truncateData } from "src/hooks/dataManipulation";
 import ChipStatus from "./components/ChipStatus.vue";
 import { watch } from "vue";
 import { redirect } from "./constants/route-names";
+import { type } from "src/hooks/notif-types";
 
 const props = defineProps({
   data: Object,
@@ -46,11 +47,25 @@ const fetchDADetails = async () => {
     const { data: details } = response || {};
 
     for (const key in data.value) {
-      if (key == "vid") {
-        data.value[key] = +details[key] || 0;
+      if (
+        (key == "vid" &&
+          details[key] > 0 &&
+          typeof details[key] === "number") ||
+        Number.isInteger(details[key])
+      ) {
+        data.value[key] = +details[key];
         continue;
       }
-      data.value[key] = details[key] || "";
+
+      if (
+        (typeof data.value.vid === "number" ||
+          Number.isInteger(data.value.vid)) &&
+        data.value.vid === 0
+      ) {
+        data.value.vid = data.value.violationtype;
+      }
+
+      data.value[key] = details[key] ?? "";
     }
 
     data.value.Employee = +details.empid;
@@ -76,7 +91,7 @@ const fetchDADetails = async () => {
 const printDA = async () => {
   utils.loading = true;
   try {
-    const response = await daStore.printDA(row_val.value, data.value?.UserID);
+    const response = await daStore.printDA(row_val.value, UserID);
 
     const { responseURL } = response?.request;
 
@@ -163,7 +178,9 @@ const getPreviousViolation = async () => {
   ) {
     return;
   }
+
   isSubmitting.value = true;
+
   try {
     const response = await daStore.fetchPreviousViolations(
       data.value?.vid,
@@ -173,13 +190,13 @@ const getPreviousViolation = async () => {
 
     const { penalty_details, other_details } = response?.data || {};
 
-    data.value.violationtype = penalty_details?.type?.vtype || "";
-    data.value.PrevVio = penalty_details?.PrevVio?.UniqueId || 0;
-    data.value.vid = +penalty_details?.type?.vid || null;
-    data.value.penalty = other_details?.current_penalty || "";
-    data.value.description = penalty_details?.sub_type?.svtype || "";
-    data.value.ordinal = other_details?.current_ordinal || 0;
-    data.value.remarks = other_details?.next_penalty || "";
+    data.value.violationtype = penalty_details?.type?.vtype ?? "";
+    data.value.PrevVio = penalty_details?.PrevVio?.UniqueId ?? 0;
+    data.value.vid = +penalty_details?.type?.vid ?? null;
+    data.value.penalty = other_details?.current_penalty ?? "";
+    data.value.description = penalty_details?.sub_type?.svtype ?? "";
+    data.value.ordinal = other_details?.current_ordinal ?? 0;
+    data.value.remarks = other_details?.next_penalty ?? "";
   } catch (error) {
     data.value.penalty = "";
     data.value.description = "";
@@ -192,19 +209,33 @@ const getPreviousViolation = async () => {
 };
 
 watchEffect(async () => {
-  const { vid, vdate, Employee } = data.value || {};
+  const { vid, vdate, Employee } = data.value ?? {};
   if (
     vid &&
     vdate &&
     Employee &&
-    (typeof vid === "number" || typeof vid === "integer") &&
+    (typeof vid === "number" || Number.isInteger(vid)) &&
+    vid > 0 &&
     !data.value?.UniqueId
   ) {
     await getPreviousViolation();
+    return;
+  }
+
+  if (
+    vid &&
+    vdate &&
+    Employee &&
+    (typeof vid !== "number" || !Number.isInteger(vid)) &&
+    data.value?.UniqueId
+  ) {
+    data.value.violationtype = vid;
+    return;
   }
 
   if (Employee) {
     await getEmployeeDA();
+    return;
   }
 });
 
@@ -320,6 +351,8 @@ const confirmAction = (type, val) => {
           map-options
           use-input
           clearable
+          fill-input
+          hide-selected
           new-value-mode="add"
           @filter="
             (val, update, abort) => filterFn(val, update, abort, 'violation')
@@ -336,31 +369,52 @@ const confirmAction = (type, val) => {
           emit-value
           map-options
           use-input
+          fill-input
+          hide-selected
           clearable
           new-value-mode="add"
           @filter="
             (val, update, abort) => filterFn(val, update, abort, 'penalties')
           "
         />
-        <q-input
-          outlined
-          type="textarea"
+        <q-separator />
+        <q-editor
+          placeholder="Please enter description"
           class="col-12 q-pa-md"
-          label="Description"
           v-model="data.description"
+          :toolbar="[
+            [
+              {
+                label: $q.lang.editor.align,
+                icon: $q.iconSet.editor.align,
+                fixedLabel: true,
+                list: 'only-icons',
+                options: ['left', 'center', 'right', 'justify'],
+              },
+            ],
+            [
+              'bold',
+              'italic',
+              'strike',
+              'underline',
+              'subscript',
+              'superscript',
+            ],
+            ['quote', 'unordered', 'ordered', 'indent', 'outdent'],
+          ]"
         />
 
         <q-input
           outlined
           type="textarea"
-          class="col-12 q-pa-md"
+          class="col-12 q-mt-sm"
           label="Particulars"
           v-model="data.detail"
         />
 
         <q-input
           outlined
-          class="col-12 q-pa-md"
+          class="col-12 q-mt-sm"
           label="Remarks"
           v-model="data.remarks"
         />

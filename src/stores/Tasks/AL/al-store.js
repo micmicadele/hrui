@@ -12,7 +12,7 @@ export const useALStore = defineStore(storeName, () => {
         formData.meeting_id ? formData.meeting_id : "none"
       }/${formData.meeting_passcode ? formData.meeting_passcode : "none"}/${
         formData.language
-      }/${formData.notice}`,
+      }/${formData.notice}/${formData.resignation_date}/${formData.UserID}`,
       formData
     );
     return response;
