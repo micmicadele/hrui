@@ -113,8 +113,10 @@ const extract = async () => {
 const cancelFiling = async () => {
   fetching.value = true;
 
+  let key = lvobotwfh.Type == "CRD" ? "second_date" : "first_date";
+
   const formData = {
-    first_date: row_val.value["first_date"],
+    first_date: row_val.value[key],
     type: lvobotwfh.Type,
     RecordNo: row_val.value["RecordNo"],
     EmpId: row_val.value["EmpId"],
