@@ -1,6 +1,6 @@
 <script setup>
 import { useQuasar } from "quasar";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { toRefs } from "vue";
 
 const props = defineProps({
@@ -44,7 +44,7 @@ const confirmAction = () => {
 
       <q-card-section>
         <div class="row">
-          <EmployeeSelector
+          <EmployeeSelectorAll
             :data="dialog.data"
             :css="'col-12'"
             :customLabel="'Employee'"
