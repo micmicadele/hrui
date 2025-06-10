@@ -1,9 +1,8 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
-import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, computed, watch } from "vue";
-import LoadingComponent from "src/components/LoadingComponent.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 
 const props = defineProps({
   data: Object,
@@ -73,7 +72,7 @@ const showDialog = () => {
   <q-form @submit.prevent="action">
     <CardContainer>
       <div class="row">
-        <EmployeeSelector
+        <EmployeeSelectorAll
           :data="data"
           :css="'col-xs-12 col-md-6'"
           :customLabel="'Employee'"
