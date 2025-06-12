@@ -26,7 +26,8 @@ let initialValue = {
   deptHeadInterviewDate: "",
   interviewDate: "",
   presidentApprovalDate: "",
-  preEmpDate: "", preEmpDateTo: "",
+  preEmpDate: "",
+  preEmpDateTo: "",
   preEmpStatus: "",
   BIreport: "",
   targetHiringdate: "",
@@ -34,6 +35,8 @@ let initialValue = {
   applicationStatus: "",
   salary: 0,
   remarks: "",
+  applicantSource: "",
+  applicantSourceOthers: "",
   modifiedBy: emp_id,
   status: 2,
   type: 1,
@@ -60,7 +63,7 @@ const redirectToParent = (mrfID) => {
 const storeData = async () => {
   isSubmitting.value = true;
 
-  if (data.applicationStatus == '') {
+  if (data.applicationStatus == "") {
     if (data.hrInterview) {
       data.applicationStatus = "HR Interview " + data.hrInterview;
       if (data.hrInterview == "Qualified") {
@@ -104,17 +107,24 @@ const storeData = async () => {
       data.status = 4;
     }
   } else {
-    if (data.applicationStatus == 'Hired') {
+    if (data.applicationStatus == "Hired") {
       data.status = 4;
     }
-    if (data.applicationStatus == 'Backed out/Unresponsive' || data.applicationStatus == 'For Pool' || data.applicationStatus == 'Not Qualified') {
+    if (
+      data.applicationStatus == "Backed out/Unresponsive" ||
+      data.applicationStatus == "For Pool" ||
+      data.applicationStatus == "Not Qualified"
+    ) {
       data.status = 2;
     }
-
   }
 
   const formData = {
     ...data,
+    applicantSource:
+      data.applicantSource == "Others"
+        ? data.applicantSourceOthers
+        : data.applicantSource,
   };
 
   try {
@@ -138,10 +148,22 @@ const storeData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page(mrfID)" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page(mrfID)"
+      />
       <PageTitle />
     </div>
-    <ApplicantForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <ApplicantForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
 </template>
