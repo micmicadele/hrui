@@ -8,6 +8,7 @@ import { reactive, onMounted, ref } from "vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import ApplicantForm from "./ApplicantForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { applicantSources } from "./constants/options";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -24,7 +25,8 @@ let initialValue = {
   deptHeadInterviewDate: "",
   interviewDate: "",
   presidentApprovalDate: "",
-  preEmpDate: "", preEmpDateTo: "",
+  preEmpDate: "",
+  preEmpDateTo: "",
   preEmpStatus: "",
   BIreport: "",
   targetHiringdate: "",
@@ -34,9 +36,11 @@ let initialValue = {
   mrf_status: 0,
   salary: 0,
   remarks: "",
+  applicantSource: "",
+  applicantSourceOthers: "",
   status: 2,
   type: 2,
-  currApplicationStatus: '',
+  currApplicationStatus: "",
 };
 
 const dialog = reactive({
@@ -65,6 +69,12 @@ const getDetails = async () => {
 
   if (data) {
     for (const key in data) {
+      if (key === "applicantSource" && !applicantSources.includes(data[key])) {
+        details[key] = "Others";
+        details.applicantSourceOthers = data[key];
+        continue;
+      }
+
       details[key] = data[key];
       details.currApplicationStatus = data.applicationStatus;
     }
@@ -88,7 +98,6 @@ const update = async () => {
   isSubmitting.value = true;
 
   if (details.currApplicationStatus == details.applicationStatus) {
-
     if (details.hrInterview) {
       details.applicationStatus = "HR Interview " + details.hrInterview;
       if (details.hrInterview == "Qualified") {
@@ -139,17 +148,24 @@ const update = async () => {
       details.status = 4;
     }
   } else {
-    if (details.applicationStatus == 'Hired') {
+    if (details.applicationStatus == "Hired") {
       details.status = 4;
     }
-    if (details.applicationStatus == 'Backed out/Unresponsive' || details.applicationStatus == 'For Pool' || details.applicationStatus == 'Not Qualified') {
+    if (
+      details.applicationStatus == "Unresponsive" ||
+      details.applicationStatus == "For Pool" ||
+      details.applicationStatus == "Not Qualified"
+    ) {
       details.status = 2;
     }
-
   }
 
   const formData = {
     ...details,
+    applicantSource:
+      data.applicantSource == "Others"
+        ? data.applicantSourceOthers
+        : data.applicantSource,
   };
 
   try {
@@ -176,18 +192,29 @@ const update = async () => {
 
 onMounted(async () => {
   await sessionStorage.setItem("hr_emp_id", empid);
-
 });
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page(mrfID)" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page(mrfID)"
+      />
       <PageTitle />
     </div>
 
-    <ApplicantForm :data="details" :action="update" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <ApplicantForm
+      :data="details"
+      :action="update"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
   <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>
