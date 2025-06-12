@@ -23,7 +23,7 @@ const details = reactive({
   start: "",
   end: "",
   prepared: emp_id,
-  approved: "",
+  approved: 350,
   Employee: "",
 });
 
@@ -199,6 +199,7 @@ const validator = () => {
         :columns="columns"
         row-key="id"
         :loading="fetching"
+        :rows-per-page-options="[10, 20, 30, 40, 50]"
         no-data-label="No Records available."
       >
         <template v-slot:top>
