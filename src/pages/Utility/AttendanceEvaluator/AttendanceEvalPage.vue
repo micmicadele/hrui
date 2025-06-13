@@ -1111,14 +1111,11 @@ const showConfirm = (modalType, data) => {
                     border-radius: 5px;
                   "
                 >
-                  <q-icon name="directions_walk" size="20px"></q-icon>FILED EL:
-                  {{ employee_info.EL }}
+                  <q-icon name="health_and_safety" size="20px"></q-icon>EL
+                  ENTERED:
+                  {{ employee_info.EL == 0 ? "" : employee_info.EL }}
                 </p>
               </td>
-            </tr>
-          </table>
-          <table v-if="$q.screen.gt.sm">
-            <tr>
               <td>
                 <p
                   class="q-ma-sm q-pa-sm bg-blue"
@@ -1222,7 +1219,7 @@ const showConfirm = (modalType, data) => {
                 <q-select
                   dense
                   outlined
-                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  class="col-xs-12 col-lg-1 q-ma-sm"
                   :options="months"
                   label="Select Month"
                   v-model="selectedMonth"
@@ -1306,8 +1303,8 @@ const showConfirm = (modalType, data) => {
                 </q-select>
 
                 <ButtonSelection
+                  class="col-xs-12 col-lg bg-blue-7 q-ma-sm"
                   :state="disbExtract"
-                  v-bind:class="'col-xs-12 col-lg-1 q-ma-sm'"
                   :data="pendingFilings"
                   :mainFunction="mainClick"
                   :subFunction="subClick"
@@ -1455,7 +1452,10 @@ const showConfirm = (modalType, data) => {
                   </td>
                 </tr>
               </table>
-              <table class="col-xs-12 col-sm-6 col-md-4" align="center">
+              <table
+                class="col-xs-12 col-sm-12 col-md-6 col-lg-4"
+                align="center"
+              >
                 <tr>
                   <td style="font-weight: bold" align="center">
                     <div
@@ -1504,19 +1504,19 @@ const showConfirm = (modalType, data) => {
                       "
                     >
                       <p>
-                        <q-icon name="directions_walk" size="20px"></q-icon>
+                        <q-icon name="health_and_safety" size="20px"></q-icon>
                       </p>
                       <p align="center" style="font-size: 25px">
-                        {{ employee_info?.EL ? employee_info?.EL : "-" }}
+                        {{ employee_info?.EL ? employee_info?.EL : "--" }}
                       </p>
                       <q-separator />
-                      FILED EL
+                      EL ENTERED
                     </div>
                   </td>
                 </tr>
               </table>
 
-              <table class="col-xs-12 col-sm-6 col-md-3">
+              <table class="col-xs-12 col-sm-12 col-md-12 col-lg q-ma-xs">
                 <tr>
                   <td style="font-weight: bold">
                     <p class="q-pa-xs bg-blue" align="left">
