@@ -1,13 +1,12 @@
 <script setup>
-import PageWrapper from "src/components/PageWrapper.vue";
-import PageTitle from "src/components/PageTitle.vue";
+import { ref, reactive, watch, onMounted } from "vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch, computed } from "vue";
+import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
-import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 
 const $q = useQuasar();
+
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
 
 const loading = ref(true);
@@ -27,38 +26,61 @@ const rows_from_api = reactive({
   secondary_values: [],
 });
 
-watch(
-  () => tabState.secondary,
-  (newVal, oldVal) => {
-    rows_from_api.main_values = rows_from_api.secondary_values;
-
-    if (newVal !== "" || tabState.main !== "all") {
-      rows_from_api.main_values = rows_from_api.main_values.filter(
-        (row) => row.Type == newVal
-      );
-
-      console.log(newVal);
-    }
-  }
-);
-
 const getDetails = async () => {
   loading.value = true;
-
   const response = await evaluationMonitoringStore.getEvaluation(details.year);
-  rows_from_api.main_values = rows_from_api.secondary_values = response;
-
+  rows_from_api.secondary_values = response;
+  applyTabFilters();
   loading.value = false;
 };
 
-onMounted(getDetails);
+const applyTabFilters = () => {
+  let filtered = [...rows_from_api.secondary_values];
+
+  if (tabState.main !== "all") {
+    filtered = filtered.filter((row) => {
+      const status = String(row.status).trim();
+      return (
+        (tabState.main === "pending" && status === "0") ||
+        (tabState.main === "done" && status === "1") ||
+        (tabState.main === "cancelled" &&
+          String(row.erem).trim() === "Inactive" &&
+          String(row.ApprLevel).trim() !== "3") ||
+        (tabState.main === "unrated" &&
+          status === "1" &&
+          row.ProfAttrib === "0")
+      );
+    });
+
+    if (tabState.main === "pending" && tabState.secondary) {
+      filtered = filtered.filter((row) => {
+        const type = row.Type ? row.Type.toLowerCase().trim() : "";
+        const selected = tabState.secondary.toLowerCase().trim();
+        return type === selected;
+      });
+    }
+  }
+
+  rows_from_api.main_values = filtered;
+};
+
+watch(
+  () => [tabState.main, tabState.secondary],
+  () => {
+    applyTabFilters();
+  }
+);
 
 watch(
   () => details.year,
-  async (newVal, oldVal) => {
+  async () => {
     await getDetails();
   }
 );
+
+watch(() => filter.value, applyTabFilters);
+
+onMounted(getDetails);
 </script>
 
 <template>
@@ -77,13 +99,14 @@ watch(
     >
       <template v-slot:top>
         <q-space />
-        <div class="q-pa-sm">
-          <!-- Main -->
+
+        <div class="q-pa-sm" style="max-width: 900px">
+          <!-- Main Tabs -->
           <q-tabs
             v-model="tabState.main"
             dense
-            align="left"
-            class="text-primary"
+            align="center"
+            class="text-primary justify-center"
             indicator-color="primary"
             narrow-indicator
           >
@@ -94,54 +117,52 @@ watch(
             <q-tab name="unrated" label="Unrated" />
           </q-tabs>
 
-          <!-- Pending -->
-          <q-tabs
-            v-if="tabState.main === 'pending'"
-            v-model="tabState.secondary"
-            dense
-            class="q-mt-sm"
+          <!-- Secondary Tabs -->
+          <div
+            class="flex flex-center"
+            style="min-height: 40px; margin-top: 8px; transition: opacity 0.3s"
           >
-            <q-tab name="3rd Month" label="3rd Month" />
-            <q-tab name="5th Month" label="5th Month" />
-            <q-tab name="Promotion" label="Promotion" />
-            <q-tab name="Semi Annual" label="Semi Annual" />
-            <q-tab name="Annual" label="Annual" />
-            <q-tab name="Contractual" label="Contractual" />
-          </q-tabs>
+            <q-tabs
+              v-model="tabState.secondary"
+              dense
+              align="center"
+              class="text-primary"
+              indicator-color="primary"
+              narrow-indicator
+              :style="{
+                opacity: ['pending', 'done', 'cancel'].includes(tabState.main)
+                  ? 1
+                  : 0,
+                pointerEvents: ['pending', 'done', 'cancel'].includes(
+                  tabState.main
+                )
+                  ? 'auto'
+                  : 'none',
+                position: 'absolute',
+              }"
+            >
+              <template v-if="['pending', 'done'].includes(tabState.main)">
+                <q-tab name="3rd Month" label="3rd Month" />
+                <q-tab name="5th Month" label="5th Month" />
+                <q-tab name="Promotion" label="Promotion" />
+                <q-tab name="Semi Annual" label="Semi Annual" />
+                <q-tab name="Annual" label="Annual" />
+                <q-tab name="Contractual" label="Contractual" />
+              </template>
 
-          <!-- Done -->
-          <q-tabs
-            v-if="tabState.main === 'done'"
-            v-model="tabState.nested.done"
-            dense
-            class="q-mt-sm"
-          >
-            <q-tab name="3rd" label="3rd Month" />
-            <q-tab name="5th" label="5th Month" />
-            <q-tab name="promo" label="Promotion" />
-            <q-tab name="semi" label="Semi Annual" />
-            <q-tab name="annual" label="Annual" />
-            <q-tab name="contractual" label="Contractual" />
-          </q-tabs>
-
-          <!-- Cancelled -->
-          <q-tabs
-            v-if="tabState.main === 'cancel'"
-            v-model="tabState.nested.cancel"
-            dense
-            class="q-mt-sm"
-          >
-            <q-tab name="3rd" label="3rd Month" />
-            <q-tab name="5th" label="5th Month" />
-            <q-tab name="promo" label="Promotion" />
-            <q-tab name="semi" label="Semi Annual" />
-            <q-tab name="annual" label="Annual" />
-            <q-tab name="contractual" label="Contractual" />
-          </q-tabs>
+              <template v-else-if="tabState.main === 'cancel'">
+                <q-tab name="3rd Month" label="3rd Month" />
+                <q-tab name="5th Month" label="5th Month" />
+                <q-tab name="Promotion" label="Promotion" />
+                <q-tab name="Semi Annual" label="Semi Annual" />
+              </template>
+            </q-tabs>
+          </div>
         </div>
 
         <q-space />
 
+        <!-- Filter controls -->
         <q-select
           outlined
           dense
@@ -153,7 +174,7 @@ watch(
             details.year + 1,
             details.year + 2,
           ]"
-          :label="'Year'"
+          label="Year"
           v-model="details.year"
           emit-value
           map-options
@@ -173,6 +194,7 @@ watch(
         </q-input>
       </template>
 
+      <!-- Status chip slot -->
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
