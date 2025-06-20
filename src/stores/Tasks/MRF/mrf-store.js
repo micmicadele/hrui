@@ -14,6 +14,11 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const tagMRFasInactive = async (id) => {
+    const response = await api.patch(`/api/tasks/mrf/delete/${id}`);
+    return response;
+  };
+
   const approveMRF = async (id) => {
     const response = await api.get(`/api/tasks/mrf/approve/${id}`);
     return response;
@@ -105,5 +110,6 @@ export const useMRFStore = defineStore(storeName, () => {
     approveMRF,
     getRequestsForAssessments,
     tagAsDone,
+    tagMRFasInactive,
   };
 });

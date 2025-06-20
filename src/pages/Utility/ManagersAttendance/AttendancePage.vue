@@ -604,13 +604,13 @@ onMounted(async () => {
             <th>Working Hours Lost</th>
           </tr>
           <tr align="center">
-            <td>{{ toHours(summary["required_rendered_hours"]) }}</td>
-            <td>{{ toHours(summary["total_rendered_hours"]) }}</td>
+            <td>{{ toHoursAndMinutes(summary["required_rendered_hours"]) }}</td>
+            <td>{{ toHoursAndMinutes(summary["total_rendered_hours"]) }}</td>
             <td>
-              {{ toHours(summary["excess_hours"]) ?? "-" }}
+              {{ toHoursAndMinutes(summary["excess_hours"]) ?? "-" }}
             </td>
             <td>
-              {{ toHours(summary["lost_hours"]) ?? "-" }}
+              {{ toHoursAndMinutes(summary["lost_hours"]) ?? "-" }}
             </td>
           </tr>
         </table>

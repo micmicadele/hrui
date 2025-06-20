@@ -1,3 +1,5 @@
+import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
     name: "rsno",
@@ -6,6 +8,15 @@ export const columns = [
     align: "left",
     field: "rsno",
     format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "rsdate",
+    required: true,
+    label: "Date of Request",
+    align: "left",
+    field: "rsdate",
+    format: (val) => `${val ? makeDateReadableBasic(val) : "Date not defined"}`,
     sortable: true,
   },
   {

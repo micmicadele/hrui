@@ -172,65 +172,87 @@ onMounted(async () => {
       "
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="showDialog('add', null)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New
-          </q-tooltip>
-        </q-btn>
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="New Hire" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="2"
-            label="Return to Work"
-          />
-          <q-tab :ripple="{ color: 'primary' }" name="3" label="Separated" />
-          <q-tab :ripple="{ color: 'primary' }" name="4" label="Sick Leave" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="5"
-            label="Maternity Leave"
-          />
-          <q-tab :ripple="{ color: 'primary' }" name="6" label="Suspension" />
-        </q-tabs>
-        <q-space />
-        <q-btn
-          dense
-          flat
-          icon="filter_alt"
-          color="primary"
-          @click="showDialog('date', null)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Filter Date
-          </q-tooltip>
-        </q-btn>
-        <q-input
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="data.filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <div class="column items-center" style="width: 100%">
+          <div class="row items-center justify-between" style="width: 100%">
+            <q-btn
+              dense
+              flat
+              icon="add"
+              label="New"
+              color="primary"
+              @click="showDialog('add', null)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                New
+              </q-tooltip>
+            </q-btn>
+            <q-space />
+
+            <q-btn
+              dense
+              flat
+              icon="filter_alt"
+              color="primary"
+              @click="showDialog('date', null)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Filter Date
+              </q-tooltip>
+            </q-btn>
+            <q-input
+              class="q-pl-md"
+              borderless
+              dense
+              debounce="300"
+              v-model="data.filter"
+              placeholder="Search"
+            >
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+          </div>
+
+          <div
+            class="row items-center justify-center q-mt-md"
+            style="width: 100%"
+          >
+            <q-tabs
+              v-model="tab"
+              narrow-indicator
+              dense
+              align="justify"
+              class="text-secondary"
+            >
+              <q-tab :ripple="{ color: 'primary' }" name="1" label="New Hire" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="2"
+                label="Return to Work"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="3"
+                label="Separated"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="4"
+                label="Sick Leave"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="5"
+                label="Maternity Leave"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="6"
+                label="Suspension"
+              />
+            </q-tabs>
+          </div>
+        </div>
       </template>
 
       <template v-slot:body-cell-action="props">

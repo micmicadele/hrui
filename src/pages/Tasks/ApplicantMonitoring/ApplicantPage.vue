@@ -82,27 +82,24 @@ const dialog = reactive({
   label: "Confirm",
 });
 
-
-const confirmAction = (id, type = 'print') => {
+const confirmAction = (id, type = "print") => {
   dialog.show = true;
   row_id.value = id;
 
   dialog.icon = type;
 
   switch (type) {
-    case 'print':
+    case "print":
       dialog.action = printApplicant;
-      dialog.title = 'Print Applicant Info?';
+      dialog.title = "Print Applicant Info?";
       break;
 
-    case 'delete':
+    case "delete":
       dialog.action = deleteApplicant;
-      dialog.title = 'Delete Applicant Info?';
+      dialog.title = "Delete Applicant Info?";
       break;
   }
 };
-
-
 
 watch(
   () => tab.value,
@@ -120,23 +117,69 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.mrf_page()" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.mrf_page()"
+      />
       <PageTitle />
     </div>
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn :disable="is_hr == 1 ? false : true" dense flat icon="add" label="New" color="primary"
-          @click="link.add_page()" />
+        <q-btn
+          :disable="is_hr == 1 ? false : true"
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="link.add_page()"
+        />
         <q-space />
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All Applicants" />
-          <q-tab :ripple="{ color: 'primary' }" name="Interview" label="Interview Status" />
-          <q-tab :ripple="{ color: 'primary' }" name="Hired" label="Hired Applicants" />
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name=""
+            label="All Applicants"
+          />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Interview"
+            label="Interview Status"
+          />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Hired"
+            label="Hired Applicants"
+          />
         </q-tabs>
         <q-space />
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -151,19 +194,40 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn :disable="is_hr == 1 ? false : true" dense round flat icon="edit" align="center"
-            @click="link.edit_page(mrfID, props.row.id, emp_id)">
+          <q-btn
+            :disable="is_hr == 1 ? false : true"
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(mrfID, props.row.id, emp_id)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon="print" align="center" @click="confirmAction(props.row.id, 'print')">
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmAction(props.row.id, 'print')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Applicant Information
             </q-tooltip>
           </q-btn>
-          <q-btn v-if="is_hr == 1" dense round flat icon="delete" align="center"
-            @click="confirmAction(props.row.id, 'delete')">
+          <q-btn
+            v-if="is_hr == 1"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.id, 'delete')"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Applicant Information
             </q-tooltip>
