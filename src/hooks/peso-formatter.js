@@ -1,6 +1,6 @@
 export const ParseCurrency = (num) => {
   if (
-    typeof num === undefined ||
+    num === undefined ||
     num === NaN ||
     num === "" ||
     num === undefined ||

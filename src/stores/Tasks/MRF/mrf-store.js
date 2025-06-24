@@ -9,6 +9,11 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const moveToDiffMRF = async (formData) => {
+    const response = await api.post(`/api/tasks/mrf/move-to-mrf`, formData);
+    return response;
+  };
+
   const updateMRF = async (formData, id) => {
     const response = await api.patch(`/api/tasks/mrf/update/${id}`, formData);
     return response;
@@ -42,6 +47,21 @@ export const useMRFStore = defineStore(storeName, () => {
       const result = data.map((mrf, index) => ({
         no: index + 1,
         ...mrf,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getAllForPool = async () => {
+    const response = await api.get(`/api/tasks/mrf/for-pool`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((applicants, index) => ({
+        no: index + 1,
+        ...applicants,
       }));
 
       return result;
@@ -111,5 +131,7 @@ export const useMRFStore = defineStore(storeName, () => {
     getRequestsForAssessments,
     tagAsDone,
     tagMRFasInactive,
+    getAllForPool,
+    moveToDiffMRF,
   };
 });
