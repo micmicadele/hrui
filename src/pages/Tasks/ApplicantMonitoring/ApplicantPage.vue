@@ -10,6 +10,7 @@ import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatu
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 
 const router = useRouter();
 const rows = ref([]);
@@ -17,6 +18,7 @@ const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
 const applicantStore = useApplicantStore();
+const mrfStore = useMRFStore();
 const link = redirect();
 const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
@@ -27,7 +29,10 @@ const tab = ref("");
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await applicantStore.getAllApplicants(mrfID);
+  const response = await applicantStore.getAllApplicants(mrfID);
+
+  rows.value = dump_val.value = response;
+  return;
 };
 
 const printApplicant = async () => {
@@ -101,6 +106,52 @@ const confirmAction = (id, type = "print") => {
   }
 };
 
+const moveToDifferentMRF = async (props) => {
+  $q.dialog({
+    title: "Enter new MRF number",
+    message: "Please provide mrf # below:",
+    prompt: {
+      model: "",
+      type: "number",
+      isValid: (val) => val.length > 0 || "MRF # cannot be empty", // Optional validation
+      label: "MRF #",
+    },
+    cancel: true,
+    persistent: true, // Prevents closing on click outside
+  })
+    .onOk(async (data) => {
+      const formData = {
+        mrfID: data,
+        applicantID: props.id,
+      };
+
+      try {
+        const response = await mrfStore.moveToDiffMRF(formData);
+
+        await getDetails();
+        $q.notify({
+          type: "positive",
+          message:
+            response?.data?.message || "Moved to different MRF successfully.",
+        });
+      } catch (error) {
+        $q.notify({
+          type: "negative",
+          message: `${
+            error?.response?.data?.message ||
+            "Failed to move to different MRF. Please try again."
+          }`,
+        });
+      }
+    })
+    .onCancel(() => {
+      console.log("Dialog canceled");
+    })
+    .onDismiss(() => {
+      console.log("Dialog dismissed");
+    });
+};
+
 watch(
   () => tab.value,
   (newVal, oldVal) => {
@@ -109,8 +160,7 @@ watch(
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+  await getDetails();
   loading.value = false;
 });
 </script>
@@ -221,6 +271,21 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             v-if="is_hr == 1"
+            :disable="props.row.applicationStatus === 'Hired'"
+            dense
+            round
+            flat
+            icon="arrow_forward"
+            align="center"
+            @click="moveToDifferentMRF(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Move to different MRF
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="is_hr == 1"
+            :disable="props.row.applicationStatus === 'Hired'"
             dense
             round
             flat

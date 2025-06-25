@@ -12,6 +12,7 @@ import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applican
 import { useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { onMounted } from "vue";
+import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 
 const props = defineProps({
   data: Object,
@@ -37,38 +38,37 @@ const parseResume = async (event) => {
   loading.value = true;
   const file = event.target.files[0];
 
-  if (file && file.type === "application/pdf") {
-    // Create a preview URL
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const response = await applicantMonitoringStore.parseResume(formData);
-      console.log(response);
-
-      if (response) {
-        data.value.firstName = response.data.Fname;
-        data.value.middleName = response.data.Mname;
-        data.value.lastName = response.data.Lname;
-      }
-    } catch (error) {
-      loading.value = false;
-      fileName.value = null;
-
-      $q.notify({
-        type: "negative",
-        message: `${error.message}`,
-      });
-    }
-  } else {
+  if (!file && file.type !== "application/pdf") {
     $q.notify({
       type: "negative",
       message: `Failed to parse resume, please upload a valid PDF file.`,
     });
   }
 
+  // Create a preview URL
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await applicantMonitoringStore.parseResume(formData);
+
+    if (response) {
+      data.value.firstName = response.data.Fname;
+      data.value.middleName = response.data.Mname;
+      data.value.lastName = response.data.Lname;
+    }
+  } catch (error) {
+    loading.value = false;
+    fileName.value = null;
+
+    $q.notify({
+      type: "negative",
+      message: `${error.message}`,
+    });
+  }
+
   loading.value = false;
+  return;
 };
 
 watch(
@@ -108,33 +108,33 @@ onMounted(() => {
       <p class="text-subtitle2">Basic Information</p>
       <div class="row" v-if="data.type == 1">
         <q-file
-          class="col-xs-12 col-md-4 q-pa-md"
+          class="col-12 q-pa-md"
           label="Upload Resume"
           outlined
           :onchange="parseResume"
           v-model="fileName"
         >
           <template v-slot:prepend>
-            <q-icon name="attach_file" />
+            <q-icon name="attach_file" color="red" />
           </template>
         </q-file>
       </div>
       <div class="row">
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="First Name"
           v-model="data.firstName"
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="Middle Name"
           v-model="data.middleName"
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="Last Name"
           v-model="data.lastName"
         />
@@ -142,7 +142,7 @@ onMounted(() => {
           outlined
           :class="`${
             data.applicantSource == 'Other' ? 'col-md-4' : 'col-md-6'
-          } col-xs-12 q-py-md q-px-md`"
+          } col-xs-12 q-pa-md`"
           :options="applicantSourcesOptions"
           label="Applicant Source"
           v-model="data.applicantSource"
@@ -154,7 +154,7 @@ onMounted(() => {
         <q-input
           v-if="data.applicantSource == 'Other'"
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="Please indicate other source"
           v-model="data.applicantSourceOthers"
         />
@@ -162,7 +162,7 @@ onMounted(() => {
           outlined
           :class="`${
             data.applicantSource == 'Other' ? 'col-md-4' : 'col-md-6'
-          } col-xs-12 q-py-md q-px-md`"
+          } col-xs-12 q-pa-md`"
           :options="natureOfEmploymentChoices"
           label="Status of Employment"
           v-model="data.statusOfEmployment"
@@ -174,22 +174,10 @@ onMounted(() => {
       </div>
     </CardContainer>
     <CardContainer>
-      <p class="text-subtitle2">Additional Details</p>
-
+      <p class="text-subtitle2">Interview Details</p>
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="qualificationChoices"
-          label="HR Interview"
-          v-model="data.hrInterview"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           outlined
           v-model="data.interviewDate"
           label="HR Interview Date"
@@ -211,19 +199,32 @@ onMounted(() => {
             </q-icon>
           </template>
         </q-input>
+        <EmployeeSelector
+          :data="data"
+          :css="'col-xs-12 col-md-4'"
+          :customLabel="'HR Interviewer'"
+          :model="'hrInterviewPersonnel'"
+        />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           :options="qualificationChoices"
-          label="Department Head Interview"
-          v-model="data.deptHeadInterview"
+          label="HR Interview"
+          v-model="data.hrInterview"
           option-label="label"
           option-value="value"
           emit-value
           map-options
         />
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          outlined
+          class="col-12 q-pa-md"
+          label="HR Interview Link (Optional)"
+          v-model="data.hrInterviewZoom"
+        />
+        <!-- end hr  interview -->
+        <q-input
+          class="col-xs-12 col-md-4 q-pa-md"
           outlined
           v-model="data.deptHeadInterviewDate"
           label="Department Head Interview Date"
@@ -245,8 +246,38 @@ onMounted(() => {
             </q-icon>
           </template>
         </q-input>
+        <EmployeeSelector
+          :data="data"
+          :css="'col-xs-12 col-md-4'"
+          :customLabel="'Department Head Interviewer'"
+          :model="'deptHeadInterviewPersonnel'"
+        />
+
+        <q-select
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          :options="qualificationChoices"
+          label="Department Head Interview"
+          v-model="data.deptHeadInterview"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          outlined
+          class="col-12 q-pa-md"
+          label="Department Head Interview Link (Optional)"
+          v-model="data.deptHeadInterviewZoom"
+        />
+        <!-- end dept head interview -->
+      </div>
+    </CardContainer>
+    <CardContainer>
+      <p class="text-subtitle2">Additional Details</p>
+      <div class="row">
+        <q-input
+          class="col-xs-12 col-md-6 q-pa-md"
           outlined
           v-model="data.presidentApprovalDate"
           label="President Approval Date"
@@ -270,7 +301,7 @@ onMounted(() => {
         </q-input>
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           :options="BIStatus"
           label="Background Investigation Status"
           v-model="data.BIreport"
@@ -282,7 +313,7 @@ onMounted(() => {
       </div>
       <div class="row">
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           outlined
           v-model="formattedDate"
           label="Pre Employment Period"
@@ -306,13 +337,13 @@ onMounted(() => {
 
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-6 q-pa-md q-pb-md"
           label="Pre Employment Status"
           v-model="data.preEmpStatus"
         />
 
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           outlined
           v-model="data.targetHiringdate"
           label="Target Hiring Date"
@@ -335,7 +366,7 @@ onMounted(() => {
           </template>
         </q-input>
         <q-input
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           outlined
           v-model="data.dateHired"
           label="Date Hired"
@@ -362,13 +393,13 @@ onMounted(() => {
         <q-input
           outlined
           type="number"
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="Salary"
           v-model="data.salary"
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           label="Additional Remarks"
           v-model="data.remarks"
         />
@@ -377,7 +408,7 @@ onMounted(() => {
           list="status"
           id="status"
           name="status"
-          class="col-xs-12 col-md-4 q-py-md q-px-md q-pb-md"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           outlined
           label="Application Status"
           v-model="data.applicationStatus"

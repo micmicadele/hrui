@@ -40,6 +40,10 @@ let initialValue = {
   modifiedBy: emp_id,
   status: 2,
   type: 1,
+  deptHeadInterviewPersonnel: "",
+  hrInterviewPersonnel: 350,
+  hrInterviewZoom: "",
+  deptHeadInterviewZoom: "",
 };
 
 const dialog = reactive({
@@ -122,7 +126,7 @@ const storeData = async () => {
   const formData = {
     ...data,
     applicantSource:
-      data.applicantSource == "Others"
+      data.applicantSource == "Other"
         ? data.applicantSourceOthers
         : data.applicantSource,
   };

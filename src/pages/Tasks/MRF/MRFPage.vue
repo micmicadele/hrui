@@ -12,6 +12,7 @@ import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
+import ForPool from "./components/ForPool.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -194,6 +195,13 @@ const confirmAction = (id, type) => {
       dialog.action = tagMRFasInactive;
       dialog.title = "Are you sure you want to Tag this MRF as Inactive?";
       break;
+    case "pool":
+      dialog.action = () => {
+        link.applicant_pool();
+      };
+      dialog.title = "Show Applicants for Pool";
+      dialog.icon = "group";
+      break;
   }
 };
 
@@ -239,7 +247,6 @@ onMounted(async () => {
             New Entry
           </q-tooltip>
         </q-btn>
-
         <q-space />
         <q-tabs
           v-model="tab"
@@ -249,7 +256,6 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
           <q-tab
@@ -258,11 +264,26 @@ onMounted(async () => {
             label="Pre-Employment"
           />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
+          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
         </q-tabs>
         <q-space />
         <q-btn
           v-if="is_hr == 1"
-          color="primary q-px-md"
+          color="primary "
+          dense
+          flat
+          icon="group"
+          align="center"
+          tooltip="Applicant Pool"
+          @click="confirmAction(null, 'pool')"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Show For Pool
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          v-if="is_hr == 1"
+          color="primary q-pr-md"
           dense
           flat
           icon="archive"
@@ -394,7 +415,11 @@ onMounted(async () => {
       </template>
     </q-table>
     <ExtractorDialog v-if="dialog.type == 'download'" :dialog="dialog" />
-    <FormDialog v-if="dialog.type != 'download'" :dialog="dialog" />
+    <ForPool v-if="dialog.type == 'pool'" :dialog="dialog" />
+    <FormDialog
+      v-if="dialog.type != 'download' || dialog.type != 'pool'"
+      :dialog="dialog"
+    />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

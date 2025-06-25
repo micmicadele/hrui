@@ -123,6 +123,21 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
     },
+    {
+      path: "/tasks/applicant-monitoring/pending-interviews/:empid",
+      name: "hr-route-applicant-monitoring-pending-interviews",
+      meta: {
+        requiresAuth: false,
+        groupName: "Tasks",
+        show: false,
+        icon: "assignment_ind",
+        title: "Pending Interviews (Job Applicants)",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/ApplicantMonitoring/InterviewStatus/PendingInterviews.vue"
+        ),
+    },
     // CFD
     {
       path: "/tasks/calamity-fund",

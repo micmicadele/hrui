@@ -7,12 +7,19 @@ const props = defineProps({
   data: Object,
   css: String,
   customLabel: String,
-  type: String,
+  type: {
+    type: String,
+    default: null,
+  },
+  model: {
+    type: String,
+    default: "Employee",
+  },
 });
 const options = ref([]);
 const employees = ref([]);
 const utilityStore = useUtilityStore();
-const { data, customLabel, type = null } = toRefs(props);
+const { data, customLabel, css, model } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -56,7 +63,7 @@ onMounted(async () => {
     hide-selected
     fill-input
     :label="customLabel"
-    v-model="data.Employee"
+    v-model="data[model]"
     @filter="filterFn"
     option-label="wname"
     option-value="EmpID"
@@ -70,7 +77,7 @@ onMounted(async () => {
     </template>
     <template v-slot:prepend>
       <q-icon name="assignment_ind" class="cursor-pointer" />
-      {{ data.Employee ? data.Employee : "" }}
+      {{ data[model] ? data[model] : "" }}
     </template>
   </q-select>
 </template>

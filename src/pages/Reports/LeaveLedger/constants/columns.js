@@ -154,6 +154,15 @@ export const usedLeaveCol = [
     sortable: true,
   },
   {
+    name: "EL",
+    required: true,
+    label: "Emergency Leave",
+    align: "center",
+    field: "EL",
+    format: (val) => `${val ?? 0.0}`,
+    sortable: true,
+  },
+  {
     name: "SL",
     required: true,
     label: "Sick Leave",

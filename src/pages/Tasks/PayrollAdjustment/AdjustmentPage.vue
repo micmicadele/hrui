@@ -67,7 +67,6 @@ const deleteAdjustment = async () => {
       });
     }
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,

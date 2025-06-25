@@ -207,6 +207,15 @@ const filteredColumns = (row, col) => {
   return groupedByJobClass;
 };
 
+const formatPosition = (position) => {
+  if (!position) return "";
+  const words = position.trim().split(" ");
+  if (words.length <= 1) return position;
+
+  // Insert manual line break (converted to actual newline)
+  return words.slice(0, 1).join(" ") + "\n" + words.slice(1).join(" ");
+};
+
 onMounted(async () => {
   await getDetails();
 });
@@ -257,137 +266,203 @@ onMounted(async () => {
             <hr v-if="rowIndex > 0" />
             {{ rank[row.row] }}
             <div class="row justify-center">
-              <template v-for="col in data.uniqueCols">
-                <div
-                  v-if="
-                    Object.keys(filteredColumns(row.row, col.col)).length > 0
-                  "
-                  class="q-pa-md"
-                  :key="col.col"
-                >
-                  <q-avatar size="32px">
-                    <ImageView :imgSrc="col.img_visor" />
-                  </q-avatar>
-
-                  <!-- Loop through job classifications -->
-                  <template
-                    v-for="(employees, jobClass) in filteredColumns(
-                      row.row,
-                      col.col
-                    )"
-                    :key="jobClass"
-                  >
-                    <div class="q-my-md">
-                      <p class="text-weight-bold text-blue text-subtitle">
-                        <q-chip
-                          color="primary"
-                          class="text-white"
-                          square
-                          icon="category"
-                        >
-                          {{ jobClass }}</q-chip
-                        >
-                      </p>
-
-                      <!-- Loop through employees in each job classification -->
-                      <template
-                        v-for="(colItem, colIndex) in employees"
-                        :key="colIndex"
+              <template v-for="(col, index) in data.uniqueCols" :key="index">
+                <table>
+                  <tr>
+                    <div
+                      v-if="
+                        Object.keys(filteredColumns(row.row, col.col)).length >
+                        0
+                      "
+                      class="q-pa-md"
+                      style="text-align: center"
+                      :key="col.col"
+                    >
+                      <q-avatar
+                        :size="
+                          Object.keys(filteredColumns(row.row, col.col))
+                            .length > 4
+                            ? `50px`
+                            : `84px`
+                        "
                       >
-                        <div class="col" align="center">
-                          <q-item v-if="colItem.empid !== ''" v-ripple>
-                            <q-item-section side>
-                              <q-btn round readonly>
-                                <q-avatar
-                                  size="84px"
-                                  clickable
+                        <ImageView :imgSrc="col.img_visor" />
+                      </q-avatar>
+
+                      <!-- Loop through job classifications -->
+                      <template
+                        v-for="(employees, jobClass) in filteredColumns(
+                          row.row,
+                          col.col
+                        )"
+                        :key="jobClass"
+                      >
+                        <td>
+                          <div class="q-my-md" align="center">
+                            <p class="text-weight-bold text-blue text-subtitle">
+                              <q-chip
+                                color="primary"
+                                class="text-white"
+                                square
+                                icon="category"
+                              >
+                                {{ jobClass }}</q-chip
+                              >
+                            </p>
+
+                            <!-- Loop through employees in each job classification -->
+                            <template
+                              v-for="(colItem, colIndex) in employees"
+                              :key="colIndex"
+                            >
+                              <div class="col" align="center">
+                                <q-item v-if="colItem.empid !== ''" v-ripple>
+                                  <q-item-section side>
+                                    <q-btn round readonly>
+                                      <q-avatar
+                                        :size="
+                                          Object.keys(
+                                            filteredColumns(row.row, col.col)
+                                          ).length > 4
+                                            ? '50px'
+                                            : '84px'
+                                        "
+                                        clickable
+                                        @click="
+                                          showDialog(colItem, 'job_description')
+                                        "
+                                      >
+                                        <ImageView :imgSrc="colItem.img_src" />
+                                      </q-avatar>
+                                    </q-btn>
+                                  </q-item-section>
+                                  <q-item-section align="center">
+                                    <q-item-label>
+                                      <div class="q-gutter-md">
+                                        <q-btn
+                                          class="text-black"
+                                          :size="
+                                            Object.keys(
+                                              filteredColumns(row.row, col.col)
+                                            ).length > 4
+                                              ? `xs`
+                                              : `small`
+                                          "
+                                          icon="change_circle"
+                                          color="amber"
+                                          @click="
+                                            showDialog(colItem, 'change_col')
+                                          "
+                                        >
+                                          {{
+                                            Object.keys(
+                                              filteredColumns(row.row, col.col)
+                                            ).length > 4
+                                              ? ``
+                                              : `Change`
+                                          }}
+                                        </q-btn>
+                                        <q-btn
+                                          class="text-black"
+                                          :size="
+                                            Object.keys(
+                                              filteredColumns(row.row, col.col)
+                                            ).length > 4
+                                              ? `xs`
+                                              : `small`
+                                          "
+                                          color="red"
+                                          icon="delete"
+                                          @click="
+                                            showDialog(colItem, 'remove_col')
+                                          "
+                                        >
+                                          {{
+                                            Object.keys(
+                                              filteredColumns(row.row, col.col)
+                                            ).length > 4
+                                              ? ``
+                                              : `Remove`
+                                          }}
+                                        </q-btn>
+                                      </div>
+                                    </q-item-label>
+                                  </q-item-section>
+                                </q-item>
+                                <q-item-label>
+                                  <span
+                                    :class="
+                                      Object.keys(
+                                        filteredColumns(row.row, col.col)
+                                      ).length > 4
+                                        ? `text-caption`
+                                        : `text-subtitle`
+                                    "
+                                    class="text-green text-weight-bolder q-px-sm"
+                                    >{{ colItem.Name }}</span
+                                  >
+                                </q-item-label>
+                                <q-item-label>
+                                  <q-chip
+                                    class="text-weight-bolder q-px-sm wrap-chip full-height-chip"
+                                    color="blue"
+                                    text-color="white"
+                                    :style="{
+                                      fontSize:
+                                        Object.keys(
+                                          filteredColumns(row.row, col.col)
+                                        ).length > 4
+                                          ? 'xx-small'
+                                          : 'small',
+                                    }"
+                                  >
+                                    <!-- {{ colItem.Position }} -->
+                                    <div class="chip-text">
+                                      {{ formatPosition(colItem.Position) }}
+                                    </div>
+                                  </q-chip>
+                                </q-item-label>
+                              </div>
+                            </template>
+                          </div>
+                        </td>
+                      </template>
+
+                      <!-- Add Employee -->
+                      <div class="col flex flex-center">
+                        <q-item v-ripple style="justify-content: center">
+                          <q-item-section side>
+                            <q-btn round readonly>
+                              <q-avatar size="84px" clickable>
+                                <ImageView :imgSrc="''" />
+                              </q-avatar>
+                            </q-btn>
+                          </q-item-section>
+                          <q-item-section align="left">
+                            <q-item-label>
+                              <div class="q-gutter-md">
+                                <q-btn
+                                  class="text-black"
+                                  size="small"
+                                  icon="add"
+                                  color="green"
                                   @click="
-                                    showDialog(colItem, 'job_description')
+                                    showDialog(
+                                      { col: col.col, row: row.row },
+                                      'add_employee'
+                                    )
                                   "
                                 >
-                                  <ImageView :imgSrc="colItem.img_src" />
-                                </q-avatar>
-                              </q-btn>
-                            </q-item-section>
-                            <q-item-section align="left">
-                              <q-item-label>
-                                <span
-                                  class="text-subtitle text-green text-weight-bolder q-px-sm"
-                                  >{{ colItem.Name }}</span
-                                >
-                              </q-item-label>
-                              <q-item-label>
-                                <q-chip
-                                  class="text-weight-bolder q-px-sm"
-                                  color="blue"
-                                  text-color="white"
-                                  style="font-size: small"
-                                >
-                                  {{ colItem.Position }}
-                                </q-chip>
-                              </q-item-label>
-                              <q-item-label>
-                                <div class="q-gutter-md">
-                                  <q-btn
-                                    class="text-black"
-                                    size="small"
-                                    icon="change_circle"
-                                    color="amber"
-                                    @click="showDialog(colItem, 'change_col')"
-                                  >
-                                    Change
-                                  </q-btn>
-                                  <q-btn
-                                    class="text-black"
-                                    size="small"
-                                    color="red"
-                                    icon="delete"
-                                    @click="showDialog(colItem, 'remove_col')"
-                                  >
-                                    Remove
-                                  </q-btn>
-                                </div>
-                              </q-item-label>
-                            </q-item-section>
-                          </q-item>
-                        </div>
-                      </template>
+                                  Add Employee
+                                </q-btn>
+                              </div>
+                            </q-item-label>
+                          </q-item-section>
+                        </q-item>
+                      </div>
                     </div>
-                  </template>
-
-                  <!-- Add Employee -->
-                  <div class="col" align="center">
-                    <q-item v-ripple>
-                      <q-item-section side>
-                        <q-btn round readonly>
-                          <q-avatar size="84px" clickable>
-                            <ImageView :imgSrc="''" />
-                          </q-avatar>
-                        </q-btn>
-                      </q-item-section>
-                      <q-item-section align="left">
-                        <q-item-label>
-                          <div class="q-gutter-md">
-                            <q-btn
-                              class="text-black"
-                              size="small"
-                              icon="add"
-                              color="green"
-                              @click="
-                                showDialog(
-                                  { col: col.col, row: row.row },
-                                  'add_employee'
-                                )
-                              "
-                            >
-                              Add Employee
-                            </q-btn>
-                          </div>
-                        </q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </div>
-                </div>
+                  </tr>
+                </table>
               </template>
             </div>
           </div>
@@ -407,5 +482,22 @@ onMounted(async () => {
   font-size: 12px;
   color: #666;
   margin-top: 0px;
+}
+
+.wrap-chip {
+  white-space: normal !important;
+  word-break: break-word;
+  align-items: center;
+  justify-content: center;
+  height: auto !important;
+  min-height: 36px;
+  text-align: center;
+  padding: 8px;
+}
+
+.chip-text {
+  white-space: pre-line;
+  text-align: center;
+  line-height: 1.2;
 }
 </style>
