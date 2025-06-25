@@ -10,16 +10,29 @@ const props = defineProps({
 const { dialog } = toRefs(props);
 
 const branches = ref([]);
+const options = ref([]);
 
 const utilityStore = useUtilityStore();
 
 const getBranches = async () => {
   const response = await utilityStore.getAllBranches("all");
-  return response;
+
+  branches.value = options.value = response;
+  return;
+};
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    branches.value = options.value.filter(
+      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
 onMounted(async () => {
-  branches.value = await getBranches();
+  await getBranches();
 });
 </script>
 <template>
@@ -34,6 +47,10 @@ onMounted(async () => {
 
         <q-select
           outlined
+          fill-input
+          use-input
+          hide-selected
+          @filter="filterFn"
           class="col-12 q-pa-md"
           :options="branches"
           label="Select Division"

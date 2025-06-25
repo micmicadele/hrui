@@ -10,7 +10,6 @@ import { truncateData } from "src/hooks/dataManipulation";
 import ChipStatus from "./components/ChipStatus.vue";
 import { watch } from "vue";
 import { redirect } from "./constants/route-names";
-import { type } from "src/hooks/notif-types";
 
 const props = defineProps({
   data: Object,
@@ -25,6 +24,7 @@ const link = redirect();
 const UserID = SessionStorage.getItem("hr_emp_id");
 const $q = useQuasar();
 const row_val = ref(null);
+const selectedViolation = ref(null);
 
 const options = reactive({
   violation: [],
@@ -289,6 +289,20 @@ const confirmAction = (type, val) => {
       //no action
     });
 };
+
+const handleViolationChange = (val) => {
+  if (!isNaN(val) && Number.isInteger(+val)) {
+    data.value.vid = +val; // Ensure `vid` is stored as a number
+    const matchedOption = options.violation.find((v) => v.value == +val);
+    selectedViolation.value = matchedOption ? matchedOption.label.trim() : val;
+    return;
+  }
+
+  // Preserve the entered value if it doesn’t match
+  selectedViolation.value = val;
+  data.value.violationtype = val; // Store the raw value
+  data.value.vid = val;
+};
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -339,25 +353,27 @@ const confirmAction = (type, val) => {
               </q-popup-proxy>
             </q-icon> </template
         ></q-input>
-        <q-select
+
+        <q-input
+          list="violation"
+          id="violation"
+          name="violation"
+          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="options.violation"
           label="Violation"
-          v-model="data.vid"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-          use-input
-          clearable
-          fill-input
-          hide-selected
-          new-value-mode="add"
-          @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'violation')
-          "
+          v-model="selectedViolation"
+          @update:model-value="handleViolationChange"
         />
+        <datalist id="violation">
+          <option
+            v-bind:key="violation.value"
+            v-for="violation in options.violation"
+            :value="violation.value"
+          >
+            {{ violation.label }}
+          </option>
+        </datalist>
+
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
