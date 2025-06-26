@@ -56,10 +56,6 @@ const storeData = async () => {
     ...data,
   };
 
-  console.log("Form Data:", formData);
-  isSubmitting.value = false;
-  return;
-
   try {
     const response = await disciplinaryAction.saveDA(formData);
 
