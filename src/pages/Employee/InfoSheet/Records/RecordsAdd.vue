@@ -76,7 +76,7 @@ const validate = () => {
   if (details.division == "") {
     return false;
   }
-  if (details.Salary == 0 || details.Salary == "") {
+  if (details.Salary == "") {
     return false;
   }
   if (details.Remarks == "") {
