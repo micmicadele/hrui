@@ -2,6 +2,7 @@ import {
   newFormatDate,
   newDateTime,
   makeDateReadable,
+  makeDateReadableBasic,
 } from "src/hooks/dateTimeFormatter";
 export const columns = [
   {
@@ -459,7 +460,7 @@ export const obDataColumns = [
     label: "Departure Date",
     align: "left",
     field: "dDepDate",
-    format: (val) => `${newFormatDate(val)}`,
+    format: (val) => `${makeDateReadableBasic(val)}`,
   },
   {
     name: "dDepTime",
@@ -475,7 +476,7 @@ export const obDataColumns = [
     label: "Arrival Date",
     align: "left",
     field: "dArvDate",
-    format: (val) => `${newFormatDate(val)}`,
+    format: (val) => `${makeDateReadableBasic(val)}`,
   },
   {
     name: "dArvTime",
