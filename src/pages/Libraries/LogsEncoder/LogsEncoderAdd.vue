@@ -14,9 +14,9 @@ const isSubmitting = ref(false);
 const router = useRouter();
 
 const initialValue = {
-  encoder: '',
-  manager_id: '',
-  Employee: '',
+  encoder: "",
+  manager_id: "",
+  Employee: "",
   selected: [],
 };
 
@@ -48,7 +48,7 @@ const storeData = async () => {
 
   const formData = {
     encoder: data?.Employee.toString(),
-    manager_id: arr?.join(','),
+    manager_id: arr?.join(","),
   };
 
   try {
@@ -59,10 +59,10 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    data.Employee = '';
-    data.manager_id = '';
+    data.Employee = "";
+    data.manager_id = "";
     data.selected = [];
-    data.encoder = '';
+    data.encoder = "";
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -73,8 +73,7 @@ const storeData = async () => {
 };
 
 const validate = () => {
-  if (data.Employee == '' || data.selected.length == 0) {
-
+  if (data.Employee == "" || data.selected.length == 0) {
     return false;
   }
 
@@ -84,10 +83,22 @@ const validate = () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <LogsEncoderForm :data="data" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <LogsEncoderForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
 </template>

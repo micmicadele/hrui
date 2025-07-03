@@ -304,8 +304,8 @@ export const library = {
         groupName: "Libraries",
         show: true,
         icon: "event_available",
-        linkLabel: "Managers Logs Encoder",
-        title: "Logs Encoder Profiling",
+        linkLabel: "Managers Encoder",
+        title: "Managers Encoder",
         MenuCode: "900900",
       },
       component: () =>
@@ -318,7 +318,7 @@ export const library = {
         requiresAuth: true,
         show: false,
         linkLabel: "logs-encoder",
-        title: "Logs Encoder Profiling",
+        title: "Managers Encoder Add",
       },
       component: () => import("pages/Libraries/LogsEncoder/LogsEncoderAdd.vue"),
     },
@@ -329,7 +329,7 @@ export const library = {
         requiresAuth: true,
         show: false,
         linkLabel: "logs-encoder",
-        title: "Logs Encoder Profiling",
+        title: "Managers Encoder Edit",
       },
       component: () =>
         import("pages/Libraries/LogsEncoder/LogsEncoderEdit.vue"),

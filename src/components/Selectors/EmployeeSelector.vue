@@ -19,7 +19,7 @@ const props = defineProps({
 const options = ref([]);
 const employees = ref([]);
 const utilityStore = useUtilityStore();
-const { data, customLabel, css, model } = toRefs(props);
+const { data, customLabel, css, model, type } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
