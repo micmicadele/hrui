@@ -1,21 +1,80 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { SessionStorage, useQuasar } from "quasar";
+import { useQuasar } from "quasar";
 import { ref, reactive } from "vue";
 import { redirect } from "./constants/route-names";
 import { useInfoExtractor } from "../../../stores/Reports/InfoExtractor/info-extractor-store";
 import MonitoringForm from "./MonitoringForm.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useRouter } from "vue-router";
 
 const $q = useQuasar();
 const link = redirect();
 const isSubmitting = ref(false);
-const empid = SessionStorage.getItem("auth-store");
 const extractorStore = useInfoExtractor();
+const route = useRouter();
+
+const empid = route.currentRoute.value.params.empid;
+const type = route.currentRoute.value.params.type;
+
 const initialValues = {
-  EmpID: empid,
+  EmpId: empid,
+  type: type,
+  LV: {
+    LeaveType: "",
+    OrigSched: "",
+    StartDate: "",
+    EndDate: "",
+    NoOfDays: "",
+    Reason: "",
+  },
+  OT: {
+    OtDate: "",
+    StartTime: "",
+    EndTime: "",
+    Purpose: "",
+    trdate: "",
+    forwardto: "",
+  },
+  UT: {
+    UtDate: "",
+    UtTime: "",
+    Reason: "",
+  },
+  OBT: {
+    Origin: "",
+    Destination: "",
+    DepDate: "",
+    EstNoDays: "",
+    Purpose: "",
+    PerDiem: "",
+    Transpo: "",
+    Hotel: "",
+    Others: "",
+    ContactId: "",
+    ContactName: "",
+  },
+  OBL: {
+    OBDate: "",
+    Purpose: "",
+  },
+  CRD: {
+    Date1: "",
+    Date2: "",
+    TimeId1: "",
+    TimeId2: "",
+    Reason: "",
+  },
+  WFH: {
+    wfhDate: "",
+    StartTime: "",
+    EndTime: "",
+    Projcode: "",
+    Projname: "",
+    Reason: "",
+  },
 };
 
 const data = reactive(initialValues);
@@ -23,51 +82,10 @@ const data = reactive(initialValues);
 const dialog = reactive({
   show: false,
   action: null,
-  icon: "running_with_errors",
-  title: "Extract Data ?",
-  label: "Extract",
+  icon: "save",
+  title: "Save Details?",
+  label: "Save",
 });
-
-const extractData = async () => {
-  isSubmitting.value = true;
-
-  if (data.Branches == "") {
-    $q.notify({
-      type: "negative",
-      message: `Division is required.`,
-    });
-
-    return;
-  }
-
-  const formData = {
-    ...data,
-  };
-
-  try {
-    const response = await extractorStore.getInformation(formData);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-
-    exportDataToCSV(
-      response.data.data,
-      "Employees Information for " + data.Branches
-    );
-    data.Branches = "";
-    isSubmitting.value = false;
-
-    link.dashboard_page();
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-  isSubmitting.value = false;
-};
 </script>
 <template>
   <PageWrapper>
@@ -86,7 +104,7 @@ const extractData = async () => {
 
     <MonitoringForm
       :data="data"
-      :action="extractData"
+      :action="() => console.log(data[data.type])"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />

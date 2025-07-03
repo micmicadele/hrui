@@ -6,23 +6,23 @@ const props = defineProps({
 });
 
 const { data } = toRefs(props);
-
+console.log(data.value);
 const dateLimiter = (date, type) => {
   if (type == "start") {
     return (
       date <=
-      (data.value.end_date == ""
+      (data.value[data.value.type].EndDate == ""
         ? moment().format("YYYY/MM/DD")
-        : data.value.end_date)
+        : data.value[data.value.type].EndDate)
     );
   }
 
   if (type == "end") {
     return (
       date >=
-      (data.value.start_date == ""
+      (data.value[data.value.type].StartDate == ""
         ? moment().format("YYYY/MM/DD")
-        : data.value.start_date)
+        : data.value[data.value.type].StartDate)
     );
   }
 };
@@ -35,7 +35,7 @@ const dateLimiter = (date, type) => {
       hide-selected
       fill-input
       use-input
-      class="col-xs-12 col-md-6 q-pa-md"
+      class="col-xs-12 col-md-3 q-pa-md"
       :options="[
         { type: 'Vacation Leave', val: 'VL' },
         { type: 'Sick Leave', val: 'SL' },
@@ -45,7 +45,7 @@ const dateLimiter = (date, type) => {
         { type: 'Maternity Leave', val: 'ML' },
       ]"
       label="Select Leave Type"
-      v-model="data.type"
+      v-model="data[data.type].LeaveType"
       option-label="type"
       option-value="val"
       emit-value
@@ -56,8 +56,8 @@ const dateLimiter = (date, type) => {
     <q-input
       outlined
       label="Start Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.start_date"
+      class="col-xs-12 col-md-3 q-pa-md"
+      v-model="data.StartDate"
       mask="date"
       :rules="['date']"
     >
@@ -65,7 +65,7 @@ const dateLimiter = (date, type) => {
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
             <q-date
-              v-model="data.start_date"
+              v-model="data.StartDate"
               :options="(date) => dateLimiter(date, 'start')"
             >
               <div class="row items-center justify-end">
@@ -80,8 +80,8 @@ const dateLimiter = (date, type) => {
     <q-input
       outlined
       label="End Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.end_date"
+      class="col-xs-12 col-md-3 q-pa-md"
+      v-model="data.EndDate"
       mask="date"
       :rules="['date']"
     >
@@ -89,7 +89,7 @@ const dateLimiter = (date, type) => {
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
             <q-date
-              v-model="data.end_date"
+              v-model="data.EndDate"
               :options="(date) => dateLimiter(date, 'end')"
             >
               <div class="row items-center justify-end">
@@ -100,21 +100,20 @@ const dateLimiter = (date, type) => {
         </q-icon>
       </template>
     </q-input>
+    <q-input
+      outlined
+      label="No of Days"
+      class="col-xs-12 col-md-3 q-pa-md"
+      v-model="data.NoOfDays"
+    >
+    </q-input>
   </div>
   <div class="row">
     <q-input
       outlined
-      label="No of Days"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.NoOfDays"
-    >
-    </q-input>
-    <q-input
-      outlined
       label="Reason"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.reason"
-    >
-    </q-input>
+      class="col-12 q-pa-md"
+      v-model="data.Reason"
+    />
   </div>
 </template>
