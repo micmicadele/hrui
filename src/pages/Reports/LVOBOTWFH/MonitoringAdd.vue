@@ -54,6 +54,8 @@ const initialValues = {
     Hotel: "",
     Others: "",
     ContactId: "",
+    Approvedby: "",
+    Notedby: "",
     ContactName: "",
   },
   OBL: {
@@ -63,8 +65,6 @@ const initialValues = {
   CRD: {
     Date1: "",
     Date2: "",
-    TimeId1: "",
-    TimeId2: "",
     Reason: "",
   },
   WFH: {

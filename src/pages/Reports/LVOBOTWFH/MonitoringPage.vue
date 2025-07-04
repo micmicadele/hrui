@@ -430,13 +430,13 @@ onMounted(async () => {
           label="Extract"
           @click="showDialog(extract, 'Extract')"
         />
-        <!-- <q-btn
+        <q-btn
           :disable="lvobotwfh.employee == '' || lvobotwfh.Type == ''"
           color="primary"
           icon="add"
           label="New"
           @click="showDialog(newApplication, 'New')"
-        /> -->
+        />
       </div>
     </CardContainer>
 
