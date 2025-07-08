@@ -14,7 +14,7 @@ const { data } = toRefs(props);
     <q-input
       outlined
       label="Date and Time of Undertime"
-      class="col-xs-12 col-md-4 q-pa-md"
+      class="col-12 q-pa-md"
       v-model="data[data.type].UtDate"
     >
       <template v-slot:prepend>
@@ -48,7 +48,7 @@ const { data } = toRefs(props);
     <q-input
       outlined
       label="Reason"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
+      class="col-12 q-py-md q-px-md"
       v-model="data.Reason"
     >
     </q-input>

@@ -95,6 +95,8 @@ const showDialog = () => {
             'END OF CONTRACT',
             'MATERNITY LEAVE',
             'EXHAUSTED VL/SL CREDIT',
+            'TEMPORARY PAYROLL EXCLUSION',
+            'RESUME PAYROLL',
           ]"
           v-model="data.reason"
         />

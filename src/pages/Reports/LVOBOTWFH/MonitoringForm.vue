@@ -19,11 +19,6 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const showDialog = () => {
-  dialog.value.show = true;
-  dialog.value.action = action;
-};
-
 const formComponents = {
   LV: LeaveForm,
   OT: OTForm,
@@ -46,7 +41,7 @@ const formComponents = {
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
-          @click="showDialog"
+          @click="action"
           :loading="submitting"
         />
       </div>

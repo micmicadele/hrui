@@ -122,7 +122,7 @@ const dateLimiter = (date, type) => {
         <q-icon flat round color="primary" name="help" class="q-ml-sm">
           <q-tooltip
             style="border: 1px solid black"
-            class="bg-white text-black q-pa-md font-italic text-subtitle2"
+            class="bg-white text-black q-pa-md font-italic text-subtitle2 q-mr-md"
           >
             The date from which the system will start checking rendered OT.
           </q-tooltip>
@@ -134,7 +134,7 @@ const dateLimiter = (date, type) => {
     <q-input
       outlined
       label="Purpose"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
+      class="col-12 q-py-md q-px-md"
       v-model="data.Purpose"
     >
     </q-input>

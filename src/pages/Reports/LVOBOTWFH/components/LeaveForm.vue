@@ -1,6 +1,6 @@
 <script setup>
 import moment from "moment";
-import { toRefs } from "vue";
+import { toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -8,29 +8,32 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 
-const dateLimiter = (date, type) => {
-  if (type == "start") {
-    return (
-      date <=
-      (data.value[data.value.type].EndDate == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value[data.value.type].EndDate)
-    );
-  }
+watch(
+  () => [
+    data.value[data.value.type].StartDate,
+    data.value[data.value.type].EndDate,
+  ],
+  ([newValStart, newValEnd]) => {
+    if (newValStart && newValEnd) {
+      const start = moment(newValStart, "YYYY-MM-DD");
+      const end = moment(newValEnd, "YYYY-MM-DD");
+      const diff = end.diff(start, "days") + 1; // +1 to include the start date
+      data.value[data.value.type].NoOfDays = diff;
 
-  if (type == "end") {
-    return (
-      date >=
-      (data.value[data.value.type].StartDate == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value[data.value.type].StartDate)
-    );
-  }
-};
+      data.value[data.value.type].OrigSched =
+        moment(newValStart).format("YYYY/MM/DD");
+    } else {
+      data.value[data.value.type].OrigSched = "";
+      data.value[data.value.type].NoOfDays = "";
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
   <p class="text-subtitle2">Leave Application</p>
+
   <div class="row">
     <q-select
       outlined
@@ -53,8 +56,6 @@ const dateLimiter = (date, type) => {
       emit-value
       map-options
     />
-  </div>
-  <div class="row">
     <q-input
       outlined
       label="Start Date"
@@ -66,10 +67,7 @@ const dateLimiter = (date, type) => {
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data[data.type].StartDate"
-              :options="(date) => dateLimiter(date, 'start')"
-            >
+            <q-date v-model="data[data.type].StartDate">
               <div class="row items-center justify-end">
                 <q-btn v-close-popup label="Close" color="primary" flat />
               </div>
@@ -90,10 +88,7 @@ const dateLimiter = (date, type) => {
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data[data.type].EndDate"
-              :options="(date) => dateLimiter(date, 'end')"
-            >
+            <q-date v-model="data[data.type].EndDate">
               <div class="row items-center justify-end">
                 <q-btn v-close-popup label="Close" color="primary" flat />
               </div>
