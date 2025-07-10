@@ -1,12 +1,15 @@
 <script setup>
 import moment from "moment";
-import { toRefs } from "vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
 
 const dateLimiter = (date, type) => {
   const selectedData = data.value[data.value.type];
@@ -27,6 +30,45 @@ const dateLimiter = (date, type) => {
     return date >= startDate;
   }
 };
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
+
+watch(
+  () => [
+    data.value[data.value.type].StartTime,
+    data.value[data.value.type].EndTime,
+  ],
+  ([newValStart, newValEnd]) => {
+    if (newValStart) {
+      data.value[data.value.type].OtDate =
+        moment(newValStart).format("YYYY/MM/DD");
+
+      if (newValStart && newValEnd) {
+        checkIfForDA();
+      }
+      return;
+    }
+
+    data.value[data.value.type].OtDate = "";
+    return;
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -135,8 +177,11 @@ const dateLimiter = (date, type) => {
       outlined
       label="Purpose"
       class="col-12 q-py-md q-px-md"
-      v-model="data.Purpose"
+      v-model="data[data.type].Purpose"
     >
     </q-input>
   </div>
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

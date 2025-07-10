@@ -1,11 +1,51 @@
 <script setup>
-import { toRefs } from "vue";
+import moment from "moment";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
+
+watch(
+  () => [data.value[data.value.type].UtTime],
+  ([newValStart]) => {
+    if (newValStart) {
+      data.value[data.value.type].UtDate =
+        moment(newValStart).format("YYYY/MM/DD");
+
+      if (newValStart) {
+        checkIfForDA();
+      }
+      return;
+    }
+
+    data.value[data.value.type].UtDate = "";
+    return;
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -15,7 +55,7 @@ const { data } = toRefs(props);
       outlined
       label="Date and Time of Undertime"
       class="col-12 q-pa-md"
-      v-model="data[data.type].UtDate"
+      v-model="data[data.type].UtTime"
     >
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
@@ -24,13 +64,13 @@ const { data } = toRefs(props);
               <div class="row items-center justify-end q-pa-sm">
                 <q-date
                   flat
-                  v-model="data[data.type].UtDate"
+                  v-model="data[data.type].UtTime"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time
                   flat
                   now-btn
-                  v-model="data[data.type].UtDate"
+                  v-model="data[data.type].UtTime"
                   mask="YYYY/MM/DD HH:mm"
                 />
               </div>
@@ -53,4 +93,8 @@ const { data } = toRefs(props);
     >
     </q-input>
   </div>
+
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

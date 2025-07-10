@@ -1,11 +1,42 @@
 <script setup>
-import { toRefs } from "vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs } from "vue";
 
 const props = defineProps({
   data: Object,
 });
-
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
+
+watch(
+  () => [data.value[data.value.type].UtTime],
+  ([newValStart]) => {
+    if (newValStart) {
+      checkIfForDA();
+
+      return;
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -54,4 +85,7 @@ const { data } = toRefs(props);
     >
     </q-input>
   </div>
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

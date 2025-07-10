@@ -1,19 +1,40 @@
 <script setup>
 import moment from "moment";
-import { toRefs, watch } from "vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
 
 watch(
   () => [
     data.value[data.value.type].StartDate,
     data.value[data.value.type].EndDate,
+    data.value[data.value.type].LeaveType,
   ],
-  ([newValStart, newValEnd]) => {
+  ([newValStart, newValEnd, newValType]) => {
     if (newValStart && newValEnd) {
       const start = moment(newValStart, "YYYY-MM-DD");
       const end = moment(newValEnd, "YYYY-MM-DD");
@@ -22,10 +43,16 @@ watch(
 
       data.value[data.value.type].OrigSched =
         moment(newValStart).format("YYYY/MM/DD");
-    } else {
-      data.value[data.value.type].OrigSched = "";
-      data.value[data.value.type].NoOfDays = "";
+
+      if (newValType) {
+        checkIfForDA();
+      }
+      return;
     }
+
+    data.value[data.value.type].OrigSched = "";
+    data.value[data.value.type].NoOfDays = "";
+    return;
   },
   { immediate: true }
 );
@@ -113,4 +140,8 @@ watch(
       v-model="data[data.type].Reason"
     />
   </div>
+
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

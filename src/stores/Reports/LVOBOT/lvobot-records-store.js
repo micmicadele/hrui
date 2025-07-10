@@ -89,6 +89,14 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     return response;
   };
 
+  const checkIfForDA = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/check-for-violation`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getEmployees,
     getLVOBOTWFH,
@@ -98,5 +106,6 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     fetchFiledApplication,
     saveManualFiling,
     reviewManualFiling,
+    checkIfForDA,
   };
 });

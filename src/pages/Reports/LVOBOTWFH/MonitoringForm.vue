@@ -32,11 +32,9 @@ const formComponents = {
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
-      <p class="text-subtitle2">Details</p>
-
       <component :is="formComponents[data.type]" :data="data" />
 
-      <div align="right">
+      <div align="right" class="q-px-md">
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
