@@ -52,7 +52,12 @@ const applyTabFilters = () => {
       );
     });
 
-    if (tabState.main === "pending" && tabState.secondary) {
+    if (
+      (tabState.main === "pending" ||
+        tabState.main === "done" ||
+        tabState.main === "cancelled") &&
+      tabState.secondary
+    ) {
       filtered = filtered.filter((row) => {
         const type = row.Type ? row.Type.toLowerCase().trim() : "";
         const selected = tabState.secondary.toLowerCase().trim();
@@ -198,6 +203,48 @@ onMounted(getDetails);
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
+        </q-td>
+      </template>
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="visibility"
+            align="center"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              View Evaluation
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirm_action(props.row.id, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete Evaluation
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="cancel"
+            align="center"
+            @click="confirm_action(props.row.id, 'cancel')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Cancel
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
