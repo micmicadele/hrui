@@ -91,3 +91,31 @@ export const columns = [
     align: "center",
   },
 ];
+
+export const forPool = [
+  {
+    name: "mrfID",
+    required: true,
+    label: "MRF #",
+    align: "center",
+    field: "mrfID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

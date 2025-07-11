@@ -14,12 +14,7 @@ import ExtractionForm from "./ExtractionForm.vue";
 const link = redirect();
 const ledgerStore = useLeaveLedgerStore();
 const isSubmitting = ref(false);
-const radioSelection = ref('Ledger');
-
-const initialValue = {
-  year: new Date().getFullYear(),
-  type: 1,
-};
+const radioSelection = ref("Ledger");
 
 const dialog = reactive({
   show: false,
@@ -29,15 +24,20 @@ const dialog = reactive({
   label: "Extract",
 });
 
-const details = reactive(initialValue);
+const details = reactive({
+  Branches: null,
+  pay_freq: "Monthly",
+  year: new Date().getFullYear(),
+  type: 1,
+});
 
 const extraction_details = reactive({
   Branches: null,
-  employment_status: 'Active',
-  from: '',
-  to: '',
-  pay_freq: 'Monthly',
-  type: '',
+  employment_status: "Active",
+  from: "",
+  to: "",
+  pay_freq: "Monthly",
+  type: "",
 });
 
 const $q = useQuasar();
@@ -46,8 +46,7 @@ const storeData = async () => {
   isSubmitting.value = true;
 
   const formData = {
-    year: details.year,
-    type: details.type,
+    ...details,
   };
 
   try {
@@ -56,9 +55,9 @@ const storeData = async () => {
     const { data } = response;
     exportDataToCSV(
       data,
-      formData.type == 1
-        ? "NEW-EMPLOYEES"
-        : "ALL-EMPLOYEES" + `-LEAVE-CREDITS-EXCEL-FOR-YEAR` + formData.year
+      (formData.type == 1 ? "NEW-EMPLOYEES" : "ALL-EMPLOYEES") +
+        `${formData.pay_freq}-${formData.Branches}-LEAVE-CREDITS-EXCEL-FOR-YEAR` +
+        formData.year
     );
     $q.notify({
       type: "positive",
@@ -73,18 +72,19 @@ const storeData = async () => {
   isSubmitting.value = false;
 };
 
-
-
 //
 const generateLeaveInformation = async () => {
   isSubmitting.value = true;
 
   const formData = {
-    ...extraction_details
+    ...extraction_details,
   };
 
   try {
-    const response = await ledgerStore.generateLeaveDetails(formData, extraction_details.type);
+    const response = await ledgerStore.generateLeaveDetails(
+      formData,
+      extraction_details.type
+    );
 
     const { data } = response;
     exportDataToCSV(
@@ -109,19 +109,43 @@ const generateLeaveInformation = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
     <CardContainer>
-      <q-radio v-model="radioSelection" val="Ledger" label="Ledger Extraction" />
-      <q-radio v-model="radioSelection" val="Paid" label="Paid Leave Extraction" />
+      <q-radio
+        v-model="radioSelection"
+        val="Ledger"
+        label="Ledger Extraction"
+      />
+      <q-radio
+        v-model="radioSelection"
+        val="Paid"
+        label="Paid Leave Extraction"
+      />
     </CardContainer>
-    <ExtractionForm v-if="radioSelection == 'Paid'" :data="extraction_details" :action="generateLeaveInformation"
-      :isSubmitting="isSubmitting" />
+    <ExtractionForm
+      v-if="radioSelection == 'Paid'"
+      :data="extraction_details"
+      :action="generateLeaveInformation"
+      :isSubmitting="isSubmitting"
+    />
 
-    <LedgerForm v-if="radioSelection == 'Ledger'" :data="details" :action="storeData" :dialog="dialog"
-      :isSubmitting="isSubmitting" />
+    <LedgerForm
+      v-if="radioSelection == 'Ledger'"
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
   </PageWrapper>
   <LoadingComponent :isSubmitting="isSubmitting" />
 </template>

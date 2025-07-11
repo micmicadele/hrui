@@ -198,7 +198,77 @@ const createOptions = (string) => {
     </CardContainer>
 
     <!--Dialog Component-->
-    <FormDialog :dialog="dialog" />
+    <q-dialog v-model="dialog.show" persistent>
+      <q-card>
+        <!-- <q-card-section class="row items-center">
+          <q-avatar :icon="'info'" color="primary" text-color="white" />
+          <span class="q-ml-sm">Data Privacy Consent Form</span>
+        </q-card-section> -->
+
+        <q-card-section class="q-pt-lg">
+          <p class="text-h5 text-weight-bold text-center">
+            DATA PRIVACY AND CONFIDENTIALITY NOTICE
+          </p>
+          <p class="q-mt-md text-left q-ml-lg">
+            This evaluation form is part of the official post-event feedback
+            process.
+          </p>
+          <p class="text-left q-ml-lg text-weight-bold">
+            By submitting this form, I acknowledge and agree that:
+          </p>
+
+          <ul class="q-mt-md text-left">
+            <li>
+              My responses will be collected and processed by the HR Department
+              solely for the purpose of assessing and improving internal
+              employee programs and events.
+            </li>
+            <li>
+              Submission of this evaluation is a required part of the post-event
+              process.
+            </li>
+            <li>
+              My identity will be kept strictly confidential. Any personally
+              identifiable information will not be disclosed in any reports or
+              shared with event organizers or other departments.
+            </li>
+            <li>
+              Feedback will be aggregated and anonymized for reporting purposes,
+              in accordance with the Data Privacy Act of 2012 and the company’s
+              Data Privacy Manual.
+            </li>
+          </ul>
+
+          <p class="q-mt-md q-ml-lg text-left">
+            For concerns or questions regarding this notice, I may contact the
+            Data Privacy Officer at
+            <a
+              href="mailto:dpo_ho@eternalgardens.ph"
+              class="text-weight-bold text-primary"
+              >dpo_ho@eternalgardens.ph</a
+            >
+          </p>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn
+            flat
+            label="Cancel"
+            color="red"
+            v-close-popup
+            @click="() => (dialog.show = !dialog.show)"
+          />
+          <q-btn
+            class="q-pa-md"
+            icon="save"
+            label="Submit"
+            color="primary"
+            @click="dialog.action"
+            v-close-popup
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </q-form>
 </template>
 

@@ -7,21 +7,6 @@ const props = defineProps({
 });
 
 const { dialog } = toRefs(props);
-
-const monthChoices = [
-  { value: 2, label: "January" },
-  { value: 3, label: "February" },
-  { value: 4, label: "March" },
-  { value: 5, label: "April" },
-  { value: 6, label: "May" },
-  { value: 7, label: "June" },
-  { value: 8, label: "July" },
-  { value: 9, label: "August" },
-  { value: 10, label: "September" },
-  { value: 11, label: "October" },
-  { value: 12, label: "November" },
-  { value: 1, label: "December" },
-];
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -33,32 +18,50 @@ const monthChoices = [
         </div>
       </q-card-section>
       <div class="row">
-        <q-select
-          outlined
+        <q-input
           class="col-xs-12 col-md-6 q-pa-md"
-          :options="monthChoices"
-          label="Month"
-          v-model="dialog.data.month"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
-        <q-select
+          label="Start Date"
           outlined
+          v-model="dialog.data.start_period"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="dialog.data.start_period" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+        <q-input
           class="col-xs-12 col-md-6 q-pa-md"
-          :options="[
-            { label: +dialog.data.year - 1, value: +dialog.data.year - 1 },
-            { label: +dialog.data.year, value: +dialog.data.year },
-            { label: +dialog.data.year + 1, value: +dialog.data.year + 1 },
-          ]"
-          label="Year"
-          v-model="dialog.data.year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        />
+          label="End Date"
+          outlined
+          v-model="dialog.data.end_period"
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="dialog.data.end_period" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
         <q-card-actions class="col-12" align="right">
           <q-btn
             :disable="dialog.state"

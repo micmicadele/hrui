@@ -41,6 +41,10 @@ let initialValue = {
   status: 2,
   type: 2,
   currApplicationStatus: "",
+  deptHeadInterviewPersonnel: "",
+  hrInterviewPersonnel: 350,
+  hrInterviewZoom: "",
+  deptHeadInterviewZoom: "",
 };
 
 const dialog = reactive({
@@ -70,8 +74,21 @@ const getDetails = async () => {
   if (data) {
     for (const key in data) {
       if (key === "applicantSource" && !applicantSources.includes(data[key])) {
-        details[key] = "Others";
+        details[key] = "Other";
         details.applicantSourceOthers = data[key];
+        continue;
+      }
+
+      if (
+        key == "hrInterviewPersonnel" ||
+        key == "deptHeadInterviewPersonnel"
+      ) {
+        if (key == "hrInterviewPersonnel") {
+          details[key] = data[key] ? +data[key] : 350;
+        } else {
+          details[key] = data[key] ? +data[key] : "";
+        }
+
         continue;
       }
 
@@ -163,9 +180,9 @@ const update = async () => {
   const formData = {
     ...details,
     applicantSource:
-      data.applicantSource == "Others"
-        ? data.applicantSourceOthers
-        : data.applicantSource,
+      details.applicantSource == "Other"
+        ? details.applicantSourceOthers
+        : details.applicantSource,
   };
 
   try {

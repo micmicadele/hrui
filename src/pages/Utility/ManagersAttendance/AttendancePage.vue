@@ -42,22 +42,11 @@ function toHoursAndMinutes(totalMinutes) {
   const minutes = totalMinutes % 60;
 
   if (hours > 0 && minutes > 0) {
-    return `${hours}h ${minutes}m`;
+    return `${hours}h ${Math.round(minutes)}m`;
   } else if (hours > 0 && minutes === 0) {
     return `${hours}h`;
   } else if (hours === 0 && minutes > 0) {
-    return `${minutes}m`;
-  }
-}
-
-function toHours(totalMinutes) {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours > 0 && minutes > 0) {
-    return `${hours}h`;
-  } else if (hours > 0 && minutes === 0) {
-    return `${hours}h`;
+    return `${Math.round(minutes)}m`;
   }
 }
 

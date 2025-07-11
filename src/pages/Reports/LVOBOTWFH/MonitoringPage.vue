@@ -121,6 +121,7 @@ const cancelFiling = async () => {
     RecordNo: row_val.value["RecordNo"],
     EmpId: row_val.value["EmpId"],
     UserID: EmpID,
+    is_hr: is_hr,
   };
 
   try {
@@ -246,6 +247,10 @@ const obArrival = async () => {
   return;
 };
 
+const newApplication = () => {
+  link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
+};
+
 const printAll = async () => {
   fetching.value = true;
 
@@ -297,6 +302,19 @@ const dateLimiter = (date, type) => {
   }
 };
 
+//listen to changes in date and set end month or month start on date periods
+watch(
+  () => lvobotwfh.start_date,
+  (newVal, oldVal) => {
+    if (newVal != "") {
+      //if start date is set set end date to same month but end day
+      const startDate = moment(newVal, "YYYY/MM/DD");
+      const endDate = startDate.clone().endOf("month").format("YYYY/MM/DD");
+      lvobotwfh.end_date = endDate;
+    }
+  }
+);
+
 watch(
   () => lvobotwfh.Type,
   (newVal, oldVal) => {
@@ -318,7 +336,7 @@ onMounted(async () => {
       <div class="row">
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-pa-sm"
+          class="col-xs-12 col-md-6 q-pa-sm"
           :options="data_dump.dump_val"
           label="Employee *"
           v-model="lvobotwfh.Employee"
@@ -330,17 +348,16 @@ onMounted(async () => {
           fill-input
           hide-selected
           map-options
-        />
-        <q-input
-          outlined
-          label="Employee ID"
-          readonly
-          class="col-xs-12 col-md-4 q-pa-sm"
-          v-model="lvobotwfh.Employee"
-        />
+        >
+          <template v-slot:prepend>
+            <q-icon name="assignment_ind" class="cursor-pointer" />
+            {{ lvobotwfh.Employee ? lvobotwfh.Employee : "" }} |
+          </template>
+        </q-select>
+
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-pa-sm"
+          class="col-xs-12 col-md-6 q-pa-sm"
           :options="typesOptions"
           label="Type *"
           v-model="lvobotwfh.Type"
@@ -406,13 +423,19 @@ onMounted(async () => {
         </q-input>
       </div>
 
-      <div class="text-right q-mt-sm q-mr-sm">
+      <div class="text-right q-gutter-md q-pa-sm">
         <q-btn
-          class="q-mr-sm"
           color="primary"
           icon="room_preferences"
           label="Extract"
           @click="showDialog(extract, 'Extract')"
+        />
+        <q-btn
+          :disable="lvobotwfh.employee == '' || lvobotwfh.Type == ''"
+          color="primary"
+          icon="add"
+          label="New"
+          @click="showDialog(newApplication, 'New')"
         />
       </div>
     </CardContainer>

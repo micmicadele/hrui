@@ -44,8 +44,9 @@ export const useManagersDTRStore = defineStore(storeName, () => {
   };
 
   const fetchExcelData = async (formData) => {
-    const response = await api.get(
-      `/api/utility/managers-attendance/extract-summary/${formData.month}/${formData.year}`
+    const response = await api.post(
+      `/api/utility/managers-attendance/extract-summary`,
+      formData
     );
     return response;
   };

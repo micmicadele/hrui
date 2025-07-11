@@ -1,120 +1,197 @@
 <script setup>
-import { toRefs } from "vue";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { onMounted, reactive, toRefs } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const utilityStore = useUtilityStore();
 
-const dateLimiter = (date, type) => {
-  if (type == "start") {
-    return (
-      date <=
-      (data.value.end_date == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.end_date)
-    );
-  }
+const utilities = reactive({
+  loading: false,
+  branches: [],
+  employees: [],
+  dump_employees: [],
+});
 
-  if (type == "end") {
-    return (
-      date >=
-      (data.value.start_date == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.start_date)
-    );
+const getDetails = async () => {
+  utilities.loading = true;
+
+  const branches = await utilityStore.getAllBranches();
+  const employees = await utilityStore.getActiveEmployees();
+
+  utilities.branches = branches;
+  utilities.employees = utilities.dump_employees = employees;
+
+  utilities.loading = false;
+
+  return;
+};
+
+const filterFn = (val, update) => {
+  if (val === "") {
+    update(() => {
+      utilities.employees = utilities.dump_employees;
+    });
+  } else {
+    const needle = val.toLowerCase();
+    update(() => {
+      utilities.employees = utilities.dump_employees.filter((v) =>
+        v.wname.toLowerCase().includes(needle)
+      );
+    });
   }
 };
+
+onMounted(() => {
+  getDetails();
+});
 </script>
 
 <template>
+  <p class="text-subtitle2">Business Trip Origin/Destination</p>
   <div class="row">
-    <q-select
+    <q-input
+      v-model="data[data.type].Origin"
+      label="Origin"
       outlined
-      hide-selected
-      fill-input
-      use-input
       class="col-xs-12 col-md-6 q-pa-md"
-      :options="[
-        { type: 'Vacation Leave', val: 'VL' },
-        { type: 'Sick Leave', val: 'SL' },
-        { type: 'Emergency Leave', val: 'EL' },
-        { type: 'Bereavement Leave', val: 'BL' },
-        { type: 'Paternity Leave', val: 'PL' },
-        { type: 'Maternity Leave', val: 'ML' },
-      ]"
-      label="Select Leave Type"
-      v-model="data.type"
-      option-label="type"
-      option-value="val"
-      emit-value
-      map-options
+    />
+    <q-input
+      v-model="data[data.type].Destination"
+      label="Destination"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
+    />
+  </div>
+
+  <p class="text-subtitle2">Departure Details</p>
+  <div class="row">
+    <q-input
+      outlined
+      label="Departure Date and Time"
+      class="col-xs-12 col-md-6 q-pa-md"
+      v-model="data[data.type].DepDate"
+    >
+      <template v-slot:prepend>
+        <q-icon name="event" class="cursor-pointer">
+          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-card class="q-pa-md">
+              <div class="row items-center justify-end q-pa-sm">
+                <q-date
+                  flat
+                  v-model="data[data.type].DepDate"
+                  :options="(date) => dateLimiter(date, 'start')"
+                  mask="YYYY/MM/DD HH:mm"
+                />
+                <q-time
+                  flat
+                  now-btn
+                  v-model="data[data.type].DepDate"
+                  mask="YYYY/MM/DD HH:mm"
+                />
+              </div>
+              <div class="row justify-end q-mt-md">
+                <q-btn v-close-popup label="Close" color="primary" flat />
+              </div>
+            </q-card>
+          </q-popup-proxy>
+        </q-icon>
+      </template>
+    </q-input>
+    <q-input
+      v-model="data[data.type].EstNoDays"
+      label="No. of Days"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
+    />
+
+    <q-input
+      v-model="data[data.type].PerDiem"
+      label="Per Diem"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
+    />
+    <q-input
+      v-model="data[data.type].Transpo"
+      label="Transpo"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
+    />
+    <q-input
+      v-model="data[data.type].Hotel"
+      label="Hotel"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
+    />
+    <q-input
+      v-model="data[data.type].Others"
+      label="Others"
+      outlined
+      class="col-xs-12 col-md-6 q-pa-md"
     />
   </div>
   <div class="row">
     <q-input
+      type="textarea"
+      v-model="data[data.type].Purpose"
+      label="Purpose"
       outlined
-      label="Start Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.start_date"
-      mask="date"
-      :rules="['date']"
-    >
-      <template v-slot:prepend>
-        <q-icon name="event" class="cursor-pointer">
-          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data.start_date"
-              :options="(date) => dateLimiter(date, 'start')"
-            >
-              <div class="row items-center justify-end">
-                <q-btn v-close-popup label="Close" color="primary" flat />
-              </div>
-            </q-date>
-          </q-popup-proxy>
-        </q-icon>
-      </template>
-    </q-input>
-
-    <q-input
-      outlined
-      label="End Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.end_date"
-      mask="date"
-      :rules="['date']"
-    >
-      <template v-slot:prepend>
-        <q-icon name="event" class="cursor-pointer">
-          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data.end_date"
-              :options="(date) => dateLimiter(date, 'end')"
-            >
-              <div class="row items-center justify-end">
-                <q-btn v-close-popup label="Close" color="primary" flat />
-              </div>
-            </q-date>
-          </q-popup-proxy>
-        </q-icon>
-      </template>
-    </q-input>
+      class="col-12 q-pa-md"
+    />
   </div>
+
+  <p class="text-subtitle2">Contact Person and Signatories</p>
   <div class="row">
-    <q-input
+    <!-- select employees -->
+    <q-select
+      use-input
+      fill-input
+      map-options
+      hide-selected
+      label="Noted By"
+      v-model="data[data.type].Notedby"
+      :options="utilities.employees"
+      option-label="wname"
+      option-value="EmpID"
+      @filter="filterFn"
+      emit-value
       outlined
-      label="No of Days"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.NoOfDays"
-    >
-    </q-input>
-    <q-input
+      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+    />
+
+    <q-select
+      use-input
+      fill-input
+      map-options
+      hide-selected
+      label="Noted By"
+      v-model="data[data.type].Approvedby"
+      :options="utilities.employees"
+      option-label="wname"
+      option-value="EmpID"
+      @filter="filterFn"
+      emit-value
       outlined
-      label="Reason"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.reason"
-    >
-    </q-input>
+      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+    />
+    <q-input
+      list="employees"
+      id="employees"
+      name="employees"
+      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+      outlined
+      label="Contact Person"
+      v-model="data[data.type].ContactId"
+    />
+    <datalist id="employees">
+      <option
+        v-for="employee in utilities.employees"
+        :key="employee.EmpID"
+        :value="employee.wname"
+      ></option>
+    </datalist>
   </div>
 </template>

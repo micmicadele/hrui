@@ -111,7 +111,7 @@ const UploadPhoto = async (event) => {
 
     <table class="row items-center">
       <tr class="col-12 row items-center">
-        <td class="col-xs-12 col-md-2 q-pa-xs q-gutter-md align-center">
+        <td class="col-xs-12 col-md-4 q-pa-xs q-gutter-md align-center">
           <div
             class="row items-center justify-center"
             style="width: 100%; height: 100%"

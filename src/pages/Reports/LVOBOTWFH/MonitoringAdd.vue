@@ -6,67 +6,159 @@ import { ref, reactive } from "vue";
 import { redirect } from "./constants/route-names";
 import { useInfoExtractor } from "../../../stores/Reports/InfoExtractor/info-extractor-store";
 import MonitoringForm from "./MonitoringForm.vue";
-import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useRouter } from "vue-router";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 
 const $q = useQuasar();
 const link = redirect();
 const isSubmitting = ref(false);
-const empid = SessionStorage.getItem("auth-store");
-const extractorStore = useInfoExtractor();
+const lvobotwfhStore = useLVOBOTWFHStore();
+const route = useRouter();
+const userid = SessionStorage.getItem("hr_emp_id");
+const empid = route.currentRoute.value.params.empid;
+const type = route.currentRoute.value.params.type;
+
 const initialValues = {
-  EmpID: empid,
+  EmpId: empid,
+  type: type,
+  LV: {
+    LeaveType: "",
+    OrigSched: "",
+    StartDate: "",
+    EndDate: "",
+    NoOfDays: "",
+    Reason: "",
+  },
+  OT: {
+    OtDate: "",
+    StartTime: "",
+    EndTime: "",
+    Purpose: "",
+    trdate: "",
+  },
+  UT: {
+    UtDate: "",
+    UtTime: "",
+    Reason: "",
+  },
+  OBT: {
+    Origin: "",
+    Destination: "",
+    DepDate: "",
+    EstNoDays: "",
+    Purpose: "",
+    PerDiem: "",
+    Transpo: "",
+    Hotel: "",
+    Others: "",
+    ContactId: "",
+    Approvedby: "",
+    Notedby: "",
+    ContactName: "",
+  },
+  OBL: {
+    OBDate: "",
+    Purpose: "",
+  },
+  CRD: {
+    Date1: "",
+    Date2: "",
+    Reason: "",
+  },
+  WFH: {
+    wfhDate: "",
+    StartTime: "",
+    EndTime: "",
+    Projcode: "",
+    Projname: "",
+    Reason: "",
+  },
 };
 
 const data = reactive(initialValues);
 
-const dialog = reactive({
-  show: false,
-  action: null,
-  icon: "running_with_errors",
-  title: "Extract Data ?",
-  label: "Extract",
-});
-
-const extractData = async () => {
+const saveDetails = async () => {
   isSubmitting.value = true;
 
-  if (data.Branches == "") {
-    $q.notify({
-      type: "negative",
-      message: `Division is required.`,
-    });
-
-    return;
-  }
-
   const formData = {
-    ...data,
+    EmpId: data.EmpId,
+    type: data.type,
+    ...data[data.type],
+    UserID: userid,
   };
 
   try {
-    const response = await extractorStore.getInformation(formData);
+    const response = await lvobotwfhStore.saveManualFiling(formData);
 
     $q.notify({
       type: "positive",
-      message: `${response.data.message}`,
+      message: `${response?.data?.message || "Details saved successfully!"}`,
     });
-
-    exportDataToCSV(
-      response.data.data,
-      "Employees Information for " + data.Branches
-    );
-    data.Branches = "";
-    isSubmitting.value = false;
-
     link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: "Failed to save details. Please try again.",
     });
+  } finally {
+    isSubmitting.value = false;
   }
-  isSubmitting.value = false;
+  return;
+};
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "save",
+  title: "Confirm Details and Save",
+  label: "Save",
+});
+
+const checkFiling = () => {
+  $q.dialog({
+    dark: false,
+    title: "Confirm",
+    message:
+      "This application will be reviewed before saving, would you like to proceed?",
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(async () => {
+      isSubmitting.value = true;
+
+      const formData = {
+        EmpId: data.EmpId,
+        type: data.type,
+        ...data[data.type],
+        UserID: userid,
+      };
+
+      try {
+        await lvobotwfhStore.reviewManualFiling(formData);
+
+        isSubmitting.value = false;
+      } catch (error) {
+        $q.notify({
+          type: "negative",
+          message: `${
+            error?.response?.data?.message ||
+            "Failed to check details. Please try again."
+          }`,
+        });
+        isSubmitting.value = false;
+        return;
+      }
+
+      dialog.show = true;
+      dialog.action = saveDetails;
+    })
+    .onCancel(() => {
+      $q.notify({
+        type: "info",
+        message: "Cancelled application.",
+      });
+    });
 };
 </script>
 <template>
@@ -86,7 +178,7 @@ const extractData = async () => {
 
     <MonitoringForm
       :data="data"
-      :action="extractData"
+      :action="checkFiling"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
