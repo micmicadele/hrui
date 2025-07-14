@@ -1,6 +1,8 @@
 <script setup>
+import moment from "moment";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import { onMounted, reactive, toRefs } from "vue";
+import { onMounted, reactive, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -8,12 +10,16 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 const utilityStore = useUtilityStore();
+const lvobotwfhStore = useLVOBOTWFHStore();
 
 const utilities = reactive({
   loading: false,
   branches: [],
+  dump_branches: [],
   employees: [],
   dump_employees: [],
+  message: "",
+  ContactPerson: "",
 });
 
 const getDetails = async () => {
@@ -22,7 +28,7 @@ const getDetails = async () => {
   const branches = await utilityStore.getAllBranches();
   const employees = await utilityStore.getActiveEmployees();
 
-  utilities.branches = branches;
+  utilities.branches = utilities.dump_branches = branches;
   utilities.employees = utilities.dump_employees = employees;
 
   utilities.loading = false;
@@ -30,20 +36,80 @@ const getDetails = async () => {
   return;
 };
 
-const filterFn = (val, update) => {
+const filterFn = (val, update, abort, name) => {
+  let key = "wname";
+
+  if (name == "branches") {
+    key = "brloc";
+  }
+
   if (val === "") {
     update(() => {
-      utilities.employees = utilities.dump_employees;
+      utilities[name] = utilities["dump_" + name];
     });
   } else {
     const needle = val.toLowerCase();
     update(() => {
-      utilities.employees = utilities.dump_employees.filter((v) =>
-        v.wname.toLowerCase().includes(needle)
+      utilities[name] = utilities["dump_" + name].filter((v) =>
+        v[key].toLowerCase().includes(needle)
       );
     });
   }
 };
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    utilities.message = "";
+  } catch (error) {
+    utilities.message = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
+
+watch(
+  () => [data.value[data.value.type].DepDate],
+  ([newValStart]) => {
+    if (newValStart) {
+      checkIfForDA();
+      return;
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => [utilities.ContactPerson],
+  ([newValContactId]) => {
+    if (newValContactId) {
+      const employee = utilities.employees.find(
+        (val, i) => val.wname == newValContactId
+      );
+
+      if (!employee) {
+        data.value[data.value.type].ContactId = 0;
+        data.value[data.value.type].ContactName = newValContactId;
+        return;
+      }
+
+      data.value[data.value.type].ContactId = employee?.EmpID;
+      data.value[data.value.type].ContactName = employee?.wname;
+      return;
+    }
+
+    data.value[data.value.type].ContactId = "";
+    data.value[data.value.type].ContactName = "";
+    return;
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
   getDetails();
@@ -54,16 +120,22 @@ onMounted(() => {
   <p class="text-subtitle2">Business Trip Origin/Destination</p>
   <div class="row">
     <q-input
-      v-model="data[data.type].Origin"
-      label="Origin"
-      outlined
+      list="branches"
+      id="branches"
+      name="Origin"
       class="col-xs-12 col-md-6 q-pa-md"
+      outlined
+      label="Origin"
+      v-model="data[data.type].Origin"
     />
     <q-input
-      v-model="data[data.type].Destination"
-      label="Destination"
-      outlined
+      list="branches"
+      id="branches"
+      name="Destination"
       class="col-xs-12 col-md-6 q-pa-md"
+      outlined
+      label="Destination"
+      v-model="data[data.type].Destination"
     />
   </div>
 
@@ -83,7 +155,6 @@ onMounted(() => {
                 <q-date
                   flat
                   v-model="data[data.type].DepDate"
-                  :options="(date) => dateLimiter(date, 'start')"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time
@@ -103,7 +174,9 @@ onMounted(() => {
     </q-input>
     <q-input
       v-model="data[data.type].EstNoDays"
-      label="No. of Days"
+      label="Estimated No. of Days"
+      type="number"
+      step="0.5"
       outlined
       class="col-xs-12 col-md-6 q-pa-md"
     />
@@ -111,24 +184,32 @@ onMounted(() => {
     <q-input
       v-model="data[data.type].PerDiem"
       label="Per Diem"
+      type="number"
+      step="0.1"
       outlined
       class="col-xs-12 col-md-6 q-pa-md"
     />
     <q-input
       v-model="data[data.type].Transpo"
       label="Transpo"
+      type="number"
+      step="0.1"
       outlined
       class="col-xs-12 col-md-6 q-pa-md"
     />
     <q-input
       v-model="data[data.type].Hotel"
       label="Hotel"
+      type="number"
+      step="0.1"
       outlined
       class="col-xs-12 col-md-6 q-pa-md"
     />
     <q-input
       v-model="data[data.type].Others"
       label="Others"
+      type="number"
+      step="0.1"
       outlined
       class="col-xs-12 col-md-6 q-pa-md"
     />
@@ -156,10 +237,12 @@ onMounted(() => {
       :options="utilities.employees"
       option-label="wname"
       option-value="EmpID"
-      @filter="filterFn"
+      @filter="
+        (val, update, abort) => filterFn(val, update, abort, 'employees')
+      "
       emit-value
       outlined
-      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+      class="col-xs-12 col-md-4 q-pa-md"
     />
 
     <q-select
@@ -167,25 +250,28 @@ onMounted(() => {
       fill-input
       map-options
       hide-selected
-      label="Noted By"
+      label="Approved By"
       v-model="data[data.type].Approvedby"
       :options="utilities.employees"
       option-label="wname"
       option-value="EmpID"
-      @filter="filterFn"
+      @filter="
+        (val, update, abort) => filterFn(val, update, abort, 'employees')
+      "
       emit-value
       outlined
-      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+      class="col-xs-12 col-md-4 q-pa-md"
     />
     <q-input
       list="employees"
       id="employees"
       name="employees"
-      class="col-xs-12 col-md-4 q-pa-md q-pb-md"
+      class="col-xs-12 col-md-4 q-pa-md"
       outlined
       label="Contact Person"
-      v-model="data[data.type].ContactId"
+      v-model="utilities.ContactPerson"
     />
+
     <datalist id="employees">
       <option
         v-for="employee in utilities.employees"
@@ -193,5 +279,17 @@ onMounted(() => {
         :value="employee.wname"
       ></option>
     </datalist>
+
+    <datalist id="branches">
+      <option
+        v-for="branch in utilities.branches"
+        :key="branch.brcode"
+        :value="branch.brloc"
+      ></option>
+    </datalist>
   </div>
+
+  <p v-if="utilities.message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ utilities.message }}
+  </p>
 </template>
