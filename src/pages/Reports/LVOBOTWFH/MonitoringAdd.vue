@@ -64,6 +64,7 @@ const initialValues = {
   CRD: {
     Date1: "",
     Date2: "",
+    numdays: "",
     Reason: "",
   },
   WFH: {
@@ -71,7 +72,7 @@ const initialValues = {
     StartTime: "",
     EndTime: "",
     Projcode: "",
-    Projname: "",
+    Projname: " ",
     Reason: "",
   },
 };

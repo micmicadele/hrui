@@ -521,7 +521,8 @@ onMounted(async () => {
               lvobotwfh.Type === "OBT"
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
-                  (props.row.second_date === "1900-01-01 00:00:00.000"
+                  (props.row.second_date === "1900-01-01 00:00:00.000" ||
+                  props.row.second_date === "1900-01-01 00:00:00"
                     ? props.row.is_deleted == 1
                       ? "Cancelled"
                       : "No Arrival Date Set"
