@@ -1,73 +1,59 @@
 <script setup>
-import { toRefs } from "vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
 
-const dateLimiter = (date, type) => {
-  if (type == "start") {
-    return (
-      date <=
-      (data.value.end_date == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.end_date)
-    );
-  }
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
 
-  if (type == "end") {
-    return (
-      date >=
-      (data.value.start_date == ""
-        ? moment().format("YYYY/MM/DD")
-        : data.value.start_date)
-    );
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
   }
 };
+
+watch(
+  () => [data.value[data.value.type].Date2],
+  ([newValStart]) => {
+    if (newValStart) {
+      checkIfForDA();
+      return;
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
-  <div class="row">
-    <q-select
-      outlined
-      hide-selected
-      fill-input
-      use-input
-      class="col-xs-12 col-md-6 q-pa-md"
-      :options="[
-        { type: 'Vacation Leave', val: 'VL' },
-        { type: 'Sick Leave', val: 'SL' },
-        { type: 'Emergency Leave', val: 'EL' },
-        { type: 'Bereavement Leave', val: 'BL' },
-        { type: 'Paternity Leave', val: 'PL' },
-        { type: 'Maternity Leave', val: 'ML' },
-      ]"
-      label="Select Leave Type"
-      v-model="data.type"
-      option-label="type"
-      option-value="val"
-      emit-value
-      map-options
-    />
-  </div>
+  <p class="text-subtitle2">Change Rest Day</p>
   <div class="row">
     <q-input
       outlined
-      label="Start Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.start_date"
+      label="Scheduled Rest Day"
+      class="col-xs-12 col-md-4 q-pa-md"
+      v-model="data[data.type].Date1"
       mask="date"
       :rules="['date']"
     >
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data.start_date"
-              :options="(date) => dateLimiter(date, 'start')"
-            >
+            <q-date v-model="data[data.type].Date1">
               <div class="row items-center justify-end">
                 <q-btn v-close-popup label="Close" color="primary" flat />
               </div>
@@ -79,19 +65,16 @@ const dateLimiter = (date, type) => {
 
     <q-input
       outlined
-      label="End Date"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data.end_date"
+      label="New Rest Day"
+      class="col-xs-12 col-md-4 q-pa-md"
+      v-model="data[data.type].Date2"
       mask="date"
       :rules="['date']"
     >
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date
-              v-model="data.end_date"
-              :options="(date) => dateLimiter(date, 'end')"
-            >
+            <q-date v-model="data[data.type].Date2">
               <div class="row items-center justify-end">
                 <q-btn v-close-popup label="Close" color="primary" flat />
               </div>
@@ -100,21 +83,24 @@ const dateLimiter = (date, type) => {
         </q-icon>
       </template>
     </q-input>
+    <q-input
+      outlined
+      label="No of Days"
+      class="col-xs-12 col-md-4 q-pa-md"
+      v-model="data[data.type].numdays"
+    >
+    </q-input>
   </div>
   <div class="row">
     <q-input
       outlined
-      label="No of Days"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.NoOfDays"
-    >
-    </q-input>
-    <q-input
-      outlined
+      type="textarea"
       label="Reason"
-      class="col-xs-12 col-md-6 q-py-md q-px-md"
-      v-model="data.reason"
-    >
-    </q-input>
+      class="col-12 q-pa-md"
+      v-model="data[data.type].Reason"
+    />
   </div>
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

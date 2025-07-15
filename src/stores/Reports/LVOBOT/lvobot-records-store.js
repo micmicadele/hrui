@@ -72,6 +72,38 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
   };
 
   // Manual Filing
+  const saveManualFiling = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/save-manual-filing`,
+      formData
+    );
+
+    return response;
+  };
+
+  const reviewManualFiling = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/review-filing`,
+      formData
+    );
+    return response;
+  };
+
+  const checkIfForDA = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/check-for-violation`,
+      formData
+    );
+    return response;
+  };
+
+  const printOBTForm = async (RecordNo, UserID) => {
+    const response = await api.get(
+      `/api/reports/lvobotwfh-monitoring/print-filed-obt/${RecordNo}/${UserID}`
+    );
+
+    return response;
+  };
 
   return {
     getEmployees,
@@ -80,5 +112,9 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     deleteLVOBOTWFH,
     setArrivalDate,
     fetchFiledApplication,
+    saveManualFiling,
+    reviewManualFiling,
+    checkIfForDA,
+    printOBTForm,
   };
 });
