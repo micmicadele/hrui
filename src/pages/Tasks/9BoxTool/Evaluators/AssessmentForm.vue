@@ -327,8 +327,8 @@ const options = [
             >
               <span class="text-weght-bold">9.</span>
               <span
-                >Was he able to contribute significantly to the development of
-                others in the organization?</span
+                >Was he/she able to contribute significantly to the development
+                of others in the organization?</span
               >
             </div>
             <div
@@ -348,7 +348,7 @@ const options = [
             >
               <span class="text-weght-bold">10.</span>
               <span
-                >Is he continuously doing his best in terms of his
+                >Is he/she continuously doing his best in terms of his/her
                 performance?</span
               >
             </div>
@@ -540,7 +540,7 @@ const options = [
               <span class="text-weght-bold">8.</span>
               <span
                 >Does the employee demonstrate comfort with a broader company
-                perspective than what is currently required in his or her
+                perspective than what is currently required in his/her
                 job?</span
               >
             </div>
