@@ -1548,6 +1548,7 @@ const showConfirm = (modalType, data) => {
       </q-expansion-item>
     </div>
     <q-table
+      class="text-subtitle1"
       dense
       :rows="rows"
       :columns="cols"
