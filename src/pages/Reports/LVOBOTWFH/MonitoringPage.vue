@@ -527,7 +527,8 @@ onMounted(async () => {
                       ? "Cancelled"
                       : "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
-                : lvobotwfh.Type === "LV"
+                : lvobotwfh.Type === "LV" ||
+                  lvobotwfh.Type === "LTCONSIDERATION"
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)

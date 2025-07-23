@@ -20,7 +20,7 @@ let initialValue = {
   dateDismiss: "",
   branch: "",
   reason: "",
-  hoursRequired: 6,
+  hoursRequired: 0,
   UserID: current_user,
 };
 

@@ -75,6 +75,10 @@ const initialValues = {
     Projname: " ",
     Reason: "",
   },
+  LTCONSIDERATION: {
+    trdate: "",
+    reason: "",
+  },
 };
 
 const data = reactive(initialValues);
