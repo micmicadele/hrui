@@ -55,7 +55,7 @@ watch(
   ],
   ([newValStart, newValEnd]) => {
     if (newValStart) {
-      data.value[data.value.type].OtDate =
+      data.value[data.value.type].trdate = data.value[data.value.type].OtDate =
         moment(newValStart).format("YYYY/MM/DD");
 
       if (newValStart && newValEnd) {
@@ -64,7 +64,8 @@ watch(
       return;
     }
 
-    data.value[data.value.type].OtDate = "";
+    data.value[data.value.type].trdate = "";
+
     return;
   },
   { immediate: true }
@@ -145,12 +146,12 @@ watch(
       outlined
       label="OT Effectivity Date (Optional)"
       class="col-xs-12 col-md-4 q-pa-md"
-      v-model="data[data.type].OtDate"
+      v-model="data[data.type].trdate"
     >
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-            <q-date v-model="data.OtDate">
+            <q-date v-model="data.trdate">
               <div class="row items-center justify-end">
                 <q-btn v-close-popup label="Close" color="primary" flat />
               </div>

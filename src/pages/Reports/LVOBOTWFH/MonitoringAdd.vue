@@ -48,10 +48,10 @@ const initialValues = {
     DepDate: "",
     EstNoDays: "",
     Purpose: "",
-    PerDiem: "",
-    Transpo: "",
-    Hotel: "",
-    Others: "",
+    PerDiem: 0,
+    Transpo: 0,
+    Hotel: 0,
+    Others: 0,
     ContactId: "",
     Approvedby: "",
     Notedby: "",
@@ -64,6 +64,7 @@ const initialValues = {
   CRD: {
     Date1: "",
     Date2: "",
+    numdays: "",
     Reason: "",
   },
   WFH: {
@@ -71,8 +72,12 @@ const initialValues = {
     StartTime: "",
     EndTime: "",
     Projcode: "",
-    Projname: "",
+    Projname: " ",
     Reason: "",
+  },
+  LTCONSIDERATION: {
+    trdate: "",
+    reason: "",
   },
 };
 
@@ -95,6 +100,18 @@ const saveDetails = async () => {
       type: "positive",
       message: `${response?.data?.message || "Details saved successfully!"}`,
     });
+
+    if (data.type == "OBT") {
+      const obt_response = await lvobotwfhStore.printOBTForm(
+        reponse?.data?.RecordNo,
+        userid
+      );
+
+      const { responseURL } = obt_response?.request;
+
+      window.open(responseURL, "OBT_FORM_PRINT_#" + response?.data?.RecordNo);
+    }
+
     link.dashboard_page();
   } catch (error) {
     $q.notify({
@@ -125,14 +142,14 @@ const checkFiling = () => {
     persistent: true,
   })
     .onOk(async () => {
-      isSubmitting.value = true;
-
       const formData = {
         EmpId: data.EmpId,
         type: data.type,
         ...data[data.type],
         UserID: userid,
       };
+
+      isSubmitting.value = true;
 
       try {
         await lvobotwfhStore.reviewManualFiling(formData);

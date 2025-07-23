@@ -1,7 +1,7 @@
 <script setup>
 import moment from "moment";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
-import { ref, toRefs } from "vue";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -89,7 +89,7 @@ watch(
       outlined
       label="Reason"
       class="col-12 q-py-md q-px-md"
-      v-model="data.Reason"
+      v-model="data[data.type].Reason"
     >
     </q-input>
   </div>

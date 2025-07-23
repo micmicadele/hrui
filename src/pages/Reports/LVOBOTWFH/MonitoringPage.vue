@@ -159,6 +159,10 @@ const showDialog = (action, type, row = null) => {
           show.title = `Set Arrival Date?`;
           show.icon = "pin_drop";
           break;
+        case "print-obt":
+          show.title = `Print OB Form?`;
+          show.icon = "print";
+          break;
         default:
           show.icon = "archive";
           show.title =
@@ -249,6 +253,24 @@ const obArrival = async () => {
 
 const newApplication = () => {
   link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
+};
+
+const printOBT = async () => {
+  fetching.value = true;
+
+  try {
+    const obt_response = await lvobotwfhStore.printOBTForm(
+      row_val.value,
+      EmpID
+    );
+
+    const { responseURL } = obt_response?.request;
+
+    window.open(responseURL, "OBT_FORM_PRINT_#" + row_val.value);
+  } catch (e) {}
+
+  fetching.value = false;
+  return;
 };
 
 const printAll = async () => {
@@ -499,12 +521,14 @@ onMounted(async () => {
               lvobotwfh.Type === "OBT"
                 ? newDateTimeForMonitoring(props.row.first_date) +
                   " | " +
-                  (props.row.second_date === "1900-01-01 00:00:00.000"
+                  (props.row.second_date === "1900-01-01 00:00:00.000" ||
+                  props.row.second_date === "1900-01-01 00:00:00"
                     ? props.row.is_deleted == 1
                       ? "Cancelled"
                       : "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
-                : lvobotwfh.Type === "LV"
+                : lvobotwfh.Type === "LV" ||
+                  lvobotwfh.Type === "LTCONSIDERATION"
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)
@@ -554,6 +578,19 @@ onMounted(async () => {
                     ? "Already Cancelled"
                     : "Cancel Filing"
                 }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              v-if="lvobotwfh.Type === 'OBT'"
+              dense
+              round
+              flat
+              icon="print"
+              align="center"
+              @click="showDialog(printOBT, 'print-obt', props.row?.RecordNo)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "Print OBT Form" }}
               </q-tooltip>
             </q-btn>
             <q-btn

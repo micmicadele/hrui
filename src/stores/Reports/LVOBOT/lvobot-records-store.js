@@ -97,6 +97,14 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printOBTForm = async (RecordNo, UserID) => {
+    const response = await api.get(
+      `/api/reports/lvobotwfh-monitoring/print-filed-obt/${RecordNo}/${UserID}`
+    );
+
+    return response;
+  };
+
   return {
     getEmployees,
     getLVOBOTWFH,
@@ -107,5 +115,6 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     saveManualFiling,
     reviewManualFiling,
     checkIfForDA,
+    printOBTForm,
   };
 });

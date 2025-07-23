@@ -1,12 +1,42 @@
 <script setup>
-import moment from "moment";
-import { onMounted, toRefs } from "vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
 });
 
 const { data } = toRefs(props);
+const lvobotwfhStore = useLVOBOTWFHStore();
+const message = ref("");
+
+const checkIfForDA = async () => {
+  const formData = {
+    EmpId: data.value.EmpId,
+    type: data.value.type,
+    ...data.value[data.value.type],
+  };
+
+  try {
+    await lvobotwfhStore.checkIfForDA(formData);
+    message.value = "";
+  } catch (error) {
+    message.value = `${error?.response?.data?.message || ""}`;
+  } finally {
+    return;
+  }
+};
+
+watch(
+  () => [data.value[data.value.type].Date2],
+  ([newValStart]) => {
+    if (newValStart) {
+      checkIfForDA();
+      return;
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -15,7 +45,7 @@ const { data } = toRefs(props);
     <q-input
       outlined
       label="Scheduled Rest Day"
-      class="col-xs-12 col-md-6 q-pa-md"
+      class="col-xs-12 col-md-4 q-pa-md"
       v-model="data[data.type].Date1"
       mask="date"
       :rules="['date']"
@@ -36,7 +66,7 @@ const { data } = toRefs(props);
     <q-input
       outlined
       label="New Rest Day"
-      class="col-xs-12 col-md-6 q-pa-md"
+      class="col-xs-12 col-md-4 q-pa-md"
       v-model="data[data.type].Date2"
       mask="date"
       :rules="['date']"
@@ -53,6 +83,13 @@ const { data } = toRefs(props);
         </q-icon>
       </template>
     </q-input>
+    <q-input
+      outlined
+      label="No of Days"
+      class="col-xs-12 col-md-4 q-pa-md"
+      v-model="data[data.type].numdays"
+    >
+    </q-input>
   </div>
   <div class="row">
     <q-input
@@ -63,4 +100,7 @@ const { data } = toRefs(props);
       v-model="data[data.type].Reason"
     />
   </div>
+  <p v-if="message != ''" class="q-pa-md text-subtitle1 text-red">
+    {{ message }}
+  </p>
 </template>

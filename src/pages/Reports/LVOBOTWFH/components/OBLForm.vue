@@ -1,6 +1,6 @@
 <script setup>
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
-import { ref, toRefs } from "vue";
+import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -27,11 +27,10 @@ const checkIfForDA = async () => {
 };
 
 watch(
-  () => [data.value[data.value.type].UtTime],
+  () => [data.value[data.value.type].OBDate],
   ([newValStart]) => {
     if (newValStart) {
       checkIfForDA();
-
       return;
     }
   },
@@ -81,7 +80,7 @@ watch(
       outlined
       label="Purpose"
       class="col-12 q-pa-md"
-      v-model="data.Purpose"
+      v-model="data[data.type].Purpose"
     >
     </q-input>
   </div>
