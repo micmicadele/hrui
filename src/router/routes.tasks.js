@@ -654,5 +654,46 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/EmployeeEvaluation/EmployeeEvalPage.vue"),
     },
+    //early dismissal
+
+    {
+      path: "/tasks/early-dismissal",
+      name: "hr-route-early-dismissal-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Early Dismissal",
+        icon: "assignment_ind",
+        title: "Early Dismissal Profiling",
+        MenuCode: "601900",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalPage.vue"),
+    },
+    {
+      path: "/tasks/early-dismissal-profiling",
+      name: "hr-route-early-dismissal-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Early Dismissal",
+        title: "Early Dismissal Profiling",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalAdd.vue"),
+    },
+    {
+      path: "/tasks/early-dismissal-profiling/:id",
+      name: "hr-route-early-dismissal-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Early Dismissal",
+        title: "Early Dismissal Profiling",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalEdit.vue"),
+    },
   ],
 };
