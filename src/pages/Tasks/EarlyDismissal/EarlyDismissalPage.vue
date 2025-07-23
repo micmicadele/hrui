@@ -146,7 +146,7 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <ChipStatus :status="props.row.posted == 1 ? 3 : props.row.status" />
+          <ChipStatus :status="props.row.posted == 1 ? 3 : +props.row.status" />
         </q-td>
       </template>
 

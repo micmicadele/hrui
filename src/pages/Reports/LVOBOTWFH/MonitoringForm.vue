@@ -9,6 +9,7 @@ import OBTForm from "./components/OBTForm.vue";
 import OBLForm from "./components/OBLForm.vue";
 import CRDForm from "./components/CRDForm.vue";
 import WFHForm from "./components/WFHForm.vue";
+import LateArrivalConsiderationForm from "./components/LateArrivalConsiderationForm.vue";
 
 const props = defineProps({
   data: Object,
@@ -27,6 +28,7 @@ const formComponents = {
   OBL: OBLForm,
   CRD: CRDForm,
   WFH: WFHForm,
+  LTCONSIDERATION: LateArrivalConsiderationForm,
 };
 </script>
 <template>
