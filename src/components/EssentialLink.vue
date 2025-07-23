@@ -64,10 +64,11 @@ onMounted(async () => {
     menu_list.value = [
       ...response,
       { code: "200100" },
-       { code: "200200" },
+      { code: "200200" },
       { code: "200900" },
       { code: "201100" },
       { code: "201200" },
+      { code: "500200" },
       { code: "500600" },
       { code: "600400" },
     ];
