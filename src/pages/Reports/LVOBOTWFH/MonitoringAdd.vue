@@ -103,13 +103,13 @@ const saveDetails = async () => {
 
     if (data.type == "OBT") {
       const obt_response = await lvobotwfhStore.printOBTForm(
-        reponse?.data?.RecordNo,
+        response?.data?.RecordNo,
         userid
       );
 
       const { responseURL } = obt_response?.request;
 
-      window.open(responseURL, "OBT_FORM_PRINT_#" + response?.data?.RecordNo);
+      window.open(responseURL, "OBT_FORM_PRINT_" + response?.data?.RecordNo);
     }
 
     link.dashboard_page();
