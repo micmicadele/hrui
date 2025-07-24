@@ -1172,6 +1172,19 @@ const showConfirm = (modalType, data) => {
               </td>
               <td>
                 <p
+                  class="q-ma-sm q-pa-sm bg-brown-5"
+                  style="
+                    font-size: small;
+                    color: black;
+                    font-weight: bold;
+                    border-radius: 5px;
+                  "
+                >
+                  <q-icon name="timer_off" size="20px"></q-icon> EARLY DISMISSAL
+                </p>
+              </td>
+              <td>
+                <p
                   class="q-ma-sm q-pa-sm bg-green"
                   style="
                     font-size: small;
@@ -1534,6 +1547,10 @@ const showConfirm = (modalType, data) => {
                     <p class="q-pa-xs bg-red" align="left">
                       <q-icon name="person_off" size="20px"></q-icon> WORK
                       SUSPENSION
+                    </p>
+                    <p class="q-pa-xs bg-brown-5" align="left">
+                      <q-icon name="timer_off" size="20px"></q-icon> EARLY
+                      DISMISSAL
                     </p>
                     <p class="q-pa-xs bg-green" align="left">
                       <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
