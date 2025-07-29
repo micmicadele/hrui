@@ -78,7 +78,7 @@ const showDialog = () => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Date From"
           outlined
-          v-model="data.from"
+          v-model="data.fromDate"
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -87,7 +87,7 @@ const showDialog = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.from" mask="YYYY-MM-DD">
+                <q-date v-model="data.fromDate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -100,7 +100,7 @@ const showDialog = () => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Date To"
           outlined
-          v-model="data.to"
+          v-model="data.toDate"
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -109,7 +109,7 @@ const showDialog = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="data.to" mask="YYYY-MM-DD">
+                <q-date v-model="data.toDate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
