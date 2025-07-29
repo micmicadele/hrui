@@ -97,7 +97,7 @@ export const fetchAllPendings = () => {
 
   const employee_info = reactive(ee);
 
-  const fetchPendings = async (EmpID, month, year) => {
+  const fetchPendings = async (EmpID, month, year, Division) => {
     info.pending_ob = await utilityStore.getPendingOBT(EmpID, month, year);
     info.unedited_ob = await utilityStore.getUneditedOBT(EmpID, month, year);
     info.pending_vl = await utilityStore.getPendingLV(EmpID, month, year, "VL");
@@ -111,7 +111,7 @@ export const fetchAllPendings = () => {
     info.pending_el = await utilityStore.getPendingLV(EmpID, month, year, "EL");
     info.pending_bl = await utilityStore.getPendingLV(EmpID, month, year, "BL");
 
-    let totalEL = await utilityStore.getTotalEL(EmpID, month, year);
+    let totalEL = await utilityStore.getTotalEL(EmpID, month, year, Division);
 
     employee_info["EL"] = totalEL;
   };

@@ -132,11 +132,11 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
-  const getTotalEL = async (EmpID, month, year) => {
+  const getTotalEL = async (EmpID, month, year, Division) => {
     let formattedDate = moment(year + "-" + month + "-01").format("YYYY-MM-DD");
 
     const response = await api.get(
-      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}`
+      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}/${Division}`
     );
 
     const { data } = response;

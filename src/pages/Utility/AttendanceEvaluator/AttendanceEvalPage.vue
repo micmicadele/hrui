@@ -319,7 +319,8 @@ const mainClick = async () => {
         selectedEmployee.value,
         selectedMonth.value.value,
         selectedYear.value,
-        extractType.value
+        extractType.value,
+        selectedBranch.value
       );
 
       const employee = await fetchEmployeeDetails(selectedEmployee.value);
