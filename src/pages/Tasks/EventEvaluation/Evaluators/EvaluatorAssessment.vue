@@ -54,11 +54,16 @@ const getDetails = async () => {
         details[key] = data[key];
       }
 
-      let all = data.question;
+      // Convert data.question to array if it's an object
+      let all = Array.isArray(data.question)
+        ? data.question
+        : Object.values(data.question);
 
-      details.question = data.question
+      let main = all
         .filter((item) => item.category === 1 || item.category === 2)
         .map((item) => ({ ...item, qType: item.category }));
+
+      details.question = main;
 
       details.question.forEach((main) => {
         all.forEach((sub) => {
@@ -71,12 +76,8 @@ const getDetails = async () => {
           }
         });
       });
-
-      console.log(data);
     }
   } catch (error) {
-    console.log(error);
-
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
