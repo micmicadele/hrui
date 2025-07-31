@@ -694,6 +694,43 @@ export const tasks = {
       },
       component: () =>
         import("pages/Tasks/EarlyDismissal/EarlyDismissalEdit.vue"),
+    }, //el exemption
+
+    {
+      path: "/tasks/el-exemption",
+      name: "hr-route-el-exemption-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "EL Exemption",
+        icon: "assignment_ind",
+        title: "EL Exemption",
+        MenuCode: "602000",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptPage.vue"),
+    },
+    {
+      path: "/tasks/el-exemption-profiling",
+      name: "hr-route-el-exemption-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "EL Exemption",
+        title: "EL Exemption Profiling",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptAdd.vue"),
+    },
+    {
+      path: "/tasks/el-exemption-profiling/:id",
+      name: "hr-route-el-exemption-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "EL Exemption",
+        title: "EL Exemption Profiling",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptEdit.vue"),
     },
   ],
 };

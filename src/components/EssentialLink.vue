@@ -105,7 +105,7 @@ onMounted(async () => {
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
   <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
-  <q-scroll-area style="height: 500px">
+  <q-scroll-area style="height: calc(100vh - 170px)">
     <q-list>
       <q-item-label header> </q-item-label>
 
