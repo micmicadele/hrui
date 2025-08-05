@@ -23,6 +23,7 @@ const initialValue = {
   CalDesc: "",
   CalDate: "",
   is_editing: true,
+  Branch: "",
   UserID: emp_id,
 };
 
@@ -46,6 +47,7 @@ const getDetails = async () => {
 
     details.HolType = HolType;
     details.CalDesc = CalDesc;
+    details.Branch = Branch;
     details.CalDate = moment(CalDate).format("YYYY-MM-DD");
   }
 

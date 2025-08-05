@@ -88,29 +88,15 @@ onMounted(async () => {
             </q-item>
           </template>
         </q-select>
-        <q-select
-          use-input
-          label="Select Division"
-          outlined
+        <q-input
+          list="branches"
+          id="branches"
+          name="branches"
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="branch"
-          hide-selected
-          fill-input
+          outlined
+          label="Select Division"
           v-model="data.Division"
-          @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'branches')
-          "
-          option-label="brloc"
-          option-value="brloc"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+        />
       </div>
       <div class="row">
         <q-input
@@ -179,6 +165,14 @@ onMounted(async () => {
         />
       </div>
     </CardContainer>
+
+    <datalist id="branches">
+      <option
+        v-for="branch in branch_options"
+        :key="branch.brcode"
+        :value="branch.brloc"
+      ></option>
+    </datalist>
 
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
