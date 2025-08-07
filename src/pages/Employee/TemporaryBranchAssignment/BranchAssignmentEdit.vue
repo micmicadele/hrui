@@ -7,6 +7,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import BranchAssignmentForm from "./BranchAssignmentForm.vue";
 import { useBranchAssignmentStore } from "src/stores/Employee/BranchAssignment/branch-assignment-store";
+import moment from "moment";
 
 const link = redirect();
 const branchAssignment = useBranchAssignmentStore();
@@ -50,8 +51,8 @@ const getDetails = async () => {
     details.EmpID = +EmpID;
     details.Division = Division;
     details.Remarks = Remarks;
-    details.From = From;
-    details.To = To;
+    details.From = From ? moment(From).format("YYYY-MM-DD") : "";
+    details.To = To ? moment(To).format("YYYY-MM-DD") : "";
   }
 
   isSubmitting.value = false;

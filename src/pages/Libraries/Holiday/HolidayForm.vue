@@ -1,8 +1,8 @@
 <script setup>
-import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { toRefs } from "vue";
+import { onMounted, reactive, toRefs } from "vue";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
@@ -17,6 +17,20 @@ const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
 };
+
+const branches = reactive({ options: [] });
+
+const utilityStore = useUtilityStore();
+
+const getDetails = async () => {
+  const response = await utilityStore.getAllBranches("all");
+  branches.options = response;
+  return;
+};
+
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -60,11 +74,14 @@ const showDialog = () => {
               'Holiday Type is Required',
           ]"
         />
-        <BranchSelector
-          v-if="data.is_editing == false"
-          :data="data"
-          :isRange="true"
-          :css="'col-12'"
+        <q-input
+          list="branches"
+          id="branches"
+          name="branches"
+          class="col-12 q-pa-md"
+          outlined
+          label="Select Branch"
+          v-model="data.Branch"
         />
       </div>
 
@@ -78,6 +95,14 @@ const showDialog = () => {
         />
       </div>
     </CardContainer>
+
+    <datalist id="branches">
+      <option
+        v-for="branch in branches.options"
+        :key="branch.brcode"
+        :value="branch.brloc"
+      ></option>
+    </datalist>
 
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
