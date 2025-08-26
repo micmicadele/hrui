@@ -105,7 +105,7 @@ export const useAddress = () => {
 
     if (address.length > 0) {
       const data = await address;
-
+      data.push({ code: "137606000", name: "Pateros" });
       address_data[type].city = formatData(data);
       component_states.fetching[type].city = false;
       component_states.readonly[type].city = false;
