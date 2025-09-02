@@ -42,11 +42,20 @@ export const usePositionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const uploadExcelFile = async (formData) => {
+    const response = await api.post(
+      `/api/libraries/position/upload-positions`,
+      formData
+    );
+    return response;
+  };
+
   return {
     printPositionDetails,
     savePositions,
     getAllPositions,
     updatePosition,
     getPosition,
+    uploadExcelFile,
   };
 });
