@@ -143,6 +143,32 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return data;
   };
 
+  const getCRDEditForApproval = async (EmpID) => {
+    const response = await api.get(
+      `/api/utility/pending-applications/get-crd-edit-for-approval/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const approveCRDEdit = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/approve-crd-edit`,
+      formData
+    );
+
+    return response;
+  };
+
   return {
     getAllEmployees,
     getTotalEL,
@@ -153,5 +179,7 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     getPendingLV,
     getAllBranches,
     getAllTimeIds,
+    getCRDEditForApproval,
+    approveCRDEdit,
   };
 });
