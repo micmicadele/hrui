@@ -8,6 +8,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store.js";
+import ShowTimeID from "./components/ShowTimeID.vue";
 
 const rows = ref([]);
 const selected = ref([]);
@@ -69,6 +70,18 @@ const dialog = reactive({
   title: "Are you sure?",
   label: "Confirm",
 });
+
+const timeIdDialog = reactive({
+  show: false,
+  icon: "info",
+  title: "Time ID Details",
+  rows: [],
+});
+
+const viewTimeID = (val) => {
+  timeIdDialog.show = true;
+  timeIdDialog.rows = [val];
+};
 
 const confirmAction = (val) => {
   dialog.show = true;
@@ -137,6 +150,36 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-OldTimeID_Desc="props">
+        <q-td :props="props">
+          <q-btn
+            dense
+            round
+            flat
+            icon="visibility"
+            align="center"
+            @click="viewTimeID(props.row.OldTimeID_Details)"
+          >
+          </q-btn>
+          {{ props.row.OldTimeID_Desc }}
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-NewTimeID_Desc="props">
+        <q-td :props="props">
+          <q-btn
+            dense
+            round
+            flat
+            icon="visibility"
+            align="center"
+            @click="viewTimeID(props.row.NewTimeID_Details)"
+          >
+          </q-btn>
+          {{ props.row.NewTimeID_Desc }}
+        </q-td>
+      </template>
+
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">
         <q-td :props="props">
           <q-btn
@@ -163,6 +206,8 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+
+    <ShowTimeID :dialog="timeIdDialog" />
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
