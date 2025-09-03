@@ -124,7 +124,7 @@ const confirmAction = (val, type) => {
 const confirmItemClick = (type) => {
   $q.dialog({
     title: "Confirmation",
-    message: `Are you sure you want to upload positions via excel?`,
+    message: `Are you sure you want to continue?`,
     cancel: true,
     persistent: true,
   }).onOk(() => {
