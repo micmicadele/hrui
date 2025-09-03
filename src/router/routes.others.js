@@ -21,6 +21,21 @@ export const others = {
       component: () =>
         import("pages/Employee/ScheduledLeave/Approval/PendingApprovals.vue"),
     },
+    // TK
+    {
+      path: "/others/crd-edit-approval/:empid",
+      name: "hr-route-crd-edit-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Edited Change Rest Days for Approval",
+      },
+      component: () =>
+        import(
+          "pages/Utility/AttendanceEvaluator/Approval/PendingApprovals.vue"
+        ),
+    },
+    //
     {
       path: "/others/suspension-entry-approval/:type/:empid",
       name: "hr-route-suspension-entry-approval-dashboard",

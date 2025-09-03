@@ -1,12 +1,12 @@
 <script setup>
-import PageWrapper from "src/components/PageWrapper.vue";
-import PageTitle from "src/components/PageTitle.vue";
-import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns } from "./constants/columns";
-import { redirect } from "./constants/route-names";
 import { usePositionStore } from "../../../stores/Libraries/Positions/position-store";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import PageWrapper from "src/components/PageWrapper.vue";
+import { onMounted, ref, reactive, watch } from "vue";
+import PageTitle from "src/components/PageTitle.vue";
+import { redirect } from "./constants/route-names";
+import { SessionStorage, useQuasar } from "quasar";
+import { columns } from "./constants/columns";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -105,23 +105,8 @@ const printPositionDetails = async (position_id) => {
   loading.value = false;
   return;
 };
-const confirmAction = (val, type) => {
-  $q.dialog({
-    title: "Confirmation",
-    message: `Are you sure you want to ${type} the details of this position?`,
-    cancel: true,
-    persistent: true,
-  }).onOk(async () => {
-    if (type === "edit") {
-      link.edit_page(val.PosID);
-    } else if (type === "print") {
-      //print
-      await printPositionDetails(val.PosID);
-    }
-  });
-};
 
-const confirmItemClick = (type) => {
+const confirmItemClick = (type, val = null) => {
   $q.dialog({
     title: "Confirmation",
     message: `Are you sure you want to continue?`,
@@ -138,6 +123,12 @@ const confirmItemClick = (type) => {
         excel_upload_dialog.action = uploadExcel;
         excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
         excel_upload_dialog.show = true;
+        break;
+      case "edit":
+        link.edit_page(val.PosID);
+        break;
+      case "print":
+        printPositionDetails(val.PosID);
         break;
       default:
         link.add_page();
@@ -213,7 +204,7 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="confirmAction(props.row, 'edit')"
+            @click="confirmItemClick('edit', props.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
@@ -225,7 +216,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmAction(props.row, 'print')"
+            @click="confirmItemClick('print', rops.row)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Job Description
