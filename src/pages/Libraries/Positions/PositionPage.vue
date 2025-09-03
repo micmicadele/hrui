@@ -122,30 +122,28 @@ const confirmAction = (val, type) => {
 };
 
 const confirmItemClick = (type) => {
-  if (type === "upload") {
-    $q.dialog({
-      title: "Confirmation",
-      message: `Are you sure you want to upload positions via excel?`,
-      cancel: true,
-      persistent: true,
-    }).onOk(() => {
-      switch (type) {
-        case "upload":
-          excel_upload_dialog.header = [
-            "Position : 'position'",
-            "Job Classification : 'jobclass'",
-          ];
-          excel_upload_dialog.type = "positions";
-          excel_upload_dialog.action = uploadExcel;
-          excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
-          excel_upload_dialog.show = true;
-          break;
-        default:
-          link.add_page();
-          break;
-      }
-    });
-  }
+  $q.dialog({
+    title: "Confirmation",
+    message: `Are you sure you want to upload positions via excel?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(() => {
+    switch (type) {
+      case "upload":
+        excel_upload_dialog.header = [
+          "Position : 'position'",
+          "Job Classification : 'jobclass'",
+        ];
+        excel_upload_dialog.type = "positions";
+        excel_upload_dialog.action = uploadExcel;
+        excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
+        excel_upload_dialog.show = true;
+        break;
+      default:
+        link.add_page();
+        break;
+    }
+  });
 };
 
 onMounted(async () => {
