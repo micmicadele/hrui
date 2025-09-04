@@ -103,5 +103,20 @@ export const utility = {
         import("pages/Utility/AttendanceEvaluator/AttendanceEvalPage.vue"),
     },
     //////Jipi Attendance Evaluator
+    {
+      path: "/utilities/managers-logs-encoding",
+      name: "tk-route-managers-logs-encoding-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Timekeeping",
+        show: true,
+        linkLabel: "Managers Logs Encoding",
+        icon: "folder_special",
+        title: "Managers Logs Encoding",
+        MenuCode: "800500",
+      },
+      component: () =>
+        import("pages/Utility/ManagersLogsEncoding/AttendancePage.vue"),
+    },
   ],
 };

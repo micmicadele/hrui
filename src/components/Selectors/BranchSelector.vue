@@ -16,7 +16,7 @@ const utilityStore = useUtilityStore();
 const { data, isRange, css } = toRefs(props);
 
 const getDetails = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 
@@ -38,9 +38,9 @@ onMounted(async () => {
 <template>
   <q-select
     outlined
-    hide-selected
     fill-input
     use-input
+    hide-selected
     :multiple="isRange"
     v-bind:class="css"
     class="q-pa-md"

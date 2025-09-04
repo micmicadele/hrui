@@ -6,7 +6,11 @@ const storeName = "evaluation-data-fetching-store";
 
 export const useEvalDataFetch = defineStore(storeName, () => {
   const getAllBranches = async () => {
-    const response = await api.get(`/api/utility/libraries/branches`);
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    const response = await api.get(
+      `/api/utility/libraries/branches/${employee_id}/all`
+    );
     const { data } = response;
 
     if (data.length > 0) {
@@ -128,15 +132,41 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     return [];
   };
 
-  const getTotalEL = async (EmpID, month, year) => {
+  const getTotalEL = async (EmpID, month, year, Division) => {
     let formattedDate = moment(year + "-" + month + "-01").format("YYYY-MM-DD");
 
     const response = await api.get(
-      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}`
+      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}/${Division}`
     );
 
     const { data } = response;
     return data;
+  };
+
+  const getCRDEditForApproval = async (EmpID) => {
+    const response = await api.get(
+      `/api/utility/pending-applications/get-crd-edit-for-approval/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const approveCRDEdit = async (formData) => {
+    const response = await api.post(
+      `/api/utility/libraries/approve-crd-edit`,
+      formData
+    );
+
+    return response;
   };
 
   return {
@@ -149,5 +179,7 @@ export const useEvalDataFetch = defineStore(storeName, () => {
     getPendingLV,
     getAllBranches,
     getAllTimeIds,
+    getCRDEditForApproval,
+    approveCRDEdit,
   };
 });

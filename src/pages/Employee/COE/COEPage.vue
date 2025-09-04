@@ -42,15 +42,18 @@ const printCOE = async (id) => {
   isLoading.value = true;
   try {
     const response = await coeStore.printCOE(id);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+
+    const { responseURL } = response.request;
+
+    window.open(responseURL, "COE Document", "width=800,height=600");
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `No Data`,
+      message: `${error?.response?.data?.message || "No Data"}`,
     });
   }
   isLoading.value = false;
+  return;
 };
 
 const changeStatusOfCOE = async (id, type) => {

@@ -26,19 +26,22 @@ const printDTR = async () => {
 
   // OPEN EXTRACTED
   const formData = {
-    month: selectedRow.value.month_order,
-    year: selectedRow.value.year,
+    pay_month: selectedRow.value.month_order,
+    pay_year: selectedRow.value.year,
     division: selectedRow.value.division,
     pay_freq: selectedRow.value.pay_freq,
   };
 
-  const response = await attendanceStore.printAttendance(formData);
+  const response = await attendanceStore.printAttendanceSummary(formData);
 
   const { responseURL } = response?.request;
 
   // forms
-  window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
-
+  window.open(
+    responseURL,
+    `${formData.pay_freq}_attendance_report`,
+    "status=1,toolbar=1,menubar=1"
+  );
   isSubmitting.value = false;
 };
 

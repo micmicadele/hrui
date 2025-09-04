@@ -30,6 +30,7 @@ const initialValue = {
   HTelno: "",
   PTelno: "",
   Email: "",
+  corp_email: "",
   Sex: "",
   Blood: "",
   Height: "",
@@ -70,6 +71,7 @@ const initialValue = {
   separatereason: "",
   Email: "xxx@eternalgardens.ph",
   EMailAddress: "",
+  job_classification: "",
   pagIBIGMP2acctno: "",
   PagIBIGMP2: "",
   payslippin: "123456",
@@ -124,6 +126,7 @@ const initialValue = {
   pprovince: "",
   pcity: "",
   pbrgy: "",
+  img_src: null,
   //dependents
   Dependents: [],
   is_same: false,

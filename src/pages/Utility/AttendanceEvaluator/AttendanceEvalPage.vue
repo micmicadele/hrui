@@ -319,7 +319,8 @@ const mainClick = async () => {
         selectedEmployee.value,
         selectedMonth.value.value,
         selectedYear.value,
-        extractType.value
+        extractType.value,
+        selectedBranch.value
       );
 
       const employee = await fetchEmployeeDetails(selectedEmployee.value);
@@ -1111,14 +1112,11 @@ const showConfirm = (modalType, data) => {
                     border-radius: 5px;
                   "
                 >
-                  <q-icon name="directions_walk" size="20px"></q-icon>FILED EL:
-                  {{ employee_info.EL }}
+                  <q-icon name="health_and_safety" size="20px"></q-icon>EL
+                  ENTERED:
+                  {{ employee_info.EL == 0 ? "" : employee_info.EL }}
                 </p>
               </td>
-            </tr>
-          </table>
-          <table v-if="$q.screen.gt.sm">
-            <tr>
               <td>
                 <p
                   class="q-ma-sm q-pa-sm bg-blue"
@@ -1175,6 +1173,19 @@ const showConfirm = (modalType, data) => {
               </td>
               <td>
                 <p
+                  class="q-ma-sm q-pa-sm bg-brown-5"
+                  style="
+                    font-size: small;
+                    color: black;
+                    font-weight: bold;
+                    border-radius: 5px;
+                  "
+                >
+                  <q-icon name="timer_off" size="20px"></q-icon> EARLY DISMISSAL
+                </p>
+              </td>
+              <td>
+                <p
                   class="q-ma-sm q-pa-sm bg-green"
                   style="
                     font-size: small;
@@ -1222,7 +1233,7 @@ const showConfirm = (modalType, data) => {
                 <q-select
                   dense
                   outlined
-                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  class="col-xs-12 col-lg-1 q-ma-sm"
                   :options="months"
                   label="Select Month"
                   v-model="selectedMonth"
@@ -1306,8 +1317,8 @@ const showConfirm = (modalType, data) => {
                 </q-select>
 
                 <ButtonSelection
+                  class="col-xs-12 col-lg bg-blue-7 q-ma-sm"
                   :state="disbExtract"
-                  v-bind:class="'col-xs-12 col-lg-1 q-ma-sm'"
                   :data="pendingFilings"
                   :mainFunction="mainClick"
                   :subFunction="subClick"
@@ -1455,7 +1466,10 @@ const showConfirm = (modalType, data) => {
                   </td>
                 </tr>
               </table>
-              <table class="col-xs-12 col-sm-6 col-md-4" align="center">
+              <table
+                class="col-xs-12 col-sm-12 col-md-6 col-lg-4"
+                align="center"
+              >
                 <tr>
                   <td style="font-weight: bold" align="center">
                     <div
@@ -1504,19 +1518,19 @@ const showConfirm = (modalType, data) => {
                       "
                     >
                       <p>
-                        <q-icon name="directions_walk" size="20px"></q-icon>
+                        <q-icon name="health_and_safety" size="20px"></q-icon>
                       </p>
                       <p align="center" style="font-size: 25px">
-                        {{ employee_info?.EL ? employee_info?.EL : "-" }}
+                        {{ employee_info?.EL ? employee_info?.EL : "--" }}
                       </p>
                       <q-separator />
-                      FILED EL
+                      EL ENTERED
                     </div>
                   </td>
                 </tr>
               </table>
 
-              <table class="col-xs-12 col-sm-6 col-md-3">
+              <table class="col-xs-12 col-sm-12 col-md-12 col-lg q-ma-xs">
                 <tr>
                   <td style="font-weight: bold">
                     <p class="q-pa-xs bg-blue" align="left">
@@ -1535,6 +1549,10 @@ const showConfirm = (modalType, data) => {
                       <q-icon name="person_off" size="20px"></q-icon> WORK
                       SUSPENSION
                     </p>
+                    <p class="q-pa-xs bg-brown-5" align="left">
+                      <q-icon name="timer_off" size="20px"></q-icon> EARLY
+                      DISMISSAL
+                    </p>
                     <p class="q-pa-xs bg-green" align="left">
                       <q-icon name="restaurant" size="20px"></q-icon> OFFICIAL
                       BUSINESS LUNCH
@@ -1548,6 +1566,7 @@ const showConfirm = (modalType, data) => {
       </q-expansion-item>
     </div>
     <q-table
+      class="text-subtitle1"
       dense
       :rows="rows"
       :columns="cols"
@@ -1620,13 +1639,19 @@ const showConfirm = (modalType, data) => {
             {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
           </q-td>
           <!-- TIME LOGS END -->
-          <q-td key="late" :props="props">{{
-            props.row?.late ? props.row.late + "m" : "-"
-          }}</q-td>
+          <q-td
+            key="late"
+            :props="props"
+            v-bind:class="props.row?.late ? 'text-red' : 'text-black'"
+            >{{ props.row?.late ? props.row.late + "m" : "-" }}</q-td
+          >
 
-          <q-td key="ut" :props="props">{{
-            props.row?.ut ? props.row.ut + "m" : "-"
-          }}</q-td>
+          <q-td
+            key="ut"
+            :props="props"
+            v-bind:class="props.row?.ut ? 'text-red' : 'text-black'"
+            >{{ props.row?.ut ? props.row.ut + "m" : "-" }}</q-td
+          >
 
           <q-td
             class="text-weight-bolder"
@@ -1801,14 +1826,22 @@ const showConfirm = (modalType, data) => {
 
 <style scoped>
 .outlined-input {
-  background-color: transparent; /* Transparent background */
-  border: 0.1mm solid #000000; /* Solid border with desired color */
-  padding: 0.5em; /* Padding for spacing */
-  border-radius: 4px; /* Optional: rounded corners */
-  font-size: 1em; /* Adjust font size as needed */
-  color: #000000; /* Text color */
-  outline: none; /* Remove default outline */
-  transition: border-color 0.3s, box-shadow 0.3s; /* Smooth transition for focus effect */
+  background-color: transparent;
+  /* Transparent background */
+  border: 0.1mm solid #000000;
+  /* Solid border with desired color */
+  padding: 0.5em;
+  /* Padding for spacing */
+  border-radius: 4px;
+  /* Optional: rounded corners */
+  font-size: 1em;
+  /* Adjust font size as needed */
+  color: #000000;
+  /* Text color */
+  outline: none;
+  /* Remove default outline */
+  transition: border-color 0.3s, box-shadow 0.3s;
+  /* Smooth transition for focus effect */
   margin: 5px;
 }
 </style>

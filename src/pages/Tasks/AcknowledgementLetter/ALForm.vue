@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, ref, onMounted } from "vue";
-import { useALStore } from "src/stores/Tasks/AL/al-store.js";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
   data: Object,
@@ -13,13 +13,15 @@ const props = defineProps({
 
 const options = ref([]);
 const employees = ref([]);
-const alStore = useALStore();
+const utilityStore = useUtilityStore();
 
 const { data, action, dialog, submitting } = toRefs(props);
+
 const getDetails = async () => {
-  const response = await alStore.getResignedEmployees();
+  const response = await utilityStore.getAllEmployees();
   return response;
 };
+
 const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
@@ -30,7 +32,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     options.value = employees.value.filter(
-      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
     );
   });
 };
@@ -60,13 +62,13 @@ const groupOptions = [
           use-input
           label="Select Employee"
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="options"
           hide-selected
           fill-input
           v-model="data.empid"
           @filter="filterFn"
-          option-label="Wname"
+          option-label="wname"
           option-value="EmpID"
           emit-value
           map-options
@@ -80,7 +82,7 @@ const groupOptions = [
 
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="groupOptions"
           label="Language"
           v-model="data.language"
@@ -88,6 +90,36 @@ const groupOptions = [
           option-value="value"
           emit-value
           map-options
+        />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.resignation_date"
+          label="Date of Resignation"
+        >
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.resignation_date" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          v-model="data.notice"
+          label="Days Notice Required"
         />
 
         <q-select
@@ -103,12 +135,6 @@ const groupOptions = [
           option-value="value"
           emit-value
           map-options
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          v-model="data.notice"
-          label="Days Notice Required"
         />
         <q-input
           outlined

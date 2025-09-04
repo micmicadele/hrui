@@ -4,14 +4,48 @@ import { api } from "src/boot/axios";
 const storeName = "utility-store";
 
 export const useUtilityStore = defineStore(storeName, () => {
-  const getAllBranches = async () => {
-    const response = await api.get(`/api/utility/libraries/branches`);
+  const getDistinctReportTypes = async () => {
+    const response = await api.get(
+      `/api/utility/libraries/distinct-report-types`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((types, index) => ({
+        no: index + 1,
+        ...types,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+  const getAllBranches = async (type) => {
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    const response = await api.get(
+      `/api/utility/libraries/branches/${employee_id}/${type}`
+    );
     const { data } = response;
 
     if (data.length > 0) {
       const result = data.map((br, index) => ({
         no: index + 1,
         ...br,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+  const getAllQuestionnaire = async () => {
+    const response = await api.get(`/api/utility/libraries/questionnaire-list`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        no: index + 1,
+        ...data,
       }));
 
       return result;
@@ -35,7 +69,7 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getActiveEmployees = async () => {
-    const response = await api.get(`/api/utility/libraries/employees/active`);
+    const response = await api.get(`/api/utility/libraries/employees/Active`);
     const { data } = response;
 
     if (data.length > 0) {
@@ -130,17 +164,7 @@ export const useUtilityStore = defineStore(storeName, () => {
 
   const getJobDescription = async (id) => {
     const response = await api.get(`/api/utility/libraries/jd/${id}`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee, index) => ({
-        no: index + 1,
-        ...ee,
-      }));
-
-      return result;
-    }
-    return [];
+    return response;
   };
 
   const getExecutives = async () => {
@@ -227,7 +251,26 @@ export const useUtilityStore = defineStore(storeName, () => {
     }
     return [];
   };
+
+  const saveImageUrl = async (formData) => {
+    const response = await api.post(
+      `api/utility/libraries/image-src/save`,
+      formData
+    );
+
+    return response;
+  };
+
+  const extractExcelFile = async (formData) => {
+    const response = await api.post(
+      `api/utility/libraries/extract-excel-file`,
+      formData
+    );
+
+    return response;
+  };
   return {
+    extractExcelFile,
     getAllEmployees,
     getAllBranches,
     getActiveEmployees,
@@ -242,5 +285,8 @@ export const useUtilityStore = defineStore(storeName, () => {
     getStaff,
     getSupervisoryEmployees,
     getTrainors,
+    saveImageUrl,
+    getDistinctReportTypes,
+    getAllQuestionnaire,
   };
 });

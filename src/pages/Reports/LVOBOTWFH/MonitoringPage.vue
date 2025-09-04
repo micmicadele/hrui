@@ -4,14 +4,20 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { columns, signatories } from "./constants/columns";
 import { checkTypeVal, typesOptions } from "./constants/constants";
-import { ref, reactive, onMounted } from "vue";
+import { ref, reactive, onMounted, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import { redirect } from "./constants/route-names.js";
+import { truncateData } from "src/hooks/dataManipulation";
 import { SessionStorage, useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import moment from "moment";
-import { truncateData } from "src/hooks/dataManipulation";
+import {
+  newDateForMonitoring,
+  newDateTimeForMonitoring,
+} from "src/hooks/dateTimeFormatter";
+import OBArrivalDialog from "src/components/CustomDialogs/OBArrivalDialog.vue";
 
 const InitialValues = {
   Employee: "",
@@ -23,8 +29,11 @@ const InitialValues = {
 const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
+const link = redirect();
+const row_val = ref(null);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const EmpID = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const lvobotwfh = reactive(InitialValues);
 
@@ -38,16 +47,37 @@ const data_dump = reactive({
 const show = reactive({
   show: false,
   action: null,
-  icon: "archive",
+  icon: "",
   title: "",
 });
 
+const arrival_dialog = reactive({
+  show: false,
+  data: {},
+  action: null,
+  icon: "pin_drop",
+  label: "Save",
+  title: "Set Arrival Date",
+});
+
 const getDetails = async () => {
+  fetching.value = true;
   const response = await lvobotwfhStore.getEmployees(EmpID);
 
   data_dump.employees = response;
   data_dump.dump_val = response;
   lvobotwfh.Employee = +EmpID;
+  fetching.value = false;
+};
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    data_dump["dump_val"] = data_dump["employees"].filter(
+      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
 const extract = async () => {
@@ -62,6 +92,13 @@ const extract = async () => {
 
     const { filed_applications, signatories } = response;
 
+    if (filed_applications.length == 0) {
+      $q.notify({
+        type: "negative",
+        message: `No Data Found`,
+      });
+    }
+
     data_dump.row = filed_applications;
     data_dump.signatories = signatories;
   } catch (e) {
@@ -73,17 +110,82 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
-  const valid = validator();
+const cancelFiling = async () => {
+  fetching.value = true;
+
+  let key = lvobotwfh.Type == "CRD" ? "second_date" : "first_date";
+
+  const formData = {
+    first_date: row_val.value[key],
+    type: lvobotwfh.Type,
+    RecordNo: row_val.value["RecordNo"],
+    EmpId: row_val.value["EmpId"],
+    UserID: EmpID,
+    is_hr: is_hr,
+  };
+
+  try {
+    const response = await lvobotwfhStore.deleteLVOBOTWFH(formData);
+
+    if (response) {
+      extract();
+    }
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+  fetching.value = false;
+  return;
+};
+
+const showDialog = (action, type, row = null) => {
+  const valid = validator(type);
+  row_val.value = row;
+
   if (valid) {
-    show.show = true;
-    show.action = action;
-    show.title =
-      "Extract " + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+    if (type != "arrival") {
+      switch (type) {
+        case "cancel":
+          show.title = `Cancel this filing?`;
+          show.icon = "cancel";
+          break;
+        case "arrival":
+          show.title = `Set Arrival Date?`;
+          show.icon = "pin_drop";
+          break;
+        case "print-obt":
+          show.title = `Print OB Form?`;
+          show.icon = "print";
+          break;
+        default:
+          show.icon = "archive";
+          show.title =
+            `${type} ` + checkTypeVal(lvobotwfh.Type) + " for this Employee?";
+
+          break;
+      }
+      show.action = action;
+      show.show = true;
+    } else {
+      arrival_dialog.data = {
+        ActNoDays: 0,
+        ArvDate: moment(row.first_date).format("YYYY/MM/DD"),
+        accomplishment: "",
+        ...row,
+      };
+      arrival_dialog.action = obArrival;
+      arrival_dialog.show = true;
+    }
   }
 };
 
-const validator = () => {
+const validator = (type) => {
   if (lvobotwfh.Employee == "") {
     $q.notify({
       type: "negative",
@@ -100,33 +202,96 @@ const validator = () => {
     return false;
   }
 
-  if (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") {
+  if (
+    (lvobotwfh.start_date == "" || lvobotwfh.end_date == "") &&
+    (type == "Extract" || type == "Print All")
+  ) {
     $q.notify({
       type: "negative",
       message: `Complete date range!`,
     });
+
     return false;
   }
+
   return true;
 };
 
-const printDetails = async (row) => {
+const obArrival = async () => {
   fetching.value = true;
 
   const formData = {
+    RecordNo: row_val.value.RecordNo,
+    ArvDate: arrival_dialog.data.ArvDate,
+    ActNoDays: arrival_dialog.data.ActNoDays,
+    accomplishment: arrival_dialog.data.accomplishment,
     UserID: EmpID,
-    empid: row.empid,
-    id: row.AdvNumber,
   };
+
   try {
-    const response = await lvobotwfhStore.print(formData);
+    const response = await lvobotwfhStore.setArrivalDate(formData);
+
+    if (response) {
+      extract();
+    }
+
+    //
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+
+  fetching.value = false;
+  return;
+};
+
+const newApplication = () => {
+  link.new_page(lvobotwfh.Employee, lvobotwfh.Type);
+};
+
+const printOBT = async () => {
+  fetching.value = true;
+
+  try {
+    const obt_response = await lvobotwfhStore.printOBTForm(
+      row_val.value,
+      EmpID
+    );
+
+    const { responseURL } = obt_response?.request;
+
+    window.open(responseURL, "OBT_FORM_PRINT_#" + row_val.value);
+  } catch (e) {}
+
+  fetching.value = false;
+  return;
+};
+
+const printAll = async () => {
+  fetching.value = true;
+
+  const formData = {
+    Employee: lvobotwfh.Employee,
+    Type: lvobotwfh.Type,
+    start_date: moment(lvobotwfh.start_date).format("YYYY-MM-DD"),
+    end_date: moment(lvobotwfh.end_date).format("YYYY-MM-DD"),
+  };
+
+  try {
+    const response = await lvobotwfhStore.printAll(formData);
 
     const { responseURL } = response?.request;
 
     // forms
     window.open(
       responseURL,
-      "advances-ledger" + formData.empid + "-" + formData.id,
+      "print-filed-lvobotwfh-" + formData.Employee + "-" + formData.Type,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
@@ -159,10 +324,30 @@ const dateLimiter = (date, type) => {
   }
 };
 
+//listen to changes in date and set end month or month start on date periods
+watch(
+  () => lvobotwfh.start_date,
+  (newVal, oldVal) => {
+    if (newVal != "") {
+      //if start date is set set end date to same month but end day
+      const startDate = moment(newVal, "YYYY/MM/DD");
+      const endDate = startDate.clone().endOf("month").format("YYYY/MM/DD");
+      lvobotwfh.end_date = endDate;
+    }
+  }
+);
+
+watch(
+  () => lvobotwfh.Type,
+  (newVal, oldVal) => {
+    if (newVal != "") {
+      data_dump.row = [];
+    }
+  }
+);
+
 onMounted(async () => {
-  fetching.value = true;
   await getDetails();
-  fetching.value = false;
 });
 </script>
 
@@ -174,14 +359,24 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-pa-sm"
-          :options="data_dump.employees"
+          :options="data_dump.dump_val"
           label="Employee *"
           v-model="lvobotwfh.Employee"
           option-label="Wname"
           option-value="EmpID"
+          @filter="filterFn"
           emit-value
+          use-input
+          fill-input
+          hide-selected
           map-options
-        />
+        >
+          <template v-slot:prepend>
+            <q-icon name="assignment_ind" class="cursor-pointer" />
+            {{ lvobotwfh.Employee ? lvobotwfh.Employee : "" }} |
+          </template>
+        </q-select>
+
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-pa-sm"
@@ -250,13 +445,19 @@ onMounted(async () => {
         </q-input>
       </div>
 
-      <div class="text-right q-mt-sm q-mr-sm">
+      <div class="text-right q-gutter-md q-pa-sm">
         <q-btn
-          class="q-mr-sm"
           color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract)"
+          @click="showDialog(extract, 'Extract')"
+        />
+        <q-btn
+          :disable="lvobotwfh.employee == '' || lvobotwfh.Type == ''"
+          color="primary"
+          icon="add"
+          label="New"
+          @click="showDialog(newApplication, 'New')"
         />
       </div>
     </CardContainer>
@@ -266,6 +467,7 @@ onMounted(async () => {
       <q-table
         class="q-mb-md"
         flat
+        title="Approving Officers"
         bordered
         dense
         :rows="data_dump.signatories"
@@ -275,13 +477,11 @@ onMounted(async () => {
         :rows-per-page-options="[0]"
         no-data-label="No Approving Officers Profiled."
       >
-        <template v-slot:top>
-          <h5>Approving Officers</h5>
-          <q-space /> </template
-      ></q-table>
+      </q-table>
       <!-- Filed Applications -->
       <q-table
         flat
+        title="Record List"
         bordered
         dense
         :rows="data_dump.row"
@@ -293,7 +493,13 @@ onMounted(async () => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Record List</h5>
+          <q-btn
+            class="q-ma-md"
+            color="primary"
+            icon="print"
+            label="Print Records"
+            @click="showDialog(printAll, 'Print All')"
+          />
           <q-space />
           <q-input
             borderless
@@ -308,6 +514,31 @@ onMounted(async () => {
             </template>
           </q-input>
         </template>
+
+        <template v-slot:body-cell-dates="props">
+          <q-td :props="props">
+            {{
+              lvobotwfh.Type === "OBT"
+                ? newDateTimeForMonitoring(props.row.first_date) +
+                  " | " +
+                  (props.row.second_date === "1900-01-01 00:00:00.000" ||
+                  props.row.second_date === "1900-01-01 00:00:00"
+                    ? props.row.is_deleted == 1
+                      ? "Cancelled"
+                      : "No Arrival Date Set"
+                    : newDateTimeForMonitoring(props.row.second_date))
+                : lvobotwfh.Type === "LV" ||
+                  lvobotwfh.Type === "LTCONSIDERATION"
+                ? newDateForMonitoring(props.row.first_date) +
+                  " | " +
+                  newDateForMonitoring(props.row.second_date)
+                : newDateTimeForMonitoring(props.row.first_date) +
+                  " | " +
+                  newDateTimeForMonitoring(props.row.second_date)
+            }}
+          </q-td>
+        </template>
+
         <template v-slot:body-cell-particulars="props">
           <q-td :props="props">
             {{
@@ -320,31 +551,75 @@ onMounted(async () => {
             </q-tooltip>
           </q-td>
         </template>
+
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
-            <ChipStatus :status="+props.row.status" />
+            <ChipStatus
+              :status="props.row.is_deleted == 1 ? 99 : +props.row.status"
+            />
           </q-td>
         </template>
 
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
+              v-if="is_hr == 1"
+              :disable="props.row.is_deleted == 1"
               dense
               round
               flat
-              icon="delete"
+              icon="cancel"
               align="center"
-              @click="printDetails(props.row)"
+              @click="showDialog(cancelFiling, 'cancel', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "Remove Filing" }}
+                {{
+                  props.row.is_deleted == 1
+                    ? "Already Cancelled"
+                    : "Cancel Filing"
+                }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              v-if="lvobotwfh.Type === 'OBT'"
+              dense
+              round
+              flat
+              icon="print"
+              align="center"
+              @click="showDialog(printOBT, 'print-obt', props.row?.RecordNo)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "Print OBT Form" }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              v-if="lvobotwfh.Type === 'OBT'"
+              :disable="
+                props.row.second_date != '1900-01-01 00:00:00.000' ||
+                props.row.is_deleted == 1
+              "
+              dense
+              round
+              flat
+              icon="pin_drop"
+              align="center"
+              @click="showDialog(obArrival, 'arrival', props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{
+                  props.row.second_date === "1900-01-01 00:00:00.000"
+                    ? "Set Arrival Date for OBT"
+                    : "Arrival date has been set."
+                }}
               </q-tooltip>
             </q-btn>
           </q-td>
         </template></q-table
-      ></CardContainer
-    >
+      >
+    </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />
+  <OBArrivalDialog :dialog="arrival_dialog" />
 </template>

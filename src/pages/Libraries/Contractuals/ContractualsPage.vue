@@ -2,10 +2,12 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useContractualsStore } from "src/stores/Libraries/Contractuals/contractuals-store.js";
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, reactive } from "vue";
 import { columns } from "./constants/column";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
+import { useQuasar } from "quasar";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const link = redirect();
 const rows = ref([]);
@@ -14,6 +16,8 @@ const tab = ref("");
 const filter = ref("");
 const loading = ref(true);
 const contractualsStore = useContractualsStore();
+const $q = useQuasar();
+const row_id = ref(null);
 
 const getDetails = async () => {
   const response = await contractualsStore.getAllContractuals();
@@ -33,6 +37,49 @@ watch(
     }
   }
 );
+
+const tagAsInactive = async () => {
+  loading.value = true;
+
+  if (row_id.value == null) {
+    $q.notify({
+      type: "negative",
+      message: "Please select a contractual to tag as inactive.",
+    });
+    loading.value = false;
+    return;
+  }
+  try {
+    const response = await contractualsStore.tagAsInactive(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    await getDetails();
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred."}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const dialog = reactive({
+  show: false,
+  action: tagAsInactive,
+  title: "Tag this Contractual as Inactive?",
+  label: "Save",
+  icon: "info",
+});
+
+const confirmAction = (id) => {
+  row_id.value = id;
+  dialog.show = true;
+};
 
 onMounted(async () => {
   await getDetails();
@@ -102,6 +149,25 @@ onMounted(async () => {
           <ChipStatus :status="props.row.type" />
         </q-td>
       </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td :props="props">
+          <q-btn
+            dense
+            flat
+            round
+            color="black"
+            icon="change_circle"
+            @click="confirmAction(props.row.empid)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Tag as Inactive
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
     </q-table>
+
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>

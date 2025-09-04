@@ -8,9 +8,9 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
-import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -19,16 +19,10 @@ const filter = ref("");
 const skipLevelStore = useSkipLevelStore();
 const link = redirect();
 const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
-
-const printData = reactive({
-  reportType: "Overall-Skip-Level-Assessment",
-  printing: false,
-});
 
 const getDetails = async (year) => {
   return await skipLevelStore.getAllSkipLevel(year);
@@ -40,8 +34,13 @@ const printAssessment = async () => {
   try {
     const response = await skipLevelStore.printOverallAssessment(row_id.value);
 
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    const { responseURL } = response?.request;
+
+    window.open(
+      responseURL,
+      "skip-level-overall-" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -72,6 +71,28 @@ const postAssessment = async () => {
   isLoading.value = false;
 };
 
+const extractExcel = async () => {
+  isLoading.value = true;
+
+  try {
+    const response = await skipLevelStore.extractExcel(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `Downloading excel file now...`,
+    });
+
+    exportDataToCSV(response, `SKIP_LEVEL_RESULTS_${row_id.value}`);
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response.data.message || "An Error Occured"}`,
+    });
+  }
+  isLoading.value = false;
+  return;
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -94,6 +115,11 @@ const confirmAction = (id, type) => {
       dialog.action = postAssessment;
       dialog.icon = "publish";
       dialog.title = "Post Assessment Results?";
+      break;
+    case "extract_excel":
+      dialog.action = extractExcel;
+      dialog.icon = "publish";
+      dialog.title = "Extract Excel Results?";
       break;
   }
 };
@@ -143,18 +169,42 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
+        <q-btn-dropdown
+          split
+          color="primary"
+          push
+          no-caps
           icon="add"
           label="New"
-          color="primary"
           @click="link.add_page()"
         >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
+          <q-list>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmAction(year, 'extract_excel')"
+            >
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Extract Excel</q-item-label>
+                <q-item-label caption>Summary of Results</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Generate Excel file for current year
+              </q-tooltip></q-item
+            ></q-list
+          ></q-btn-dropdown
+        >
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -271,8 +321,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

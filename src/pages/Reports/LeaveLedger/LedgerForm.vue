@@ -1,6 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { toRefs, ref, onMounted } from "vue";
 
 const props = defineProps({
@@ -22,6 +23,25 @@ const showDialog = () => {
     <CardContainer>
       <p class="text-subtitle2">Extraction Parameters</p>
       <div class="row">
+        <BranchSelector
+          :data="data"
+          :isRange="false"
+          :css="'col-xs-12 col-md-6'"
+        />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-pa-md"
+          :options="[
+            { label: 'Monthly', value: 'Monthly' },
+            { label: 'Semi-Monthly', value: 'Semi-Monthly' },
+          ]"
+          label="Pay Frequency"
+          v-model="data.pay_freq"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        />
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"

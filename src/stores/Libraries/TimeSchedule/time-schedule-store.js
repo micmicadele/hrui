@@ -38,10 +38,18 @@ export const useTimeScheduleStore = defineStore(storeName, () => {
     return response;
   };
 
+  const updateStatus = async (id) => {
+    const response = await api.patch(
+      `api/libraries/time-schedule/change-status/${id}`
+    );
+    return response;
+  };
+
   return {
     saveTimeSchedule,
     getAllTimeSchedule,
     updateTimeSchedule,
     getTimeSchedule,
+    updateStatus,
   };
 });

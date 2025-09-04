@@ -34,6 +34,7 @@ const initialValue = {
   HTelno: "",
   PTelno: "",
   Email: "",
+  corp_email: "",
   Sex: "",
   Blood: "",
   Height: "",
@@ -66,6 +67,7 @@ const initialValue = {
   eReason: "",
   Mother: "",
   Father: "",
+  job_classification: "",
   dateMe: "",
   Spouse: "",
   permanency: "",
@@ -95,10 +97,12 @@ const initialValue = {
   pprovince: "",
   pcity: "",
   pbrgy: "",
+  img_src: null,
   is_same: false,
   edited_by: empid,
   is_editing: true,
   UserID: empid,
+  Dependents: [],
 };
 
 const dialog = reactive({
@@ -124,6 +128,7 @@ const getDetails = async () => {
       details[key] = primary[key];
     }
     details["LevelID"] = +primary["LevelID"];
+    details["TimeID"] = +primary["TimeID"];
   }
 
   isSubmitting.value = false;

@@ -5,7 +5,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useManagersDTRStore } from "src/stores/Reports/ManagersDTR/managers-dtr-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import EmployeeSelectorManager from "src/components/Selectors/EmployeeSelectorManager.vue";
@@ -19,6 +19,7 @@ const InitialValues = {
 
 const fetching = ref(false);
 const filter = ref("");
+const hr_emp_id = SessionStorage.getItem("hr_emp_id");
 const $q = useQuasar();
 const finalizedDtrStore = useManagersDTRStore();
 const rows = ref([]);
@@ -46,7 +47,7 @@ const pay_dialog = reactive({
   action: null,
   icon: "archive",
   title: "",
-  data: { month: "", year: new Date().getFullYear() },
+  data: { start_period: "", end_period: "" },
   state: false,
 });
 
@@ -65,21 +66,13 @@ const extract = async () => {
 const generateExcel = async () => {
   fetching.value = true;
 
-  if (pay_dialog.data.month == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please indicate month!`,
-    });
-
-    fetching.value = false;
-    return;
-  }
-
   pay_dialog.state = true;
 
   const formData = {
-    month: pay_dialog.data.month,
-    year: pay_dialog.data.year,
+    UserID: hr_emp_id,
+    EmpID: data.Employee,
+    start_period: pay_dialog.data.start_period,
+    end_period: pay_dialog.data.end_period,
   };
 
   try {
@@ -90,7 +83,7 @@ const generateExcel = async () => {
     if (data) {
       exportDataToCSV(
         data,
-        `Summary_Report_Manager's_Attendance_${formData.month}_${formData.year}`
+        `Summary_Report_Manager's_Attendance_${pay_dialog.data.start_period}_${pay_dialog.data.end_period}`
       );
     }
 
@@ -100,7 +93,8 @@ const generateExcel = async () => {
     });
 
     pay_dialog.show = false;
-    pay_dialog.data.month = "";
+    pay_dialog.data.start_period = null;
+    pay_dialog.data.end_period = null;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -309,7 +303,6 @@ const printRange = async () => {
             no-caps
             icon="print"
             label="Print"
-            @click="onMainClick"
           >
             <q-list>
               <q-item

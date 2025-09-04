@@ -85,8 +85,11 @@ const getDetails = async () => {
       age1,
       age2,
       academic,
+      status,
       requested_empid,
     } = data;
+
+    details.status = status;
     details.requested_empid = requested_empid;
     details.jobDescriptionId = jobDescriptionId;
     details.rsNo = rsno;

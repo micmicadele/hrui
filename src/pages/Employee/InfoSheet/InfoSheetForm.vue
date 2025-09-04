@@ -1,11 +1,11 @@
 <script setup>
-import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { toRefs } from "vue";
+import { ref, toRefs } from "vue";
 import DependentsInfo from "./components/Form/DependentsInfo.vue";
 import PersonalInfo from "./components/Form/PersonalInfo.vue";
 import EmploymentInfo from "./components/Form/EmploymentInfo.vue";
 import EducationInfo from "./components/Form/EducationInfo.vue";
+import CardContainer from "src/components/CardContainer.vue";
 
 const props = defineProps({
   data: Object,
@@ -15,6 +15,7 @@ const props = defineProps({
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
+const isEditing = ref(false);
 
 const showDialog = () => {
   dialog.value.icon = "save";
@@ -26,22 +27,23 @@ const showDialog = () => {
 </script>
 <template>
   <q-form @submit.prevent="action">
+    <CardContainer>
+      <div align="right" class="q-gutted-md">
+        <q-btn
+          :label="'Save'"
+          :icon="'save'"
+          color="primary"
+          @click="showDialog"
+          :loading="submitting"
+        /></div
+    ></CardContainer>
     <PersonalInfo :data="data" />
     <EmploymentInfo :data="data" />
     <EducationInfo :data="data" />
     <DependentsInfo :data="data" />
-    <!--Dialog Component-->
 
-    <FormDialog :dialog="dialog" />
     <!-- save form -->
-    <div align="right">
-      <q-btn
-        :label="'Save'"
-        :icon="'save'"
-        color="primary"
-        @click="showDialog"
-        :loading="submitting"
-      />
-    </div>
   </q-form>
+  <!--Dialog Component-->
+  <FormDialog :dialog="dialog" />
 </template>

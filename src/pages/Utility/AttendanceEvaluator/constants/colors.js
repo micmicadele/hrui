@@ -10,6 +10,8 @@ export const styles = (props) => {
     return "bg-green";
   } else if (props.hol === 1) {
     return "bg-yellow";
+  } else if (props.is_early_dismissal === 1) {
+    return "bg-brown-5";
   } else {
     return "bg-white";
   }

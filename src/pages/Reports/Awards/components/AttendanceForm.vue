@@ -14,7 +14,7 @@ const branches = ref([]);
 const utilityStore = useUtilityStore();
 
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 

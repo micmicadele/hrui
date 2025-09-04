@@ -73,6 +73,7 @@ const filterTable = async () => {
         type: "positive",
         message: `Loading Data now....`,
       });
+
       rows.value = response;
       dump_val.value = response;
       data.year = new Date().getFullYear();
@@ -107,7 +108,7 @@ const tagAPEasDone = async () => {
       message: `${response.data.message}`,
     });
 
-    rows.value = await getDetails();
+    rows.value = await getDetails(filterVal.year);
     dump_val.value = await rows.value;
   } catch (error) {
     $q.notify({
@@ -176,6 +177,38 @@ const generateExcel = async () => {
   isLoading.value = false;
 };
 
+const printNotice = async (EmpID, year) => {
+  isLoading.value = true;
+  const formData = {
+    empId: EmpID,
+    year: year,
+  };
+
+  try {
+    const print = await apeStore.printNoticeForAPE({
+      EmpID: formData.empId,
+      year: formData.year,
+    });
+
+    const { responseURL } = print?.request;
+
+    if (responseURL) {
+      window.open(
+        responseURL,
+        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e.response.data.message}`,
+    });
+  }
+
+  isLoading.value = false;
+};
+
 const excel_dialog = reactive({
   show: false,
   action: generateExcel,
@@ -202,17 +235,19 @@ const ape_done_dialog = reactive({
   label: "Confirm",
 });
 
-const confirmAPEDone = (id) => {
-  ape_done_dialog.show = true;
-  row_id.value = id;
-};
-
-const confirmExcel = () => {
-  excel_dialog.show = true;
-};
-
-const confirmFilter = () => {
-  filter_dialog.show = true;
+const confirmAction = (type, val) => {
+  switch (type) {
+    case "filter":
+      filter_dialog.show = true;
+      break;
+    case "excel":
+      excel_dialog.show = true;
+      break;
+    case "done":
+      ape_done_dialog.show = true;
+      row_id.value = val;
+      break;
+  }
 };
 
 //for type filter
@@ -261,6 +296,7 @@ onMounted(async () => {
 
         <q-space />
         <q-tabs
+          v-if="!$q.screen.lt.md"
           v-model="tab"
           narrow-indicator
           dense
@@ -297,24 +333,24 @@ onMounted(async () => {
 
         <q-space />
         <q-btn
-          color="primary q-px-md"
+          color="primary"
           dense
           flat
           icon="archive"
           align="center"
-          @click="confirmExcel"
+          @click="confirmAction('excel', null)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate Excel
           </q-tooltip>
         </q-btn>
         <q-btn
-          color="primary q-px-md"
+          color="primary"
           dense
           flat
           icon="filter_alt"
           align="center"
-          @click="confirmFilter"
+          @click="confirmAction('filter', null)"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Filter Table
@@ -322,7 +358,8 @@ onMounted(async () => {
         </q-btn>
         <!-- Search -->
         <q-input
-          borderless
+          class="col-xs-12 col-md-2 q-pa-md"
+          outlined
           dense
           debounce="300"
           v-model="filter"
@@ -366,15 +403,31 @@ onMounted(async () => {
               {{ "Edit" }}
             </q-tooltip>
           </q-btn>
-
           <q-btn
-            v-if="props.row.status == 0"
+            v-if="
+              props.row.deadlineMedical != '' &&
+              props.row.deadlineMedical != null &&
+              (props.row.status == 0 || props.row.status == 2)
+            "
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="printNotice(props.row.empId, props.row.year)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Notice
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0 || props.row.status == 2"
             dense
             round
             flat
             icon="publish"
             align="center"
-            @click="confirmAPEDone(props.row.id)"
+            @click="confirmAction('done', props.row.id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag APE as Done

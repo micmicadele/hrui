@@ -1,4 +1,7 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import {
+  makeDateReadable,
+  makeDateReadableBasic,
+} from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -47,6 +50,78 @@ export const columns = [
     sortable: true,
   },
 
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const employee_da_columns = [
+  {
+    name: "UniqueId",
+    required: true,
+    label: "Violation #",
+    align: "left",
+    field: "UniqueId",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "offenseDate",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "offenseDate",
+    format: (val) => `${val ? makeDateReadableBasic(val) : ""}`,
+    sortable: true,
+  },
+  {
+    name: "violationtype",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "violationtype",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "penalty",
+    required: true,
+    label: "Penalty",
+    align: "left",
+    field: "penalty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "description",
+    required: true,
+    label: "Description",
+    align: "left",
+    field: "description",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "suspensionDates",
+    required: true,
+    label: "Suspension Dates",
+    align: "left",
+    field: "suspensionDates",
+    format: (val) => `${val ? val : "No Suspension Dates"}`,
+    sortable: true,
+  },
+  {
+    name: "cancel",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "cancel",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
   {
     name: "action",
     required: true,

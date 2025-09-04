@@ -12,7 +12,7 @@ export const useALStore = defineStore(storeName, () => {
         formData.meeting_id ? formData.meeting_id : "none"
       }/${formData.meeting_passcode ? formData.meeting_passcode : "none"}/${
         formData.language
-      }/${formData.notice}`,
+      }/${formData.notice}/${formData.resignation_date}/${formData.UserID}`,
       formData
     );
     return response;
@@ -21,6 +21,13 @@ export const useALStore = defineStore(storeName, () => {
   const printClearance = async (empid) => {
     const response = await api.get(
       `/api/tasks/acknowledgement-letter/generate-clearance-forms/${empid}`
+    );
+    return response;
+  };
+
+  const printAccountability = async (empid, type) => {
+    const response = await api.get(
+      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}/${type}`
     );
     return response;
   };
@@ -46,5 +53,6 @@ export const useALStore = defineStore(storeName, () => {
     printLetter,
     printClearance,
     getResignedEmployees,
+    printAccountability,
   };
 });

@@ -19,6 +19,7 @@ const initialValue = {
   CalDesc: "",
   is_editing: false,
   CalDate: "",
+  Branch: "",
   UserID: emp_id,
 };
 

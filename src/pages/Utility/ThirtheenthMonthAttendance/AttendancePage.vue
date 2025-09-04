@@ -54,7 +54,19 @@ const generateExcel = async () => {
   try {
     const response = await attendanceStore.generateExcel(data);
     generateData.printing = !generateData.printModal;
-    exportDataToCSV(response, `${data.pay_freq}-EXCEL-Year-${data.year}`);
+
+    if (response.branch.length > 0) {
+      exportDataToCSV(
+        response.branch,
+        `${data.pay_freq}-EXCEL-BRANCH-Year-${data.year}`
+      );
+    }
+    if (response.ho.length > 0) {
+      exportDataToCSV(
+        response.ho,
+        `${data.pay_freq}-EXCEL-HO-Year-${data.year}`
+      );
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -116,7 +128,6 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
-          v-if="emp"
           class="q-pr-md"
           dense
           flat

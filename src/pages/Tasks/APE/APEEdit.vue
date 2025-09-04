@@ -8,6 +8,7 @@ import { reactive, onMounted, ref } from "vue";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import moment from "moment";
 
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -22,6 +23,9 @@ const initialValue = {
   dateApe: "",
   followUpClinical: "",
   followUpMedical: "",
+  clinicalRecommendations: "",
+  followUpRecommendations: "",
+  deadlineMedical: "",
   dateFollowUp: "",
   addedBy: "",
   is_hr: is_hr,
@@ -62,19 +66,29 @@ const getDetails = async () => {
       status,
       followUpClinical,
       followUpMedical,
+      deadlineMedical,
+      clinicalRecommendations,
+      followUpRecommendations,
     } = data;
 
     details.id = id;
-    details.empId = empId;
+    details.empId = +empId;
     details.year = year;
     details.clinical = clinical;
     details.medical = medical;
-    details.dateApe = dateApe;
-    details.dateFollowUp = dateFollowUp;
+    details.dateApe = dateApe ? moment(dateApe).format("YYYY-MM-DD") : "";
+    details.dateFollowUp = dateFollowUp
+      ? moment(dateFollowUp).format("YYYY-MM-DD")
+      : "";
     details.addedBy = addedBy;
     details.status = status;
     details.followUpClinical = followUpClinical;
     details.followUpMedical = followUpMedical;
+    details.clinicalRecommendations = clinicalRecommendations;
+    details.followUpRecommendations = followUpRecommendations;
+    details.deadlineMedical = deadlineMedical
+      ? moment(deadlineMedical).format("YYYY-MM-DD")
+      : "";
   }
 
   pageLoaded.value = true;
@@ -88,12 +102,12 @@ const update = async () => {
   isSubmitting.value = true;
   if (details.medical == "Class A" || details.followUpMedical == "Class A") {
     details.status = 1;
-  } else if (
-    details.medical == "Class B" ||
-    details.followUpMedical == "Class B"
-  ) {
-    details.status = 1;
   }
+
+  if (details.dateFollowUp != "" && details.status == 0) {
+    details.status = 2;
+  }
+
   const formData = {
     ...details,
   };
@@ -105,6 +119,24 @@ const update = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    if (details.deadlineMedical != "") {
+      //
+      const print = await apeStore.printNoticeForAPE({
+        EmpID: formData.empId,
+        year: formData.year,
+      });
+
+      const { responseURL } = print?.request;
+
+      if (responseURL && details.status != 1) {
+        window.open(
+          responseURL,
+          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+          "status=1,toolbar=1,menubar=1"
+        );
+      }
+    }
 
     link.dashboard_page();
   } catch (error) {

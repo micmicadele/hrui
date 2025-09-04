@@ -34,10 +34,28 @@ export const usePositionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printPositionDetails = async (position_id) => {
+    const response = await api.get(
+      `/api/tasks/employee-evaluation/print-job-description/${position_id}`
+    );
+
+    return response;
+  };
+
+  const uploadExcelFile = async (formData) => {
+    const response = await api.post(
+      `/api/libraries/position/upload-positions`,
+      formData
+    );
+    return response;
+  };
+
   return {
+    printPositionDetails,
     savePositions,
     getAllPositions,
     updatePosition,
     getPosition,
+    uploadExcelFile,
   };
 });

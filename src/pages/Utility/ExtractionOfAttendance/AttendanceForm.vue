@@ -2,21 +2,40 @@
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { toRefs } from "vue";
+import { toRefs, reactive } from "vue";
 import { monthChoices } from "../../../hooks/choices";
 
 const props = defineProps({
   data: Object,
   action: Function,
-  dialog: Object,
+  reFinalize: Function,
   submitting: Boolean,
 });
 
-const { data, action, dialog, submitting } = toRefs(props);
+const { data, action, reFinalize, submitting } = toRefs(props);
 
-const showDialog = () => {
-  dialog.value.show = true;
-  dialog.value.action = action;
+const dialog = reactive({
+  show: false,
+  action: null,
+  title: "",
+  icon: "",
+});
+
+const showDialog = (type) => {
+  dialog.show = true;
+
+  switch (type) {
+    case "extract":
+      dialog.action = action;
+      dialog.icon = "send_and_archive";
+      dialog.title = "Generate attendance?";
+      break;
+    case "refinalize":
+      dialog.action = reFinalize;
+      dialog.icon = "redo";
+      dialog.title = "Request for refinalization?";
+      break;
+  }
 };
 </script>
 <template>
@@ -62,15 +81,46 @@ const showDialog = () => {
               'Pay Year is Required',
           ]"
         />
-        <BranchSelector :data="data" :css="'col-12'" />
+        <BranchSelector :data="data" :css="'col-xs-12 col-md-6'" />
+
+        <q-select
+          outlined
+          class="col-xs-12 col-md-6 q-pa-md"
+          :options="[
+            {
+              label: 'Monthly',
+              value: 'Monthly',
+            },
+            { label: 'Semi-Monthly', value: 'Semi-Monthly' },
+          ]"
+          label="Pay Frequency"
+          v-model="data.pay_freq"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+          lazy-rules
+          :rules="[
+            (val) =>
+              (val !== null && val !== undefined && val !== '') ||
+              'Pay Frequency is Required',
+          ]"
+        />
       </div>
 
-      <div align="right">
+      <div align="right" class="q-gutter-md">
         <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
+          label="Extract"
+          icon="send_and_archive"
           color="primary"
-          @click="showDialog"
+          @click="showDialog('extract')"
+          :loading="submitting"
+        />
+        <q-btn
+          label="Request to re-finalize"
+          icon="redo"
+          color="red"
+          @click="showDialog('refinalize')"
           :loading="submitting"
         />
       </div>
@@ -80,4 +130,3 @@ const showDialog = () => {
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>
-../ManagersAttendance/constants/choices

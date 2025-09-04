@@ -22,6 +22,8 @@ const utilityStore = useUtilityStore();
 const selectProps = reactive({
   division: [],
   div_opt: [],
+  questionnaire: [],
+  quest_opt: [],
 });
 
 const showDialog = () => {
@@ -29,20 +31,36 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const getDepartments = async () => {
-  const response = await utilityStore.getAllBranches();
+const getBranches = async () => {
+  const response = await utilityStore.getAllBranches("all");
 
   selectProps.division = response;
   selectProps.div_opt = response;
 };
 
-const filterFn = (val, update, abort) => {
+const getAllQuestionnaires = async () => {
+  const response = await utilityStore.getAllQuestionnaire();
+
+  selectProps.questionnaire = response;
+  selectProps.quest_opt = response;
+};
+
+const filterFn = (val, update, abort, type) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    selectProps.div_opt = selectProps.division.filter(
-      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
-    );
+    switch (type) {
+      case "div":
+        selectProps.div_opt = selectProps.division.filter(
+          (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+      case "questions":
+        selectProps.quest_opt = selectProps.questionnaire.filter(
+          (v) => v.name.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+    }
   });
 };
 
@@ -72,7 +90,8 @@ const openAttendeesList = () => {
 };
 
 onMounted(async () => {
-  await getDepartments();
+  await getBranches();
+  await getAllQuestionnaires();
 });
 </script>
 <template>
@@ -201,7 +220,11 @@ onMounted(async () => {
           outlined
           use-chips
           stack-label
-          @filter="filterFn"
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'div');
+            }
+          "
           class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="selectProps.div_opt"
           label="Select Branches"
@@ -224,7 +247,7 @@ onMounted(async () => {
         <!-- type and links -->
         <q-select
           outlined
-          class="col-12 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="type_of_event"
           label="Interview Type"
           v-model="data.type_of_event"
@@ -233,6 +256,29 @@ onMounted(async () => {
           emit-value
           map-options
         />
+        <q-select
+          outlined
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'questions');
+            }
+          "
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          :options="selectProps.quest_opt"
+          label="Select Questionnaire"
+          v-model="data.questionnaire_id"
+          option-label="name"
+          option-value="head_uid"
+          use-input
+          emit-value
+          map-options
+        >
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
       </div>
       <div class="row" v-if="data.type_of_event == 2">
         <q-input

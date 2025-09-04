@@ -32,12 +32,22 @@ export const reports = {
         requiresAuth: true,
         groupName: "Reports",
         show: true,
-        linkLabel: "LVOBOTWFH Monitoring",
+        linkLabel: "HR Filing Requests",
         icon: "inventory_2",
-        title: "LVOBOTWFH Monitoring",
+        title: "HR Filing Requests",
         MenuCode: "500200",
       },
       component: () => import("pages/Reports/LVOBOTWFH/MonitoringPage.vue"),
+    },
+    {
+      path: "/reports/lvobotwfh-monitoring/:empid/:type",
+      name: "hr-route-lvobotwfh-monitoring-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "HR Filing Entry",
+      },
+      component: () => import("pages/Reports/LVOBOTWFH/MonitoringAdd.vue"),
     },
     //ee extractor
     {
@@ -187,6 +197,85 @@ export const reports = {
         MenuCode: "500900",
       },
       component: () => import("pages/Reports/ManagersDTR/FinalizedDTR.vue"),
+    },
+
+    //payslip
+    {
+      path: "/reports/payslip",
+      name: "hr-route-payslip-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Payslips",
+        icon: "inventory_2",
+        title: "Generation of Payslips",
+        MenuCode: "501000",
+      },
+      component: () => import("pages/Reports/Payslip/PayslipPage.vue"),
+    },
+
+    //ot
+    {
+      path: "/reports/ot-authorization",
+      name: "hr-route-ot-authorization-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Overtime Authorization",
+        icon: "inventory_2",
+        title: "Overtime Authorization",
+        MenuCode: "501100",
+      },
+      component: () => import("pages/Reports/OTAuthorization/OTAuthPage.vue"),
+    },
+
+    //WAIR
+    {
+      path: "/reports/wair",
+      name: "hr-route-wair-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "WAIR",
+        icon: "inventory_2",
+        title: "Work Accident/Illness Report",
+        MenuCode: "501200",
+      },
+      component: () => import("pages/Reports/WAIR/WAIRPage.vue"),
+    },
+    {
+      path: "/reports/wair-add",
+      name: "hr-route-wair-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Work Accident/Illness Report",
+      },
+      component: () => import("pages/Reports/WAIR/WAIRAdd.vue"),
+    },
+    {
+      path: "/reports/wair/:id",
+      name: "hr-route-wair-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Work Accident/Illness Report",
+      },
+      component: () => import("pages/Reports/WAIR/WAIREdit.vue"),
+    },
+    {
+      path: "/reports/wair/:id/:empid",
+      name: "hr-route-wair-feedback",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "WAIR Feedback Form",
+      },
+      component: () =>
+        import("pages/Reports/WAIR/Feedback/FeedbackAssessment.vue"),
     },
   ],
 };

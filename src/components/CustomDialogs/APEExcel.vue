@@ -21,7 +21,7 @@ const getEmployees = async () => {
   return response;
 };
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 
@@ -61,6 +61,14 @@ const groupOptions = [
   {
     label: "Division and Class",
     value: "DivClass",
+  },
+  {
+    label: "Not Encoded",
+    value: "NotEncoded",
+  },
+  {
+    label: "Due for Follow Up",
+    value: "FollowUp",
   },
 ];
 </script>

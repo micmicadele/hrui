@@ -13,6 +13,8 @@ const link = redirect();
 
 let initialValue = {
   Positn: "",
+  job_classification: "",
+  job_description: [],
 };
 
 const dialog = reactive({
@@ -37,9 +39,7 @@ const getDetails = async () => {
   const { data } = response;
 
   if (data) {
-    const { Positn } = data;
-
-    details.Positn = Positn;
+    Object.assign(details, data);
   }
 
   pageLoaded.value = true;

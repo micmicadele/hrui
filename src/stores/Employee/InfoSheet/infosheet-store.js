@@ -54,7 +54,15 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const getLibraries = async (type) => {
-    const response = await api.get(`/api/utility/libraries/${type}`);
+    const employee_id = sessionStorage.getItem("hr_emp_id");
+
+    let url = `/api/utility/libraries/branches/${employee_id}/all`;
+
+    if (type !== "branches") {
+      url = `/api/utility/libraries/${type}`;
+    }
+
+    const response = await api.get(url);
 
     const { data } = response;
 
@@ -102,8 +110,72 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  const fetchGeneratedVCard = async (EmpID) => {
+    const response = await api.get(`/api/qr-code/generate-v-card/${EmpID}`);
+
+    return response;
+  };
+
+  const resetUserPassword = async (EmpID) => {
+    const formData = {
+      EmpID: EmpID,
+    };
+
+    const response = await api.post(
+      `/api/employee/information-sheet/reset-password`,
+      formData
+    );
+
+    return response;
+  };
+
+  const uploadExcelFile = async (formData, type) => {
+    let url = "awards-and-recognition";
+
+    switch (type) {
+      case "job classification":
+        url = "information-sheet/job-classification";
+        break;
+      case "employee records":
+        url = "records";
+    }
+
+    const response = await api.post(
+      `/api/employee/${url}/upload-excel-file`,
+      formData
+    );
+    return response;
+  };
+
+  const fetchRequestsForEmail = async () => {
+    const response = await api.get(
+      `/api/employee/information-sheet/get-requests-for-email`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+      return result;
+    }
+    return [];
+  };
+
+  const setEmail = async (formData) => {
+    const response = await api.post(
+      `/api/employee/information-sheet/set-email`,
+      formData
+    );
+    return response;
+  };
+
   return {
     saveImage,
+    uploadExcelFile,
+    fetchGeneratedVCard,
     getContributionStatus,
     updateContriStatus,
     getLastEmpID,
@@ -113,5 +185,8 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     saveEmployeeInformation,
     updateEmployeeInformation,
     printPersonnelRecord,
+    resetUserPassword,
+    setEmail,
+    fetchRequestsForEmail,
   };
 });

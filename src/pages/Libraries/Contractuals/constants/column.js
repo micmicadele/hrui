@@ -20,4 +20,10 @@ export const columns = [
     field: "type",
     sortable: true,
   },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
 ];

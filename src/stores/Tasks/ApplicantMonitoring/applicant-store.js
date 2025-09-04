@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { api, parser_api } from "src/boot/axios";
 
 const storeName = "applicant-store";
 
@@ -63,12 +63,58 @@ export const useApplicantStore = defineStore(storeName, () => {
     return [];
   };
 
+  const parseResume = async (formData) => {
+    const response = await parser_api.post(`/parse-resume`, formData);
+
+    return response;
+  };
+
+  const getPendingInterviews = async (empid) => {
+    const types = ["hr", "deptHead"];
+
+    const promises = types.map(async (type) => {
+      const formData = {
+        empid: empid,
+        type: type,
+      };
+
+      const response = await api.post(
+        `/api/tasks/applicant-monitoring/pending-interviews`,
+        formData
+      );
+
+      const responseData = response.data;
+
+      return responseData.map((Applicant, index) => ({
+        ...Applicant,
+        type: type,
+        no: index + 1,
+      }));
+    });
+
+    const results = await Promise.all(promises);
+
+    const data = results.flat(); // Merge all arrays into one
+    return data;
+  };
+
+  const tagInterviewResult = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/applicant-monitoring/tag-interview-result`,
+      formData
+    );
+    return response;
+  };
+
   return {
+    parseResume,
     saveApplicant,
     getAllApplicants,
     updateApplicant,
     getApplicantDetails,
     printApplicant,
     deleteApplicant,
+    getPendingInterviews,
+    tagInterviewResult,
   };
 });

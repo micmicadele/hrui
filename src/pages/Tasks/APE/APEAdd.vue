@@ -2,9 +2,8 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
-import { reactive, onMounted, ref } from "vue";
+import { reactive, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { useRouter } from "vue-router";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 
@@ -22,6 +21,7 @@ const initialValue = {
   dateApe: "",
   dateFollowUp: "",
   followUpClinical: "",
+  deadlineMedical: "",
   followUpMedical: "",
   status: 0,
   addedBy: empid,
@@ -47,18 +47,25 @@ const clearForm = () => {
   data.medical = "";
   data.dateApe = "";
   data.dateFollowUp = "";
+  data.deadlineMedical = "";
   data.followUpClinical = "";
   data.followUpMedical = "";
   data.status = 0;
+  data.clinicalRecommendations = "";
+  data.followUpRecommendations = "";
 };
 
 const storeData = async () => {
   isSubmitting.value = true;
+
   if (data.medical == "Class A" || data.followUpMedical == "Class A") {
     data.status = 1;
-  } else if (data.medical == "Class B" || data.followUpMedical == "Class B") {
-    data.status = 1;
   }
+
+  if (data.dateFollowUp != "") {
+    data.status = 2;
+  }
+
   const formData = {
     ...data,
   };
@@ -70,6 +77,24 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    if (data.deadlineMedical != "") {
+      //
+      const print = await apeStore.printNoticeForAPE({
+        EmpID: formData.empId,
+        year: formData.year,
+      });
+
+      const { responseURL } = print?.request;
+
+      if (responseURL) {
+        window.open(
+          responseURL,
+          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
+          "status=1,toolbar=1,menubar=1"
+        );
+      }
+    }
 
     clearForm();
   } catch (error) {

@@ -7,7 +7,7 @@ import { useQuasar } from "quasar";
 import { useScheduledLeaveStore } from "src/stores/Employee/ScheduledLeave/sched-leave-store";
 import { toRefs, ref, watch } from "vue";
 import moment from "moment";
-import { eventsFn, getEventColor } from "./constants/hooks";
+import { eventsFn, getDate, getEventColor } from "./constants/hooks";
 
 const props = defineProps({
   data: Object,
@@ -168,80 +168,72 @@ watch(
       }
     }
   }
+
 );
+
+watch(() =>
+  data.value.nyear,
+  async (newVal, oldVal) => {
+    minDate.value = getDate(newVal, "min");
+    maxDate.value = getDate(newVal, "max");
+  });
 </script>
 <template>
   <q-form @submit.prevent="action">
     <CardContainer>
       <div class="flex justify-between items-center">
         <p class="text-subtitle2">Scheduled Leave Information</p>
-        <q-chip
-          size="lg"
-          text-color="black"
-          color="white"
-          icon="airline_seat_flat"
-        >
+        <q-chip size="lg" text-color="black" color="white" icon="airline_seat_flat">
           {{ data.rest_days ? data.rest_days : "N/A" }}
         </q-chip>
       </div>
 
       <div class="row">
-        <q-table
-          class="row col-12"
-          flat
-          :rows="data.schedule"
-          :columns="scheduling_columns"
-          row-key="no"
-          :rows-per-page-options="[0]"
-          no-data-label="No Schedules."
-        >
+        <q-table class="row col-12" flat :rows="data.schedule" :columns="scheduling_columns" row-key="no"
+          :rows-per-page-options="[0]" no-data-label="No Schedules.">
           <template v-slot:top>
-            <div class="col-12 flex justify-between items-center">
-              <q-btn
-                flat
-                icon="add"
-                label="New Schedule"
-                color="primary"
-                @click="showDialog(null, 'add')"
-              />
-              <table v-if="$q.screen.gt.sm">
+            <div class="row col-12 flex justify-between items-center">
+              <q-btn dense icon="add" class="col-xs-12 col-md-12 col-lg-3 q-pa-sm" label="New Schedule" color="primary"
+                @click="showDialog(null, 'add')" />
+              <q-select borderless dense class="col-xs-12 col-md-12 col-lg-3 q-pa-sm" :options="[
+                { label: +data.nyear - 1, value: +data.nyear - 1 },
+                { label: +data.nyear, value: +data.nyear },
+                { label: +data.nyear + 1, value: +data.nyear + 1 },
+              ]" label="Year" outlined v-model="data.nyear" option-label="label" option-value="value" emit-value
+                map-options>
+                <template v-slot:append>
+                  <q-icon name="filter_alt" />
+                </template>
+              </q-select>
+              <table v-if="$q.screen.gt.sm" class="col-xs-12 col-md-12 col-lg-4 q-pa-sm">
                 <tr>
                   <td>
-                    <p
-                      class="q-ma-sm q-pa-sm bg-blue"
-                      style="
+                    <p class="q-ma-sm q-pa-sm bg-blue" style="
                         font-size: small;
                         color: black;
                         font-weight: bold;
                         border-radius: 5px;
-                      "
-                    >
+                      ">
                       <q-icon name="hotel" size="20px"></q-icon> REST DAY
                     </p>
                   </td>
                   <td>
-                    <p
-                      class="q-ma-sm q-pa-sm bg-yellow"
-                      style="
+                    <p class="q-ma-sm q-pa-sm bg-yellow" style="
                         font-size: small;
                         color: black;
                         font-weight: bold;
                         border-radius: 5px;
-                      "
-                    >
+                      ">
                       <q-icon name="redeem" size="20px"></q-icon> HOLIDAY
                     </p>
                   </td>
                   <td>
-                    <p
-                      class="q-ma-sm q-pa-sm bg-orange"
-                      style="
+                    <p class="q-ma-sm q-pa-sm bg-orange" style="
                         font-size: small;
                         color: black;
                         font-weight: bold;
                         border-radius: 5px;
-                      "
-                    >
+                      ">
                       <q-icon name="night_shelter" size="20px"></q-icon> REST
                       DAY + HOLIDAY
                     </p>
@@ -253,39 +245,17 @@ watch(
 
           <template v-slot:body-cell-leaveFrom="props">
             <q-td>
-              <q-input
-                class="col-xs-12 col-md-6"
-                outlined
-                dense
-                :label-color="props.row.is_invalid == true ? 'red' : 'black'"
-                label="Start Date"
-                v-model="props.row.leaveFrom"
-                mask="date"
-              >
+              <q-input class="col-xs-12 col-md-6" outlined dense
+                :label-color="props.row.is_invalid == true ? 'red' : 'black'" label="Start Date"
+                v-model="props.row.leaveFrom" mask="date">
                 <template v-slot:append>
                   <q-icon name="event" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
-                      <q-date
-                        v-model="props.row.leaveFrom"
-                        :events="
-                          (date) => eventsFn(data.dates_with_events, date)
-                        "
-                        :event-color="
-                          (date) => getEventColor(data.dates_with_events, date)
-                        "
-                        :options="(date) => date >= minDate && date <= maxDate"
-                      >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                      <q-date v-model="props.row.leaveFrom" :events="(date) => eventsFn(data.dates_with_events, date)
+                        " :event-color="(date) => getEventColor(data.dates_with_events, date)
+                          " :options="(date) => date >= minDate && date <= maxDate">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-date>
                     </q-popup-proxy>
@@ -297,39 +267,17 @@ watch(
 
           <template v-slot:body-cell-leaveTo="props">
             <q-td>
-              <q-input
-                class="col-xs-12 col-md-6"
-                outlined
-                dense
-                :label-color="props.row.is_invalid == true ? 'red' : 'black'"
-                label="End Date"
-                v-model="props.row.leaveTo"
-                mask="date"
-              >
+              <q-input class="col-xs-12 col-md-6" outlined dense
+                :label-color="props.row.is_invalid == true ? 'red' : 'black'" label="End Date"
+                v-model="props.row.leaveTo" mask="date">
                 <template v-slot:append>
                   <q-icon name="event" class="cursor-pointer">
-                    <q-popup-proxy
-                      cover
-                      transition-show="scale"
-                      transition-hide="scale"
-                    >
-                      <q-date
-                        v-model="props.row.leaveTo"
-                        :events="
-                          (date) => eventsFn(data.dates_with_events, date)
-                        "
-                        :event-color="
-                          (date) => getEventColor(data.dates_with_events, date)
-                        "
-                        :options="(date) => date >= minDate && date <= maxDate"
-                      >
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                      <q-date v-model="props.row.leaveTo" :events="(date) => eventsFn(data.dates_with_events, date)
+                        " :event-color="(date) => getEventColor(data.dates_with_events, date)
+                          " :options="(date) => date >= minDate && date <= maxDate">
                         <div class="row items-center justify-end">
-                          <q-btn
-                            v-close-popup
-                            label="Close"
-                            color="primary"
-                            flat
-                          />
+                          <q-btn v-close-popup label="Close" color="primary" flat />
                         </div>
                       </q-date>
                     </q-popup-proxy>
@@ -352,18 +300,8 @@ watch(
 
           <template v-slot:body-cell-action="props">
             <q-td>
-              <q-btn
-                dense
-                round
-                flat
-                icon="delete"
-                align="center"
-                @click="showDialog(props.row.no, 'remove')"
-              >
-                <q-tooltip
-                  content-class="bg-grey-9 text-white"
-                  :offset="[5, 5]"
-                >
+              <q-btn dense round flat icon="delete" align="center" @click="showDialog(props.row.no, 'remove')">
+                <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                   Remove
                 </q-tooltip>
               </q-btn>
@@ -373,13 +311,7 @@ watch(
       </div>
 
       <div align="right">
-        <q-btn
-          label="Save"
-          icon="save"
-          color="primary"
-          @click="showDialog(null, 'save')"
-          :loading="submitting"
-        />
+        <q-btn label="Save" icon="save" color="primary" @click="showDialog(null, 'save')" :loading="submitting" />
       </div>
     </CardContainer>
 

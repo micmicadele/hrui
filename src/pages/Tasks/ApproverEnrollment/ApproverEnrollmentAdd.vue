@@ -24,6 +24,10 @@ const initialValue = {
   Executive3: 0,
   UserID: empid,
   CategDesc: "",
+  PWord: "123456",
+  nPort: "50001",
+  Enrolled: 1,
+  Area: 1,
 };
 
 const dialog = reactive({
@@ -61,23 +65,32 @@ const storeData = async () => {
 };
 
 const getApproverDetails = async () => {
+  isSubmitting.value = true;
   const response = await approverEnrollment.getApprovers(data.EmpId, empid);
 
   const { data: details } = response;
 
   if (details) {
-    const { EmpId, Manager, Supervisor, Executive1, Executive2, Executive3 } =
-      details;
+    const {
+      EmpId,
+      Manager,
+      Supervisor,
+      Executive1,
+      Executive2,
+      Executive3,
+      CategDesc,
+    } = details;
 
-    Object.assign(data, details);
-
-    data.EmpId = +EmpId;
+    data.EmpId = +data.EmpId;
     data.Executive1 = +Executive1;
     data.Executive2 = +Executive2;
     data.Executive3 = +Executive3;
     data.Manager = +Manager;
     data.Supervisor = +Supervisor;
+    data.CategDesc = CategDesc;
   }
+
+  isSubmitting.value = false;
 };
 
 watch(

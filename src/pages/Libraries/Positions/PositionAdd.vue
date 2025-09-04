@@ -15,6 +15,8 @@ const router = useRouter();
 
 const initialValue = {
   Positn: "",
+  job_classification: "",
+  job_description: [],
 };
 
 const dialog = reactive({

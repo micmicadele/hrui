@@ -1,4 +1,5 @@
 import { fixDecimal } from "src/hooks/peso-formatter";
+import { paymonth } from "./utils";
 
 export const columns = [
   {
@@ -38,24 +39,6 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "Used_VL",
-    required: true,
-    label: "Used VL",
-    align: "left",
-    field: "Used_VL",
-    format: (val) => `${fixDecimal(val)}`,
-    sortable: true,
-  },
-  {
-    name: "Used_SL",
-    required: true,
-    label: "Used SL",
-    align: "left",
-    field: "Used_SL",
-    format: (val) => `${fixDecimal(val)}`,
-    sortable: true,
-  },
-  {
     name: "Earned_VL",
     required: true,
     label: "Earned VL",
@@ -73,6 +56,25 @@ export const columns = [
     format: (val) => `${fixDecimal(val)}`,
     sortable: true,
   },
+  {
+    name: "Used_VL",
+    required: true,
+    label: "Used VL",
+    align: "left",
+    field: "Used_VL",
+    format: (val) => `${fixDecimal(val)}`,
+    sortable: true,
+  },
+  {
+    name: "Used_SL",
+    required: true,
+    label: "Used SL",
+    align: "left",
+    field: "Used_SL",
+    format: (val) => `${fixDecimal(val)}`,
+    sortable: true,
+  },
+
   {
     name: "Remaining_VL",
     required: true,
@@ -127,6 +129,54 @@ export const expandedColumn = [
     label: "Pay Period",
     align: "left",
     field: "date",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
+
+export const usedLeaveCol = [
+  {
+    name: "val",
+    required: true,
+    label: "Month",
+    align: "left",
+    field: "val",
+    format: (val) => `${paymonth(val)}`,
+    sortable: true,
+  },
+  {
+    name: "VL",
+    required: true,
+    label: "Vacation Leave",
+    align: "center",
+    field: "VL",
+    format: (val) => `${val ?? 0.0}`,
+    sortable: true,
+  },
+  {
+    name: "EL",
+    required: true,
+    label: "Emergency Leave",
+    align: "center",
+    field: "EL",
+    format: (val) => `${val ?? 0.0}`,
+    sortable: true,
+  },
+  {
+    name: "SL",
+    required: true,
+    label: "Sick Leave",
+    align: "center",
+    field: "SL",
+    format: (val) => `${val ?? 0.0}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Actions",
+    align: "center",
+    field: "action",
     format: (val) => `${val}`,
     sortable: true,
   },

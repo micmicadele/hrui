@@ -81,6 +81,13 @@ export const useStaffToSupStore = defineStore(storeName, () => {
     return response;
   };
 
+  const postSingleAssessment = async (id) => {
+    const response = await api.patch(
+      `/api/tasks/staff-to-supervisor/post-single-assessment/${id}`
+    );
+    return response;
+  };
+
   return {
     getAllStaffToSup,
     saveStaffToSup,
@@ -89,6 +96,7 @@ export const useStaffToSupStore = defineStore(storeName, () => {
     updateAssessment,
     printAssessment,
     printOverallAssessment,
+    postSingleAssessment,
     postAssessment,
   };
 });

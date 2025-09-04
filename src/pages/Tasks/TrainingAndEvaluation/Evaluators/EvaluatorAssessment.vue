@@ -21,22 +21,8 @@ const initialValue = {
   Division: "",
   event_name: "",
   event_date_time: "",
+  question: [],
   location: "",
-  g1q1: 0,
-  g1q2: 0,
-  g1q3: 0,
-  g2q1: 0,
-  g2q2: 0,
-  g2q3: 0,
-  g3q1: 0,
-  g3q2: 0,
-  g3q3: 0,
-  g4q1: 0,
-  g4q2: 0,
-  g4q3: 0,
-  g4q4: 0,
-  g5q1: 0,
-  g5q2: 0,
   comments: "",
   status: 1,
 };
@@ -70,27 +56,36 @@ const getDetails = async () => {
       for (let key in data) {
         details[key] = data[key];
       }
-      details.g1q1 = +data["g1q1"];
-      details.g1q2 = +data["g1q2"];
-      details.g1q3 = +data["g1q3"];
-      details.g2q1 = +data["g2q1"];
-      details.g2q2 = +data["g2q2"];
-      details.g2q3 = +data["g2q3"];
-      details.g3q1 = +data["g3q1"];
-      details.g3q2 = +data["g3q2"];
-      details.g3q3 = +data["g3q3"];
-      details.g4q1 = +data["g4q1"];
-      details.g4q2 = +data["g4q2"];
-      details.g4q3 = +data["g4q3"];
-      details.g4q4 = +data["g4q4"];
-      details.g5q1 = +data["g5q1"];
-      details.g5q2 = +data["g5q2"];
+
+      // Convert data.question to array if it's an object
+      let all = Array.isArray(data.question)
+        ? data.question
+        : Object.values(data.question);
+
+      let main = all
+        .filter((item) => item.category === 1 || item.category === 2)
+        .map((item) => ({ ...item, qType: item.category }));
+
+      details.question = main;
+
+      details.question.forEach((main) => {
+        all.forEach((sub) => {
+          if (
+            sub.category == 3 &&
+            sub.categoryReference == main.question_body_id
+          ) {
+            main.sub_questions = main.sub_questions || [];
+            main.sub_questions.push(sub);
+          }
+        });
+      });
     }
   } catch (error) {
-    console.log(error);
-    //pushToHome();
-    isSubmitting.value = false;
-    return;
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+    pushToHome();
   }
   isSubmitting.value = false;
 };

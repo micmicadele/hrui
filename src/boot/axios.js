@@ -11,10 +11,15 @@ const APIUrl = PRODUCTION_MODE == true ? PRODUCTION_HOST : DEV_HOST;
 axios.defaults.withCredentials = false;
 
 const api = axios.create({ baseURL: APIUrl });
+
+const parser_api = axios.create({
+  baseURL: `http://172.28.1.16:7000`,
+});
+
 export default boot(({ app }) => {
   app.config.globalProperties.$axios = axios;
 
   app.config.globalProperties.$api = api;
 });
 
-export { api };
+export { api, parser_api };

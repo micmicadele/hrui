@@ -1,0 +1,91 @@
+export const columns = [
+  {
+    name: "no",
+    required: true,
+    label: "No.",
+    align: "left",
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "name",
+    required: true,
+    label: "Questionnaire",
+    align: "left",
+    field: "name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "report_type",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "report_type",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const questionnaire_cols = [
+  {
+    name: "order",
+    required: true,
+    label: "No.",
+    align: "left",
+    field: "order",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "question",
+    required: true,
+    label: "Question",
+    align: "left",
+    field: "question",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "type",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "type",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "options",
+    required: true,
+    label: "Options",
+    align: "left",
+    field: "options",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

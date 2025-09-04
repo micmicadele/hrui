@@ -42,22 +42,11 @@ function toHoursAndMinutes(totalMinutes) {
   const minutes = totalMinutes % 60;
 
   if (hours > 0 && minutes > 0) {
-    return `${hours}h ${minutes}m`;
+    return `${hours}h ${Math.round(minutes)}m`;
   } else if (hours > 0 && minutes === 0) {
     return `${hours}h`;
   } else if (hours === 0 && minutes > 0) {
-    return `${minutes}m`;
-  }
-}
-
-function toHours(totalMinutes) {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours > 0 && minutes > 0) {
-    return `${hours}h`;
-  } else if (hours > 0 && minutes === 0) {
-    return `${hours}h`;
+    return `${Math.round(minutes)}m`;
   }
 }
 
@@ -569,6 +558,10 @@ onMounted(async () => {
           <q-td key="vl">{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
           <q-td key="sl">{{ props.row?.sl ? props.row.sl + "d" : "-" }}</q-td>
+          <q-td key="pml">{{
+            props.row?.pml ? props.row.pml + "d" : "-"
+          }}</q-td>
+          <q-td key="bl">{{ props.row?.bl ? props.row.bl + "d" : "-" }}</q-td>
 
           <q-td key="ob">{{ props.row?.ob ? props.row.ob + "d" : "-" }}</q-td>
 
@@ -600,13 +593,13 @@ onMounted(async () => {
             <th>Working Hours Lost</th>
           </tr>
           <tr align="center">
-            <td>{{ toHours(summary["required_rendered_hours"]) }}</td>
-            <td>{{ toHours(summary["total_rendered_hours"]) }}</td>
+            <td>{{ toHoursAndMinutes(summary["required_rendered_hours"]) }}</td>
+            <td>{{ toHoursAndMinutes(summary["total_rendered_hours"]) }}</td>
             <td>
-              {{ toHours(summary["excess_hours"]) ?? "-" }}
+              {{ toHoursAndMinutes(summary["excess_hours"]) ?? "-" }}
             </td>
             <td>
-              {{ toHours(summary["lost_hours"]) ?? "-" }}
+              {{ toHoursAndMinutes(summary["lost_hours"]) ?? "-" }}
             </td>
           </tr>
         </table>
@@ -623,6 +616,9 @@ onMounted(async () => {
             <th>EL</th>
             <th>SL</th>
             <th>VL</th>
+            <th>PML</th>
+            <th>BL</th>
+
             <th>HOL</th>
             <th>RD</th>
           </tr>
@@ -633,6 +629,8 @@ onMounted(async () => {
             <td>{{ summary["el"] }}</td>
             <td>{{ summary["sl"] }}</td>
             <td>{{ summary["vl"] }}</td>
+            <td>{{ summary["pl"] + summary["ml"] }}</td>
+            <td>{{ summary["bl"] }}</td>
             <td>{{ summary["hol"] }}</td>
             <td>{{ summary["rd"] }}</td>
           </tr>

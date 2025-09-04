@@ -27,6 +27,7 @@ let initialValue = {
   interviewDate: "",
   presidentApprovalDate: "",
   preEmpDate: "",
+  preEmpDateTo: "",
   preEmpStatus: "",
   BIreport: "",
   targetHiringdate: "",
@@ -34,8 +35,15 @@ let initialValue = {
   applicationStatus: "",
   salary: 0,
   remarks: "",
+  applicantSource: "",
+  applicantSourceOthers: "",
   modifiedBy: emp_id,
   status: 2,
+  type: 1,
+  deptHeadInterviewPersonnel: "",
+  hrInterviewPersonnel: 350,
+  hrInterviewZoom: "",
+  deptHeadInterviewZoom: "",
 };
 
 const dialog = reactive({
@@ -59,51 +67,68 @@ const redirectToParent = (mrfID) => {
 const storeData = async () => {
   isSubmitting.value = true;
 
-  if (data.hrInterview) {
-    data.applicationStatus = "HR Interview " + data.hrInterview;
-    if (data.hrInterview == "Qualified") {
-      data.status = 1;
-    } else {
-      data.status = 0;
+  if (data.applicationStatus == "") {
+    if (data.hrInterview) {
+      data.applicationStatus = "HR Interview " + data.hrInterview;
+      if (data.hrInterview == "Qualified") {
+        data.status = 1;
+      } else {
+        data.status = 0;
+      }
     }
-  }
-  if (data.deptHeadInterview) {
-    data.applicationStatus = "Dept Head Interview " + data.deptHeadInterview;
-    if (data.deptHeadInterview == "Qualified") {
-      data.status = 1;
-    } else {
-      data.status = 0;
+    if (data.deptHeadInterview) {
+      data.applicationStatus = "Dept Head Interview " + data.deptHeadInterview;
+      if (data.deptHeadInterview == "Qualified") {
+        data.status = 1;
+      } else {
+        data.status = 0;
+      }
     }
-  }
-  if (data.presidentApprovalDate) {
-    data.applicationStatus = "Approved By President/COO";
+    if (data.presidentApprovalDate) {
+      data.applicationStatus = "Approved By President/COO";
 
-    data.status = 1;
-  }
-  if (data.BIreport) {
-    data.applicationStatus = "Investigation " + data.BIreport;
-    if (data.deptHeadInterview == "W/Findings") {
-      data.status = 0;
-    } else {
+      data.status = 1;
+    }
+    if (data.BIreport) {
+      data.applicationStatus = "Investigation " + data.BIreport;
+      if (data.deptHeadInterview == "W/Findings") {
+        data.status = 0;
+      } else {
+        data.status = 2;
+      }
+    }
+    if (data.preEmpStatus) {
+      data.applicationStatus = data.preEmpStatus;
+      data.status = 3;
+    }
+    if (data.targetHiringdate) {
+      data.applicationStatus =
+        "Target Hiring Date was set to " + data.targetHiringdate;
+      data.status = 3;
+    }
+    if (data.dateHired) {
+      data.applicationStatus = "Hired";
+      data.status = 4;
+    }
+  } else {
+    if (data.applicationStatus == "Hired") {
+      data.status = 4;
+    }
+    if (
+      data.applicationStatus == "Backed out/Unresponsive" ||
+      data.applicationStatus == "For Pool" ||
+      data.applicationStatus == "Not Qualified"
+    ) {
       data.status = 2;
     }
-  }
-  if (data.preEmpStatus) {
-    data.applicationStatus = data.preEmpStatus;
-    data.status = 3;
-  }
-  if (data.targetHiringdate) {
-    data.applicationStatus =
-      "Target Hiring Date was set to " + data.targetHiringdate;
-    data.status = 3;
-  }
-  if (data.dateHired) {
-    data.applicationStatus = "Hired";
-    data.status = 4;
   }
 
   const formData = {
     ...data,
+    applicantSource:
+      data.applicantSource == "Other"
+        ? data.applicantSourceOthers
+        : data.applicantSource,
   };
 
   try {

@@ -1,4 +1,7 @@
-import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+import {
+  makeDateReadableBasic,
+  makeDateTimeReadable,
+} from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -7,7 +10,7 @@ export const columns = [
     label: "Application Date",
     align: "left",
     field: "date_filed",
-    format: (val) => `${makeDateReadableBasic(val)}`,
+    format: (val) => `${makeDateTimeReadable(val)}`,
     sortable: true,
   },
   {
@@ -34,7 +37,7 @@ export const columns = [
     label: "First Approver",
     align: "left",
     field: "first_approver",
-    format: (val) => `${val}`,
+    format: (val) => `${val == "0 | " ? "-" : val}`,
     sortable: true,
   },
   {
@@ -43,7 +46,7 @@ export const columns = [
     label: "Second Approver",
     align: "left",
     field: "second_approver",
-    format: (val) => `${val}`,
+    format: (val) => `${val == "0 | " ? "-" : val}`,
     sortable: true,
   },
   {
@@ -52,7 +55,7 @@ export const columns = [
     label: "Third Approver",
     align: "left",
     field: "third_approver",
-    format: (val) => `${val}`,
+    format: (val) => `${val == "0 | " ? "-" : val}`,
     sortable: true,
   },
   {
@@ -61,7 +64,7 @@ export const columns = [
     label: "Fourth Approver",
     align: "left",
     field: "fourth_approver",
-    format: (val) => `${val}`,
+    format: (val) => `${val == "0 | " ? "-" : val}`,
     sortable: true,
   },
   {
@@ -70,7 +73,7 @@ export const columns = [
     label: "Fifth Approver",
     align: "left",
     field: "fifth_approver",
-    format: (val) => `${val}`,
+    format: (val) => `${val == "0 | " ? "-" : val}`,
     sortable: true,
   },
   {

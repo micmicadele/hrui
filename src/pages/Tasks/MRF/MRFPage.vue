@@ -12,6 +12,7 @@ import ExtractorDialog from "src/components/CustomDialogs/ExtractorDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
+import ForPool from "./components/ForPool.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -118,6 +119,7 @@ const generateExcel = async () => {
 };
 
 const approveMRF = async () => {
+  isLoading.value = true;
   try {
     const response = await mrfStore.approveMRF(row_id.value);
 
@@ -134,6 +136,29 @@ const approveMRF = async () => {
       message: `${error.response.data.message}`,
     });
   }
+
+  isLoading.value = false;
+};
+
+const tagMRFasInactive = async () => {
+  isLoading.value = true;
+  try {
+    const response = await mrfStore.tagMRFasInactive(row_id.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    rows.value = await getDetails();
+    dump_val.value = await rows.value;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
 };
 
 const dialog = reactive({
@@ -164,6 +189,18 @@ const confirmAction = (id, type) => {
     case "recommend":
       dialog.action = approveMRF;
       dialog.title = "Are you sure you want to Approve this MRF?";
+      break;
+    case "inactive":
+      dialog.icon = "change_circle";
+      dialog.action = tagMRFasInactive;
+      dialog.title = "Are you sure you want to Tag this MRF as Inactive?";
+      break;
+    case "pool":
+      dialog.action = () => {
+        link.applicant_pool();
+      };
+      dialog.title = "Show Applicants for Pool";
+      dialog.icon = "group";
       break;
   }
 };
@@ -210,7 +247,6 @@ onMounted(async () => {
             New Entry
           </q-tooltip>
         </q-btn>
-
         <q-space />
         <q-tabs
           v-model="tab"
@@ -220,21 +256,34 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
-          <q-tab :ripple="{ color: 'primary' }" name="2" label="Pool" />
           <q-tab
             :ripple="{ color: 'primary' }"
             name="3"
             label="Pre-Employment"
           />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
+          <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
         </q-tabs>
         <q-space />
         <q-btn
           v-if="is_hr == 1"
-          color="primary q-px-md"
+          color="primary "
+          dense
+          flat
+          icon="group"
+          align="center"
+          tooltip="Applicant Pool"
+          @click="confirmAction(null, 'pool')"
+        >
+          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+            Show For Pool
+          </q-tooltip>
+        </q-btn>
+        <q-btn
+          v-if="is_hr == 1"
+          color="primary q-pr-md"
           dense
           flat
           icon="archive"
@@ -298,19 +347,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="+props.row.status === 5 || is_hr == 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.rsno)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-          <q-btn
             dense
             round
             flat
@@ -336,6 +372,20 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
+            v-if="+props.row.status === 5 || is_hr == 1"
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.rsno)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
             v-if="+props.row.status === 5 && is_hr == 1"
             dense
             round
@@ -348,11 +398,28 @@ onMounted(async () => {
               Approve MRF
             </q-tooltip>
           </q-btn>
+          <q-btn
+            v-if="+props.row.status !== 5 && is_hr == 1"
+            dense
+            round
+            flat
+            icon="change_circle"
+            align="center"
+            @click="confirmAction(props.row.rsno, 'inactive')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Tag as Inactive
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
     <ExtractorDialog v-if="dialog.type == 'download'" :dialog="dialog" />
-    <FormDialog v-if="dialog.type != 'download'" :dialog="dialog" />
+    <ForPool v-if="dialog.type == 'pool'" :dialog="dialog" />
+    <FormDialog
+      v-if="dialog.type != 'download' || dialog.type != 'pool'"
+      :dialog="dialog"
+    />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

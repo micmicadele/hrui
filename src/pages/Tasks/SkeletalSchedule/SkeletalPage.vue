@@ -22,6 +22,7 @@ const details = reactive({
   year: new Date().getFullYear(),
   tab: "",
 });
+
 const rows = ref([]);
 const dump_val = ref([]);
 const row_val = ref();
@@ -159,7 +160,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmAction(props.row.headuid)"
+            @click="confirmAction(props.row.uid)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print

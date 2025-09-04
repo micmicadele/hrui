@@ -2,12 +2,12 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { columns } from "./constants/columns.js";
-import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import { onMounted, ref, reactive } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useSuspensionEntryStore } from "src/stores/Employee/SuspensionEntry/suspension-store.js";
 
 const rows = ref([]);
 const selected = ref([]);
@@ -16,14 +16,14 @@ const router = useRouter();
 const loading = ref(true);
 const isLoading = ref(false);
 const filter = ref("");
-const cfdStore = useCFDStore();
+const suspensionEntryStore = useSuspensionEntryStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const row_val = ref();
 const empid = router.currentRoute.value.params.empid;
 const type = router.currentRoute.value.params.type;
 
 const getDetails = async () => {
-  return await cfdStore.getForApproval(emp_id);
+  return await suspensionEntryStore.getForApprovals(emp_id);
 };
 
 const action = async () => {
@@ -36,15 +36,16 @@ const action = async () => {
 
   const formData = {
     Data: row_val.value.Data.map((row) => ({
-      id: row.id,
+      id: row.UniqueId,
       action: action.value,
-      approver: row.approved,
+      EmpID: row.EmpId,
+      approver: row.forwardto,
     })),
     action: action.value,
   };
 
   try {
-    const response = await cfdStore.approveCFD(formData);
+    const response = await suspensionEntryStore.approveSuspension(formData);
 
     $q.notify({
       type: "positive",
@@ -75,8 +76,8 @@ const confirmAction = (val) => {
   dialog.title =
     "Are you sure you want to " +
     val.action +
-    (selected.value.length > 1 ? "these" : "this") +
-    " dismemberment request" +
+    (selected.value.length > 1 ? " these" : " this") +
+    "  suspension request" +
     (selected.value.length > 1 ? "s?" : "?");
   row_val.value = val;
 };
@@ -135,6 +136,14 @@ onMounted(async () => {
             <q-icon name="search" />
           </template>
         </q-input>
+      </template>
+      <template v-slot:body-cell-dates="props">
+        <q-td :props="props">
+          <div v-for="(date, index) in props.row.susDates" :key="index">
+            {{ date }}
+            <br v-if="index !== props.row.susDates.length - 1" />
+          </div>
+        </q-td>
       </template>
 
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">

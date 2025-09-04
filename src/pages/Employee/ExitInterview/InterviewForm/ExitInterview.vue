@@ -140,17 +140,18 @@ const chooseLanguage = async (lang) => {
     return pushToHome();
   }
 
-  if (languageDialog.email == "" && languageDialog.contact_number == "") {
+  if (languageDialog.email == "" || languageDialog.contact_number == "") {
     $q.notify({
       type: "negative",
       message: `Please indicate Email and Contact Number.`,
     });
-    return pushToHome();
+    return;
   }
 
   details.email = languageDialog.email;
   details.contact_number = languageDialog.contact_number;
   details.language = lang.toUpperCase();
+  languageDialog.show = false;
   chosen.value = true;
 };
 
@@ -182,6 +183,12 @@ const getDetails = async () => {
 
       if (data["language"] == "" || data["language"] == null) {
         languageDialog.name = details.Fname?.trim();
+        languageDialog.contact_number = data["mobile_from_temp"]
+          ? data["mobile_from_temp"]
+          : "";
+        languageDialog.email = data["email_from_temp"]
+          ? data["email_from_temp"]
+          : "";
         languageDialog.show = true;
       } else {
         details.language = data["language"];

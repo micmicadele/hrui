@@ -10,6 +10,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useAdvancesLedgerStore } from "src/stores/Reports/AdvancesLedger/advances-ledger-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 
 const InitialValues = {
   Employee: "",
@@ -97,7 +98,7 @@ const printDetails = async (row) => {
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <EmployeeSelector
+      <EmployeeSelectorAll
         :data="ledger"
         :css="'col-12'"
         :customLabel="'Employee'"

@@ -3,10 +3,10 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
-import { ref, reactive } from "vue";
+import { ref, reactive, onMounted } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
@@ -22,6 +22,8 @@ const finalizedDtrStore = useFinalizedDTRStore();
 const rows = ref([]);
 const row_data = ref(null);
 const data = reactive(InitialValues);
+const is_hr = SessionStorage.getItem("is_hr");
+const EmpID = SessionStorage.getItem("auth-store");
 
 const show = reactive({
   show: false,
@@ -187,12 +189,19 @@ const printRange = async () => {
   date_dialog.state = false;
   fetching.value = false;
 };
+
+onMounted(async () => {
+  if (is_hr == 0) {
+    data.Employee = +EmpID;
+    await extract();
+  }
+});
 </script>
 
 <template>
   <PageWrapper>
     <PageTitle />
-    <CardContainer>
+    <CardContainer v-if="is_hr == 1">
       <EmployeeSelectorAll
         :data="data"
         :css="'col-12'"
@@ -233,7 +242,6 @@ const printRange = async () => {
             no-caps
             icon="print"
             label="Print"
-            @click="onMainClick"
           >
             <q-list>
               <q-item

@@ -7,11 +7,19 @@ const props = defineProps({
   data: Object,
   css: String,
   customLabel: String,
+  type: {
+    type: String,
+    default: null,
+  },
+  model: {
+    type: String,
+    default: "Employee",
+  },
 });
 const options = ref([]);
 const employees = ref([]);
 const utilityStore = useUtilityStore();
-const { data, customLabel } = toRefs(props);
+const { data, customLabel, css, model, type } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -29,8 +37,20 @@ const filterFn = (val, update, abort) => {
 };
 
 onMounted(async () => {
-  employees.value = await getDetails();
-  options.value = await getDetails();
+  employees.value = options.value = await getDetails();
+
+  if (type.value == "uac") {
+    let audit_access = {
+      EmpID: 4003,
+      wname: "Central Audit",
+      LevelID: "Rank & File",
+      Division: "Eternal Gardens - Head Office",
+      PinCde: "123456",
+      exclude_bond: false,
+    };
+
+    employees.value.push(audit_access);
+  }
 });
 </script>
 <template>
@@ -43,7 +63,7 @@ onMounted(async () => {
     hide-selected
     fill-input
     :label="customLabel"
-    v-model="data.Employee"
+    v-model="data[model]"
     @filter="filterFn"
     option-label="wname"
     option-value="EmpID"
@@ -54,6 +74,10 @@ onMounted(async () => {
       <q-item>
         <q-item-section class="text-black"> No results </q-item-section>
       </q-item>
+    </template>
+    <template v-slot:prepend>
+      <q-icon name="assignment_ind" class="cursor-pointer" />
+      {{ data[model] ? data[model] : "" }}
     </template>
   </q-select>
 </template>

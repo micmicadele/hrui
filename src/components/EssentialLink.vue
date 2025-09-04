@@ -2,6 +2,8 @@
 import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
+
+import hr_logo from "src/assets/hrv2_logo.png";
 import { useAuthStore } from "src/stores/auth/auth-store";
 import LoadingComponent from "./LoadingComponent.vue";
 
@@ -62,10 +64,13 @@ onMounted(async () => {
     menu_list.value = [
       ...response,
       { code: "200100" },
-      // { code: "200200" },
+      { code: "200200" },
       { code: "200900" },
-      { code: "600400" },
       { code: "201100" },
+      { code: "201200" },
+      { code: "500200" },
+      { code: "500600" },
+      { code: "600400" },
     ];
 
     users_menu.value = menus.value.filter((item1) =>
@@ -99,7 +104,8 @@ onMounted(async () => {
 
 <template>
   <LoadingComponent :isSubmitting="isLoading" />
-  <q-scroll-area style="height: 800px">
+  <q-img class="absolute-top" :src="hr_logo" style="height: 150px"> </q-img>
+  <q-scroll-area style="height: calc(100vh - 170px)">
     <q-list>
       <q-item-label header> </q-item-label>
 
@@ -136,20 +142,6 @@ onMounted(async () => {
             </span>
           </span>
         </q-expansion-item>
-      </div>
-
-      <div style="position: absolute; bottom: 0; width: 100%">
-        <q-separator width="100%" />
-        <q-card>
-          <q-card-section class="q-flex q-items-center">
-            <q-avatar size="15px">
-              <img src="../assets/copyright.png" />
-            </q-avatar>
-            <span class="text-caption text-bold text-size-sm">
-              Eternal Gardens MIS {{ new Date().getFullYear() }}
-            </span>
-          </q-card-section>
-        </q-card>
       </div>
     </q-list>
   </q-scroll-area>

@@ -126,6 +126,18 @@ export const employees = {
         import("pages/Employee/SuspensionEntry/SuspensionPage.vue"),
     },
     {
+      path: "/employee/suspension-unrendered-dashboard",
+      name: "hr-route-suspension-unrendered-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        groupName: "Employee",
+        title: "Unrendered Suspensions Monitoring",
+      },
+      component: () =>
+        import("pages/Employee/SuspensionEntry/SuspensionUnrenderedPage.vue"),
+    },
+    {
       path: "/employee/suspension-add",
       name: "hr-route-suspension-add",
       meta: {
@@ -136,18 +148,6 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/SuspensionEntry/SuspensionAdd.vue"),
-    },
-    {
-      path: "/employee/suspension-edit/:id",
-      name: "hr-route-suspension-edit",
-      meta: {
-        requiresAuth: true,
-        groupName: "Employee",
-        show: false,
-        title: "Suspension Entry",
-      },
-      component: () =>
-        import("pages/Employee/SuspensionEntry/SuspensionEdit.vue"),
     },
     //Entry Interview
     {
@@ -257,6 +257,28 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/EmployeeStatus/EmpStatusPage.vue"),
+    },
+    {
+      path: "/employee/employee-status-add",
+      name: "hr-route-employee-status-add",
+      meta: {
+        requiresAuth: false,
+        groupName: "Employee",
+        show: false,
+        title: "New Employee Status",
+      },
+      component: () => import("pages/Employee/EmployeeStatus/EmpStatusAdd.vue"),
+    },
+    {
+      path: "/employee/employee-status/:id",
+      name: "hr-route-employee-status-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Edit Employee Status",
+      },
+      component: () =>
+        import("pages/Employee/EmployeeStatus/EmpStatusEdit.vue"),
     },
     //salary entry
     {
@@ -450,6 +472,20 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
+    }, // time logs
+    {
+      path: "/employee/dtr",
+      name: "hr-route-employee-dtr-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Time Logs",
+        icon: "groups",
+        title: "Employee`s Daily Time Records",
+        MenuCode: "201200",
+      },
+      component: () => import("pages/Employee/TimeLogs/FinalizedDTR.vue"),
     },
   ],
 };

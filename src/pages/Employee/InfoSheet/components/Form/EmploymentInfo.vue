@@ -8,6 +8,7 @@ import {
   reasonOfSeparation,
 } from "../../constants/constants";
 import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store";
+import { useJobClassStore } from "src/stores/Libraries/JobClass/job-class-store";
 
 const props = defineProps({
   data: Object,
@@ -16,7 +17,7 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 const infoSheetStore = useInfoSheetStore();
-
+const jobClassStore = useJobClassStore();
 const libraries = reactive({
   //pstn
   positions: [],
@@ -33,6 +34,10 @@ const libraries = reactive({
   //timeid
   time_id: [],
   time_id_copy: [],
+
+  //job class
+  class: [],
+  class_copy: [],
 });
 
 const getDetails = async () => {
@@ -41,18 +46,15 @@ const getDetails = async () => {
   const time_id = await infoSheetStore.getLibraries("time-schedules");
   const payco = await infoSheetStore.getLibraries("paying-company");
   const divisions = await infoSheetStore.getLibraries("branches");
+  const job_class = await jobClassStore.getAllJobClass();
   //add
 
-  libraries.divisions = divisions;
-  libraries.divisions_copy = divisions;
-  libraries.departments = department;
-  libraries.departments_copy = department;
-  libraries.positions = positions;
-  libraries.positions_copy = positions;
-  libraries.payco = payco;
-  libraries.payco_copy = payco;
-  libraries.time_id = time_id;
-  libraries.time_id_copy = time_id;
+  libraries.divisions = libraries.divisions_copy = divisions;
+  libraries.departments = libraries.departments_copy = department;
+  libraries.positions = libraries.positions_copy = positions;
+  libraries.payco = libraries.payco_copy = payco;
+  libraries.time_id = libraries.time_id_copy = time_id;
+  libraries.class = libraries.class_copy = job_class;
 };
 
 const filterFn = (val, update, abort, type) => {
@@ -60,6 +62,11 @@ const filterFn = (val, update, abort, type) => {
     const needle = val.toLocaleLowerCase();
 
     switch (type) {
+      case "job_classification":
+        libraries.class = libraries.class_copy.filter(
+          (v) => v.job_classification.indexOf(needle) > -1
+        );
+        break;
       case "positions":
         libraries.positions = libraries.positions_copy.filter(
           (v) => v.Positn.toLocaleLowerCase().indexOf(needle) > -1
@@ -101,8 +108,9 @@ onMounted(async () => {
     <!-- basic ee employment -->
     <div class="row items center">
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Division"
         v-model="data.Division"
         use-input
@@ -125,8 +133,9 @@ onMounted(async () => {
       </q-select>
 
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Paying Company"
         v-model="data.PayCo"
         use-input
@@ -147,8 +156,9 @@ onMounted(async () => {
       </q-select>
 
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Department"
         v-model="data.Department"
         use-input
@@ -170,8 +180,9 @@ onMounted(async () => {
         </template>
       </q-select>
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Position"
         v-model="data.Positn"
         use-input
@@ -192,12 +203,39 @@ onMounted(async () => {
           </q-item>
         </template>
       </q-select>
+      <q-select
+        dense
+        outlined
+        fill-input
+        use-input
+        hide-selected
+        class="col-xs-12 col-md-2 q-pa-xs"
+        @filter="
+          (val, update, abort) =>
+            filterFn(val, update, abort, 'job_classification')
+        "
+        :options="libraries.class"
+        label="Job Classification"
+        v-model="data.job_classification"
+        option-label="job_classification"
+        option-value="job_classification"
+        emit-value
+        map-options
+      >
+        <template v-if="data.job_classification" v-slot:append>
+          <q-icon
+            name="cancel"
+            @click.stop.prevent="data.job_classification = null"
+            class="cursor-pointer"
+          /> </template
+      ></q-select>
     </div>
 
     <div class="row items center">
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Date Hired"
         v-model="data.dHired"
         mask="date"
@@ -218,8 +256,9 @@ onMounted(async () => {
           </q-icon> </template
       ></q-input>
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Date of Permanency"
         v-model="data.permanency"
         mask="date"
@@ -241,8 +280,9 @@ onMounted(async () => {
       ></q-input>
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Date of Separation"
         v-model="data.separatedate"
         mask="date"
@@ -264,8 +304,9 @@ onMounted(async () => {
           </q-icon> </template
       ></q-input>
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Reason of Separation"
         readonly
         v-model="data.separatereason"
@@ -280,8 +321,9 @@ onMounted(async () => {
     <!-- other payroll info -->
     <div class="row items center">
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Pay Frequency"
         v-model="data.PayFreq"
         :options="payFreq"
@@ -292,8 +334,9 @@ onMounted(async () => {
       />
 
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Level of Employment"
         v-model="data.LevelID"
         :options="employmentLevel"
@@ -304,8 +347,9 @@ onMounted(async () => {
       />
 
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Employment Type"
         v-model="data.eStatus"
         :options="employmentType"
@@ -315,9 +359,10 @@ onMounted(async () => {
         map-options
       />
       <q-input
+        dense
         outlined
         readonly
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Employment Status"
         v-model="data.eRem"
       />
@@ -326,28 +371,32 @@ onMounted(async () => {
     <!-- gov prems -->
     <div class="row items-center">
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="SSS Number"
         v-model="data.SSSNo"
       />
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Philhealth Number"
         v-model="data.PhilHealthID"
       />
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="HDMF Number"
         v-model="data.PAGNo"
       />
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="TIN Number"
         v-model="data.TIN"
       />
@@ -356,11 +405,12 @@ onMounted(async () => {
     <!-- others -->
     <div class="row items center">
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        use-input
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Time Schedule"
         v-model="data.TimeID"
-        use-input
         :options="libraries.time_id"
         hide-selected
         fill-input
@@ -378,22 +428,25 @@ onMounted(async () => {
       </q-select>
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="ATM Account Number"
         v-model="data.atmAcctNum"
       />
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Pag-Ibig MP2 Acct No."
         v-model="data.pagIBIGMP2acctno"
       />
 
       <q-select
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Premiums Status"
         v-model="data.eSSSstat"
         :options="[
@@ -410,30 +463,34 @@ onMounted(async () => {
     <!-- deductions -->
     <div class="row items-center">
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Calamity Fund"
         type="number"
         v-model="data.BSalary"
       />
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="HDMF Contribution"
         type="number"
         v-model="data.PAGCON"
       />
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="Pag-Ibig MP2"
         type="number"
         v-model="data.PagIBIGMP2"
       />
 
       <q-input
+        dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-xs"
         label="ECOLA"
         type="number"
         v-model="data.ECOLA1"

@@ -5,157 +5,84 @@ import { redirect } from "./constants/route-names";
 import { SessionStorage, date, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
 import DAForm from "./DAForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 
+const disciplinaryAction = useDisciplinaryActionStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
+const isSubmitting = ref(false);
+const router = useRouter();
+const violationId = router.currentRoute.value.params.id;
 
 let initialValue = {
-  id: "",
-  mrfID: "",
-  firstName: "",
-  middleName: "",
-  lastName: "",
-  statusOfEmployment: "",
-  hrInterview: "",
-  deptHeadInterview: "",
-  deptHeadInterviewDate: "",
-  interviewDate: "",
-  presidentApprovalDate: "",
-  preEmpDate: "",
-  preEmpStatus: "",
-  BIreport: "",
-  targetHiringdate: "",
-  dateHired: "",
-  applicationStatus: "",
-  modifiedBy: emp_id,
-  mrf_status: 0,
-  salary: 0,
-  remarks: "",
-  status: 2,
+  UniqueId: violationId,
+  Employee: null,
+  empid: "",
+  violationtype: "",
+  description: "",
+  vid: "",
+  ordinal: "",
+  vdate: "",
+  penalty: "",
+  susdates: "",
+  memoserved: "",
+  MemoFrom: "HRD",
+  PrevVio: 0,
+  details: "",
+  UserID: emp_id,
 };
 
 const dialog = reactive({
   show: false,
   action: null,
-  icon: "update",
-  title: "Update Applicant Details?",
-  label: "Update",
+  icon: "save",
+  title: "Update DA for this employee?",
+  label: "Save",
 });
 
-const router = useRouter();
-const details = reactive(initialValue);
-const applicantStore = useApplicantStore();
-const pageLoaded = ref(false);
-const isSubmitting = ref(false);
+const data = reactive(initialValue);
 const $q = useQuasar();
-const applicantID = router.currentRoute.value.params.id;
-const mrfID = router.currentRoute.value.params.mrfid;
 
-const getDetails = async () => {
-  const response = await applicantStore.getApplicantDetails(applicantID);
-
-  const { data } = response;
-
-  if (data) {
-    for (const key in data) {
-      details[key] = data[key];
-    }
-  }
-
-  pageLoaded.value = true;
-};
-
-onMounted(async () => {
-  await getDetails();
-});
-
-const redirectToParent = (mrfID) => {
-  router.push({
-    name: "hr-route-applicant-monitoring-dashboard",
-    params: { mrfid: mrfID },
-  });
-};
-
-const update = async () => {
+const storeData = async () => {
   isSubmitting.value = true;
 
-  if (details.hrInterview) {
-    details.applicationStatus = "HR Interview " + details.hrInterview;
-    if (details.hrInterview == "Qualified") {
-      details.status = 1;
-    } else {
-      details.status = 0;
-    }
-  }
-
-  if (details.deptHeadInterview) {
-    details.applicationStatus =
-      "Dept Head Interview " + details.deptHeadInterview;
-    if (details.deptHeadInterview == "Qualified") {
-      details.status = 1;
-    } else {
-      details.status = 0;
-    }
-  }
-
-  if (details.presidentApprovalDate) {
-    details.applicationStatus = "Approved By President/COO";
-
-    details.status = 1;
-  }
-
-  if (details.BIreport) {
-    details.applicationStatus = "Investigation " + details.BIreport;
-    if (details.deptHeadInterview == "W/Findings") {
-      details.status = 0;
-    } else {
-      details.status = 2;
-    }
-  }
-
-  if (details.preEmpStatus) {
-    details.applicationStatus = details.preEmpStatus;
-    details.status = 3;
-  }
-
-  if (details.targetHiringdate) {
-    details.applicationStatus =
-      "Target Hiring Date was set to " + details.targetHiringdate;
-    details.status = 3;
-  }
-
-  if (details.dateHired) {
-    details.applicationStatus = "Hired";
-    details.status = 4;
+  if (typeof data.vid !== "number" || !Number.isInteger(data.vid)) {
+    data.violationtype = data.violationtype;
+    data.vid = 0;
   }
 
   const formData = {
-    ...details,
+    ...data,
   };
 
   try {
-    const response = await applicantStore.updateApplicant(
-      formData,
-      applicantID
-    );
+    const response = await disciplinaryAction.saveDA(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
-    redirectToParent(mrfID);
+    for (const key in initialValue) {
+      if (key == "Employee" || key == "UserID" || key == "MemoFrom") {
+        continue;
+      }
+
+      data[key] = "";
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
     });
+    if (typeof data.vid !== "number" || !Number.isInteger(data.vid)) {
+      data.vid = data.violationtype;
+    }
   }
-
   isSubmitting.value = false;
+  return;
 };
 </script>
 <template>
@@ -168,17 +95,16 @@ const update = async () => {
         color="primary"
         icon="arrow_back"
         class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page(mrfID)"
+        @click="link.dashboard_page()"
       />
       <PageTitle />
     </div>
-
     <DAForm
-      :data="details"
-      :action="update"
+      :data="data"
+      :action="storeData"
       :dialog="dialog"
       :isSubmitting="isSubmitting"
     />
+    <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
-  <LoadingComponent :isSubmitting="!pageLoaded" />
 </template>

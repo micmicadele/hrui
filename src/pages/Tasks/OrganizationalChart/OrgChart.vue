@@ -30,7 +30,6 @@ const getJobDescription = async (empid) => {
 
     return response;
   } catch (error) {
-    console.log(error.response.data.message);
     $q.notify({
       type: "negative",
       message: `${error.response.data?.message}`,
@@ -41,10 +40,16 @@ const getJobDescription = async (empid) => {
 };
 
 const getOrganization = async () => {
-  const response = await orgChartStore.getOrganization(head_uid);
-
-  data.rows = response.rows;
-  data.cols = response.cols;
+  try {
+    const response = await orgChartStore.getOrganization(head_uid);
+    data.rows = response.rows;
+    data.cols = response.cols;
+  } catch (err) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
   return;
 };
 
@@ -64,57 +69,6 @@ const confirmAction = async (empid) => {
   }
 };
 
-//get image (check all formats)
-const getImage = (empid) => {
-  return new Promise((resolve, reject) => {
-    const filetype = [".png", ".jpg", ".jpeg"];
-    let foundUrl = false;
-
-    const checkNextImage = (index) => {
-      if (index >= filetype.length || foundUrl) {
-        // If foundUrl is true or we've checked all file types, resolve with the result
-        if (foundUrl) {
-          resolve(img_val);
-        } else {
-          reject("Image not found");
-        }
-        return;
-      }
-
-      const type = filetype[index];
-      const sample = "http://172.28.1.2/photo/" + empid + type;
-      const img = new Image();
-      img.src = sample;
-
-      img.onload = function () {
-        foundUrl = true;
-        resolve(sample);
-      };
-
-      img.onerror = function () {
-        checkNextImage(index + 1); // Check the next file type
-      };
-    };
-
-    // Start checking images
-    checkNextImage(0);
-  });
-};
-
-//returns the images and pushes them into an array to be dynamically called below in html
-const returnImage = async () => {
-  for (let i = 0; i < data.cols.length; i++) {
-    try {
-      const url = await getImage(data.cols[i].empid);
-
-      imageURLS.value[data.cols[i].empid] = url;
-    } catch (error) {
-      imageURLS.value[data.cols[i].empid] = placeholder;
-      return;
-    }
-  }
-};
-
 //filter Columns
 const filteredColumns = (row, col) => {
   const result = data.cols.filter(
@@ -123,7 +77,17 @@ const filteredColumns = (row, col) => {
 
   return result;
 };
-
+// Helper function to group columns by job_classification
+const groupByJobClassification = (row, col) => {
+  const filteredCols = filteredColumns(row, col);
+  const grouped = filteredCols.reduce((acc, item) => {
+    const key = item.job_classification || "Unclassified";
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
+  return grouped;
+};
 //load images upon opening
 onMounted(async () => {
   await getOrganization();
@@ -131,17 +95,7 @@ onMounted(async () => {
   //get unique columns from the column array
   uniqueCols.value = Array.from(new Set(data.cols.map((col) => col.col)));
   loading.value = false;
-
-  //set images
-  await returnImage();
 });
-
-const rank = {
-  1: "Executive",
-  2: "Manager",
-  3: "Supervisor",
-  4: "Rank & File",
-};
 </script>
 <template>
   <JDPopup :dialog="dialog" />
@@ -166,63 +120,76 @@ const rank = {
           <hr v-if="rowIndex > 0" />
           {{ rank[row.row] }}
           <div class="row justify-center">
-            <!-- Loop through each unique col value -->
-            <template v-for="col in uniqueCols">
+            <!-- Loop through each unique col value (supervisor) -->
+            <template v-for="col in uniqueCols" :key="col">
               <!-- Filter data.cols for columns with the current col value and row -->
               <div
                 v-if="filteredColumns(row.row, col).length > 0"
                 class="q-pa-md"
-                :key="col"
               >
                 <q-avatar size="32px">
-                  <img :src="imageURLS[col] ? imageURLS[col] : placeholder" />
+                  <img :src="col.img_visor ? col.img_visor : placeholder" />
                 </q-avatar>
-                <!-- Loop through filtered columns and display them horizontally -->
-                <template
-                  v-for="(colItem, colIndex) in filteredColumns(row.row, col)"
-                  :key="colIndex"
+                <div
+                  v-for="(group, jobClass) in groupByJobClassification(
+                    row.row,
+                    col
+                  )"
+                  :key="jobClass"
                 >
-                  <div class="col" align="center">
-                    <q-item
-                      v-if="colItem.empid !== ''"
-                      v-ripple
-                      clickable
-                      @click="confirmAction(colItem.empid)"
-                    >
-                      <q-item-section side>
-                        <q-btn round readonly>
-                          <q-avatar size="84px">
-                            <img
-                              :src="
-                                imageURLS[colItem.empid]
-                                  ? imageURLS[colItem.empid]
-                                  : placeholder
-                              "
-                            />
-                          </q-avatar>
-                        </q-btn>
-                      </q-item-section>
-                      <q-item-section align="left">
-                        <q-item-label>
-                          <span
-                            class="text-subtitle text-green text-weight-bolder q-px-sm"
-                            >{{ colItem.Name }}</span
-                          >
-                        </q-item-label>
-                        <q-item-label>
-                          <q-chip
-                            class="text-weight-bolder q-px-sm"
-                            color="blue"
-                            text-color="white"
-                            style="font-size: small"
-                          >
-                            {{ colItem.Position }}
-                          </q-chip>
-                        </q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </div>
-                </template>
+                  <h5 class="text-h6 q-mt-md text-primary">
+                    {{ jobClass }}
+                  </h5>
+                  <!-- Loop through filtered columns in the group -->
+                  <template
+                    v-for="(colItem, colIndex) in group"
+                    :key="colIndex"
+                  >
+                    <div class="col" align="center">
+                      <q-item
+                        v-if="colItem.empid !== ''"
+                        v-ripple
+                        clickable
+                        @click="confirmAction(colItem.empid)"
+                      >
+                        <q-item-section side>
+                          <q-btn round readonly>
+                            <q-avatar size="84px">
+                              <img
+                                :src="
+                                  colItem.img_src
+                                    ? colItem.img_src
+                                    : placeholder
+                                "
+                              />
+                            </q-avatar>
+                          </q-btn>
+                        </q-item-section>
+                        <q-item-section align="left">
+                          <q-item-label>
+                            <span
+                              class="text-subtitle text-green text-weight-bolder q-px-sm"
+                              >{{ colItem.Name }}</span
+                            >
+                          </q-item-label>
+                          <q-item-label>
+                            <q-chip
+                              class="text-weight-bolder q-px-sm"
+                              color="blue"
+                              text-color="white"
+                              style="font-size: small"
+                            >
+                              {{ colItem.Position }}
+                              <span class="text-color-red">{{
+                                colItem.job_classification
+                              }}</span>
+                            </q-chip>
+                          </q-item-label>
+                        </q-item-section>
+                      </q-item>
+                    </div>
+                  </template>
+                </div>
               </div>
             </template>
           </div>

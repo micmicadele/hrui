@@ -153,7 +153,10 @@ const editRow = async () => {
     const { data: sched_details } = response;
 
     if (sched_details) {
-      const ee_res = await schedLeaveStore.getEmployeeDetails(emp_id);
+      const ee_res = await schedLeaveStore.getEmployeeDetails(
+        emp_id,
+        details.nyear
+      );
 
       const { data: ee_details } = ee_res;
 
@@ -207,6 +210,7 @@ const clickAction = (uid, type) => {
       dialog.title = "Are you sure you want to delete this record?";
       dialog.action = deleteRow;
       break;
+
     case "edit":
       dialog.icon = type;
       dialog.title = "Are you sure you want to edit this record?";

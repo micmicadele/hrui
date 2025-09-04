@@ -18,7 +18,7 @@ const branches = ref([]);
 const utilityStore = useUtilityStore();
 
 const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
+  const response = await utilityStore.getAllBranches("all");
   return response;
 };
 
@@ -69,6 +69,70 @@ const showDialog = () => {
           emit-value
           map-options
         />
+
+        <!-- from -->
+        <q-input
+          readonly
+          outlined
+          label="Start of Suspension (TIME)"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="data.from"
+        >
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <div class="q-gutter-md row items-start">
+                  <q-date
+                    v-model="data.from"
+                    mask="YYYY-MM-DD HH:mm"
+                    color="primary"
+                  />
+                  <q-time
+                    v-model="data.from"
+                    mask="YYYY-MM-DD HH:mm"
+                    color="primary"
+                  />
+                </div>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+        <!-- to -->
+        <q-input
+          readonly
+          outlined
+          label="End of Suspension (TIME)"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          v-model="data.to"
+        >
+          <template v-slot:prepend>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <div class="q-gutter-md row items-start">
+                  <q-date
+                    v-model="data.to"
+                    mask="YYYY-MM-DD HH:mm"
+                    color="primary"
+                  />
+                  <q-time
+                    v-model="data.to"
+                    mask="YYYY-MM-DD HH:mm"
+                    color="primary"
+                  />
+                </div>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
+        <!-- end -->
         <q-input
           outlined
           type="textarea"

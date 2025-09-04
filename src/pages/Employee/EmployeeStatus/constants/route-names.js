@@ -7,5 +7,15 @@ export const redirect = () => {
     return router.push({ name: "hr-route-employee-status-dashboard" });
   };
 
-  return { dashboard_page };
+  const add_page = () => {
+    return router.push({ name: "hr-route-employee-status-add" });
+  };
+
+  const edit_page = (uid) => {
+    return router.push({
+      name: "hr-route-employee-status-edit",
+      params: { id: uid },
+    });
+  };
+  return { dashboard_page, add_page, edit_page };
 };

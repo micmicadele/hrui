@@ -29,8 +29,16 @@ export const useContractualsStore = defineStore(storeName, () => {
     return response;
   };
 
+  const tagAsInactive = async (id) => {
+    const response = await api.patch(
+      `/api/libraries/contractuals/change-status/${id}`
+    );
+    return response;
+  };
+
   return {
     getAllContractuals,
+    tagAsInactive,
     saveData,
     getData,
   };

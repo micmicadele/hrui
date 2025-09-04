@@ -10,6 +10,10 @@ import { useInfoSheetStore } from "src/stores/Employee/InfoSheet/infosheet-store
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
+import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import { useRecordsStore } from "src/stores/Employee/Records/records-store";
+import { useAwardsAndRecogStore } from "src/stores/Employee/AwardsAndRecognition/awards-and-recog-store";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -26,7 +30,15 @@ const row_val = ref(null);
 const dump_val = ref([]);
 
 const getDetails = async () => {
-  return await InfoSheetStore.getAllEmployees(is_hr, emp_id);
+  rows.value = dump_val.value = await InfoSheetStore.getAllEmployees(
+    is_hr,
+    emp_id
+  );
+
+  //default tab
+  rows.value = rows.value.filter((row) => row.status == "Active");
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -70,6 +82,15 @@ const dialog = reactive({
   title: "",
   label: "",
   icon: "",
+});
+
+const qr_dialog = reactive({
+  show: false,
+  img_url: null,
+  EmpID: null,
+  title: "Contact Card",
+  label: "Ok",
+  icon: "perm_contact_calendar",
 });
 
 const contri_dialog = reactive({
@@ -139,6 +160,49 @@ const updateContriStatus = async () => {
   loading.value = false;
 };
 
+const displayContactCard = async () => {
+  loading.value = true;
+  try {
+    let EmpID = row_val.value;
+
+    const response = await InfoSheetStore.fetchGeneratedVCard(EmpID);
+
+    let base64Image = response.data.image;
+
+    // Create a Blob from the base64 image data
+    const blob = await fetch(base64Image).then((res) => res.blob());
+    qr_dialog.img_url = URL.createObjectURL(blob);
+    qr_dialog.EmpID = EmpID;
+    qr_dialog.show = true;
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  loading.value = false;
+};
+
+const resetPassword = async () => {
+  loading.value = true;
+  try {
+    const response = await InfoSheetStore.resetUserPassword(row_val.value);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  loading.value = false;
+};
+
 const confirmAction = async (EmpID, type) => {
   row_val.value = EmpID;
 
@@ -149,6 +213,22 @@ const confirmAction = async (EmpID, type) => {
       dialog.label = "Print";
       dialog.action = printPR;
       dialog.icon = "print";
+      break;
+
+    case "vcard":
+      dialog.show = true;
+      dialog.title = "Create Contact for this personnel?";
+      dialog.label = "Generate";
+      dialog.action = displayContactCard;
+      dialog.icon = "perm_contact_calendar";
+      break;
+
+    case "pass":
+      dialog.show = true;
+      dialog.title = "Reset this user's password?";
+      dialog.label = "Reset";
+      dialog.action = resetPassword;
+      dialog.icon = "lock_reset";
       break;
 
     case "contri":
@@ -162,13 +242,105 @@ const confirmAction = async (EmpID, type) => {
   }
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+const excel_upload_dialog = reactive({
+  show: false,
+  header: [],
+  type: "",
+  action: null,
+  data: { file: null },
+  icon: "upload_file",
+  title: "",
+  label: "Upload",
+});
 
-  //default tab
-  rows.value = rows.value.filter((row) => row.status == "Active");
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await InfoSheetStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
+    });
+
+    excel_upload_dialog.data.file = null;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
   loading.value = false;
+  return;
+};
+
+const confirmItemClick = (type) => {
+  if (type == "new") {
+    link.add_page();
+    return;
+  }
+
+  excel_upload_dialog.action = uploadExcel;
+
+  switch (type) {
+    case "records":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Date : 'from'",
+        "Company : 'company'",
+        "Division : 'division'",
+        "Department : 'department'",
+        "Position : 'position'",
+        "Salary : 'salary'",
+        "Remarks : 'remarks'",
+      ];
+      excel_upload_dialog.type = "employee records";
+      break;
+    case "awards":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Award/Recognition : 'award'",
+        "Date : 'date'",
+        "Remarks : 'remarks'",
+      ];
+      excel_upload_dialog.type = "employee awards and recognition";
+      break;
+
+    case "class":
+      excel_upload_dialog.header = [
+        "Employee ID : 'empid'",
+        "Job Classification : 'job_classification'",
+      ];
+      excel_upload_dialog.type = "job classification";
+      break;
+  }
+
+  excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
+  excel_upload_dialog.show = true;
+};
+
+onMounted(async () => {
+  await getDetails();
 });
 </script>
 <template>
@@ -185,15 +357,74 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
+        <q-btn-dropdown
           v-if="is_hr == 1"
-          dense
-          flat
-          icon="add"
-          label="New"
+          split
           color="primary"
-          @click="link.add_page()"
-        />
+          push
+          no-caps
+          icon="add"
+          label="New Employee"
+          @click="confirmItemClick('new')"
+        >
+          <q-list>
+            <q-item
+              clickable
+              v-close-popup
+              @click="confirmItemClick('records')"
+            >
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Records </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-close-popup @click="confirmItemClick('awards')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Awards and Recognitions </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-close-popup @click="confirmItemClick('class')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Employee Class </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
+
         <q-space />
         <q-tabs
           v-model="tab"
@@ -236,12 +467,12 @@ onMounted(async () => {
             dense
             round
             flat
-            icon="edit"
+            icon="visibility"
             align="center"
             @click="link.edit_page(props.row.EmpID)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit Employee Details
+              View Employee Details
             </q-tooltip>
           </q-btn>
           <q-btn
@@ -296,12 +527,40 @@ onMounted(async () => {
               Add Awards and Recognition
             </q-tooltip>
           </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="perm_contact_calendar"
+            align="center"
+            @click="confirmAction(props.row.EmpID, 'vcard')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Generate Contact Card QR
+            </q-tooltip>
+          </q-btn>
+          <!-- reset password -->
+          <q-btn
+            :disable="is_hr != 1"
+            dense
+            round
+            flat
+            icon="lock_reset"
+            align="center"
+            @click="confirmAction(props.row.EmpID, 'pass')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Reset Password
+            </q-tooltip>
+          </q-btn>
         </q-td>
       </template>
     </q-table>
 
     <LoadingComponent :isSubmitting="isLoading" />
+    <QRDialog :dialog="qr_dialog" />
     <ContributionStatusDialog :dialog="contri_dialog" />
     <FormDialog :dialog="dialog" />
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
   </PageWrapper>
 </template>

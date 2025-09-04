@@ -48,7 +48,9 @@ const getUAC = async () => {
 
   const arr = await authStore.getUAC(User_Details);
 
-  arr.forEach((existing) => {
+  const { codes } = arr;
+
+  codes.forEach((existing) => {
     const matchingItem = rows.value.find(
       (all) => all.menu_code == existing.code
     );

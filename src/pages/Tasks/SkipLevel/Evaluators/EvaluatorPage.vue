@@ -20,7 +20,6 @@ const skipLevelStore = useSkipLevelStore();
 const link = redirect();
 const router = useRouter();
 const row_id = ref("");
-const print_data = ref();
 const isLoading = ref(false);
 const headid = router.currentRoute.value.params.headid;
 
@@ -31,18 +30,18 @@ const getDetails = async () => {
   return await skipLevelStore.getEvaluators(headid);
 };
 
-const printData = reactive({
-  reportType: "Skip-Level-Assessment",
-  printing: false,
-});
-
 const printAssessment = async () => {
   isLoading.value = true;
 
   try {
     const response = await skipLevelStore.printAssessment(row_id.value);
-    printData.printing = !printData.printModal;
-    print_data.value = response.data;
+    const { responseURL } = response?.request;
+
+    window.open(
+      responseURL,
+      "skip-level-individual-" + row_id.value,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -83,36 +82,15 @@ onMounted(async () => {
 </script>
 <template>
   <PageWrapper>
-    <q-btn
-      dense
-      flat
-      round
-      color="primary"
-      icon="arrow_back"
-      class="q-pa-sm q-mr-sm self-center"
-      @click="link.dashboard_page"
-    />
+    <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+      @click="link.dashboard_page" />
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-space />
 
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -126,15 +104,8 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.posted == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
+          <q-btn :disable="props.row.posted == 0 ? true : false" dense round flat icon="print" align="center"
+            @click="confirmPrinting(props.row.id)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.posted == 0
@@ -147,7 +118,6 @@ onMounted(async () => {
       </template>
     </q-table>
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

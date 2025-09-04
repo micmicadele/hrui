@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
@@ -9,6 +9,7 @@ import { useSalaryEntryStore } from "../../../stores/Employee/SalaryEntry/salary
 import ChipStatus from "src/components/ChipStatus.vue";
 import SalaryEntry from "src/components/CustomDialogs/SalaryEntry.vue";
 import { redirect } from "./constants/route-names";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 
 const $q = useQuasar();
 const loading = ref(true);
@@ -19,6 +20,7 @@ const link = redirect();
 const tab = ref("");
 const rows = ref([]);
 const dump_val = ref([]);
+const emp_id = SessionStorage.getItem("hr_emp_id");
 
 const popupData = reactive({
   currentData: null,
@@ -80,6 +82,59 @@ watch(
   }
 );
 
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await salaryEntryStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
+    });
+
+    excel_upload_dialog.data.file = null;
+    await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+};
+
+const excel_upload_dialog = reactive({
+  show: false,
+  header: ["Employee ID : 'empid'", "Basic Salary : 'salary'"],
+  type: "salary",
+  action: uploadExcel,
+  data: { file: null },
+  icon: "upload_file",
+  title: "Upload excel file!",
+  label: "Upload",
+});
+
 onMounted(async () => {
   await getDetails();
 });
@@ -98,6 +153,13 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
+        <q-btn
+          color="primary"
+          icon="upload"
+          label="Upload Excel File"
+          @click="() => (excel_upload_dialog.show = true)"
+        >
+        </q-btn>
         <q-space />
 
         <q-tabs
@@ -167,7 +229,7 @@ onMounted(async () => {
 
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
-
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
     <!-- Dialog -->
     <SalaryEntry :dialog="popupData" />
   </PageWrapper>

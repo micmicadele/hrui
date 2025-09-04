@@ -1,7 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, ref, toRefs } from "vue";
+import { onMounted, reactive, toRefs, watch } from "vue";
 import {
   natureOfEmploymentChoices,
   purposeChoices,
@@ -9,6 +9,7 @@ import {
   levelOfEmploymentChoices,
 } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import JDPopUp from "./components/JDPopUp.vue";
 
 const props = defineProps({
   data: Object,
@@ -19,11 +20,14 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const employees = ref([]);
-const branches = ref([]);
-const departments = ref([]);
-const positions = ref([]);
-const execs = ref([]);
+const options = reactive({
+  emp: { main: [], dup: [] },
+  branch: { main: [], dup: [] },
+  dept: { main: [], dup: [] },
+  pos: { main: [], dup: [] },
+  exec: { main: [], dup: [] },
+});
+
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
@@ -31,36 +35,90 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
-const getEmployees = async () => {
-  const response = await utilityStore.getActiveEmployees();
-  return response;
-};
-const getBranches = async () => {
-  const response = await utilityStore.getAllBranches();
-  return response;
+const getDetails = async () => {
+  const emp = await utilityStore.getActiveEmployees();
+  options["emp"].dup = options["emp"].main = emp;
+
+  const br = await utilityStore.getAllBranches("all");
+  options["branch"].dup = options["branch"].main = br;
+
+  const dept = await utilityStore.getDepartments();
+  options["dept"].dup = options["dept"].main = dept;
+
+  const pos = await utilityStore.getPositions();
+  options["pos"].dup = options["pos"].main = pos;
+
+  const exec = await utilityStore.getExecutives();
+  options["exec"].dup = options["exec"].main = exec;
 };
 
-const getDepartments = async () => {
-  const response = await utilityStore.getDepartments();
-  return response;
+const filterFn = (val, update, abort, type, key) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    options[type].main = options[type].dup.filter(
+      (v) => v[key].toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
 };
 
-const getPositions = async () => {
-  const response = await utilityStore.getPositions();
-  return response;
-};
+watch(
+  () => data.value.department,
+  (newVal, oldVal) => {
+    switch (newVal) {
+      case "Finance":
+        data.value.recapp = "TIMBOL, MARVIN CRUZ";
+        break;
 
-const getExecutives = async () => {
-  const response = await utilityStore.getExecutives();
-  return response;
+      case "Marketing":
+        data.value.recapp = "RIVERA, JOSE ANTONIO VICENCIO";
+        break;
+
+      case "Operations":
+        data.value.recapp = "SAYCO, NINO SORIANO";
+        break;
+
+      case "Engineering and Park Development":
+        data.value.recapp = "SAYCO, NINO SORIANO";
+        break;
+    }
+  }
+);
+
+const jdDialogDetails = reactive({
+  show: false,
+  data: {},
+  title: "Job Description",
+  icon: "info",
+  label: "Close",
+});
+
+const handlePositionChange = async (e) => {
+  const selectedPosition = options["pos"].dup.find((pos) => pos.Positn === e);
+
+  if (selectedPosition) {
+    try {
+      const response = await utilityStore.getJobDescription(
+        selectedPosition.PosID
+      );
+
+      //add data to dialog
+      jdDialogDetails.data = response.data;
+    } catch (error) {
+      jdDialogDetails.data = [];
+      console.error("Error fetching job description:", error);
+    }
+  }
+
+  return;
 };
 
 onMounted(async () => {
-  employees.value = await getEmployees();
-  branches.value = await getBranches();
-  departments.value = await getDepartments();
-  positions.value = await getPositions();
-  execs.value = await getExecutives();
+  await getDetails();
+
+  if (data.value.position != "") {
+    await handlePositionChange(data.value.position);
+  }
 });
 </script>
 <template>
@@ -71,7 +129,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="branches"
+          :options="options['branch'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'branch', 'brloc');
+            }
+          "
           label="Select Branch"
           v-model="data.branch"
           option-label="brloc"
@@ -82,7 +148,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="departments"
+          :options="options['dept'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'dept', 'DeptName');
+            }
+          "
           label="Select Department"
           v-model="data.department"
           option-label="DeptName"
@@ -93,14 +167,37 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="positions"
+          :options="options['pos'].main"
+          use-input
+          fill-input
+          hide-selected
+          @update:model-value="handlePositionChange"
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'pos', 'Positn');
+            }
+          "
           label="Select Position"
           v-model="data.position"
           option-label="Positn"
           option-value="Positn"
           emit-value
           map-options
-        />
+        >
+          <template v-if="data.position != ''" v-slot:prepend>
+            <q-btn
+              class="q-mr-xs"
+              round
+              dense
+              flat
+              color="primary"
+              icon="info"
+              @click.stop="jdDialogDetails.show = true"
+            >
+              <q-tooltip>See Job Description</q-tooltip></q-btn
+            >
+          </template>
+        </q-select>
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
@@ -205,7 +302,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
+          :options="options['emp'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'emp', 'wname');
+            }
+          "
           label="Requested By"
           v-model="data.requestby"
           option-label="wname"
@@ -216,18 +321,34 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
+          :options="options['emp'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'emp', 'wname');
+            }
+          "
           label="Noted By"
           v-model="data.chkby"
           option-label="wname"
           option-value="wname"
           emit-value
-          map-options
+          use-inputmap-options
         />
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="employees"
+          :options="options['emp'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'emp', 'wname');
+            }
+          "
           label="Noted By"
           v-model="data.chkby1"
           option-label="wname"
@@ -239,7 +360,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-6 q-py-md q-px-md"
-          :options="execs"
+          :options="options['exec'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'exec', 'wname');
+            }
+          "
           label="Recommending Approval"
           v-model="data.recapp"
           option-label="wname"
@@ -273,6 +402,7 @@ onMounted(async () => {
       </div>
     </CardContainer>
     <!--Dialog Component-->
+    <JDPopUp :dialog="jdDialogDetails" />
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>

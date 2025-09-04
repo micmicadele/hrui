@@ -25,10 +25,11 @@ const getDetails = async () => {
   return response;
 };
 
-const printCertificate = async (id) => {
+const printCertificate = async (dt) => {
   loading.value = true;
+
   try {
-    const response = await certificateStore.printCertificate(id, emp_id);
+    const response = await certificateStore.printCertificate(dt.id, dt.empid);
 
     const { responseURL } = response?.request;
 
@@ -39,7 +40,7 @@ const printCertificate = async (id) => {
       });
       window.open(
         responseURL,
-        "event_with_id_#_" + id,
+        "event_with_id_#_" + dt.id,
         "status=1,toolbar=1,menubar=1"
       );
     }
@@ -180,7 +181,12 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="printCertificate(props.row.event_id)"
+            @click="
+              printCertificate({
+                id: props.row.event_id,
+                empid: props.row.empid,
+              })
+            "
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Certificate

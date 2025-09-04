@@ -295,5 +295,180 @@ export const library = {
       component: () =>
         import("pages/Libraries/Contractuals/ContractualsAdd.vue"),
     },
+    //logs-encoder
+    {
+      path: "/libraries/logs-encoder",
+      name: "hr-route-logs-encoder-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Managers Encoder",
+        title: "Managers Encoder",
+        MenuCode: "900900",
+      },
+      component: () =>
+        import("pages/Libraries/LogsEncoder/LogsEncoderPage.vue"),
+    },
+    {
+      path: "/libraries/logs-encoder-profiling",
+      name: "hr-route-logs-encoder-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "logs-encoder",
+        title: "Managers Encoder Add",
+      },
+      component: () => import("pages/Libraries/LogsEncoder/LogsEncoderAdd.vue"),
+    },
+    {
+      path: "/libraries/logs-encoder-profiling/:id",
+      name: "hr-route-logs-encoder-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "logs-encoder",
+        title: "Managers Encoder Edit",
+      },
+      component: () =>
+        import("pages/Libraries/LogsEncoder/LogsEncoderEdit.vue"),
+    },
+    //Questionnaire
+    {
+      path: "/libraries/questionnaire-profiling",
+      name: "hr-route-questionnaire-profiling-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Questionnaire Profiling",
+        title: "Questionnaire Profiling",
+        MenuCode: "901000",
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnairePage.vue"),
+    },
+    {
+      path: "/libraries/questionnaire-profiling-profiling",
+      name: "hr-route-questionnaire-profiling-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Questionnaire Profiling",
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnaireAdd.vue"),
+    },
+    {
+      path: "/libraries/questionnaire-profiling-profiling/:id",
+      name: "hr-route-questionnaire-profiling-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+      },
+      component: () =>
+        import("pages/Libraries/Questionnaire/QuestionnaireEdit.vue"),
+    },
+    //sss
+    {
+      path: "/libraries/sss",
+      name: "hr-route-sss-library-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "SSS",
+        icon: "event_available",
+        title: "SSS Library",
+        MenuCode: "901100",
+      },
+      component: () => import("pages/Libraries/Premiums/SSS/SSSPage.vue"),
+    },
+    {
+      path: "/libraries/sss-profiling/:id",
+      name: "hr-route-sss-library-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "SSS",
+        title: "SSS Library",
+      },
+      component: () => import("pages/Libraries/Premiums/SSS/SSSEdit.vue"),
+    },
+    //job class
+    {
+      path: "/libraries/job-class",
+      name: "hr-route-job-class-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Job Classifications",
+        icon: "event_available",
+        title: "Job Classifications Profiling",
+        MenuCode: "901200",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClassPage.vue"),
+    },
+    {
+      path: "/libraries/job-class-profiling",
+      name: "hr-route-job-class-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Job Classificiations",
+        title: "Job Classificiations Profiling",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClassAdd.vue"),
+    },
+    {
+      path: "/libraries/job-class-profiling/:id",
+      name: "hr-route-job-class-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Job Classification",
+        title: "Job Classification Profiling",
+      },
+      component: () => import("pages/Libraries/JobClass/JobClassEdit.vue"),
+    }, //payco
+    {
+      path: "/libraries/accident-type",
+      name: "hr-route-accident-type-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        icon: "event_available",
+        linkLabel: "Accident Types",
+        title: "Accident Types",
+        MenuCode: "901300",
+      },
+      component: () => import("pages/Libraries/ILO/ILOPage.vue"),
+    },
+    {
+      path: "/libraries/accident-type-profiling",
+      name: "hr-route-accident-type-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+
+        title: "Accident Type Profiling",
+      },
+      component: () => import("pages/Libraries/ILO/ILOAdd.vue"),
+    },
+    {
+      path: "/libraries/accident-type-profiling/:id",
+      name: "hr-route-accident-type-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+
+        title: "Accident Type Profiling",
+      },
+      component: () => import("pages/Libraries/ILO/ILOEdit.vue"),
+    },
   ],
 };

@@ -5,10 +5,19 @@ export const getNumbersFromString = (string) => {
   return parseFloat(numbers);
 };
 
-export const makeid = (length) => {
+export const reArrangeArray = (array) => {
+  if (array?.length > 0) {
+    return array.map((item, index) => {
+      return { ...item, order: index + 1 };
+    });
+  }
+  return [];
+};
+
+export const makeid = (length, type = "string") => {
   let result = "";
-  const characters =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const strings = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  const characters = `${type == "string" ? strings : ""}0123456789`;
   const charactersLength = characters.length;
   let counter = 0;
   while (counter < length) {

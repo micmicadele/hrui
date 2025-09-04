@@ -1,18 +1,43 @@
 export const tasks = {
   tasks_routes: [
     {
-      path: "/tasks/schedule",
-      name: "hr-route-schedule-dashboard",
+      path: "/tasks/staff-scheduling",
+      name: "hr-route-staff-scheduling-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Schedule",
+        linkLabel: "Staff Scheduling",
         icon: "assignment_ind",
-        title: "Schedule",
+        title: "Staff Scheduling",
         MenuCode: "600100",
       },
-      component: () => import("pages/IndexPage.vue"),
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingPage.vue"),
+    },
+    {
+      path: "/tasks/staff-scheduling-add",
+      name: "hr-route-staff-scheduling-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        icon: "assignment_ind",
+        title: "Staff Scheduling",
+      },
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingAdd.vue"),
+    },
+    {
+      path: "/tasks/staff-scheduling-edit/:id",
+      name: "hr-route-staff-scheduling-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        icon: "assignment_ind",
+        title: "Staff Scheduling",
+      },
+      component: () =>
+        import("pages/Tasks/StaffScheduling/StaffSchedulingEdit.vue"),
     },
     // MRF
     {
@@ -85,10 +110,10 @@ export const tasks = {
         import("pages/Tasks/ApplicantMonitoring/ApplicantAdd.vue"),
     },
     {
-      path: "/tasks/applicant-monitoring/:mrfid/edit/:id",
+      path: "/tasks/applicant-monitoring/:mrfid/edit/:id/:empid",
       name: "hr-route-applicant-monitoring-edit",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         groupName: "Tasks",
         show: false,
         linkLabel: "Applicant Monitoring",
@@ -97,6 +122,21 @@ export const tasks = {
       },
       component: () =>
         import("pages/Tasks/ApplicantMonitoring/ApplicantEdit.vue"),
+    },
+    {
+      path: "/tasks/applicant-monitoring/pending-interviews/:empid",
+      name: "hr-route-applicant-monitoring-pending-interviews",
+      meta: {
+        requiresAuth: false,
+        groupName: "Tasks",
+        show: false,
+        icon: "assignment_ind",
+        title: "Pending Interviews (Job Applicants)",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/ApplicantMonitoring/InterviewStatus/PendingInterviews.vue"
+        ),
     },
     // CFD
     {
@@ -304,16 +344,7 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/OrganizationalChart/ChartEdit.vue"),
     },
-    {
-      path: "/tasks/organizational-chart-view/:id",
-      name: "hr-route-organizational-chart-view",
-      meta: {
-        requiresAuth: true,
-        show: false,
-        title: "Organizational Chart",
-      },
-      component: () => import("pages/Tasks/OrganizationalChart/OrgChart.vue"),
-    },
+
     //training
     {
       path: "/tasks/training-and-evaluation",
@@ -547,6 +578,159 @@ export const tasks = {
         title: "Work Suspension Profiling",
       },
       component: () => import("pages/Tasks/WorkSuspension/WorkSusEdit.vue"),
+    },
+    //event
+    {
+      path: "/tasks/event-evaluation",
+      name: "hr-route-event-evaluation-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Events",
+        icon: "assignment_ind",
+        title: "Events",
+        MenuCode: "601700",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalPage.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-add",
+      name: "hr-route-event-evaluation-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Events",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalAdd.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation/:eventid",
+      name: "hr-route-event-evaluation-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Events",
+      },
+      component: () => import("pages/Tasks/EventEvaluation/EventEvalEdit.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-evaluator/:eventid",
+      name: "hr-route-event-evaluation-evaluator-dashboard",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Event Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EventEvaluation/Evaluators/EvaluatorPage.vue"),
+    },
+    {
+      path: "/tasks/event-evaluation-assessment/:eventid/:empid",
+      name: "hr-route-event-evaluation-assessment",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Feedback Form",
+      },
+      component: () =>
+        import(
+          "pages/Tasks/EventEvaluation/Evaluators/EvaluatorAssessment.vue"
+        ),
+    },
+    //evaluation-monitoring
+    {
+      path: "/tasks/evaluation-monitoring",
+      name: "hr-route-evaluation-monitoring-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Evaluation Monitoring",
+        icon: "assignment_ind",
+        title: "Evaluation Monitoring",
+        MenuCode: "601800",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EmployeeEvalPage.vue"),
+    },
+    //early dismissal
+
+    {
+      path: "/tasks/early-dismissal",
+      name: "hr-route-early-dismissal-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Early Dismissal",
+        icon: "assignment_ind",
+        title: "Early Dismissal Profiling",
+        MenuCode: "601900",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalPage.vue"),
+    },
+    {
+      path: "/tasks/early-dismissal-profiling",
+      name: "hr-route-early-dismissal-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Early Dismissal",
+        title: "Early Dismissal Profiling",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalAdd.vue"),
+    },
+    {
+      path: "/tasks/early-dismissal-profiling/:id",
+      name: "hr-route-early-dismissal-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Early Dismissal",
+        title: "Early Dismissal Profiling",
+      },
+      component: () =>
+        import("pages/Tasks/EarlyDismissal/EarlyDismissalEdit.vue"),
+    }, //el exemption
+
+    {
+      path: "/tasks/el-exemption",
+      name: "hr-route-el-exemption-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "EL Exemption",
+        icon: "assignment_ind",
+        title: "EL Exemption",
+        MenuCode: "602000",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptPage.vue"),
+    },
+    {
+      path: "/tasks/el-exemption-profiling",
+      name: "hr-route-el-exemption-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "EL Exemption",
+        title: "EL Exemption Profiling",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptAdd.vue"),
+    },
+    {
+      path: "/tasks/el-exemption-profiling/:id",
+      name: "hr-route-el-exemption-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "EL Exemption",
+        title: "EL Exemption Profiling",
+      },
+      component: () => import("pages/Tasks/ELExempt/ELExemptEdit.vue"),
     },
   ],
 };

@@ -1,3 +1,5 @@
+import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
     name: "rsno",
@@ -6,6 +8,15 @@ export const columns = [
     align: "left",
     field: "rsno",
     format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "rsdate",
+    required: true,
+    label: "Date of Request",
+    align: "left",
+    field: "rsdate",
+    format: (val) => `${val ? makeDateReadableBasic(val) : "Date not defined"}`,
     sortable: true,
   },
   {
@@ -78,5 +89,33 @@ export const columns = [
     required: true,
     label: "Action",
     align: "center",
+  },
+];
+
+export const forPool = [
+  {
+    name: "mrfID",
+    required: true,
+    label: "MRF #",
+    align: "center",
+    field: "mrfID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
   },
 ];

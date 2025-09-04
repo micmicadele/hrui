@@ -9,8 +9,8 @@ import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/ApplicantMonitoring/components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applicant-store";
-import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 
 const router = useRouter();
 const rows = ref([]);
@@ -18,23 +18,21 @@ const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
 const applicantStore = useApplicantStore();
+const mrfStore = useMRFStore();
 const link = redirect();
 const row_id = ref();
 const mrfID = router.currentRoute.value.params.mrfid;
-const print_data = ref();
 const isLoading = ref(false);
 const is_hr = SessionStorage.getItem("is_hr");
-
+const emp_id = SessionStorage.getItem("auth-store");
 const tab = ref("");
 const dump_val = ref([]);
 
-const printData = reactive({
-  reportType: "Applicant-Monitoring",
-  printing: false,
-});
-
 const getDetails = async () => {
-  return await applicantStore.getAllApplicants(mrfID);
+  const response = await applicantStore.getAllApplicants(mrfID);
+
+  rows.value = dump_val.value = response;
+  return;
 };
 
 const printApplicant = async () => {
@@ -89,22 +87,69 @@ const dialog = reactive({
   label: "Confirm",
 });
 
-const DeleteDialog = reactive({
-  show: false,
-  action: deleteApplicant,
-  icon: "delete",
-  title: "Delete Applicant Info?",
-  label: "Confirm",
-});
-
-const confirmPrinting = (id) => {
+const confirmAction = (id, type = "print") => {
   dialog.show = true;
   row_id.value = id;
+
+  dialog.icon = type;
+
+  switch (type) {
+    case "print":
+      dialog.action = printApplicant;
+      dialog.title = "Print Applicant Info?";
+      break;
+
+    case "delete":
+      dialog.action = deleteApplicant;
+      dialog.title = "Delete Applicant Info?";
+      break;
+  }
 };
 
-const confirmDelete = (id) => {
-  DeleteDialog.show = true;
-  row_id.value = id;
+const moveToDifferentMRF = async (props) => {
+  $q.dialog({
+    title: "Enter new MRF number",
+    message: "Please provide mrf # below:",
+    prompt: {
+      model: "",
+      type: "number",
+      isValid: (val) => val.length > 0 || "MRF # cannot be empty", // Optional validation
+      label: "MRF #",
+    },
+    cancel: true,
+    persistent: true, // Prevents closing on click outside
+  })
+    .onOk(async (data) => {
+      const formData = {
+        mrfID: data,
+        applicantID: props.id,
+      };
+
+      try {
+        const response = await mrfStore.moveToDiffMRF(formData);
+
+        await getDetails();
+        $q.notify({
+          type: "positive",
+          message:
+            response?.data?.message || "Moved to different MRF successfully.",
+        });
+      } catch (error) {
+        $q.notify({
+          type: "negative",
+          message: `${
+            error?.response?.data?.message ||
+            "Failed to move to different MRF. Please try again."
+          }`,
+        });
+      }
+    })
+    .onCancel(() => {
+      console.log("Dialog canceled");
+    })
+    .onDismiss(() => {
+      console.log("Dialog dismissed");
+    });
 };
 
 watch(
@@ -115,8 +160,7 @@ watch(
 );
 
 onMounted(async () => {
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
+  await getDetails();
   loading.value = false;
 });
 </script>
@@ -207,7 +251,7 @@ onMounted(async () => {
             flat
             icon="edit"
             align="center"
-            @click="link.edit_page(mrfID, props.row.id)"
+            @click="link.edit_page(mrfID, props.row.id, emp_id)"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
@@ -219,7 +263,7 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="confirmPrinting(props.row.id)"
+            @click="confirmAction(props.row.id, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Applicant Information
@@ -227,12 +271,27 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             v-if="is_hr == 1"
+            :disable="props.row.applicationStatus === 'Hired'"
+            dense
+            round
+            flat
+            icon="arrow_forward"
+            align="center"
+            @click="moveToDifferentMRF(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Move to different MRF
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="is_hr == 1"
+            :disable="props.row.applicationStatus === 'Hired'"
             dense
             round
             flat
             icon="delete"
             align="center"
-            @click="confirmDelete(props.row.id)"
+            @click="confirmAction(props.row.id, 'delete')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Applicant Information
@@ -241,9 +300,7 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
-    <FormDialog :dialog="DeleteDialog" />
     <FormDialog :dialog="dialog" />
-    <PrintForm :data="print_data" :printData="printData" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>

@@ -9,8 +9,18 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const moveToDiffMRF = async (formData) => {
+    const response = await api.post(`/api/tasks/mrf/move-to-mrf`, formData);
+    return response;
+  };
+
   const updateMRF = async (formData, id) => {
     const response = await api.patch(`/api/tasks/mrf/update/${id}`, formData);
+    return response;
+  };
+
+  const tagMRFasInactive = async (id) => {
+    const response = await api.patch(`/api/tasks/mrf/delete/${id}`);
     return response;
   };
 
@@ -44,6 +54,21 @@ export const useMRFStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getAllForPool = async () => {
+    const response = await api.get(`/api/tasks/mrf/for-pool`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((applicants, index) => ({
+        no: index + 1,
+        ...applicants,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   const getMRFByRequestor = async (id) => {
     const response = await api.get(`/api/tasks/mrf/requestor/${id}`);
     const { data } = response;
@@ -64,9 +89,34 @@ export const useMRFStore = defineStore(storeName, () => {
       const response = await api.post(`/api/tasks/mrf/generate`, formData);
       return response;
     } else {
-      const response = await api.get(`/api/tasks/mrf/extractPositions`);
+      const response = await api.post(`/api/tasks/mrf/extract-positions`);
       return response;
     }
+  };
+
+  const getRequestsForAssessments = async (id) => {
+    const response = await api.get(
+      `/api/tasks/mrf/requests-for-tech-assessments`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((mrf, index) => ({
+        no: index + 1,
+        ...mrf,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const tagAsDone = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/mrf/tag-requests-as-done`,
+      formData
+    );
+    return response;
   };
 
   return {
@@ -78,5 +128,10 @@ export const useMRFStore = defineStore(storeName, () => {
     getMRFByRequestor,
     generateExcel,
     approveMRF,
+    getRequestsForAssessments,
+    tagAsDone,
+    tagMRFasInactive,
+    getAllForPool,
+    moveToDiffMRF,
   };
 });
