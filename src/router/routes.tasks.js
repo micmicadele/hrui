@@ -732,5 +732,22 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/ELExempt/ELExemptEdit.vue"),
     },
+
+    ///Time logs Extraction
+    {
+      path: "tasks/time-logs-extraction",
+      name: "hr-route-time-logs-extraction",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Time Logs Extraction",
+        icon: "assignment_ind",
+        title: "Time Logs Extraction",
+        MenuCode: "602100",
+      },
+      component: () =>
+        import("pages/Tasks/TimeLogsExtraction/TLExtractionPage.vue"),
+    },
   ],
 };
