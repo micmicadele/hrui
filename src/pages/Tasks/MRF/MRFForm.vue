@@ -67,19 +67,44 @@ watch(
   (newVal, oldVal) => {
     switch (newVal) {
       case "Finance":
-        data.value.recapp = "TIMBOL, MARVIN CRUZ";
+        data.value.chkby = "TIMBOL, MARVIN CRUZ";
         break;
-
+      case "MIS":
+        data.value.chkby = "COBEROS, GEOFFREY CALDINO";
+        break;
+      case "Purchasing":
+        data.value.chkby = "CONTI, LILIA CABRERA";
+        break;
+      case "HRMD":
+        data.value.chkby = "MOJICA, EVAN ROJALES";
+        break;
+      case "Legal":
+        data.value.chkby = "OCO, ALEXIS SAN ROQUE";
+        break;
       case "Marketing":
-        data.value.recapp = "RIVERA, JOSE ANTONIO VICENCIO";
+        data.value.chkby = "RIVERA, JOSE ANTONIO VICENCIO";
         break;
-
       case "Operations":
-        data.value.recapp = "SAYCO, NINO SORIANO";
+        data.value.chkby = "SAYCO, NINO SORIANO";
         break;
+      case "Engineering and Park Operations":
+        data.value.chkby = "SAYCO, NINO SORIANO";
+        break;
+    }
+  }
+);
 
-      case "Engineering and Park Development":
-        data.value.recapp = "SAYCO, NINO SORIANO";
+watch(
+  () => data.value.branch,
+  (newVal, oldVal) => {
+    switch (newVal) {
+      case "KIA - Batangas":
+        data.value.recapp = "RIVERA, JOSE ANTONIO VICENCIO";
+        data.value.approveby = "CABANGON, D. EDWARD A.";
+        break;
+      default:
+        data.value.recapp = "RODRIN, NUMERIANO BOBADILLA";
+        data.value.approveby = "CABANGON, D. EDGARD A.";
         break;
     }
   }
@@ -301,7 +326,7 @@ onMounted(async () => {
       <div class="row">
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="options['emp'].main"
           use-input
           fill-input
@@ -320,7 +345,7 @@ onMounted(async () => {
         />
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="options['emp'].main"
           use-input
           fill-input
@@ -349,7 +374,7 @@ onMounted(async () => {
               filterFn(val, update, abort, 'emp', 'wname');
             }
           "
-          label="Noted By"
+          label="Recommending Approval"
           v-model="data.chkby1"
           option-label="wname"
           option-value="wname"
@@ -359,7 +384,7 @@ onMounted(async () => {
 
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="options['exec'].main"
           use-input
           fill-input
@@ -378,7 +403,7 @@ onMounted(async () => {
         />
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="[
             { wname: 'CABANGON, D. EDGARD A.' },
             { wname: 'CABANGON, D. EDWARD A.' },
