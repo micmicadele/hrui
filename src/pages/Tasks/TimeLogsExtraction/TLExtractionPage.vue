@@ -3,7 +3,7 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { useTLExtractStore } from "src/stores/Tasks/TimeLogsExtraction/time-log-extraction-store";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { useQuasar } from "quasar";
 
@@ -22,7 +22,20 @@ const fetchBranches = async () => {
   branch.value = response;
   filtredBranch.value = response;
 };
+watch(dateFrom, (newVal) => {
+  if (!newVal) return;
 
+  const fromDate = new Date(newVal);
+  // Get last day of the month
+  const lastDay = new Date(fromDate.getFullYear(), fromDate.getMonth() + 1, 0);
+
+  // Format to YYYY-MM-DD
+  const yyyy = lastDay.getFullYear();
+  const mm = String(lastDay.getMonth() + 1).padStart(2, "0");
+  const dd = String(lastDay.getDate()).padStart(2, "0");
+
+  dateTo.value = `${yyyy}-${mm}-${dd}`;
+});
 const filterBranch = (val, update) => {
   if (val === "") {
     update(() => {
@@ -68,17 +81,27 @@ const Extract = async () => {
 
   extracting.value = true;
 
-  const response = await tlExtractStore.extract(
-    selectedBranch.value,
-    dateFrom.value,
-    dateTo.value
-  );
-  if (response.status === 200) {
+  try {
+    const response = await tlExtractStore.extract(
+      selectedBranch.value,
+      dateFrom.value,
+      dateTo.value
+    );
+
+    console.log(response);
+
+    if (response.status === 200) {
+      return response;
+    } else {
+      return response;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: error.response?.data?.message || error.message,
+    });
+  } finally {
     extracting.value = false;
-    return response;
-  } else {
-    extracting.value = false;
-    return response;
   }
 };
 onMounted(fetchBranches);
@@ -100,6 +123,7 @@ onMounted(fetchBranches);
           option-value="brcode"
           v-model="selectedBranch"
           outlined
+          clearable
           @filter="filterBranch"
           :options="filtredBranch"
           class="col-xs-12 col-md-4 q-py-md q-px-md"
@@ -110,6 +134,7 @@ onMounted(fetchBranches);
           label="Date From"
           class="col-xs-12 col-md-4 q-pa-md"
           v-model="dateFrom"
+          clearable
         >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
@@ -133,6 +158,7 @@ onMounted(fetchBranches);
           label="Date To"
           class="col-xs-12 col-md-4 q-pa-md"
           v-model="dateTo"
+          clearable
         >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
