@@ -11,10 +11,10 @@ const props = defineProps({
   data: Object,
   action: Function,
   dialog: Object,
-  submitting: Boolean,
+  isSubmitting: Boolean,
 });
 
-const { data, action, dialog, submitting } = toRefs(props);
+const { data, action, dialog, isSubmitting } = toRefs(props);
 const isEditing = ref(false);
 
 const showDialog = () => {
@@ -34,7 +34,7 @@ const showDialog = () => {
           :icon="'save'"
           color="primary"
           @click="showDialog"
-          :loading="submitting"
+          :loading="isSubmitting"
         /></div
     ></CardContainer>
     <PersonalInfo :data="data" />
