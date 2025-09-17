@@ -1,12 +1,16 @@
-<script setup lang="ts">
+<script setup>
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { useTLExtractStore } from "src/stores/Tasks/TimeLogsExtraction/time-log-extraction-store";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { useQuasar } from "quasar";
+import { columns } from "./constants/columns";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
+const rows = ref([]);
 const utilityStore = useUtilityStore();
 const tlExtractStore = useTLExtractStore();
 const $q = useQuasar();
@@ -16,11 +20,32 @@ const branch = ref([]);
 const filtredBranch = ref([]);
 const selectedBranch = ref(null);
 const extracting = ref(false);
-
+const hasData = ref(false);
+const search = ref("");
+const loading = ref(false);
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "unarchive",
+  label: "Extract",
+});
 const fetchBranches = async () => {
   const response = await utilityStore.getAllBranches("all");
   branch.value = response;
   filtredBranch.value = response;
+};
+const filteredRows = computed(() => {
+  if (!search.value) return rows.value;
+  return rows.value.filter((row) =>
+    row.UserID?.toString().includes(search.value.trim())
+  );
+});
+
+const showDialog = () => {
+  if (!validateInputs()) return;
+  dialog.action = Extract;
+  dialog.show = true;
+  dialog.title = `Are you sure you want to Extract the logs for this date?`;
 };
 watch(dateFrom, (newVal) => {
   if (!newVal) return;
@@ -77,9 +102,8 @@ const validateInputs = () => {
 };
 
 const Extract = async () => {
-  if (!validateInputs()) return;
-
   extracting.value = true;
+  loading.value = true;
 
   try {
     const response = await tlExtractStore.extract(
@@ -88,12 +112,16 @@ const Extract = async () => {
       dateTo.value
     );
 
-    console.log(response);
+    if (response.status == 200) {
+      let { data } = response;
 
-    if (response.status === 200) {
-      return response;
-    } else {
-      return response;
+      const result = data.map((org, index) => ({
+        no: index + 1,
+        ...org,
+      }));
+
+      rows.value = result;
+      hasData.value = true;
     }
   } catch (error) {
     $q.notify({
@@ -102,8 +130,10 @@ const Extract = async () => {
     });
   } finally {
     extracting.value = false;
+    loading.value = false;
   }
 };
+
 onMounted(fetchBranches);
 </script>
 
@@ -183,9 +213,36 @@ onMounted(fetchBranches);
           label="Extract"
           color="primary"
           :loading="extracting"
-          @click="Extract"
+          @click="showDialog"
         />
       </div>
     </CardContainer>
+    <CardContainer v-if="hasData">
+      <q-table
+        :dense="$q.screen.lt.md"
+        :rows="filteredRows"
+        :columns="columns"
+        row-key="Wname"
+        :loading="loading"
+        :rows-per-page-options="[10, 20]"
+        no-data-label="No Records Available."
+      >
+        <template v-slot:top>
+          <q-input
+            borderless
+            dense
+            debounce="300"
+            v-model="search"
+            placeholder="Search by User ID"
+          >
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+        </template>
+      </q-table>
+    </CardContainer>
+    <LoadingComponent :isSubmitting="loading" />
+    <FormDialog :dialog="dialog" />
   </PageWrapper>
 </template>
