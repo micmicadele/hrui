@@ -66,7 +66,7 @@ const getDetails = async () => {
 
   data_dump.employees = response;
   data_dump.dump_val = response;
-  lvobotwfh.Employee = +EmpID;
+  lvobotwfh.Employee = +EmpID == 4003 ? "" : +EmpID;
   fetching.value = false;
 };
 
