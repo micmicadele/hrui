@@ -144,6 +144,41 @@ const cancelFiling = async () => {
   return;
 };
 
+const forwardFiling = async () => {
+  fetching.value = true;
+
+  const formData = {
+    type: lvobotwfh.Type,
+    Data: [
+      {
+        RecordNo: row_val.value["RecordNo"],
+        EmpId: row_val.value["EmpId"],
+      },
+    ],
+    UserID: EmpID,
+  };
+
+  try {
+    const response = await lvobotwfhStore.forwardFiling(formData);
+
+    if (response) {
+      extract();
+    }
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e?.response?.data?.message || "An Error Occured"}`,
+    });
+  }
+  fetching.value = false;
+  return;
+};
+
 const showDialog = (action, type, row = null) => {
   const valid = validator(type);
   row_val.value = row;
@@ -578,6 +613,20 @@ onMounted(async () => {
                     ? "Already Cancelled"
                     : "Cancel Filing"
                 }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              v-if="is_hr == 1"
+              :disable="props.row.is_deleted == 1"
+              dense
+              round
+              flat
+              icon="forward"
+              align="center"
+              @click="showDialog(forwardFiling, 'forward', props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                Forward to Next Approver
               </q-tooltip>
             </q-btn>
             <q-btn

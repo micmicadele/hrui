@@ -105,6 +105,14 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     return response;
   };
 
+  const forwardFiling = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/forward-filing`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getEmployees,
     getLVOBOTWFH,
@@ -116,5 +124,6 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     reviewManualFiling,
     checkIfForDA,
     printOBTForm,
+    forwardFiling,
   };
 });
