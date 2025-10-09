@@ -233,7 +233,10 @@ const updateTimeID = async (data, type) => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error}`,
+      message: `${
+        error?.response?.data?.message ||
+        "Something went wrong, please try again"
+      }`,
     });
   }
 
