@@ -32,10 +32,23 @@ export const useAttendanceStore = defineStore(storeName, () => {
   };
 
   const printTMANEReport = async (formData) => {
-    const response = await api.get(
-      `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`
+    const response = await api.post(
+      `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`,
+      {},
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
 
   const getRequests = async (formData) => {

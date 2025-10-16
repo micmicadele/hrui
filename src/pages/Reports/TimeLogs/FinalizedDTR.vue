@@ -102,18 +102,16 @@ const printDetails = async () => {
   try {
     const response = await finalizedDtrStore.print(formData);
 
-    const { responseURL } = response?.request;
-
     // forms
     window.open(
-      responseURL,
+      response,
       `finalized_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}.`,
+      message: `${error.response.data.message || "An Error Occured"}.`,
     });
   }
   fetching.value = false;
@@ -129,18 +127,16 @@ const printAll = async () => {
   try {
     const response = await finalizedDtrStore.printAll(formData);
 
-    const { responseURL } = response?.request;
-
     // forms
     window.open(
-      responseURL,
+      response,
       `finalized_dtr_for_${formData.empid}`,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}.`,
+      message: `${error.response.data.message || "An Error Occured"}.`,
     });
   }
   fetching.value = false;
@@ -168,11 +164,9 @@ const printRange = async () => {
   try {
     const response = await finalizedDtrStore.printRange(formData);
 
-    const { responseURL } = response?.request;
-
     // forms
     window.open(
-      responseURL,
+      response,
       `finalized_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`,
       "status=1,toolbar=1,menubar=1"
     );
@@ -183,7 +177,7 @@ const printRange = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}.`,
+      message: `${error.response.data.message || "An Error Occured"}.`,
     });
   }
   date_dialog.state = false;
