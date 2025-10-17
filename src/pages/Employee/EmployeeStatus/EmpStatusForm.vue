@@ -33,6 +33,13 @@ const isExcluded = computed(() => {
     "MATERNITY LEAVE",
     "EXHAUSTED VL/SL CREDIT",
     "TEMPORARY PAYROLL EXCLUSION",
+    "RETIRED",
+    "DECEASED",
+    "RESIGNED",
+    "TERMINATED",
+    "RETRENCHED",
+    "END OF CONTRACT",
+    "AWOL",
   ].includes(data.value.reason);
 });
 
