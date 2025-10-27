@@ -16,9 +16,12 @@ const { data, action, submitting } = toRefs(props);
 const { fetchData } = useProRateStore();
 const $q = useQuasar();
 //effectivity date should be atleast today same with cutoffdate
+
 const dateOptions = {
-  maxDate: moment().format("YYYY-MM-DD"),
+  maxDate: moment().format("YYYY/MM/DD"),
 };
+
+console.log(dateOptions.maxDate);
 
 const fetchEmployeeDetails = async (empId) => {
   if (data.value.uid == null || data.value.uid == undefined) {
