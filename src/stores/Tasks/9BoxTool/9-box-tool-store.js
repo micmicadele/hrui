@@ -69,8 +69,10 @@ export const use9BoxToolstore = defineStore(storeName, () => {
     return response;
   };
 
-  const postAssessment = async (id) => {
-    const response = await api.patch(`/api/tasks/9-box-tool/post/${id}`);
+  const postAssessment = async (id, continueAction) => {
+    const response = await api.patch(
+      `/api/tasks/9-box-tool/post/${id}/${continueAction}`
+    );
     return response;
   };
 

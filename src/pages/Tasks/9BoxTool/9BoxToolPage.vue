@@ -12,6 +12,7 @@ import { truncateData } from "src/hooks/dataManipulation";
 import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
 
 const rows = ref([]);
+const continueAction = ref("no");
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
@@ -76,19 +77,38 @@ const postAssessment = async () => {
   isLoading.value = true;
 
   try {
-    const response = await boxToolStore.postAssessment(row_id.value);
+    const response = await boxToolStore.postAssessment(
+      row_id.value,
+      continueAction.value
+    );
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
-    rows.value = await getDetails();
+
+    rows.value = await getDetails(year.value);
     dump_val.value = await rows.value;
+    tab.value = "";
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
     });
+
+    if (error?.response?.data?.status == 1) {
+      continueAction.value = "yes";
+
+      $q.dialog({
+        title: "Continue Posting?",
+        message:
+          "Some evaluators have not submitted their assessments. Do you want to continue posting the assessment?",
+        cancel: true,
+        persistent: true,
+      }).onOk(async () => {
+        await postAssessment();
+      });
+    }
   }
   isLoading.value = false;
 };
