@@ -44,14 +44,14 @@ const closePopup = () => {
   data.rows = [];
 };
 
-watch(
-  () => dialog.value.data.file,
-  async (newVal, oldVal) => {
-    if (newVal) {
-      extractFile();
-    }
-  }
-);
+// watch(
+//   () => dialog.value.data.file,
+//   async (newVal, oldVal) => {
+//     if (newVal) {
+//       extractFile();
+//     }
+//   }
+// );
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -110,14 +110,14 @@ watch(
               @click="closePopup"
             />
             <q-btn
-              :disable="data.rows.length === 0"
+              :disable="dialog.data.file != null ? false : true"
               dense
               flat
               :label="dialog.label"
               color="primary"
               @click="dialog.action"
               v-close-popup
-              ><q-tooltip v-if="data.rows.length === 0"
+              ><q-tooltip v-if="dialog.data.file != null"
                 >No File Uploaded yet.</q-tooltip
               ></q-btn
             >
