@@ -262,10 +262,24 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const extractExcelFile = async (formData) => {
-    const response = await api.post(
-      `api/utility/libraries/extract-excel-file`,
-      formData
-    );
+    let url = `/api`;
+
+    switch (formData.type) {
+      case "salary":
+        url += `/employee/salary-information/upload-excel-file`;
+        break;
+      // TODO: uncomment when needed
+      // case "employee-information":
+      //   url += `/employee/information-sheet/extract-excel-file`;
+      //   break;
+      // case "position-information":
+      //   url += `/libraries/position/extract-excel-file`;
+      //   break;
+      default:
+        throw new Error("Invalid type: no matching case found");
+    }
+
+    const response = await api.post(url, formData);
 
     return response;
   };

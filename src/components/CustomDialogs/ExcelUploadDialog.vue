@@ -24,6 +24,7 @@ const extractFile = async () => {
   const formData = new FormData();
 
   formData.append("file", dialog.value.data.file);
+  formData.append("type", dialog.value.type);
 
   try {
     const response = await utilitiesStore.extractExcelFile(formData);
