@@ -286,8 +286,7 @@ onMounted(async () => {
                             : `84px`
                         "
                       >
-                        <ImageView :imgSrc="''" />
-                        <!-- TODO:  -->
+                        <ImageView :imgSrc="col.img_visor" />
                       </q-avatar>
 
                       <!-- Loop through job classifications -->
@@ -333,8 +332,7 @@ onMounted(async () => {
                                           showDialog(colItem, 'job_description')
                                         "
                                       >
-                                        <ImageView :imgSrc="''" />
-                                        <!-- TODO:  -->
+                                        <ImageView :imgSrc="colItem.img_src" />
                                       </q-avatar>
                                     </q-btn>
                                   </q-item-section>
