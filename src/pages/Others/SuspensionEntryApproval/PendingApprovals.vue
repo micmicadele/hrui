@@ -23,7 +23,7 @@ const empid = router.currentRoute.value.params.empid;
 const type = router.currentRoute.value.params.type;
 
 const getDetails = async () => {
-  return await suspensionEntryStore.getForApprovals(emp_id);
+  return await suspensionEntryStore.getForApprovals(empid);
 };
 
 const action = async () => {
