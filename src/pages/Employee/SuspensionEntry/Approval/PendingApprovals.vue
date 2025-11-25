@@ -22,8 +22,8 @@ const row_val = ref();
 const empid = router.currentRoute.value.params.empid;
 const type = router.currentRoute.value.params.type;
 
-const getDetails = async () => {
-  return await schedLeaveStore.getForApproval(empid);
+const getDetails = async (UserID) => {
+  return await schedLeaveStore.getForApproval(UserID);
 };
 
 const action = async () => {
@@ -90,7 +90,7 @@ onMounted(async () => {
     await sessionStorage.setItem("hr_emp_id", empid);
   }
 
-  rows.value = await getDetails();
+  rows.value = await getDetails(empid);
   loading.value = false;
   console.log(rows.value);
 });
