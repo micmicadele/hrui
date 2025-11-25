@@ -126,6 +126,7 @@ const confirmAction = () => {
           label="New Basic Salary"
           v-model="data.NewSalary"
         />
+
         <q-input
           outlined
           readonly
@@ -143,6 +144,7 @@ const confirmAction = () => {
                 <q-date
                   v-model="data.EffectiveDate"
                   mask="YYYY-MM-DD"
+                  :options="(date) => date <= dateOptions.maxDate"
                 >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -152,6 +154,7 @@ const confirmAction = () => {
             </q-icon>
           </template>
         </q-input>
+
         <q-input
           outlined
           readonly
@@ -169,6 +172,7 @@ const confirmAction = () => {
                 <q-date
                   v-model="data.CutoffDate"
                   mask="YYYY-MM-DD"
+                  :options="(date) => date <= dateOptions.maxDate"
                 >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
