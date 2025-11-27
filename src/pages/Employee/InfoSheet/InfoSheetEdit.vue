@@ -20,6 +20,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 const Employee = router.currentRoute.value.params.empid;
 
 const initialValue = {
+  soloParentStatus: false,
   EmpID: Employee,
   Fname: "",
   Mname: "",
@@ -297,23 +298,11 @@ onMounted(() => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <InfoSheetForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <InfoSheetForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

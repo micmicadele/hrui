@@ -29,14 +29,9 @@ const showDialog = () => {
   <q-form @submit.prevent="action">
     <CardContainer>
       <div align="right" class="q-gutted-md">
-        <q-btn
-          :label="'Save'"
-          :icon="'save'"
-          color="primary"
-          @click="showDialog"
-          :loading="isSubmitting"
-        /></div
-    ></CardContainer>
+        <q-btn :label="'Save'" :icon="'save'" color="primary" @click="showDialog" :loading="isSubmitting" />
+      </div>
+    </CardContainer>
     <PersonalInfo :data="data" />
     <EmploymentInfo :data="data" />
     <EducationInfo :data="data" />
