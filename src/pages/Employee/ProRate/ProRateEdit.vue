@@ -44,6 +44,7 @@ const getDetails = async () => {
     link.dashboard_page();
   }
   isSubmitting.value = false;
+  return;
 };
 
 onMounted(async () => {
@@ -80,21 +81,10 @@ const storeData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <ProRateForm
-      :data="details"
-      :action="storeData"
-      :submitting="isSubmitting"
-    />
+    <ProRateForm :data="details" :action="storeData" :submitting="isSubmitting" />
   </PageWrapper>
 </template>
