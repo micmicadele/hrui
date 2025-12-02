@@ -134,7 +134,6 @@ const confirmAction = async (type, val = null) => {
         excel_upload_dialog.show = true;
         break;
     }
-
   });
 };
 
