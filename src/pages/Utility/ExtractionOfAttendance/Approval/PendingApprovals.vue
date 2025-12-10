@@ -73,7 +73,7 @@ const confirmAction = (val) => {
     "Are you sure you want to " +
     val.action +
     (selected.value.length > 1 ? " these" : " this") +
-    " staff schedule" +
+    " requests for refinalization" +
     (selected.value.length > 1 ? "s?" : "?");
   row_val.value = val;
 };
@@ -87,47 +87,16 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[0]"
-      selection="multiple"
-      v-model:selected="selected"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[0]" selection="multiple" v-model:selected="selected"
+      no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          dense
-          color="primary"
-          label="Approve"
-          v-if="selected.length > 0"
-          size="small"
-          class="q-pa-sm q-mr-sm"
-          icon="thumb_up"
-          @click="confirmAction({ action: 'approve', Data: selected })"
-        />
-        <q-btn
-          dense
-          color="red"
-          size="small"
-          label="Disapprove"
-          class="q-pa-sm"
-          v-if="selected.length > 0"
-          icon="thumb_down"
-          @click="confirmAction({ action: 'disapprove', Data: selected })"
-        />
+        <q-btn dense color="primary" label="Approve" v-if="selected.length > 0" size="small" class="q-pa-sm q-mr-sm"
+          icon="thumb_up" @click="confirmAction({ action: 'approve', Data: selected })" />
+        <q-btn dense color="red" size="small" label="Disapprove" class="q-pa-sm" v-if="selected.length > 0"
+          icon="thumb_down" @click="confirmAction({ action: 'disapprove', Data: selected })" />
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -135,44 +104,23 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-view="props">
         <q-td :props="props">
-          <q-btn
-            dense
-            round
-            flat
-            icon="visibility"
-            color="primary"
-            @click="
-              () => {
-                view_sched_dialog.show = true;
-                view_sched_dialog.data = props.row;
-              }
-            "
-          >
+          <q-btn dense round flat icon="visibility" color="primary" @click="
+            () => {
+              view_sched_dialog.show = true;
+              view_sched_dialog.data = props.row;
+            }
+          ">
             <q-tooltip>View Schedules</q-tooltip>
-          </q-btn></q-td
-        ></template
-      >
+          </q-btn></q-td></template>
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">
         <q-td :props="props">
-          <q-btn
-            dense
-            round
-            flat
-            icon="thumb_up"
-            color="primary"
-            @click="confirmAction({ action: 'approve', Data: [props.row] })"
-          >
+          <q-btn dense round flat icon="thumb_up" color="primary"
+            @click="confirmAction({ action: 'approve', Data: [props.row] })">
             <q-tooltip>Approve</q-tooltip>
           </q-btn>
 
-          <q-btn
-            dense
-            round
-            flat
-            color="red"
-            icon="thumb_down"
-            @click="confirmAction({ action: 'disapprove', Data: [props.row] })"
-          >
+          <q-btn dense round flat color="red" icon="thumb_down"
+            @click="confirmAction({ action: 'disapprove', Data: [props.row] })">
             <q-tooltip>Disapprove</q-tooltip>
           </q-btn>
         </q-td>
