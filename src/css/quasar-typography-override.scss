@@ -1,34 +1,34 @@
-/* Override ALL Quasar component typography in one shot */
+// /* Override ALL Quasar component typography in one shot */
 
-[class^="q-"],
-[class*=" q-"] {
-  font-size: calc(1rem + 3px) !important;
-}
-
-// /* Inputs, buttons, labels */
-// .q-input,
-// .q-field__native,
-// .q-field__label,
-// .q-btn__content,
-// .q-item__label,
-// .q-item__section,
-// .q-tab__label {
+// [class^="q-"],
+// [class*=" q-"] {
 //   font-size: calc(1rem + 3px) !important;
 // }
 
-/* Table */
-.q-table thead th,
-td,
-.q-table__grid-item,
-.q-table__bottom {
-  font-size: calc(1rem + 3px) !important;
-}
+// // /* Inputs, buttons, labels */
+// // .q-input,
+// // .q-field__native,
+// // .q-field__label,
+// // .q-btn__content,
+// // .q-item__label,
+// // .q-item__section,
+// // .q-tab__label {
+// //   font-size: calc(1rem + 3px) !important;
+// // }
 
-/* Chips, badges, toolbar, dialogs, notifications */
-.q-chip,
-.q-badge,
-.q-toolbar,
-.q-dialog,
-.q-notification {
-  font-size: calc(1rem + 3px) !important;
-}
+// /* Table */
+// .q-table thead th,
+// td,
+// .q-table__grid-item,
+// .q-table__bottom {
+//   font-size: calc(1rem + 3px) !important;
+// }
+
+// /* Chips, badges, toolbar, dialogs, notifications */
+// .q-chip,
+// .q-badge,
+// .q-toolbar,
+// .q-dialog,
+// .q-notification {
+//   font-size: calc(1rem + 3px) !important;
+// }
