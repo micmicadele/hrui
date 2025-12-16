@@ -6,47 +6,70 @@ import { reactive, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import WAIRForm from "./WAIRForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
+import { initialValue } from "./constants/initialval";
 
+const $q = useQuasar();
 const link = redirect();
 const isSubmitting = ref(true);
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
-
-const initialValue = {
-  no_of_male_employees: 0,
-  no_of_female_employees: 0,
-};
-
+const wairStore = useWAIRStore();
 const data = reactive(initialValue);
 
 const dialog = reactive({
   show: false,
   action: null,
   icon: "save",
-  title: "?",
+  title: "Do you want to save these details?",
   label: "Save",
 });
+
+const storeData = async () => {
+  isSubmitting.value = true;
+
+  // Filter out attributes from data that have no value
+  const filteredData = Object.fromEntries(
+    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "")
+  );
+
+  const formData = {
+    ...filteredData,
+    UserID: empid,
+    is_hr: is_hr == 1 ? true : false,
+  };
+
+  console.log(formData);
+
+  return;
+
+  try {
+    const response = await wairStore.saveWAIR(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    link.wair_page();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+
+  isSubmitting.value = false;
+};
 </script>
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <WAIRForm
-      :data="data"
-      :action="null"
-      :dialog="dialog"
-      :submitting="isSubmitting"
-    />
+    <WAIRForm :data="data" :action="storeData" :dialog="dialog" :submitting="isSubmitting" />
     <LoadingComponent :isSubmitting="!isSubmitting" />
   </PageWrapper>
 </template>

@@ -37,9 +37,18 @@ export const useWAIRStore = defineStore(wairStore, () => {
     return response;
   };
 
+  const saveWAIR = async (formData) => {
+    const response = await api.post(
+      `/api/reports/work-accident-report/save`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getAllData,
     getWAIR,
     deleteWAIR,
+    saveWAIR,
   };
 });
