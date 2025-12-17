@@ -170,6 +170,7 @@ onMounted(async () => {
                 <div class="row q-gutter-sm">
                   <q-input v-model="props.row.hours_worked_per_day" label="Hours Worked Per Day" type="number" outlined
                     class="col" />
+                  <q-input v-model="props.row.dependants" label="Dependants" outlined class="col" />
                   <q-input v-model="props.row.hours_worked_per_week" label="Hours Worked Per Week" type="number"
                     outlined class="col" />
                 </div>
