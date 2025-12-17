@@ -46,4 +46,5 @@ export const initialValue = {
   lost_production_equipment: 0,
   lost_production_equipment_cost: 0,
   status: 0,
+  involvedEmployees: [],
 };
