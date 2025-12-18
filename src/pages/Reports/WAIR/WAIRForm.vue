@@ -3,6 +3,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import { reactive, toRefs, ref } from "vue";
 import { steps } from "./constants/constants";
 import { computed } from "vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const props = defineProps({
   data: Object,
@@ -23,8 +24,16 @@ const activeStep = computed(() =>
 
 const nextForm = () => {
   if (currentTab.value < steps.length) currentTab.value += 1;
-  console.log(activeStep.value);
-  console.log(currentTab.value);
+
+  console.log(currentTab.value, steps.length)
+  if (steps.length == currentTab.value) {
+    dialog.value.show = true;
+    dialog.value.action = action;
+    console.log(dialog.value);
+  }
+
+  // console.log(activeStep.value);
+  // console.log(currentTab.value);
 };
 
 const previousForm = () => {
@@ -34,43 +43,20 @@ const previousForm = () => {
 
 <template>
   <CardContainer>
-    <q-tabs
-      v-model="currentTab"
-      class="text-primary"
-      align="justify"
-      horizontal
-    >
-      <q-tab
-        v-for="step in steps"
-        :key="step.name"
-        :name="step.name"
-        :label="step.title"
-      />
+    <q-tabs v-model="currentTab" class="text-primary" align="justify" horizontal>
+      <q-tab v-for="step in steps" :key="step.name" :name="step.name" :label="step.title" />
     </q-tabs>
 
     <q-separator />
 
-    <component
-      :is="activeStep.component"
-      :data="data"
-      :title="activeStep.caption"
-    />
+    <component :is="activeStep.component" :data="data" :title="activeStep.caption" />
 
     <!-- Navigation buttons -->
     <div class="q-mt-md q-gutter-sm" align="right">
-      <q-btn
-        v-if="currentTab > 1"
-        color="primary"
-        @click="previousForm"
-        label="Go Back"
-        icon="arrow_back"
-      />
-      <q-btn
-        color="primary"
-        @click="nextForm"
-        :label="currentTab === steps.length ? 'Finish' : 'Next'"
-        icon="arrow_forward"
-      />
+      <q-btn v-if="currentTab > 1" color="primary" @click="previousForm" label="Go Back" icon="arrow_back" />
+      <q-btn color="primary" @click="nextForm" :label="currentTab === steps.length ? 'Finish' : 'Next'"
+        icon="arrow_forward" />
     </div>
   </CardContainer>
+  <FormDialog :dialog="dialog" :isSubmitting="submitting" />
 </template>

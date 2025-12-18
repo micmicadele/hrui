@@ -6,6 +6,7 @@ import CauseDetails from "./CauseDetails.vue";
 import PreventiveMeasures from "./PreventiveMeasures.vue";
 import ManpowerDetails from "./ManpowerDetails.vue";
 import MachineryDetails from "./MachineryDetails.vue";
+import BasicDetails from "./BasicDetails.vue";
 
 const props = defineProps({
   data: Object,
@@ -15,6 +16,8 @@ const props = defineProps({
 const { data } = toRefs(props);
 </script>
 <template>
+  <BasicDetails :data="data" :title="'Basic Details'" />
+  <q-separator />
   <EmployerDetails :data="data" :title="'Employer Details'" />
   <q-separator />
   <PersonsInvolved :data="data" :title="'Persons Involved'" />
