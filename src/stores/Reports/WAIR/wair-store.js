@@ -50,10 +50,12 @@ export const useWAIRStore = defineStore(wairStore, () => {
     return response;
   };
 
-  const fetching = async (type) => {
+  const fetching = async (type, id) => {
     const urls = {
+      employees: "/api/reports/work-accident-report/employees",
       personnels: "/api/reports/work-accident-report/personnels",
       "accident-types": "/api/reports/work-accident-report/accident-types",
+      "wair-body": `/api/reports/work-accident-report/personnel-involved-count/${id}`,
     };
 
     const use_url = urls[type];
@@ -70,11 +72,28 @@ export const useWAIRStore = defineStore(wairStore, () => {
     }
   };
 
+  const printWAIR = async (id, type) => {
+    const urls = {
+      form: `/api/reports/work-accident-report/print-wair-form/${id}`,
+      employees: `/api/reports/work-accident-report/print-wair-employees/${id}`,
+    };
+
+    const use_url = urls[type];
+    if (!use_url) {
+      $q.notify({ type: "negative", message: "Invalid fetch type" });
+      return;
+    }
+
+    const response = await api.get(use_url);
+    return response;
+  };
+
   return {
     fetching,
     getAllData,
     getWAIR,
     deleteWAIR,
     saveWAIR,
+    printWAIR,
   };
 });

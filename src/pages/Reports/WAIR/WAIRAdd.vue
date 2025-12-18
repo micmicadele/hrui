@@ -26,11 +26,11 @@ const dialog = reactive({
 });
 
 const storeData = async () => {
-  isSubmitting.value = true;
+  isSubmitting.value = false;
 
   // Filter out attributes from data that have no value
   const filteredData = Object.fromEntries(
-    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "")
+    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "" && value !== 0)
   );
 
   const formData = {
@@ -41,8 +41,6 @@ const storeData = async () => {
 
   console.log(formData);
 
-  return;
-
   try {
     const response = await wairStore.saveWAIR(formData);
 
@@ -51,7 +49,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    link.wair_page();
+    link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -59,7 +57,7 @@ const storeData = async () => {
     });
   }
 
-  isSubmitting.value = false;
+  isSubmitting.value = true;
 };
 </script>
 <template>

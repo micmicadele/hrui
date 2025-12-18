@@ -26,6 +26,10 @@ const temp_data = reactive({
   accident_type: null,
 });
 
+const handleRemoveEntry = (index) => {
+  data.value.involvedEmployees.splice(index, 1);
+}
+
 const handleAddEntry = () => {
   if (data.value.involvedEmployees.some(e => e.personnel == temp_data.personnel)) {
     $q.notify({
@@ -117,7 +121,7 @@ onMounted(async () => {
         <q-btn push icon="person_search" @click="is_contractor = true" class="col-1" :title="'Add Contractor'" />
         <q-select use-input v-model="temp_data.personnel" :options="personnels.options"
           @filter="(val, update, abort) => filterSearch(val, update, abort, 'personnel')" label="Personnel Involved"
-          emit-value map-options outlined class="col" />
+          emit-value map-options outlined class="col" clearable />
       </template>
 
       <q-select use-input v-model="temp_data.accident_type" :options="accidentTypes.options" @filter="(val, update, abort) =>
@@ -129,6 +133,7 @@ onMounted(async () => {
     <q-table :rows="data.involvedEmployees" :columns="[
       { name: 'personnel', label: 'Personnel', field: 'personnel', align: 'left' },
       { name: 'reportable_illness', label: 'Injury / Illness Type', field: 'reportable_illness', align: 'left' },
+      { name: 'action', label: ' ', field: 'action', align: 'left' },
     ]" row-key="empid" flat :rows-per-page="999" class="q-mb-xl" no-data-label="Please add personnel involved"
       hide-pagination>
       <template v-slot:header="props">
@@ -147,7 +152,13 @@ onMounted(async () => {
               :icon="props.expand ? 'remove' : 'add'" />
           </q-td>
           <q-td v-for="col in props.cols" :key="col.name" :props="props">
-            {{ col.value }}
+            <template v-if="col.name === 'action'">
+              <q-btn icon="close" color="black" flat round dense @click="handleRemoveEntry(props.rowIndex)"
+                title="Remove" />
+            </template>
+            <template v-else>
+              {{ props.row[col.field] }}
+            </template>
           </q-td>
         </q-tr>
         <q-tr v-show="props.expand" :props="props">
@@ -216,6 +227,8 @@ onMounted(async () => {
           </q-td>
         </q-tr>
       </template>
+
+
 
       <!-- no records -->
       <template v-slot:no-data="{ message }">
