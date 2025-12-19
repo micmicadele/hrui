@@ -6,6 +6,7 @@ import ManpowerDetails from "../components/Form/ManpowerDetails.vue";
 import PreventiveMeasures from "../components/Form/PreventiveMeasures.vue";
 import CauseDetails from "../components/Form/CauseDetails.vue";
 import ReviewForm from "../components/Form/ReviewForm.vue";
+import BasicDetails from "../components/Form/BasicDetails.vue";
 
 export const steps = [
   {
@@ -17,34 +18,41 @@ export const steps = [
   },
   {
     name: 2,
+    title: "Basic Details",
+    caption: "Enter basic details about the incident.",
+    icon: "business",
+    component: BasicDetails,
+  },
+  {
+    name: 3,
     title: "Injured/Ill Person(s)",
     caption: "List all affected personnel involved in the incident.",
     icon: "personal_injury",
     component: PersonsInvolved,
   },
   {
-    name: 3,
+    name: 4,
     title: "Cause of Accident",
     caption: "Identify the cause or reason for the accident.",
     icon: "report_problem",
     component: CauseDetails,
   },
   {
-    name: 4,
+    name: 5,
     title: "Control/Preventive Measures",
     caption: "Outline measures to prevent similar incidents.",
     icon: "security",
     component: PreventiveMeasures,
   },
   {
-    name: 5,
+    name: 6,
     title: "Manpower Details",
     caption: "Provide manpower or staffing information.",
     icon: "groups",
     component: ManpowerDetails,
   },
   {
-    name: 6,
+    name: 7,
     title: "Machinery & Tools",
     caption:
       "List machinery, tools, materials and equipment involved in the incident.",
@@ -53,7 +61,7 @@ export const steps = [
   },
 
   {
-    name: 7,
+    name: 8,
     title: "Review Details",
     caption: "Review the details before saving.",
     icon: "overview",
