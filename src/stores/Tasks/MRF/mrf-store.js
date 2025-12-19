@@ -119,6 +119,11 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const uploadExcelFile = async (formData) => {
+    const response = await api.post(`/api/tasks/mrf/extract-excel`, formData);
+    return response;
+  };
+
   return {
     saveMRF,
     getAllMRF,
@@ -133,5 +138,6 @@ export const useMRFStore = defineStore(storeName, () => {
     tagMRFasInactive,
     getAllForPool,
     moveToDiffMRF,
+    uploadExcelFile,
   };
 });
