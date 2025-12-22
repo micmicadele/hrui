@@ -1,12 +1,12 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
+import ChipStatus from "./components/ChipStatus.vue";
 import { useQuasar } from "quasar";
 import { onMounted, ref, reactive } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
-import ChipStatus from "./components/ChipStatus.vue";
 
 const data = reactive({
   main: [],
@@ -27,10 +27,12 @@ const getDetails = async () => {
   utils.loading = true;
   try {
     const response = await wairStore.getAllData(utils.year);
-
     data.main = data.dup = response;
   } catch (error) {
-    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "Error fetching WAIR details."}`,
+    });
   }
   utils.loading = false;
   return;

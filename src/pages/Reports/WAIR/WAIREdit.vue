@@ -1,24 +1,24 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
+import WAIRForm from "./WAIRForm.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 import { redirect } from "./constants/route-names";
 import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { reactive, onMounted, ref } from "vue";
-import LoadingComponent from "src/components/LoadingComponent.vue";
-import WAIRForm from "./WAIRForm.vue";
 import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
 import { initialValue } from "./constants/initialval";
 
-const isSubmitting = ref(true);
 const pageLoaded = ref(false);
 const $q = useQuasar();
 const link = redirect();
 const empid = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
 const wairStore = useWAIRStore();
+const router = useRouter();
+const id = router.currentRoute.value.params.id;
 
-
+const dump_data = reactive(initialValue);
 const details = reactive(initialValue);
 
 const dialog = reactive({
@@ -34,29 +34,48 @@ const updateData = async () => {
 
   const formData = {
     ...details,
-    is_hr: is_hr,
-    UserID: empid,
+    uid: id,
+    updated_by: empid,
   };
 
   try {
-    const response = await wairStore.updateWAIRReport(formData);
+    const response = await wairStore.saveWAIR(formData);
 
     $q.notify({
       type: "positive",
       message: `${response.data.message}`,
     });
 
+    Object.assign(details, dump_data);
+
     link.dashboard_page();
   } catch (error) {
 
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${error?.response?.data?.message ?? "Error updating WAIR details."}`,
     });
   }
 
   pageLoaded.value = true;
 };
+
+onMounted(async () => {
+  pageLoaded.value = false;
+
+  try {
+    const response = await wairStore.getWAIR(id);
+
+    Object.assign(details, response);
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message ?? "Error fetching WAIR details."}`,
+    });
+  }
+
+  pageLoaded.value = true;
+});
 </script>
 <template>
   <PageWrapper>
@@ -66,7 +85,7 @@ const updateData = async () => {
       <PageTitle />
     </div>
 
-    <WAIRForm :data="details" :action="updateData" :dialog="dialog" :isSubmitting="pageLoaded" />
+    <WAIRForm :data="details" :action="updateData" :dialog="dialog" :submitting="pageLoaded" />
     <LoadingComponent :isSubmitting="!pageLoaded" />
   </PageWrapper>
 </template>
