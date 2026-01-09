@@ -9,7 +9,7 @@ import ProRateForm from "./ProRateForm.vue";
 import { useProRateStore } from "src/stores/Employee/ProRate/pro-rate-store";
 
 const link = redirect();
-const { fetchData, submitForm } = useProRateStore();
+const { submitForm } = useProRateStore();
 const isSubmitting = ref(false);
 const $q = useQuasar();
 
@@ -58,21 +58,10 @@ const storeData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <ProRateForm
-      :data="details"
-      :action="storeData"
-      :submitting="isSubmitting"
-    />
+    <ProRateForm :data="details" :action="storeData" :submitting="isSubmitting" />
   </PageWrapper>
 </template>

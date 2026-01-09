@@ -96,55 +96,20 @@ onMounted(async () => {
       <p class="text-subtitle2">Request Details</p>
       <!-- 1st Row -->
       <div class="row">
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Form #"
-          v-model="data.headuid"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Branch"
-          v-model="formDetails.division"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Branch Code"
-          v-model="data.BrCode"
-        />
+        <q-input outlined readonly class="col-xs-12 col-md-4 q-pa-md" label="Form #" v-model="data.headuid" />
+        <q-input outlined readonly class="col-xs-12 col-md-4 q-pa-md" label="Branch" v-model="formDetails.division" />
+        <q-input outlined readonly class="col-xs-12 col-md-4 q-pa-md" label="Branch Code" v-model="data.BrCode" />
       </div>
       <!-- 2nd Row -->
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-pa-md"
-          :options="formDetails.holiday"
-          label="Select Holiday"
-          v-model="data.HCalID"
-          option-label="CalDesc"
-          option-value="HCalID"
-          emit-value
-          map-options
-          @update:model-value="handleHolidayOnChange"
-        />
+        <q-select outlined class="col-xs-12 col-md-4 q-pa-md" :options="formDetails.holiday" label="Select Holiday"
+          v-model="data.HCalID" option-label="CalDesc" option-value="HCalID" emit-value map-options
+          @update:model-value="handleHolidayOnChange" />
 
-        <q-input
-          class="col-xs-12 col-md-4 q-pa-md"
-          outlined
-          v-model="data.Holdate"
-        >
+        <q-input class="col-xs-12 col-md-4 q-pa-md" outlined v-model="data.Holdate">
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
                 <q-date v-model="data.Holdate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -154,95 +119,33 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Holiday Type"
-          v-model="data.Holtype"
-        />
+        <q-input outlined readonly class="col-xs-12 col-md-4 q-pa-md" label="Holiday Type" v-model="data.Holtype" />
       </div>
       <!-- 3rd Row -->
       <div class="row">
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No Of Employees"
-          v-model="data.Noemp"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No of Duty"
-          v-model="data.Noduty"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="% of On-Duty"
-          v-model="percentageOfDuty"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="Special Event"
-          v-model="data.Special"
-        />
+        <q-input outlined readonly class="col-xs-12 col-md-3 q-pa-md" label="No Of Employees" v-model="data.Noemp" />
+        <q-input outlined readonly class="col-xs-12 col-md-3 q-pa-md" label="No of Duty" v-model="data.Noduty" />
+        <q-input outlined readonly class="col-xs-12 col-md-3 q-pa-md" label="% of On-Duty" v-model="percentageOfDuty" />
+        <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="Special Event" v-model="data.Special" />
       </div>
       <!-- 4th Row -->
       <div class="row">
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No Of Interment"
-          v-model="data.Nointerment"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No Of Interment (Next Day)"
-          v-model="data.Nointermentnxt"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No Of Cremation"
-          v-model="data.Nocremate"
-        />
-        <q-input
-          outlined
-          class="col-xs-12 col-md-3 q-pa-md"
-          label="No of Chapel Rental"
-          v-model="data.Norent"
-        />
+        <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="No Of Interment" v-model="data.Nointerment" />
+        <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="No Of Interment (Next Day)"
+          v-model="data.Nointermentnxt" />
+        <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="No Of Cremation" v-model="data.Nocremate" />
+        <q-input outlined class="col-xs-12 col-md-3 q-pa-md" label="No of Chapel Rental" v-model="data.Norent" />
       </div>
 
       <!-- Employees Table -->
       <div class="row q-pa-md">
-        <q-table
-          class="col-12"
-          selection="multiple"
-          v-model:selected="data.selectedEmployees"
-          :dense="$q.screen.lt.md"
-          :rows="formDetails.employee_list"
-          :columns="skeletal_form_employees"
-          row-key="EmpID"
-          :rows-per-page-options="[0]"
-          no-data-label="No Records Available."
-        >
+        <q-table class="col-12" selection="multiple" v-model:selected="data.selectedEmployees" :dense="$q.screen.lt.md"
+          :rows="formDetails.employee_list" :columns="skeletal_form_employees" row-key="EmpID"
+          :rows-per-page-options="[0]" no-data-label="No Records Available.">
           <template v-slot:top>
             <q-space />
 
-            <q-input
-              outlined
-              dense
-              debounce="300"
-              v-model="filter"
-              placeholder="Search"
-            >
+            <q-input outlined dense debounce="300" v-model="filter" placeholder="Search">
               <template v-slot:append>
                 <q-icon name="search" />
               </template>
@@ -277,26 +180,11 @@ onMounted(async () => {
       </div>
       <!-- Signatories -->
       <div class="row">
-        <q-select
-          outlined
-          class="col-xs-12 col-md-6 q-pa-md"
-          :options="formDetails.signatories_list"
-          label="Noted By"
-          v-model="data.Notedid"
-          option-label="Wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        />
+        <q-select outlined class="col-xs-12 col-md-6 q-pa-md" :options="formDetails.signatories_list" label="Noted By"
+          v-model="data.Notedid" option-label="Wname" option-value="EmpID" emit-value map-options />
       </div>
       <div align="right">
-        <q-btn
-          :label="dialog.label"
-          :icon="dialog.icon"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        />
+        <q-btn :label="dialog.label" :icon="dialog.icon" color="primary" @click="showDialog" :loading="submitting" />
       </div>
     </CardContainer>
     <!--Dialog Component-->

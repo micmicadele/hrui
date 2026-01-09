@@ -77,6 +77,9 @@ export const useProRateStore = defineStore(storeName, () => {
       case "save":
         route = "save";
         break;
+      case "upload-excel":
+        route = "upload-excel";
+        break;
     }
 
     const response = await api.post(`${baseURL}/${route}`, formData);

@@ -16,6 +16,9 @@ const empid = SessionStorage.getItem("auth-store");
 const extractorStore = useInfoExtractor();
 const initialValues = {
   EmpID: empid,
+  params: '',
+  active: 'Active',
+  userID: empid
 };
 
 const data = reactive(initialValues);
@@ -31,15 +34,6 @@ const dialog = reactive({
 const extractData = async () => {
   isSubmitting.value = true;
 
-  if (data.Branches == "") {
-    $q.notify({
-      type: "negative",
-      message: `Division is required.`,
-    });
-
-    return;
-  }
-
   const formData = {
     ...data,
   };
@@ -54,7 +48,7 @@ const extractData = async () => {
 
     exportDataToCSV(
       response.data.data,
-      "Employees Information for " + data.Branches
+      "Employees Information for " + (data.Branches || "All Branches")
     );
     data.Branches = "";
     isSubmitting.value = false;
@@ -72,23 +66,11 @@ const extractData = async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
     </div>
     <PageTitle />
-    <ExtractorForm
-      :data="data"
-      :action="extractData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <ExtractorForm :data="data" :action="extractData" :dialog="dialog" :isSubmitting="isSubmitting" />
   </PageWrapper>
 
   <LoadingComponent :isSubmitting="isSubmitting" />

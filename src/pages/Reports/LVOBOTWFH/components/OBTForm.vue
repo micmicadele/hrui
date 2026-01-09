@@ -119,50 +119,23 @@ onMounted(() => {
 <template>
   <p class="text-subtitle2">Business Trip Origin/Destination</p>
   <div class="row">
-    <q-input
-      list="branches"
-      id="branches"
-      name="Origin"
-      class="col-xs-12 col-md-6 q-pa-md"
-      outlined
-      label="Origin"
-      v-model="data[data.type].Origin"
-    />
-    <q-input
-      list="branches"
-      id="branches"
-      name="Destination"
-      class="col-xs-12 col-md-6 q-pa-md"
-      outlined
-      label="Destination"
-      v-model="data[data.type].Destination"
-    />
+    <q-input list="branches" id="branches" name="Origin" class="col-xs-12 col-md-6 q-pa-md" outlined label="Origin"
+      v-model="data[data.type].Origin" />
+    <q-input list="branches" id="branches" name="Destination" class="col-xs-12 col-md-6 q-pa-md" outlined
+      label="Destination" v-model="data[data.type].Destination" />
   </div>
 
   <p class="text-subtitle2">Departure Details</p>
   <div class="row">
-    <q-input
-      outlined
-      label="Departure Date and Time"
-      class="col-xs-12 col-md-6 q-pa-md"
-      v-model="data[data.type].DepDate"
-    >
+    <q-input outlined label="Departure Date and Time" class="col-xs-12 col-md-6 q-pa-md"
+      v-model="data[data.type].DepDate">
       <template v-slot:prepend>
         <q-icon name="event" class="cursor-pointer">
           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
             <q-card class="q-pa-md">
               <div class="row items-center justify-end q-pa-sm">
-                <q-date
-                  flat
-                  v-model="data[data.type].DepDate"
-                  mask="YYYY/MM/DD HH:mm"
-                />
-                <q-time
-                  flat
-                  now-btn
-                  v-model="data[data.type].DepDate"
-                  mask="YYYY/MM/DD HH:mm"
-                />
+                <q-date flat v-model="data[data.type].DepDate" mask="YYYY/MM/DD HH:mm" />
+                <q-time flat now-btn v-model="data[data.type].DepDate" mask="YYYY/MM/DD HH:mm" />
               </div>
               <div class="row justify-end q-mt-md">
                 <q-btn v-close-popup label="Close" color="primary" flat />
@@ -172,120 +145,44 @@ onMounted(() => {
         </q-icon>
       </template>
     </q-input>
-    <q-input
-      v-model="data[data.type].EstNoDays"
-      label="Estimated No. of Days"
-      type="number"
-      step="0.5"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
-    />
+    <q-input v-model="data[data.type].EstNoDays" label="Estimated No. of Days" type="number" step="0.5" outlined
+      class="col-xs-12 col-md-6 q-pa-md" />
 
-    <q-input
-      v-model="data[data.type].PerDiem"
-      label="Per Diem"
-      type="number"
-      step="0.1"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
-    />
-    <q-input
-      v-model="data[data.type].Transpo"
-      label="Transpo"
-      type="number"
-      step="0.1"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
-    />
-    <q-input
-      v-model="data[data.type].Hotel"
-      label="Hotel"
-      type="number"
-      step="0.1"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
-    />
-    <q-input
-      v-model="data[data.type].Others"
-      label="Others"
-      type="number"
-      step="0.1"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
-    />
+    <q-input v-model="data[data.type].PerDiem" label="Per Diem" type="number" step="0.1" outlined
+      class="col-xs-12 col-md-6 q-pa-md" />
+    <q-input v-model="data[data.type].Transpo" label="Transpo" type="number" step="0.1" outlined
+      class="col-xs-12 col-md-6 q-pa-md" />
+    <q-input v-model="data[data.type].Hotel" label="Hotel" type="number" step="0.1" outlined
+      class="col-xs-12 col-md-6 q-pa-md" />
+    <q-input v-model="data[data.type].Others" label="Others" type="number" step="0.1" outlined
+      class="col-xs-12 col-md-6 q-pa-md" />
   </div>
   <div class="row">
-    <q-input
-      type="textarea"
-      v-model="data[data.type].Purpose"
-      label="Purpose"
-      outlined
-      class="col-12 q-pa-md"
-    />
+    <q-input type="textarea" v-model="data[data.type].Purpose" label="Purpose" outlined class="col-12 q-pa-md" />
   </div>
 
   <p class="text-subtitle2">Contact Person and Signatories</p>
   <div class="row">
     <!-- select employees -->
-    <q-select
-      use-input
-      fill-input
-      map-options
-      hide-selected
-      label="Noted By"
-      v-model="data[data.type].Notedby"
-      :options="utilities.employees"
-      option-label="wname"
-      option-value="EmpID"
-      @filter="
+    <q-select use-input fill-input map-options hide-selected label="Noted By" v-model="data[data.type].Notedby"
+      :options="utilities.employees" option-label="wname" option-value="EmpID" @filter="
         (val, update, abort) => filterFn(val, update, abort, 'employees')
-      "
-      emit-value
-      outlined
-      class="col-xs-12 col-md-4 q-pa-md"
-    />
+      " emit-value outlined class="col-xs-12 col-md-4 q-pa-md" />
 
-    <q-select
-      use-input
-      fill-input
-      map-options
-      hide-selected
-      label="Approved By"
-      v-model="data[data.type].Approvedby"
-      :options="utilities.employees"
-      option-label="wname"
-      option-value="EmpID"
-      @filter="
+    <q-select use-input fill-input map-options hide-selected label="Approved By" v-model="data[data.type].Approvedby"
+      :options="utilities.employees" option-label="wname" option-value="EmpID" @filter="
         (val, update, abort) => filterFn(val, update, abort, 'employees')
-      "
-      emit-value
-      outlined
-      class="col-xs-12 col-md-4 q-pa-md"
-    />
-    <q-input
-      list="employees"
-      id="employees"
-      name="employees"
-      class="col-xs-12 col-md-4 q-pa-md"
-      outlined
-      label="Contact Person"
-      v-model="utilities.ContactPerson"
-    />
+      " emit-value outlined class="col-xs-12 col-md-4 q-pa-md" />
+
+    <q-input list="employees" id="employees" name="employees" class="col-xs-12 col-md-4 q-pa-md" outlined
+      label="Contact Person" v-model="utilities.ContactPerson" />
 
     <datalist id="employees">
-      <option
-        v-for="employee in utilities.employees"
-        :key="employee.EmpID"
-        :value="employee.wname"
-      ></option>
+      <option v-for="employee in utilities.employees" :key="employee.EmpID" :value="employee.wname"></option>
     </datalist>
 
     <datalist id="branches">
-      <option
-        v-for="branch in utilities.branches"
-        :key="branch.brcode"
-        :value="branch.brloc"
-      ></option>
+      <option v-for="branch in utilities.branches" :key="branch.brcode" :value="branch.brloc"></option>
     </datalist>
   </div>
 

@@ -1,11 +1,16 @@
 import { defineStore } from "pinia";
+import { useQuasar } from "quasar";
 import { api } from "src/boot/axios";
 
 let wairStore = "wair-store";
 
 export const useWAIRStore = defineStore(wairStore, () => {
+  const $q = useQuasar();
+
   const getAllData = async (year) => {
-    const response = await api.get(`/api/reports/work-accident-report/${year}`);
+    const response = await api.get(
+      `/api/reports/work-accident-report/year-${year}`
+    );
 
     const { data } = response;
 
@@ -37,9 +42,58 @@ export const useWAIRStore = defineStore(wairStore, () => {
     return response;
   };
 
+  const saveWAIR = async (formData) => {
+    const response = await api.post(
+      `/api/reports/work-accident-report/save`,
+      formData
+    );
+    return response;
+  };
+
+  const fetching = async (type, id) => {
+    const urls = {
+      employees: "/api/reports/work-accident-report/employees",
+      personnels: "/api/reports/work-accident-report/personnels",
+      "accident-types": "/api/reports/work-accident-report/accident-types",
+      "wair-body": `/api/reports/work-accident-report/personnel-involved-count/${id}`,
+    };
+
+    const use_url = urls[type];
+    if (!use_url) {
+      $q.notify({ type: "negative", message: "Invalid fetch type" });
+      return;
+    }
+
+    try {
+      return await api.get(use_url);
+    } catch (error) {
+      console.log("error", error);
+      throw error;
+    }
+  };
+
+  const printWAIR = async (id, type) => {
+    const urls = {
+      form: `/api/reports/work-accident-report/print-wair-form/${id}`,
+      employees: `/api/reports/work-accident-report/print-wair-employees/${id}`,
+    };
+
+    const use_url = urls[type];
+    if (!use_url) {
+      $q.notify({ type: "negative", message: "Invalid fetch type" });
+      return;
+    }
+
+    const response = await api.get(use_url);
+    return response;
+  };
+
   return {
+    fetching,
     getAllData,
     getWAIR,
     deleteWAIR,
+    saveWAIR,
+    printWAIR,
   };
 });
