@@ -56,6 +56,8 @@ const getAdditionalDetails = async () => {
 
   data.details_rows = data.details.susDates.split(",").map((dt, index) => ({
     date: dt,
+    hr_encoded_empid: data.details.hr_encoded_empid,
+    filed_date: data.details.DateFiled,
   }));
 
   info_modal.value = true;
@@ -100,30 +102,13 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="data.rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="isLoading"
-      :rows-per-page-options="[10, 20, 30, 40, 50]"
-      no-data-label="No Records Available."
-    >
+    <q-table :dense="$q.screen.lt.md" :rows="data.rows" :columns="columns" row-key="id" :filter="filter"
+      :loading="isLoading" :rows-per-page-options="[10, 20, 30, 40, 50]" no-data-label="No Records Available.">
       <template v-slot:top>
         <q-btn-dropdown color="primary" label="Actions">
           <q-list>
-            <q-item
-              clickable
-              v-close-popup
-              :disable="is_hr == 0 && data.violations.length == 0"
-              dense
-              flat
-              icon="add"
-              label="New"
-              color="primary"
-              @click="link.add_page()"
-            >
+            <q-item clickable v-close-popup :disable="is_hr == 0 && data.violations.length == 0" dense flat icon="add"
+              label="New" color="primary" @click="link.add_page()">
               <q-item-section avatar>
                 <q-avatar icon="add" color="none" rounded text-color="black" />
               </q-item-section>
@@ -131,23 +116,10 @@ onMounted(async () => {
                 <q-item-label>Add new suspension date(s) </q-item-label>
               </q-item-section>
             </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              dense
-              flat
-              icon="add"
-              label="New"
-              color="primary"
-              @click="link.unrendered_page()"
-            >
+            <q-item clickable v-close-popup dense flat icon="add" label="New" color="primary"
+              @click="link.unrendered_page()">
               <q-item-section avatar>
-                <q-avatar
-                  icon="visibility"
-                  color="none"
-                  rounded
-                  text-color="black"
-                />
+                <q-avatar icon="visibility" color="none" rounded text-color="black" />
               </q-item-section>
               <q-item-section>
                 <q-item-label>View unrendered suspension(s) </q-item-label>
@@ -156,33 +128,18 @@ onMounted(async () => {
           </q-list>
         </q-btn-dropdown>
 
-        <div
-          v-if="is_hr == 0 && data.violations.length == 0"
-          class="q-pa-md q-gutter-md"
-        >
+        <div v-if="is_hr == 0 && data.violations.length == 0" class="q-pa-md q-gutter-md">
           <q-badge rounded color="red" label="No Suspensions" />
         </div>
 
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
           <q-tab :ripple="{ color: 'primary' }" name="3" label="Disapproved" />
         </q-tabs>
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -195,14 +152,7 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="visibility"
-            align="center"
-            @click="display_information(props.row.UniqueId)"
-          >
+          <q-btn dense round flat icon="visibility" align="center" @click="display_information(props.row.UniqueId)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Details
             </q-tooltip>
@@ -228,11 +178,8 @@ onMounted(async () => {
             <div class="q-px-md col-12">
               <div class="row justify-center">
                 <div class="col-12" style="height: 100px; max-width: 330px">
-                  <q-img
-                    :src="returnLogo(data['details'].Company)"
-                    style="height: 100px; max-width: 330px"
-                    fit="scale-down"
-                  />
+                  <q-img :src="returnLogo(data['details'].Company)" style="height: 100px; max-width: 330px"
+                    fit="scale-down" />
                 </div>
               </div>
             </div>
@@ -240,49 +187,30 @@ onMounted(async () => {
           <div class="row col-12">
             <div class="col-6 q-pa-sm">
               <div style="text-align: left; text-justify: inter-word">
-                <div
-                  class="row q-px-sm sub-header text-weight-bold"
-                  style="font-size: small"
-                >
+                <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
                   Name of Employee: {{ data["details"].Employee?.trim() }}
                 </div>
-                <div
-                  class="row col-12 q-px-sm sub-header text-weight-bold"
-                  style="font-size: small"
-                >
+                <div class="row col-12 q-px-sm sub-header text-weight-bold" style="font-size: small">
                   File Date:
                   {{ makeDateReadable(data["details"].DateFiled) }}
                 </div>
               </div>
             </div>
             <div class="col-6 q-pa-sm">
-              <div
-                v-if="data['details'].FinalStatus == 0"
-                class="row q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
+              <div v-if="data['details'].FinalStatus == 0" class="row q-px-sm sub-header text-weight-bold"
+                style="font-size: small">
                 Pending Approver: {{ data["details"].Approver?.trim() }}
               </div>
             </div>
             <div class="col-12 q-pa-sm">
-              <div
-                class="row q-mt-md q-px-sm sub-header text-weight-bold"
-                style="font-size: small"
-              >
+              <div class="row q-mt-md q-px-sm sub-header text-weight-bold" style="font-size: small">
                 Reason: {{ data["details"].Reason?.trim() }}
               </div>
             </div>
 
-            <q-table
-              class="col-12 q-mt-md q-pt-sm"
-              title="Applied Suspension Dates"
-              dense
-              :rows="data.details_rows"
-              :columns="suspension_details_columns"
-              row-key="no"
-              :rows-per-page-options="[0]"
-              no-data-label="No suspension dates set."
-            >
+            <q-table class="col-12 q-mt-md q-pt-sm" title="Applied Suspension Dates" dense :rows="data.details_rows"
+              :columns="suspension_details_columns" row-key="no" :rows-per-page-options="[0]"
+              no-data-label="No suspension dates set.">
             </q-table>
           </div>
         </q-card-section>
