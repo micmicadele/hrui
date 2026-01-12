@@ -8,7 +8,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import placeholder from "src/assets/placeholder.png";
 import { onMounted, reactive, ref } from "vue";
 import { eventsFn } from "./constants/hooks";
-import { SessionStorage } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import moment from "moment";
 
 import {
@@ -33,6 +33,7 @@ Chart.register(
   Legend
 );
 
+const $q = useQuasar();
 const schedLeaveStore = useScheduledLeaveStore();
 const analyticsStore = useAnalyticsStore();
 const loading = ref(false);

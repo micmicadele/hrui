@@ -1,0 +1,46 @@
+export const columns = [
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "PayCo",
+    required: true,
+    label: "Paying Company",
+    align: "left",
+    field: "PayCo",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "posted",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "posted",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Actions",
+    align: "left",
+    field: "action",
+  },
+];

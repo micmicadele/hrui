@@ -472,7 +472,8 @@ export const employees = {
       },
       component: () =>
         import("pages/Employee/ScheduledLeave/SchedLeaveAdd.vue"),
-    }, // time logs
+    },
+    // time logs
     {
       path: "/employee/dtr",
       name: "hr-route-employee-dtr-dashboard",
@@ -486,6 +487,41 @@ export const employees = {
         MenuCode: "201200",
       },
       component: () => import("pages/Employee/TimeLogs/FinalizedDTR.vue"),
+    },
+    //pro rate
+    {
+      path: "/employee/pro-rate",
+      name: "hr-route-employee-pro-rate-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Pro Rated Salary",
+        icon: "groups",
+        title: "Employee Pro Rated Salary",
+        MenuCode: "201300",
+      },
+      component: () => import("pages/Employee/ProRate/ProRatePage.vue"),
+    },
+    {
+      path: "/employee/pro-rate-add",
+      name: "hr-route-employee-pro-rate-add",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Pro Rated Salary",
+      },
+      component: () => import("pages/Employee/ProRate/ProRateAdd.vue"),
+    },
+    {
+      path: "/employee/pro-rate-edit/:id",
+      name: "hr-route-employee-pro-rate-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Employee Pro Rated Salary",
+      },
+      component: () => import("pages/Employee/ProRate/ProRateEdit.vue"),
     },
   ],
 };

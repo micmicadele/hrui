@@ -24,11 +24,18 @@ const extractFile = async () => {
   const formData = new FormData();
 
   formData.append("file", dialog.value.data.file);
+  formData.append("type", dialog.value.type);
+
+  if (typeof dialog.value.data.file == 'undefined' || dialog.value.data.file == null) {
+    data.loading = false;
+    return;
+  }
 
   try {
     const response = await utilitiesStore.extractExcelFile(formData);
     data.rows = response.data;
   } catch (error) {
+    console.error("Error extracting file:", error);
     $q.notify({
       type: "negative",
       message: `${error?.response?.data?.message || "An Error Occured"}`,
@@ -67,8 +74,7 @@ watch(
           </p>
           <!-- Additional rows -->
           <div class="col-12 q-ml-sm" align="left">
-            <span
-              >To be able to upload the {{ dialog.type }} you must follow the ff
+            <span>To be able to upload the {{ dialog.type }} you must follow the ff
               header format:
             </span>
             <ul>
@@ -78,48 +84,21 @@ watch(
         </q-card-section>
 
         <div class="col-12 text-center q-px-lg">
-          <q-file
-            class="q-pa-xs"
-            outlined
-            label="Upload Excel File (Required)"
-            v-model="dialog.data.file"
-          >
+          <q-file class="q-pa-xs" outlined label="Upload Excel File (Required)" v-model="dialog.data.file">
             <template v-slot:prepend>
               <q-icon name="attach_file" />
             </template>
           </q-file>
         </div>
-        <q-table
-          flat
-          v-if="data.rows.length > 0"
-          dense
-          title="Preview of Uploaded Data"
-          class="col-12 q-pa-lg q-mt-sm"
-          :rows="data.rows"
-          row-key="no"
-        />
+        <q-table flat v-if="data.rows.length > 0" dense title="Preview of Uploaded Data" class="col-12 q-pa-lg q-mt-sm"
+          :rows="data.rows" row-key="no" />
         <div class="col-12 q-px-lg">
           <q-card-actions align="right">
-            <q-btn
-              dense
-              flat
-              label="Cancel"
-              color="red"
-              v-close-popup
-              @click="closePopup"
-            />
-            <q-btn
-              :disable="data.rows.length === 0"
-              dense
-              flat
-              :label="dialog.label"
-              color="primary"
-              @click="dialog.action"
-              v-close-popup
-              ><q-tooltip v-if="data.rows.length === 0"
-                >No File Uploaded yet.</q-tooltip
-              ></q-btn
-            >
+            <q-btn dense flat label="Cancel" color="red" v-close-popup @click="closePopup" />
+            <q-btn :disable="dialog.data.file != null || data.rows.length > 0 ? false : true" dense flat
+              :label="dialog.label" color="primary" @click="dialog.action" v-close-popup><q-tooltip
+                v-if="dialog.data.file != null">No File Uploaded
+                yet.</q-tooltip></q-btn>
           </q-card-actions>
         </div>
       </div>

@@ -11,10 +11,10 @@ const props = defineProps({
   data: Object,
   action: Function,
   dialog: Object,
-  submitting: Boolean,
+  isSubmitting: Boolean,
 });
 
-const { data, action, dialog, submitting } = toRefs(props);
+const { data, action, dialog, isSubmitting } = toRefs(props);
 const isEditing = ref(false);
 
 const showDialog = () => {
@@ -29,14 +29,9 @@ const showDialog = () => {
   <q-form @submit.prevent="action">
     <CardContainer>
       <div align="right" class="q-gutted-md">
-        <q-btn
-          :label="'Save'"
-          :icon="'save'"
-          color="primary"
-          @click="showDialog"
-          :loading="submitting"
-        /></div
-    ></CardContainer>
+        <q-btn :label="'Save'" :icon="'save'" color="primary" @click="showDialog" :loading="isSubmitting" />
+      </div>
+    </CardContainer>
     <PersonalInfo :data="data" />
     <EmploymentInfo :data="data" />
     <EducationInfo :data="data" />

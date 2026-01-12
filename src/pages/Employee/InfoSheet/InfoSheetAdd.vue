@@ -16,6 +16,7 @@ const $q = useQuasar();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
+  soloParentStatus: false,
   EmpID: null,
   Fname: "",
   Mname: "",
@@ -133,6 +134,7 @@ const initialValue = {
   edited_by: empid,
   is_editing: false,
   UserID: empid,
+  override: 0,
 };
 
 const dialog = reactive({
@@ -300,10 +302,24 @@ const storeData = async () => {
 
     link.dashboard_page();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    if (error?.response?.data?.override == 0) {
+      //ask if they want to override then re submit with override = 1
+      $q.dialog({
+        title: "Record Conflict, Continue?",
+        message:
+          error.response.data.message + " Do you want to continue saving?",
+        cancel: true,
+        persistent: true,
+      }).onOk(() => {
+        details.override = 1;
+        storeData();
+      });
+    } else {
+      $q.notify({
+        type: "negative",
+        message: `${error.response.data.message}`,
+      });
+    }
   }
   isSubmitting.value = false;
 };
@@ -315,23 +331,12 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn
-        dense
-        flat
-        round
-        color="primary"
-        icon="arrow_back"
-        class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page"
-      />
+      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page" />
       <PageTitle />
     </div>
-    <InfoSheetForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <InfoSheetForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

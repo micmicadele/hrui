@@ -106,17 +106,17 @@ const printTMANEReport = async (formData) => {
   try {
     const response = await attendanceStore.printTMANEReport(formData);
 
-    const { responseURL } = response?.request;
-
     window.open(
-      responseURL,
+      response,
       `tmane_report_${formData.pay_month}_${formData.pay_year}`,
       "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${
+        error.response.data.message || "Error generating TMANE report."
+      }`,
     });
   }
 

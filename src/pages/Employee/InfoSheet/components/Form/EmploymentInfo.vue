@@ -78,8 +78,8 @@ const filterFn = (val, update, abort, type) => {
         );
         break;
       case "timeid":
-        libraries.time_id = libraries.time_id_copy.filter(
-          (v) => v.description.toLocaleLowerCase().indexOf(needle) > -1
+        libraries.time_id = libraries.time_id_copy.filter((v) =>
+          v.timeid.toString().toLowerCase().includes(needle)
         );
         break;
       case "payco":

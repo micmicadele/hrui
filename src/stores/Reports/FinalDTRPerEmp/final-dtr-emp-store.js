@@ -4,10 +4,11 @@ import { api } from "src/boot/axios";
 const storeName = "finalized-dtr-store";
 
 export const useFinalizedDTRStore = defineStore(storeName, () => {
-  const getCutoff = async (empid) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/get-cutoff/${empid}`
-    );
+  const getCutoff = async (particulars, type) => {
+    const response = await api.post(`/api/reports/finalized-dtr/get-cutoff`, {
+      particulars: particulars,
+      type: type,
+    });
 
     const { data } = response;
 
@@ -23,24 +24,63 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
   };
 
   const print = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print/${formData.empid}/${formData.month}/${formData.year}`
+    const response = await api.post(
+      `/api/reports/finalized-dtr/print`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
 
   const printAll = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print-all/${formData.empid}`
+    const response = await api.post(
+      `/api/reports/finalized-dtr/print-all`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
 
   const printRange = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
+    const response = await api.post(
+      `/api/reports/finalized-dtr/print-range`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
   return { getCutoff, print, printAll, printRange };
 });
