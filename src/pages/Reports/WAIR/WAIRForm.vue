@@ -25,15 +25,13 @@ const activeStep = computed(() =>
 const nextForm = () => {
   if (currentTab.value < steps.length) currentTab.value += 1;
 
-  console.log(currentTab.value, steps.length)
   if (steps.length == currentTab.value) {
     dialog.value.show = true;
     dialog.value.action = action;
-    console.log(dialog.value);
   }
 
-  // console.log(activeStep.value);
-  // console.log(currentTab.value);
+  console.log(activeStep.value);
+  console.log(currentTab.value);
 };
 
 const previousForm = () => {

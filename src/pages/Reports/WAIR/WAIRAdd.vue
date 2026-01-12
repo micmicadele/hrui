@@ -1,11 +1,11 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { redirect } from "./constants/route-names";
-import { reactive, ref } from "vue";
-import { useQuasar, SessionStorage } from "quasar";
 import WAIRForm from "./WAIRForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { redirect } from "./constants/route-names";
+import { onMounted, reactive, ref } from "vue";
+import { useQuasar, SessionStorage } from "quasar";
 import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
 import { initialValue } from "./constants/initialval";
 
@@ -13,7 +13,6 @@ const $q = useQuasar();
 const link = redirect();
 const isSubmitting = ref(true);
 const empid = SessionStorage.getItem("auth-store");
-const is_hr = SessionStorage.getItem("is_hr");
 const wairStore = useWAIRStore();
 const data = reactive(initialValue);
 
@@ -35,11 +34,8 @@ const storeData = async () => {
 
   const formData = {
     ...filteredData,
-    UserID: empid,
-    is_hr: is_hr == 1 ? true : false,
+    created_by: empid,
   };
-
-  console.log(formData);
 
   try {
     const response = await wairStore.saveWAIR(formData);
@@ -49,16 +45,22 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
+    Object.assign(data, initialValue);
+
     link.dashboard_page();
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${error?.response?.data?.message ?? "Error saving WAIR details."}`,
     });
   }
 
   isSubmitting.value = true;
 };
+
+onMounted(() => {
+  Object.assign(data, initialValue);
+});
 </script>
 <template>
   <PageWrapper>
