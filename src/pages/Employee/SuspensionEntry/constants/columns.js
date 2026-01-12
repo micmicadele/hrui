@@ -138,4 +138,22 @@ export const suspension_details_columns = [
     format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
+  {
+    name: "DateFiled",
+    required: true,
+    label: "Filed Date",
+    align: "left",
+    field: "DateFiled",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "hr_encoded_empid",
+    required: true,
+    label: "Filed By",
+    align: "left",
+    field: "hr_encoded_empid",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
 ];
