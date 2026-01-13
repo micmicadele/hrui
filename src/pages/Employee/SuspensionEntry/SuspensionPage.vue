@@ -56,7 +56,7 @@ const getAdditionalDetails = async () => {
 
   data.details_rows = data.details.susDates.split(",").map((dt, index) => ({
     date: dt,
-    hr_encoded_empid: data.details.hr_encoded_empid,
+    filedby: data.details.filedby,
     filed_date: data.details.DateFiled,
   }));
 

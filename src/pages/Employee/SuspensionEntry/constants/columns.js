@@ -148,11 +148,11 @@ export const suspension_details_columns = [
     sortable: true,
   },
   {
-    name: "hr_encoded_empid",
+    name: "filedby",
     required: true,
     label: "Filed By",
     align: "left",
-    field: "hr_encoded_empid",
+    field: "filedby",
     format: (val) => `${val}`,
     sortable: true,
   },
