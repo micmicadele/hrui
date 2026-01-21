@@ -161,7 +161,7 @@ watch(
 
 const excel_upload_dialog = reactive({
   show: false,
-  header: [],
+  header: ["MRF ID : 'rsno'", "First Name : 'firstName'", "Middle Name : 'middleName'", "Last Name : 'lastName'", "Status of Employment : 'statusOfEmployment'", "Applicant Source : 'applicantSource'"],
   type: "applicants",
   action: null,
   data: { file: null },
