@@ -138,4 +138,22 @@ export const suspension_details_columns = [
     format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
+  {
+    name: "DateFiled",
+    required: true,
+    label: "Filed Date",
+    align: "left",
+    field: "DateFiled",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "filedby",
+    required: true,
+    label: "Filed By",
+    align: "left",
+    field: "filedby",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
 ];
