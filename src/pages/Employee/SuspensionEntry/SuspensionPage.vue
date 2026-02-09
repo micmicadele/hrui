@@ -190,10 +190,10 @@ onMounted(async () => {
                 <div class="row q-px-sm sub-header text-weight-bold" style="font-size: small">
                   Name of Employee: {{ data["details"].Employee?.trim() }}
                 </div>
-                <div class="row col-12 q-px-sm sub-header text-weight-bold" style="font-size: small">
+                <!-- <div class="row col-12 q-px-sm sub-header text-weight-bold" style="font-size: small">
                   File Date:
                   {{ makeDateReadable(data["details"].DateFiled) }}
-                </div>
+                </div> -->
               </div>
             </div>
             <div class="col-6 q-pa-sm">
