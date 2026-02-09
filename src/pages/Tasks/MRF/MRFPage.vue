@@ -307,6 +307,15 @@ onMounted(async () => {
 });
 
 
+const colors = [
+  '#42A5F5', // Jan - blue
+  '#66BB6A', // Feb - green
+  '#FFA726', // Mar - orange
+  '#AB47BC', // Apr - purple
+  '#EF5350'  // May - red
+]
+
+
 onMounted(() => {
   pieChartInstance = new Chart(pieChartCanvas.value, {
     type: 'pie',
@@ -314,16 +323,21 @@ onMounted(() => {
       labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
       datasets: [
         {
-          label: 'Sales',
-          data: [12, 19, 3, 5, 2]
+          label: 'Active MRF',
+          data: [12, 19, 3, 5, 2],
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2
         }
       ]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: {
-          display: true
+          display: true,
+          position: 'bottom'
         }
       }
     }
@@ -335,8 +349,11 @@ onMounted(() => {
       labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
       datasets: [
         {
-          label: 'Sales',
-          data: [12, 19, 3, 5, 2]
+          label: 'Active MRF',
+          data: [12, 19, 3, 5, 2],
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2
         }
       ]
     },
@@ -361,19 +378,23 @@ onMounted(() => {
           <q-expansion-item icon="bar_chart" v-model="showCharts" label="MRF Status"
             caption="Monitor the status of your MRFs here.">
             <q-card>
+              <!-- filter button -->
               <q-card-section>
-                <div class="row">
+                <div class="row align-items-center justify-center">
 
-                  <div class="col-xs-12 col-md-6 q-pa-md">
-                    <canvas ref="barChartCanvas"></canvas>
+                  <div class="col-xs-12 col-md-6 q-pa-md flex flex-center">
+                    <div class="chart-container">
+                      <canvas ref="barChartCanvas"></canvas>
+                    </div>
                   </div>
 
-                  <div class="col-xs-12 col-md-6 q-pa-md">
-                    <canvas ref="pieChartCanvas"></canvas>
+                  <div class="col-xs-12 col-md-6 q-pa-md flex flex-center">
+                    <div class="chart-container">
+                      <canvas ref="pieChartCanvas"></canvas>
+                    </div>
                   </div>
 
                 </div>
-
               </q-card-section>
 
             </q-card>
@@ -503,3 +524,19 @@ onMounted(() => {
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>
+
+<style lang="css" scoped>
+.chart-container {
+  width: 100%;
+  max-width: 720px;
+  /* same size for both */
+  height: 420px;
+  /* force square */
+  position: relative;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+</style>
