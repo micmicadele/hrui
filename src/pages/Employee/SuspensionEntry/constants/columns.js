@@ -132,7 +132,7 @@ export const suspension_details_columns = [
   {
     name: "date",
     required: true,
-    label: "Date",
+    label: "Date of suspension",
     align: "left",
     field: "date",
     format: (val) => `${makeDateReadable(val)}`,
@@ -141,7 +141,7 @@ export const suspension_details_columns = [
   {
     name: "filed_date",
     required: true,
-    label: "Filed Date",
+    label: "File date",
     align: "left",
     field: "filed_date",
     format: (val) => `${makeDateReadable(val)}`,
@@ -150,7 +150,7 @@ export const suspension_details_columns = [
   {
     name: "filedby",
     required: true,
-    label: "Filed By",
+    label: "Filed by",
     align: "left",
     field: "filedby",
     format: (val) => `${val}`,
