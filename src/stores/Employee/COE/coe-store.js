@@ -25,8 +25,10 @@ export const useCOEStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printCOE = async (id) => {
-    const response = await api.get(`/api/employee/coe-application/print/${id}`);
+  const printCOE = async (id, empid) => {
+    const response = await api.get(
+      `/api/employee/coe-application/print/${id}/${empid}`
+    );
     return response;
   };
 
