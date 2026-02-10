@@ -28,9 +28,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEmployeeInformation = async (id) => {
+  const getEmployeeInformation = async (id, hrid) => {
     const response = await api.get(
-      `/api/employee/information-sheet/show/${id}`
+      `/api/employee/information-sheet/show/${id}/${hrid}`
     );
     return response;
   };
