@@ -195,7 +195,6 @@ onMounted(async () => {
                   <!-- File Date:
                   {{ makeDateReadable(data["details"].DateFiled) }} -->
                 </div>
-
               </div>
             </div>
             <div class="col-6 q-pa-sm">
@@ -206,7 +205,6 @@ onMounted(async () => {
             </div>
             <div class="col-12 q-pa-sm">
               <div class="row q-mt-md q-px-sm sub-header text-weight-bold" style="font-size: small">
-
               </div>
             </div>
 
