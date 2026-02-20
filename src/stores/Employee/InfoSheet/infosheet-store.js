@@ -172,8 +172,24 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  //for extraction of info
+  const getExtractColumns = async () => {
+    const response = await api.get(`/api/utility/libraries/extract-columns`);
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        ...dt,
+      }));
+      return result;
+    }
+    return [];
+  };
+
   return {
     saveImage,
+    getExtractColumns,
     uploadExcelFile,
     fetchGeneratedVCard,
     getContributionStatus,
