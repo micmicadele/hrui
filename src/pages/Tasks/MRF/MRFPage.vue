@@ -15,17 +15,8 @@ import { truncateData } from "src/hooks/dataManipulation";
 import ForPool from "./components/ForPool.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 import CardContainer from "src/components/CardContainer.vue";
-import {
-  Chart,
-  PieController,
-  BarController,
-  ArcElement,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend
-} from 'chart.js'
+import GraphComponent from "./components/GraphComponent.vue"
+
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -37,28 +28,10 @@ const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const isLoading = ref(false);
-const showCharts = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 
 
-// Register required components
-Chart.register(
-  PieController,
-  BarController,
-  ArcElement,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Tooltip,
-  Legend
-)
-
-const barChartCanvas = ref(null)
-const pieChartCanvas = ref(null)
-
-let barChartInstance = null
-let pieChartInstance = null
 
 const initialVal = {
   branch: "",
@@ -307,100 +280,13 @@ onMounted(async () => {
 });
 
 
-const colors = [
-  '#42A5F5', // Jan - blue
-  '#66BB6A', // Feb - green
-  '#FFA726', // Mar - orange
-  '#AB47BC', // Apr - purple
-  '#EF5350'  // May - red
-]
-
-
-onMounted(() => {
-  pieChartInstance = new Chart(pieChartCanvas.value, {
-    type: 'pie',
-    data: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
-      datasets: [
-        {
-          label: 'Active MRF',
-          data: [12, 19, 3, 5, 2],
-          backgroundColor: colors,
-          borderColor: '#ffffff',
-          borderWidth: 2
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: true,
-          position: 'bottom'
-        }
-      }
-    }
-  })
-
-  barChartInstance = new Chart(barChartCanvas.value, {
-    type: 'bar',
-    data: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
-      datasets: [
-        {
-          label: 'Active MRF',
-          data: [12, 19, 3, 5, 2],
-          backgroundColor: colors,
-          borderColor: '#ffffff',
-          borderWidth: 2
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          display: true
-        }
-      }
-    }
-  })
-});
 </script>
 <template>
   <PageWrapper>
     <ExcelUploadDialog :dialog="excel_upload_dialog" />
     <PageTitle />
     <CardContainer v-if="is_hr == 1">
-      <div class="row">
-        <div class="col-12 q-pa-md">
-          <q-expansion-item icon="bar_chart" v-model="showCharts" label="MRF Status"
-            caption="Monitor the status of your MRFs here.">
-            <q-card>
-              <!-- filter button -->
-              <q-card-section>
-                <div class="row align-items-center justify-center">
-
-                  <div class="col-xs-12 col-md-6 q-pa-md flex flex-center">
-                    <div class="chart-container">
-                      <canvas ref="barChartCanvas"></canvas>
-                    </div>
-                  </div>
-
-                  <div class="col-xs-12 col-md-6 q-pa-md flex flex-center">
-                    <div class="chart-container">
-                      <canvas ref="pieChartCanvas"></canvas>
-                    </div>
-                  </div>
-
-                </div>
-              </q-card-section>
-
-            </q-card>
-          </q-expansion-item>
-        </div>
-      </div>
+      <GraphComponent />
     </CardContainer>
 
     <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="rsno" :filter="filter" :loading="loading"

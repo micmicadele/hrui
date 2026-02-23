@@ -12,8 +12,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContributionStatusDialog from "src/components/CustomDialogs/ContributionStatusDialog.vue";
 import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
-import { useRecordsStore } from "src/stores/Employee/Records/records-store";
-import { useAwardsAndRecogStore } from "src/stores/Employee/AwardsAndRecognition/awards-and-recog-store";
+import ExtractionOfInfo from "./components/ExtractionOfInfo.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -82,6 +81,10 @@ const dialog = reactive({
   title: "",
   label: "",
   icon: "",
+});
+
+const extract_info_dialog = reactive({
+  show: false,
 });
 
 const qr_dialog = reactive({
@@ -277,9 +280,8 @@ const uploadExcel = async () => {
     );
     $q.notify({
       type: "positive",
-      message: `${
-        response?.data?.message || "Excel file uploaded successfully"
-      }`,
+      message: `${response?.data?.message || "Excel file uploaded successfully"
+        }`,
     });
 
     excel_upload_dialog.data.file = null;
@@ -346,108 +348,70 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn-dropdown
-          v-if="is_hr == 1"
-          split
-          color="primary"
-          push
-          no-caps
-          icon="add"
-          label="New Employee"
-          @click="confirmItemClick('new')"
-        >
-          <q-list>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmItemClick('records')"
-            >
-              <q-item-section avatar>
-                <q-avatar
-                  icon="upload_file"
-                  color="primary"
-                  text-color="white"
-                />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Employee Records </q-item-label>
-                <q-item-label caption>Upload Excel</q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-icon name="info" color="green" />
-              </q-item-section>
-            </q-item>
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+      <template v-slot:top> <q-btn-group push>
+          <!-- new actions -->
+          <q-btn dense icon="archive" label="Extract Info" color="green" class="q-px-md"
+            @click="extract_info_dialog.show = true">
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Extract Employee Information
+            </q-tooltip>
+          </q-btn>
+          <!-- actions -->
+          <q-btn-dropdown v-if="is_hr == 1" split color="primary" push no-caps icon="add" label="New Employee"
+            @click="confirmItemClick('new')">
+            <q-list>
+              <q-item clickable v-close-popup @click="confirmItemClick('records')">
+                <q-item-section avatar>
+                  <q-avatar icon="upload_file" color="primary" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Employee Records </q-item-label>
+                  <q-item-label caption>Upload Excel</q-item-label>
+                </q-item-section>
+                <q-item-section side>
+                  <q-icon name="info" color="green" />
+                </q-item-section>
+              </q-item>
 
-            <q-item clickable v-close-popup @click="confirmItemClick('awards')">
-              <q-item-section avatar>
-                <q-avatar
-                  icon="upload_file"
-                  color="primary"
-                  text-color="white"
-                />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Employee Awards and Recognitions </q-item-label>
-                <q-item-label caption>Upload Excel</q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-icon name="info" color="green" />
-              </q-item-section>
-            </q-item>
+              <q-item clickable v-close-popup @click="confirmItemClick('awards')">
+                <q-item-section avatar>
+                  <q-avatar icon="upload_file" color="primary" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Employee Awards and Recognitions </q-item-label>
+                  <q-item-label caption>Upload Excel</q-item-label>
+                </q-item-section>
+                <q-item-section side>
+                  <q-icon name="info" color="green" />
+                </q-item-section>
+              </q-item>
 
-            <q-item clickable v-close-popup @click="confirmItemClick('class')">
-              <q-item-section avatar>
-                <q-avatar
-                  icon="upload_file"
-                  color="primary"
-                  text-color="white"
-                />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Employee Class </q-item-label>
-                <q-item-label caption>Upload Excel</q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-icon name="info" color="green" />
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
+              <q-item clickable v-close-popup @click="confirmItemClick('class')">
+                <q-item-section avatar>
+                  <q-avatar icon="upload_file" color="primary" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Employee Class </q-item-label>
+                  <q-item-label caption>Upload Excel</q-item-label>
+                </q-item-section>
+                <q-item-section side>
+                  <q-icon name="info" color="green" />
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+
+        </q-btn-group>
 
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Inactive"
-            label="Inactive"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="Inactive" label="Inactive" />
         </q-tabs>
         <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -462,93 +426,45 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="visibility"
-            align="center"
-            @click="link.edit_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="visibility" align="center"
+            @click="link.edit_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Employee Details
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="swap_horizontal_circle"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'contri')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="swap_horizontal_circle" align="center"
+            @click="confirmAction(props.row.EmpID, 'contri')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Change Contribution Status
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'print')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="print" align="center"
+            @click="confirmAction(props.row.EmpID, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print personnel record
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="contact_page"
-            align="center"
-            @click="link.records_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="contact_page" align="center"
+            @click="link.records_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Records
             </q-tooltip>
           </q-btn>
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="emoji_events"
-            align="center"
-            @click="link.awards_page(props.row.EmpID)"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="emoji_events" align="center"
+            @click="link.awards_page(props.row.EmpID)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Add Awards and Recognition
             </q-tooltip>
           </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="perm_contact_calendar"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'vcard')"
-          >
+          <q-btn dense round flat icon="perm_contact_calendar" align="center"
+            @click="confirmAction(props.row.EmpID, 'vcard')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Generate Contact Card QR
             </q-tooltip>
           </q-btn>
           <!-- reset password -->
-          <q-btn
-            :disable="is_hr != 1"
-            dense
-            round
-            flat
-            icon="lock_reset"
-            align="center"
-            @click="confirmAction(props.row.EmpID, 'pass')"
-          >
+          <q-btn :disable="is_hr != 1" dense round flat icon="lock_reset" align="center"
+            @click="confirmAction(props.row.EmpID, 'pass')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Reset Password
             </q-tooltip>
@@ -562,5 +478,6 @@ onMounted(async () => {
     <ContributionStatusDialog :dialog="contri_dialog" />
     <FormDialog :dialog="dialog" />
     <ExcelUploadDialog :dialog="excel_upload_dialog" />
+    <ExtractionOfInfo :dialog="extract_info_dialog" />
   </PageWrapper>
 </template>
