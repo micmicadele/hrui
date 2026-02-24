@@ -352,7 +352,7 @@ onMounted(async () => {
       :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top> <q-btn-group push>
           <!-- new actions -->
-          <q-btn dense icon="archive" label="Extract Info" color="green" class="q-px-md"
+          <q-btn dense icon="archive" label="Extract Info" color="green" class="q-px-md" disable
             @click="extract_info_dialog.show = true">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Extract Employee Information
