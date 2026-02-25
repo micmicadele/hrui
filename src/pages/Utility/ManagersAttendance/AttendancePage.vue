@@ -179,14 +179,27 @@ onMounted(async () => {
     <PageTitle />
 
     <div class="q-py-xs" style="max-width: 100%">
-      <q-expansion-item dense class="shadow-1 overflow-hidden" style="border-radius: 4px" icon="person" label="Profile"
-        header-class="bg-blue-7 text-white" expand-icon-class="text-white" @update:model-value="!hide" hide-expand-icon>
+      <q-expansion-item
+        dense
+        class="shadow-1 overflow-hidden"
+        style="border-radius: 4px"
+        icon="person"
+        label="Profile"
+        header-class="bg-blue-7 text-white"
+        expand-icon-class="text-white"
+        @update:model-value="!hide"
+        hide-expand-icon
+      >
         <template v-slot:header v-if="hide">
           <table align="left">
             <tr>
               <td :loading="imgload">
-                <q-img class="q-ma-sm" :src="empImg" spinner-color="white"
-                  style="border-radius: 300px; width: 50px; height: 50px" />
+                <q-img
+                  class="q-ma-sm"
+                  :src="empImg"
+                  spinner-color="white"
+                  style="border-radius: 300px; width: 50px; height: 50px"
+                />
               </td>
               <td>
                 <p style="font-size: small">
@@ -199,32 +212,41 @@ onMounted(async () => {
           <table v-if="$q.screen.gt.sm">
             <tr>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-blue" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-blue"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="hotel" size="20px"></q-icon> REST DAY
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-yellow" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-yellow"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="redeem" size="20px"></q-icon> HOLIDAY
                 </p>
               </td>
               <td>
-                <p class="q-ma-sm q-pa-sm bg-orange" style="
+                <p
+                  class="q-ma-sm q-pa-sm bg-orange"
+                  style="
                     font-size: small;
                     color: black;
                     font-weight: bold;
                     border-radius: 5px;
-                  ">
+                  "
+                >
                   <q-icon name="night_shelter" size="20px"></q-icon> REST DAY +
                   HOLIDAY
                 </p>
@@ -237,30 +259,63 @@ onMounted(async () => {
           <q-card-section>
             <div class="row justify-center">
               <div class="row col-xs-12">
-                <q-select dense outlined class="col-xs-12 col-lg q-ma-sm" :options="months" label="Select Month"
-                  v-model="eeData.selectedMonth" map-options option-label="label" option-value="value" />
-                <q-select dense outlined class="col-xs-12 col-lg q-ma-sm" :options="[
-                  {
-                    label: +eeData.selectedYear - 1,
-                    value: +eeData.selectedYear - 1,
-                  },
-                  {
-                    label: +eeData.selectedYear,
-                    value: +eeData.selectedYear,
-                  },
-                  {
-                    label: +eeData.selectedYear + 1,
-                    value: +eeData.selectedYear + 1,
-                  },
-                ]" label="Year" v-model="eeData.selectedYear" option-label="label" option-value="value" emit-value
-                  map-options />
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg q-ma-sm"
+                  :options="months"
+                  label="Select Month"
+                  v-model="eeData.selectedMonth"
+                  map-options
+                  option-label="label"
+                  option-value="value"
+                />
+                <q-select
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg q-ma-sm"
+                  :options="[
+                    {
+                      label: +eeData.selectedYear - 1,
+                      value: +eeData.selectedYear - 1,
+                    },
+                    {
+                      label: +eeData.selectedYear,
+                      value: +eeData.selectedYear,
+                    },
+                    {
+                      label: +eeData.selectedYear + 1,
+                      value: +eeData.selectedYear + 1,
+                    },
+                  ]"
+                  label="Year"
+                  v-model="eeData.selectedYear"
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                  map-options
+                />
 
-                <q-select :readonly="info.employee_state" use-input label="Select Employee" dense outlined
-                  class="col-xs-12 col-lg q-ma-sm" :options="eeData.employee" hide-selected fill-input
-                  v-model="eeData.selectedEmployee" @filter="
+                <q-select
+                  :readonly="info.employee_state"
+                  use-input
+                  label="Select Employee"
+                  dense
+                  outlined
+                  class="col-xs-12 col-lg q-ma-sm"
+                  :options="eeData.employee"
+                  hide-selected
+                  fill-input
+                  v-model="eeData.selectedEmployee"
+                  @filter="
                     (val, update, abort) =>
                       filterFn(val, update, abort, 'employees')
-                  " option-label="label" option-value="value" emit-value map-options>
+                  "
+                  option-label="label"
+                  option-value="value"
+                  emit-value
+                  map-options
+                >
                   <template v-slot:no-option>
                     <q-item>
                       <q-item-section class="text-black">
@@ -270,7 +325,12 @@ onMounted(async () => {
                   </template>
                 </q-select>
 
-                <q-btn class="col-xs-12 col-lg-2 q-ma-sm" color="primary" label="Extract" @click="mainClick" />
+                <q-btn
+                  class="col-xs-12 col-lg-2 q-ma-sm"
+                  color="primary"
+                  label="Extract"
+                  @click="mainClick"
+                />
               </div>
             </div>
 
@@ -278,25 +338,40 @@ onMounted(async () => {
               <table class="col-xs-12 col-md-2" align="left">
                 <tr class="align-center">
                   <td align="center">
-                    <q-img class="q-pa-xs" :src="empImg" spinner-color="white"
-                      style="border-radius: 150px; width: 200px; height: 200px" />
+                    <q-img
+                      class="q-pa-xs"
+                      :src="empImg"
+                      spinner-color="white"
+                      style="border-radius: 150px; width: 200px; height: 200px"
+                    />
                   </td>
                 </tr>
               </table>
               <table class="col-xs-12 col-md-4" align="left">
                 <tr>
                   <td>
-                    <div v-if="$q.screen.gt.md" class="row items-start example-container">
-                      <div class="example-cell text-weight-bold" tabindex="0" style="
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
+                    >
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
                           font-size: 14px;
                           border-radius: 10%;
                           background-color: black;
                           color: white;
-                        ">
+                        "
+                      >
                         {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
                       </div>
                       &nbsp;
-                      <div class="example-cell" tabindex="0" style="font-size: 14px">
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
                         {{
                           employee_info?.Wname
                             ? " - " + employee_info?.Wname
@@ -304,17 +379,29 @@ onMounted(async () => {
                         }}
                       </div>
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
-                      <div class="example-cell text-weight-bold" tabindex="0" style="
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
+                      <div
+                        class="example-cell text-weight-bold"
+                        tabindex="0"
+                        style="
                           font-size: 14px;
                           border-radius: 10%;
                           background-color: black;
                           color: white;
-                        ">
+                        "
+                      >
                         {{ employee_info?.EmpID ? employee_info?.EmpID : "-" }}
                       </div>
                       &nbsp;
-                      <div class="example-cell" tabindex="0" style="font-size: 14px">
+                      <div
+                        class="example-cell"
+                        tabindex="0"
+                        style="font-size: 14px"
+                      >
                         {{
                           employee_info?.Wname
                             ? " - " + employee_info?.Wname
@@ -323,21 +410,37 @@ onMounted(async () => {
                       </div>
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" class="row items-start example-container" style="font-size: 14px">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      class="row items-start example-container"
+                      style="font-size: 14px"
+                    >
                       {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{ employee_info?.Positn ? employee_info?.Positn : "-" }}
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" style="font-size: 16px" class="row items-start example-container">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 16px"
+                      class="row items-start example-container"
+                    >
                       {{
                         employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
                           : "-"
                       }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{
                         employee_info?.dHired
                           ? shortenDate(employee_info?.dHired)
@@ -345,15 +448,22 @@ onMounted(async () => {
                       }}
                     </div>
                     <br />
-                    <div v-if="$q.screen.gt.md" style="font-size: 14px"
-                      class="text-weight-bold row items-start example-container">
+                    <div
+                      v-if="$q.screen.gt.md"
+                      style="font-size: 14px"
+                      class="text-weight-bold row items-start example-container"
+                    >
                       {{
                         employee_info?.YearsInService
                           ? employee_info?.YearsInService
                           : "-"
                       }}
                     </div>
-                    <div v-else class="row items-start example-container" style="font-size: 16px">
+                    <div
+                      v-else
+                      class="row items-start example-container"
+                      style="font-size: 16px"
+                    >
                       {{
                         employee_info?.YearsInService
                           ? employee_info?.YearsInService
@@ -387,10 +497,24 @@ onMounted(async () => {
         </q-card>
       </q-expansion-item>
     </div>
-    <q-table class="q-mb-md" dense :rows="rows" :columns="cols" :rows-per-page-options="[0, 0]"
-      no-data-label="No Records Available.">
+    <q-table
+      class="q-mb-md"
+      dense
+      :rows="rows"
+      :columns="cols"
+      :rows-per-page-options="[0, 0]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn v-if="rows.length > 0" dense flat icon="print" label="Print" color="primary" @click="print()">
+        <q-btn
+          v-if="rows.length > 0"
+          dense
+          flat
+          icon="print"
+          label="Print"
+          color="primary"
+          @click="print()"
+        >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Print
           </q-tooltip>
@@ -430,8 +554,13 @@ onMounted(async () => {
               : "-"
           }}</q-td>
 
-          <q-td key="awop" class="text-weight-bolder" v-bind:class="props.row?.awop ? 'text-red' : 'text-black'"
-            style="">{{ props.row?.awop ? props.row.awop + "d" : "-" }}</q-td>
+          <q-td
+            key="awop"
+            class="text-weight-bolder"
+            v-bind:class="props.row?.awop ? 'text-red' : 'text-black'"
+            style=""
+            >{{ props.row?.awop ? props.row.awop + "d" : "-" }}</q-td
+          >
           <q-td key="el">{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
           <q-td key="vl">{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
@@ -460,7 +589,10 @@ onMounted(async () => {
         <span class="text-h6">SUMMARY</span>
       </div>
       <div class="row q-pa-md">
-        <table class="col" style="border: 1px solid black; border-collapse: collapse">
+        <table
+          class="col"
+          style="border: 1px solid black; border-collapse: collapse"
+        >
           <tr>
             <th>Required Working Hours</th>
             <th>Actual Hours Worked</th>
@@ -480,7 +612,10 @@ onMounted(async () => {
         </table>
       </div>
       <div class="row q-pa-md">
-        <table class="col" style="border: 1px solid black; border-collapse: collapse">
+        <table
+          class="col"
+          style="border: 1px solid black; border-collapse: collapse"
+        >
           <tr>
             <th>Days Worked</th>
             <th>OB</th>

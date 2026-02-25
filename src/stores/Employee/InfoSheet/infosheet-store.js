@@ -187,7 +187,36 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return [];
   };
 
+  const extractInfosheet = async (formData) => {
+    if (formData.type == "print") {
+      const response = await api.post(
+        `/api/employee/information-sheet/extract-data`,
+        formData,
+        {
+          responseType: "blob",
+          headers: {
+            Accept: "application/pdf",
+          },
+        }
+      );
+      const { data } = response;
+
+      const blob = new Blob([data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      return url;
+    }
+
+    const response = await api.post(
+      `/api/employee/information-sheet/extract-data`,
+      formData
+    );
+
+    const { data } = response;
+    return response;
+  };
+
   return {
+    extractInfosheet,
     saveImage,
     getExtractColumns,
     uploadExcelFile,

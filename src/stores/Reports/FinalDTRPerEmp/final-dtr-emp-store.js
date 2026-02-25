@@ -44,43 +44,62 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
   };
 
   const printAll = async (formData) => {
-    const response = await api.post(
-      `/api/reports/finalized-dtr/print-all`,
-      formData,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
+    if (formData.typeOfDoc == "print") {
+      const response = await api.post(
+        `/api/reports/finalized-dtr/print-all`,
+        formData,
+        {
+          responseType: "blob",
+          headers: {
+            Accept: "application/pdf",
+          },
+        }
+      );
 
-    const { data } = response;
+      const { data } = response;
 
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
+      const blob = new Blob([data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      return url;
+    } else {
+      const response = await api.post(
+        `/api/reports/finalized-dtr/print-all`,
+        formData
+      );
 
-    return url;
+      const { data } = response;
+
+      return data;
+    }
   };
 
   const printRange = async (formData) => {
-    const response = await api.post(
-      `/api/reports/finalized-dtr/print-range`,
-      formData,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
+    if (formData.typeOfDoc == "print") {
+      const response = await api.post(
+        `/api/reports/finalized-dtr/print-range`,
+        formData,
+        {
+          responseType: "blob",
+          headers: {
+            Accept: "application/pdf",
+          },
+        }
+      );
 
-    const { data } = response;
+      const { data } = response;
 
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
+      const blob = new Blob([data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      return url;
+    } else {
+      const response = await api.post(
+        `/api/reports/finalized-dtr/print-range`,
+        formData
+      );
 
-    return url;
+      const { data } = response;
+      return data;
+    }
   };
   return { getCutoff, print, printAll, printRange };
 });

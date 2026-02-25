@@ -27,7 +27,7 @@ const dialog = reactive({
   show: false,
   action: null,
   icon: "running_with_errors",
-  title: "Extract Data ?",
+  title: "Extract Data?",
   label: "Extract",
 });
 

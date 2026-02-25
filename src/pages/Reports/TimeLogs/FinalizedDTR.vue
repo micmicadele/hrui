@@ -11,6 +11,7 @@ import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dt
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const InitialValues = {
   Employee: "",
@@ -27,6 +28,7 @@ const row_data = ref(null);
 const data = reactive(InitialValues);
 const is_hr = SessionStorage.getItem("is_hr");
 const EmpID = SessionStorage.getItem("auth-store");
+const transactionType = ref('print');
 
 const show = reactive({
   show: false,
@@ -71,14 +73,28 @@ const showDialog = (action, type, row) => {
     show.action = action;
     row_data.value = row;
     show.title = "Print this cutoff?";
+    transactionType.value = 'print';
   } else if (type == "all") {
     show.show = true;
     show.action = action;
     show.title = "Print all finalized DTR for this " + (data.type == 'division' ? 'Division' : 'Employee') + "?";
+    transactionType.value = 'print';
   } else if (type == "range") {
     date_dialog.show = true;
     date_dialog.action = action;
     date_dialog.title = "Extract DTR for this " + (data.type == 'division' ? 'Division' : 'Employee') + "?";
+    transactionType.value = 'print';
+  } else if (type == 'excel-all') {
+    show.show = true;
+    show.action = action;
+    show.title = "Generate excel - all finalized DTR for this " + (data.type == 'division' ? 'Division' : 'Employee') + "?";
+    transactionType.value = 'excel';
+  }
+  else if (type == 'excel-range') {
+    date_dialog.show = true;
+    date_dialog.action = action;
+    date_dialog.title = "Extract DTR for this " + (data.type == 'division' ? 'Division' : 'Employee') + "?";
+    transactionType.value = 'excel';
   }
 };
 
@@ -128,17 +144,23 @@ const printAll = async () => {
   const formData = {
     particulars: data.type == 'division' ? data.Branches : data.Employee,
     type: data.type,
+    typeOfDoc: transactionType.value,
   };
 
   try {
     const response = await finalizedDtrStore.printAll(formData);
 
     // forms
-    window.open(
-      response,
-      `finalized_dtr_for_${formData.particulars}`,
-      "status=1,toolbar=1,menubar=1"
-    );
+    if (transactionType.value == 'print') {
+      window.open(
+        response,
+        `finalized_dtr_for_${formData.particulars}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    } else {
+      exportDataToCSV(response)
+    }
+
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -166,17 +188,24 @@ const printRange = async () => {
     type: data.type,
     start_period: date_dialog.data.start_date,
     end_period: date_dialog.data.end_date,
+    typeOfDoc: transactionType.value,
   };
 
   try {
     const response = await finalizedDtrStore.printRange(formData);
 
     // forms
-    window.open(
-      response,
-      `finalized_dtr_for_${formData.particulars}_${formData.start_period}_${formData.end_period}`,
-      "status=1,toolbar=1,menubar=1"
-    );
+    if (transactionType.value == 'print') {
+      window.open(
+        response,
+        `finalized_dtr_for_${formData.particulars}_${formData.start_period}_${formData.end_period}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+
+    } else {
+      //excel
+      exportDataToCSV(response)
+    }
 
     date_dialog.show = false;
     date_dialog.data.start_date = "";
@@ -225,7 +254,8 @@ watch(
       <BranchSelector :data="data" :css="'col-12'" :custom_label="'Branch'" v-if="data.type == 'division'" />
       <EmployeeSelectorAll :data="data" :css="'col-12'" :customLabel="'Employee'" v-if="data.type == 'employee'" />
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn color="primary" icon="room_preferences" label="Extract" @click="showDialog(extract, 'all', null)" />
+        <q-btn color="primary" icon="room_preferences" label="Extract Cutoff"
+          @click="showDialog(extract, 'all', null)" />
       </div>
     </CardContainer>
 
@@ -235,8 +265,7 @@ watch(
         <template v-slot:top>
           <h5>Payroll Cutoffs</h5>
           <q-space />
-          <q-btn-dropdown v-if="data.type != 'division'" class="q-mr-md" split color="primary" push glossy no-caps
-            icon="print" label="Print">
+          <q-btn-dropdown class="q-mr-md" split color="primary" push glossy no-caps icon="print" label="Print">
             <q-list>
               <q-item clickable v-close-popup @click="showDialog(printAll, 'all', null)">
                 <q-item-section>
@@ -245,6 +274,13 @@ watch(
 
                 <q-tooltip class="bg-primary">Print all finalized DTR</q-tooltip>
               </q-item>
+              <q-item clickable v-close-popup @click="showDialog(printAll, 'excel-all', null)">
+                <q-item-section>
+                  <q-item-label>Generate Excel for Finalized DTR</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary">Generate all finalized DTR</q-tooltip>
+              </q-item>
 
               <q-item clickable v-close-popup @click="showDialog(printRange, 'range', null)">
                 <q-item-section>
@@ -252,6 +288,14 @@ watch(
                 </q-item-section>
 
                 <q-tooltip class="bg-primary">Print finalized DTR by date</q-tooltip>
+              </q-item>
+
+              <q-item clickable v-close-popup @click="showDialog(printRange, 'excel-range', null)">
+                <q-item-section>
+                  <q-item-label>Generate Excel Finalized DTR by date</q-item-label>
+                </q-item-section>
+
+                <q-tooltip class="bg-primary">Generate finalized DTR by date</q-tooltip>
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -271,6 +315,7 @@ watch(
                 {{ "PRINT DTR" }}
               </q-tooltip>
             </q-btn>
+
           </q-td>
         </template></q-table>
     </CardContainer>
