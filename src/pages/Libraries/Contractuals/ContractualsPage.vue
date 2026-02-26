@@ -158,10 +158,23 @@ onMounted(async () => {
             round
             color="black"
             icon="change_circle"
-            @click="confirmAction(props.row.empid)"
+            @click="confirmAction(props.row.empid, 'tagging')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag as Inactive
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            dense
+            flat
+            round
+            color="black"
+            icon="print"
+            @click="confirmAction(props.row.empid, 'printing')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Extract Logs
             </q-tooltip>
           </q-btn>
         </q-td>
