@@ -167,6 +167,17 @@ export const useUtilityStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getPayingCompany = async () => {
+    const response = await api.get(`/api/utility/libraries/paying-company`);
+    const { data } = response;
+
+    if (data) {
+      return data;
+    }
+
+    return [];
+  };
+
   const getExecutives = async () => {
     const response = await api.get(`/api/utility/libraries/executives`);
     const { data } = response;
@@ -297,6 +308,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     getCutoffs,
     getJobDescription,
     getPositions,
+    getPayingCompany,
     getDepartments,
     getManagersAndUp,
     getExecutives,

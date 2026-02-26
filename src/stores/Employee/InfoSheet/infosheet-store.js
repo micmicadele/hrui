@@ -39,7 +39,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     const API_URL_NON_HR = `/api/employee/information-sheet/fetch-non-hr-data/${EmpID}`;
     const API_URL_HR = `/api/employee/information-sheet`;
 
-    const response = await api.get(is_hr == 1 ? API_URL_HR : API_URL_NON_HR);
+    const response = await api.get(
+      is_hr == 1 || is_hr == 2 ? API_URL_HR : API_URL_NON_HR
+    );
 
     const { data } = response;
 
@@ -184,13 +186,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
       }));
       return result;
     }
+
     return [];
   };
 
   const extractInfosheet = async (formData) => {
     if (formData.type == "print") {
       const response = await api.post(
-        `/api/employee/information-sheet/extract-data`,
+        `/api/employee/information-sheet/extract-information-sheet`,
         formData,
         {
           responseType: "blob",
@@ -207,12 +210,12 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     }
 
     const response = await api.post(
-      `/api/employee/information-sheet/extract-data`,
+      `/api/employee/information-sheet/extract-information-sheet`,
       formData
     );
 
     const { data } = response;
-    return response;
+    return data;
   };
 
   return {
