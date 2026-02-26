@@ -7,7 +7,7 @@ export const columns = [
   {
     name: "Others",
     required: true,
-    label: "Particulars",
+    label: "#",
     align: "left",
     field: "Others",
     format: (val) => `${val}`,
