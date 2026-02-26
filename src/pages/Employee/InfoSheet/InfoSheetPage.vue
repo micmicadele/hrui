@@ -491,7 +491,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            :disable="is_hr != 1"
+            :disable="is_hr != 1 && is_hr != 2"
             dense
             round
             flat
@@ -517,7 +517,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            :disable="is_hr != 1"
+            :disable="is_hr != 1 && is_hr != 2"
             dense
             round
             flat
@@ -530,7 +530,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            :disable="is_hr != 1"
+            :disable="is_hr != 1 && is_hr != 2"
             dense
             round
             flat
@@ -543,7 +543,7 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            :disable="is_hr != 1"
+            :disable="is_hr != 1 && is_hr != 2"
             dense
             round
             flat
