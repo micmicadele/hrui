@@ -5,11 +5,11 @@ import {
 
 export const columns = [
   {
-    name: "RecordNo",
+    name: "Particulars",
     required: true,
     label: "Particulars",
     align: "left",
-    field: "RecordNo",
+    field: "Particulars",
     format: (val) => `${val}`,
     sortable: true,
   },
