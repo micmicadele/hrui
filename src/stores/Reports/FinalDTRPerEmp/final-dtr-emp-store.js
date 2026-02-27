@@ -71,26 +71,23 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
       const tableRows = [];
 
       data.forEach((item) => {
-        tableRows.push({
-          fullname: item.head.Wname,
-          Position: item.head.Positn,
-          Branch: item.head.Division,
-        });
-
         item.body.forEach((row) => {
           tableRows.push({
-            date: row.trdate,
-            in1: row.in1 ?? "-",
-            out1: row.out1 ?? "-",
-            in2: row.in2 ?? "-",
-            out2: row.out2 ?? "-",
+            fullname: item.head.Wname,
+            Position: item.head.Positn,
+            Branch: item.head.Division,
+            Day: row.trdate,
+            inAM: row.in1 ?? "-",
+            outAM: row.out1 ?? "-",
+            inPM: row.in2 ?? "-",
+            outPM: row.out2 ?? "-",
             late: row.late == 0 ? "-" : row.late,
             undertime: row.ut == 0 ? "-" : row.ut,
             absent: row.absent == 0 ? "-" : row.absent,
             suspension: row.sus == 0 ? "-" : row.sus,
             overtime: row.ot == 0 ? "-" : row.ot,
             overtimecode: row.otcode == 0 ? "-" : row.otcode,
-            nd: row.nd == 0 ? "-" : row.nd,
+            nightdiff: row.nd == 0 ? "-" : row.nd,
             ob: row.ob == 0 ? "-" : row.ob,
             sl: row.sl == 0 ? "-" : row.sl,
             vl: row.vl == 0 ? "-" : row.vl,
@@ -98,8 +95,8 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
             bl: row.bl == 0 ? "-" : row.bl,
             pml: row.pl + row.ml == 0 ? "-" : row.pl + row.ml,
             wfh: row.wfh == 0 ? "-" : row.wfh,
-            restday: row.is_rd == 0 ? "-" : row.is_rd,
-            holiday: row.hol == 0 ? "-" : row.hol,
+            restday: row.is_rd == 1 ? "Yes" : "-",
+            holiday: row.hol == 1 ? "Yes" : "-",
           });
         });
 
