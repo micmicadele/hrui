@@ -277,5 +277,22 @@ export const reports = {
       component: () =>
         import("pages/Reports/WAIR/Feedback/FeedbackAssessment.vue"),
     },
+
+    //Health Dec
+    {
+      path: "/reports/health-dec",
+      name: "hr-route-health-dec-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Health Declaration",
+        icon: "inventory_2",
+        title: "Health Declaration Monitoring",
+        MenuCode: "501300",
+      },
+      component: () =>
+        import("pages/Reports/HealthDeclaration/HealthDecPage.vue"),
+    },
   ],
 };
