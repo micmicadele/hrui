@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  newDateForMonitoring,
+  newTimeForMonitoring,
+} from "src/hooks/dateTimeFormatter";
 
 const storeName = "finalized-dtr-store";
 
@@ -135,19 +139,16 @@ export const useFinalizedDTRStore = defineStore(storeName, () => {
       const tableRows = [];
 
       data.forEach((item) => {
-        tableRows.push({
-          fullname: item.head.Wname,
-          Position: item.head.Positn,
-          Branch: item.head.Division,
-        });
-
         item.body.forEach((row) => {
           tableRows.push({
-            date: row.trdate,
-            in1: row.in1 ?? "-",
-            out1: row.out1 ?? "-",
-            in2: row.in2 ?? "-",
-            out2: row.out2 ?? "-",
+            fullname: item.head.Wname,
+            Position: item.head.Positn,
+            Branch: item.head.Division,
+            date: newDateForMonitoring(row.trdate),
+            in1: row.in1 ? newTimeForMonitoring(row.in1) : "-",
+            out1: row.out1 ? newTimeForMonitoring(row.out1) : "-",
+            in2: row.in2 ? newTimeForMonitoring(row.in2) : "-",
+            out2: row.out2 ? newTimeForMonitoring(row.out2) : "-",
             late: row.late == 0 ? "-" : row.late,
             undertime: row.ut == 0 ? "-" : row.ut,
             absent: row.absent == 0 ? "-" : row.absent,
