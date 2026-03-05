@@ -618,6 +618,7 @@ onMounted(async () => {
         >
           <tr>
             <th>Days Worked</th>
+            <th>AWOP</th>
             <th>OB</th>
             <th>WFH</th>
             <th>EL</th>
@@ -631,6 +632,7 @@ onMounted(async () => {
           </tr>
           <tr align="center">
             <td>{{ summary["total_days_of_month"] }}</td>
+            <td>{{ summary["awop"] }}</td>
             <td>{{ summary["ob"] }}</td>
             <td>{{ summary["wfh"] }}</td>
             <td>{{ summary["el"] }}</td>
