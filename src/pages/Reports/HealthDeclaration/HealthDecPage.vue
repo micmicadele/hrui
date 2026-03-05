@@ -5,29 +5,27 @@ import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
 import { ref, reactive, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
-import { SessionStorage, useQuasar } from "quasar";
-import { usePayslipStore } from "src/stores/Reports/Payslip/payslip-store";
+import { useQuasar } from "quasar";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useHealthDecStore } from "src/stores/Reports/HealthDec/healthdec-store";
+import moment from "moment";
 
-const InitialValues = {
-  Employee: "",
-  Branches: "",
-  pay_freq: "",
-  type: "extract",
-};
-
+const now = moment();
 const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
-const payslipStore = usePayslipStore();
+const healthDeclarationStore = useHealthDecStore();
 const rows = ref([]);
-const row_val = ref(null);
-const emp_id = SessionStorage.getItem("auth-store");
 
-const payslip = reactive(InitialValues);
+const InitialValues = {
+  dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
+  Branches: "",
+  type: "all",
+};
+
+const formData = reactive(InitialValues);
 
 const show = reactive({
   show: false,
@@ -38,28 +36,21 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
-  const formData = {
-    UserID: emp_id,
-    empid: payslip.Employee,
-    month: payslip.month,
-    year: payslip.year,
-    division: payslip.Branches,
-    payfreq: payslip.pay_freq,
-    type: payslip.type,
-  };
 
   try {
-    const response = await payslipStore.getPayrollCutoffs(formData);
+    const response = await healthDeclarationStore.extractDetails(formData);
+    const { data } = response;
 
-    rows.value = response;
+    rows.value = data;
 
-    if (rows.value > 0) {
+    if (rows.value?.length == 0) {
       $q.notify({
         type: "negative",
         message: `No Data Found.`,
       });
     }
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
@@ -67,140 +58,17 @@ const extract = async () => {
   }
 
   fetching.value = false;
+  return;
 };
 
 const showDialog = (row_data, act_type = "extract") => {
-  const valid = validator();
-  if (valid) {
-    show.show = true;
-    row_val.value = row_data;
+  show.show = true;
 
-    if (act_type == "extract") {
-      show.action = extract;
+  if (act_type == "extract") {
+    show.action = extract;
 
-      if (payslip.type == "extract") {
-        show.title = "Extract All Cutoffs for this Employee?";
-      } else if (payslip.type == "batch") {
-        show.title = "Generate payslips for this division?";
-      }
-    }
-
-    if (act_type == "print") {
-      if (payslip.type == "extract") {
-        show.action = printIndividual;
-        show.title = "Print this cutoff?";
-      } else if (payslip.type == "batch") {
-        show.action = printBatchPayslips;
-        show.title = "Generate payslips for this division?";
-      }
-    }
+    show.title = "Extract data?";
   }
-};
-
-const validator = () => {
-  if (payslip.Employee == "" && payslip.type == "extract") {
-    $q.notify({
-      type: "negative",
-      message: `Employee is required!`,
-    });
-    return false;
-  }
-
-  if (payslip.type == "batch") {
-    if (payslip.Branches == "") {
-      $q.notify({
-        type: "negative",
-        message: `Division is required!`,
-      });
-      return false;
-    }
-    if (payslip.pay_freq == "") {
-      $q.notify({
-        type: "negative",
-        message: `Pay Frequency is required!`,
-      });
-      return false;
-    }
-  }
-  return true;
-};
-
-const printBatchPayslips = async () => {
-  fetching.value = true;
-
-  const formData = {
-    UserID: emp_id,
-    division: payslip.Branches,
-    payfreq: payslip.pay_freq,
-    month: row_val.value.pmonth,
-    year: row_val.value.pyear,
-  };
-
-  try {
-    const response = await payslipStore.print(formData, payslip.type);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "batchPAYSLIP_" +
-          formData.Branches +
-          "_" +
-          formData.pay_freq +
-          "_FOR_" +
-          formData.month +
-          "_" +
-          formData.year,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-
-  fetching.value = false;
-};
-
-const printIndividual = async () => {
-  fetching.value = true;
-
-  const formData = {
-    UserID: emp_id,
-    empid: payslip.Employee,
-    month: row_val.value.pmonth,
-    year: row_val.value.pyear,
-    type: "officer",
-  };
-
-  try {
-    const response = await payslipStore.print(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "myPAYSLIP_" +
-          formData.empid +
-          "_FOR_" +
-          formData.month +
-          "_" +
-          formData.year,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
-  }
-
-  fetching.value = false;
 };
 </script>
 
@@ -208,7 +76,62 @@ const printIndividual = async () => {
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <div class="row"></div>
+      <div class="row q-col-gutter-md">
+        <!-- Date Range -->
+        <div class="col-xs-12 col-md-4">
+          <q-input
+            class="q-pa-md"
+            outlined
+            v-model="formData.dateFrom"
+            label="Date"
+            readonly
+          >
+            <template v-slot:append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date v-model="formData.dateFrom" mask="YYYY-MM-DD">
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </div>
+
+        <!-- Company -->
+        <div class="col-xs-12 col-md-4">
+          <BranchSelector :data="formData" />
+        </div>
+        <div class="col-xs-12 col-md-4">
+          <q-select
+            outlined
+            class="q-pa-md"
+            :options="[
+              {
+                label: 'Extraction of All Applications',
+                value: 'all',
+              },
+              {
+                label: 'List of Alarming Scores',
+                value: 'alarming',
+              },
+              { label: 'No Health Declarations', value: 'nodec' },
+            ]"
+            label="Type"
+            v-model="formData.type"
+            option-label="label"
+            option-value="value"
+            emit-value
+            map-options
+          />
+        </div>
+      </div>
       <div class="text-right q-mt-sm q-mr-sm">
         <q-btn
           class="q-mr-sm"
@@ -238,7 +161,6 @@ const printIndividual = async () => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Cutoffs</h5>
           <q-space />
           <q-input
             borderless

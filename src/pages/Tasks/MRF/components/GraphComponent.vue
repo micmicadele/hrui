@@ -6,7 +6,8 @@ import VChart from "vue-echarts";
 import * as echarts from "echarts";
 
 const now = moment();
-const { fetchCompanies, fetchDepartments, fetchDivisions, extractGraphData } = useMRFStore();
+const { fetchCompanies, fetchDepartments, fetchDivisions, extractGraphData } =
+  useMRFStore();
 
 const loading = ref(false);
 const toggleCharts = ref(true);
@@ -66,11 +67,22 @@ const fetchDashboardData = async () => {
 
     const response = await extractGraphData(formData);
 
-    graphData.mrf = response?.data?.mrf || { pieChart: [], barChart: { labels: [], values: [] } };
-    graphData.appStat = response?.data?.appStat || { pieChart: [], barChart: { labels: [], values: [] } };
-    graphData.appSrc = response?.data?.appSrc || { pieChart: [], barChart: { labels: [], values: [] } };
-    graphData.hireRate = response?.data?.hireRate || { pieChart: [], barChart: { labels: [], values: [] } };
-
+    graphData.mrf = response?.data?.mrf || {
+      pieChart: [],
+      barChart: { labels: [], values: [] },
+    };
+    graphData.appStat = response?.data?.appStat || {
+      pieChart: [],
+      barChart: { labels: [], values: [] },
+    };
+    graphData.appSrc = response?.data?.appSrc || {
+      pieChart: [],
+      barChart: { labels: [], values: [] },
+    };
+    graphData.hireRate = response?.data?.hireRate || {
+      pieChart: [],
+      barChart: { labels: [], values: [] },
+    };
   } catch (error) {
     console.error("Dashboard fetch error:", error);
   } finally {
@@ -145,17 +157,22 @@ const filterFn = (val, update, abort, type) => {
 };
 
 /* ================= DEPENDENCY WATCHERS ================= */
-watch(() => filters.company, (val) => {
-  fetchData("branch", val || "all");
-});
+watch(
+  () => filters.company,
+  (val) => {
+    fetchData("branch", val || "all");
+  }
+);
 
-watch(() => filters.branch, (val) => {
-  fetchData("department", val || "all");
-});
+watch(
+  () => filters.branch,
+  (val) => {
+    fetchData("department", val || "all");
+  }
+);
 
 /* ================= CHART BUILDER ================= */
 const buildChartOption = (data, type = "bar", title = "") => {
-
   // Safety check
   if (!data || (!data.pieChart?.length && !data.barChart?.labels?.length)) {
     return {
@@ -163,8 +180,8 @@ const buildChartOption = (data, type = "bar", title = "") => {
         text: "No Data Available",
         left: "center",
         top: "middle",
-        textStyle: { fontSize: 16 }
-      }
+        textStyle: { fontSize: 16 },
+      },
     };
   }
 
@@ -173,7 +190,7 @@ const buildChartOption = (data, type = "bar", title = "") => {
     return {
       title: {
         text: title,
-        left: "center"
+        left: "center",
       },
       tooltip: { trigger: "item" },
       legend: { bottom: 0 },
@@ -182,19 +199,19 @@ const buildChartOption = (data, type = "bar", title = "") => {
           name: title,
           type: "pie",
           radius: "60%",
-          data: data.pieChart.map(d => ({
+          data: data.pieChart.map((d) => ({
             value: d.count ?? d.value ?? 0,
-            name: d.label ?? d.name ?? ""
+            name: d.label ?? d.name ?? "",
           })),
           emphasis: {
             itemStyle: {
               shadowBlur: 10,
               shadowOffsetX: 0,
-              shadowColor: "rgba(0, 0, 0, 0.5)"
-            }
-          }
-        }
-      ]
+              shadowColor: "rgba(0, 0, 0, 0.5)",
+            },
+          },
+        },
+      ],
     };
   }
 
@@ -202,30 +219,30 @@ const buildChartOption = (data, type = "bar", title = "") => {
   return {
     title: {
       text: title,
-      left: "center"
+      left: "center",
     },
     tooltip: { trigger: "axis" },
     grid: {
       left: "3%",
       right: "4%",
       bottom: "8%",
-      containLabel: true
+      containLabel: true,
     },
     xAxis: {
       type: "category",
-      data: data.barChart.labels || []
+      data: data.barChart.labels || [],
     },
     yAxis: {
-      type: "value"
+      type: "value",
     },
     series: [
       {
         name: title,
         type: type,
         data: data.barChart.values || [],
-        smooth: type === "line"
-      }
-    ]
+        smooth: type === "line",
+      },
+    ],
   };
 };
 
@@ -234,10 +251,18 @@ const mrfOption = computed(() =>
   buildChartOption(graphData.mrf, chartTypes.mrf, "MRF Status")
 );
 const applicantStatusOption = computed(() =>
-  buildChartOption(graphData.appStat, chartTypes.applicantStatus, "Applicant Status")
+  buildChartOption(
+    graphData.appStat,
+    chartTypes.applicantStatus,
+    "Applicant Status"
+  )
 );
 const applicantSourceOption = computed(() =>
-  buildChartOption(graphData.appSrc, chartTypes.applicantSource, "Applicant Source")
+  buildChartOption(
+    graphData.appSrc,
+    chartTypes.applicantSource,
+    "Applicant Source"
+  )
 );
 const hireRateOption = computed(() =>
   buildChartOption(graphData.hireRate, chartTypes.hireRate, "Hire Rate")
@@ -276,24 +301,41 @@ onMounted(async () => {
 <template>
   <div class="row">
     <div class="col-12 q-pa-md">
-      <q-expansion-item icon="bar_chart" v-model="toggleCharts" label="Manpower Analytics Dashboard"
+      <q-expansion-item
+        icon="bar_chart"
+        v-model="toggleCharts"
+        label="Manpower Analytics Dashboard"
         caption="Analyze workforce demand, request trends, and fulfillment performance."
-        header-class="text-weight-medium">
+        header-class="text-weight-medium"
+      >
         <q-card flat bordered>
-
           <!-- ================= FILTER SECTION ================= -->
           <q-card-section>
             <div class="row q-col-gutter-md">
-
               <!-- Date Range -->
               <div class="col-xs-12 col-md-3">
-                <q-input outlined v-model="filters.dateFrom" label="From Date" readonly dense>
+                <q-input
+                  outlined
+                  v-model="filters.dateFrom"
+                  label="From Date"
+                  readonly
+                  dense
+                >
                   <template v-slot:append>
                     <q-icon name="event" class="cursor-pointer">
-                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                      <q-popup-proxy
+                        cover
+                        transition-show="scale"
+                        transition-hide="scale"
+                      >
                         <q-date v-model="filters.dateFrom" mask="YYYY-MM-DD">
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -303,13 +345,28 @@ onMounted(async () => {
               </div>
 
               <div class="col-xs-12 col-md-3">
-                <q-input outlined v-model="filters.dateTo" label="To Date" readonly dense>
+                <q-input
+                  outlined
+                  v-model="filters.dateTo"
+                  label="To Date"
+                  readonly
+                  dense
+                >
                   <template v-slot:append>
                     <q-icon name="event" class="cursor-pointer">
-                      <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                      <q-popup-proxy
+                        cover
+                        transition-show="scale"
+                        transition-hide="scale"
+                      >
                         <q-date v-model="filters.dateTo" mask="YYYY-MM-DD">
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -319,39 +376,89 @@ onMounted(async () => {
               </div>
               <!-- Company -->
               <div class="col-xs-12 col-md-2">
-                <q-select outlined dense fill-input use-input hide-selected :options="options.company.main"
-                  @filter="(val, update, abort) => filterFn(val, update, abort, 'company')" label="Company"
-                  v-model="filters.company" option-value="value" emit-value map-options />
+                <q-select
+                  outlined
+                  dense
+                  fill-input
+                  use-input
+                  hide-selected
+                  :options="options.company.main"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'company')
+                  "
+                  label="Company"
+                  v-model="filters.company"
+                  option-value="value"
+                  emit-value
+                  map-options
+                />
               </div>
 
               <!-- Branch -->
               <div class="col-xs-12 col-md-2">
-                <q-select outlined dense fill-input use-input hide-selected :options="options.branch.main"
-                  @filter="(val, update, abort) => filterFn(val, update, abort, 'branch')" label="Branch"
-                  v-model="filters.branch" option-value="value" emit-value map-options />
+                <q-select
+                  outlined
+                  dense
+                  fill-input
+                  use-input
+                  hide-selected
+                  :options="options.branch.main"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'branch')
+                  "
+                  label="Branch"
+                  v-model="filters.branch"
+                  option-value="value"
+                  emit-value
+                  map-options
+                />
               </div>
 
               <!-- Department -->
               <div class="col-xs-12 col-md-2">
-                <q-select outlined dense fill-input use-input hide-selected :options="options.department.main"
-                  @filter="(val, update, abort) => filterFn(val, update, abort, 'department')" label="Department"
-                  v-model="filters.department" option-value="value" emit-value map-options />
+                <q-select
+                  outlined
+                  dense
+                  fill-input
+                  use-input
+                  hide-selected
+                  :options="options.department.main"
+                  @filter="
+                    (val, update, abort) =>
+                      filterFn(val, update, abort, 'department')
+                  "
+                  label="Department"
+                  v-model="filters.department"
+                  option-value="value"
+                  emit-value
+                  map-options
+                />
               </div>
 
               <!-- Buttons -->
               <div class="col-12 flex justify-end q-gutter-sm q-mt-sm">
-                <q-btn color="primary" label="Apply Filters" icon="search" @click="fetchDashboardData" />
-                <q-btn color="grey-7" outline label="Reset" icon="refresh" @click="resetFilters" />
+                <q-btn
+                  color="primary"
+                  label="Apply Filters"
+                  icon="search"
+                  @click="fetchDashboardData"
+                />
+                <q-btn
+                  color="grey-7"
+                  outline
+                  label="Reset"
+                  icon="refresh"
+                  @click="resetFilters"
+                />
               </div>
-
             </div>
           </q-card-section>
 
           <!-- ================= CHART SECTION ================= -->
           <q-card-section>
-
             <div class="row q-col-gutter-lg">
-
               <!-- MRF STATUS -->
               <div class="col-xs-12 col-md-6">
                 <q-card flat bordered>
@@ -360,15 +467,33 @@ onMounted(async () => {
                       Manpower Requests Status
                     </div>
                     <div class="row q-gutter-sm">
-                      <q-select dense outlined v-model="chartTypes.mrf" :options="monthlyChartTypes" emit-value
-                        map-options style="width:120px" />
-                      <q-btn flat dense icon="download" @click="exportChart(mrfChartRef, 'mrf-status')" />
+                      <q-select
+                        dense
+                        outlined
+                        v-model="chartTypes.mrf"
+                        :options="monthlyChartTypes"
+                        emit-value
+                        map-options
+                        style="width: 120px"
+                      />
+                      <q-btn
+                        flat
+                        dense
+                        icon="download"
+                        @click="exportChart(mrfChartRef, 'mrf-status')"
+                      />
                     </div>
                   </q-card-section>
                   <q-separator />
                   <q-card-section>
                     <q-skeleton v-if="loading" height="300px" />
-                    <VChart v-else ref="mrfChartRef" :option="mrfOption" autoresize style="height:300px" />
+                    <VChart
+                      v-else
+                      ref="mrfChartRef"
+                      :option="mrfOption"
+                      autoresize
+                      style="height: 300px"
+                    />
                   </q-card-section>
                 </q-card>
               </div>
@@ -381,16 +506,35 @@ onMounted(async () => {
                       Status of Applicants
                     </div>
                     <div class="row q-gutter-sm">
-                      <q-select dense outlined v-model="chartTypes.applicantStatus" :options="monthlyChartTypes"
-                        emit-value map-options style="width:120px" />
-                      <q-btn flat dense icon="download" @click="exportChart(appStatusChartRef, 'applicant-status')" />
+                      <q-select
+                        dense
+                        outlined
+                        v-model="chartTypes.applicantStatus"
+                        :options="monthlyChartTypes"
+                        emit-value
+                        map-options
+                        style="width: 120px"
+                      />
+                      <q-btn
+                        flat
+                        dense
+                        icon="download"
+                        @click="
+                          exportChart(appStatusChartRef, 'applicant-status')
+                        "
+                      />
                     </div>
                   </q-card-section>
                   <q-separator />
                   <q-card-section>
                     <q-skeleton v-if="loading" height="300px" />
-                    <VChart v-else ref="appStatusChartRef" :option="applicantStatusOption" autoresize
-                      style="height:300px" />
+                    <VChart
+                      v-else
+                      ref="appStatusChartRef"
+                      :option="applicantStatusOption"
+                      autoresize
+                      style="height: 300px"
+                    />
                   </q-card-section>
                 </q-card>
               </div>
@@ -403,16 +547,35 @@ onMounted(async () => {
                       Source of Applicants
                     </div>
                     <div class="row q-gutter-sm">
-                      <q-select dense outlined v-model="chartTypes.applicantSource" :options="monthlyChartTypes"
-                        emit-value map-options style="width:120px" />
-                      <q-btn flat dense icon="download" @click="exportChart(appSourceChartRef, 'applicant-source')" />
+                      <q-select
+                        dense
+                        outlined
+                        v-model="chartTypes.applicantSource"
+                        :options="monthlyChartTypes"
+                        emit-value
+                        map-options
+                        style="width: 120px"
+                      />
+                      <q-btn
+                        flat
+                        dense
+                        icon="download"
+                        @click="
+                          exportChart(appSourceChartRef, 'applicant-source')
+                        "
+                      />
                     </div>
                   </q-card-section>
                   <q-separator />
                   <q-card-section>
                     <q-skeleton v-if="loading" height="300px" />
-                    <VChart v-else ref="appSourceChartRef" :option="applicantSourceOption" autoresize
-                      style="height:300px" />
+                    <VChart
+                      v-else
+                      ref="appSourceChartRef"
+                      :option="applicantSourceOption"
+                      autoresize
+                      style="height: 300px"
+                    />
                   </q-card-section>
                 </q-card>
               </div>
@@ -425,26 +588,40 @@ onMounted(async () => {
                       Hire Rate
                     </div>
                     <div class="row q-gutter-sm">
-                      <q-select dense outlined v-model="chartTypes.hireRate" :options="monthlyChartTypes" emit-value
-                        map-options style="width:120px" />
-                      <q-btn flat dense icon="download" @click="exportChart(hireRateChartRef, 'hire-rate')" />
+                      <q-select
+                        dense
+                        outlined
+                        v-model="chartTypes.hireRate"
+                        :options="monthlyChartTypes"
+                        emit-value
+                        map-options
+                        style="width: 120px"
+                      />
+                      <q-btn
+                        flat
+                        dense
+                        icon="download"
+                        @click="exportChart(hireRateChartRef, 'hire-rate')"
+                      />
                     </div>
                   </q-card-section>
                   <q-separator />
                   <q-card-section>
                     <q-skeleton v-if="loading" height="300px" />
-                    <VChart v-else ref="hireRateChartRef" :option="hireRateOption" autoresize style="height:300px" />
+                    <VChart
+                      v-else
+                      ref="hireRateChartRef"
+                      :option="hireRateOption"
+                      autoresize
+                      style="height: 300px"
+                    />
                   </q-card-section>
                 </q-card>
               </div>
-
             </div>
-
           </q-card-section>
-
         </q-card>
       </q-expansion-item>
     </div>
   </div>
-
 </template>

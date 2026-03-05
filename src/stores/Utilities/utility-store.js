@@ -300,8 +300,23 @@ export const useUtilityStore = defineStore(storeName, () => {
 
     return response;
   };
+
+  const getContractuals = async () => {
+    const response = await api.get(`/api/libraries/contractuals`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((staff, index) => ({
+        ...staff,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     extractExcelFile,
+    getContractuals,
     getAllEmployees,
     getAllBranches,
     getActiveEmployees,

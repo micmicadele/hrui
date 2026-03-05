@@ -294,5 +294,22 @@ export const reports = {
       component: () =>
         import("pages/Reports/HealthDeclaration/HealthDecPage.vue"),
     },
+
+    //Payroll Adjustment
+    {
+      path: "/reports/payroll-adjustment",
+      name: "hr-route-reports-payroll-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Payroll Adjustment",
+        icon: "inventory_2",
+        title: "Payroll Adjustment Report",
+        MenuCode: "501400",
+      },
+      component: () =>
+        import("pages/Reports/PayrollAdjustments/PayrollAdjustmentPage.vue"),
+    },
   ],
 };
