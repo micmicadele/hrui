@@ -6,18 +6,33 @@ import { ref, onMounted, watch, reactive } from "vue";
 import { columns } from "./constants/column";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
+import moment from "moment";
+import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 
+const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
+const now = moment();
 const rows = ref([]);
 const dump_val = ref([]);
 const tab = ref("");
 const filter = ref("");
 const loading = ref(true);
+const extractDialog = ref(true);
 const contractualsStore = useContractualsStore();
 const $q = useQuasar();
 const row_id = ref(null);
+
+const formData = reactive({
+  Employee: "",
+  dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
+  dateTo: now.clone().endOf("month").format("YYYY-MM-DD"),
+  prepBy: emp_id,
+  checkedBy: 350,
+  approvedBy: 247,
+});
 
 const getDetails = async () => {
   const response = await contractualsStore.getAllContractuals();
@@ -76,14 +91,45 @@ const dialog = reactive({
   icon: "info",
 });
 
-const confirmAction = (id) => {
+const confirmAction = (id, type) => {
   row_id.value = id;
-  dialog.show = true;
+  if (type == "printing") {
+    extractDialog.value = true;
+  } else {
+    dialog.show = true;
+  }
+  return;
 };
 
 onMounted(async () => {
   await getDetails();
 });
+
+watch(
+  () => [formData.dateFrom, formData.dateTo],
+  ([newFrom, newTo], [oldFrom, oldTo]) => {
+    if (!newFrom || !newTo) return;
+
+    const from = moment(newFrom, moment.ISO_8601, true);
+    const to = moment(newTo, moment.ISO_8601, true);
+    if (!from.isValid() || !to.isValid()) return;
+
+    if (newFrom !== oldFrom && from.isAfter(to)) {
+      formData.dateTo = from.format("YYYY-MM-DD");
+      return;
+    }
+
+    if (newTo !== oldTo && to.isBefore(from)) {
+      formData.dateFrom = to.format("YYYY-MM-DD");
+      return;
+    }
+
+    formData.dateFrom = from.format("YYYY-MM-DD");
+    formData.dateTo = to.format("YYYY-MM-DD");
+  }
+);
+
+const extractLogs = async () => {};
 </script>
 
 <template>
@@ -158,10 +204,23 @@ onMounted(async () => {
             round
             color="black"
             icon="change_circle"
-            @click="confirmAction(props.row.empid)"
+            @click="confirmAction(props.row.empid, 'tagging')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag as Inactive
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            dense
+            flat
+            round
+            color="black"
+            icon="print"
+            @click="confirmAction(props.row.empid, 'printing')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Extract Logs
             </q-tooltip>
           </q-btn>
         </q-td>
@@ -169,5 +228,108 @@ onMounted(async () => {
     </q-table>
 
     <FormDialog :dialog="dialog" />
+
+    <!-- dialog for extraction -->
+    <q-dialog v-model="extractDialog" persistent>
+      <q-card style="width: 1100px; max-width: 80vw">
+        <q-card-section class="row items-center">
+          <q-avatar :icon="'print'" color="primary" text-color="white" />
+          <span class="q-ml-sm">Extract Logs</span>
+        </q-card-section>
+        <q-card-section>
+          <p>Details</p>
+          <div class="q-ma-sm row w-full">
+            <ContractualSelector
+              :data="formData"
+              :css="'col-xs-12 col-md-4'"
+              :customLabel="'Employee'"
+            />
+            <q-input
+              outlined
+              v-model="formData.dateFrom"
+              label="From Date"
+              readonly
+              class="q-pa-md col-xs-12 col-md-4"
+            >
+              <template v-slot:append>
+                <q-icon name="event" class="cursor-pointer">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-date v-model="formData.dateFrom" mask="YYYY-MM-DD">
+                      <div class="row items-center justify-end">
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
+                      </div>
+                    </q-date>
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+            </q-input>
+
+            <q-input
+              outlined
+              v-model="formData.dateTo"
+              label="To Date"
+              readonly
+              class="q-pa-md col-xs-12 col-md-4"
+            >
+              <template v-slot:append>
+                <q-icon name="event" class="cursor-pointer">
+                  <q-popup-proxy
+                    cover
+                    transition-show="scale"
+                    transition-hide="scale"
+                  >
+                    <q-date v-model="formData.dateTo" mask="YYYY-MM-DD">
+                      <div class="row items-center justify-end">
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
+                      </div>
+                    </q-date>
+                  </q-popup-proxy>
+                </q-icon>
+              </template>
+            </q-input>
+          </div>
+          <p>Signatories</p>
+          <div class="q-ma-sm row w-full">
+            <EmployeeSelector
+              :data="formData"
+              :css="'col-xs-12 col-md-6'"
+              :customLabel="'Checked By'"
+              :model="'checkedBy'"
+            />
+            <EmployeeSelector
+              :data="formData"
+              :css="'col-xs-12 col-md-6'"
+              :customLabel="'Approved By'"
+              :model="'approvedBy'"
+            />
+          </div>
+        </q-card-section>
+        <q-card-actions align="right" class="q-pa-md">
+          <q-btn
+            icon="close"
+            label="Close"
+            color="red"
+            v-close-popup
+            @click="() => (extractDialog = !extractDialog)"
+          />
+          <q-btn label="Extract To PDF" color="primary" v-close-popup />
+          <q-btn label="Extract to Excel" color="primary" v-close-popup />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </PageWrapper>
 </template>

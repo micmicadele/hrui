@@ -56,7 +56,7 @@ const getAdditionalDetails = async () => {
 
   data.details_rows = data.details.susDates.split(",").map((dt, index) => ({
     date: dt,
-    hr_encoded_empid: data.details.hr_encoded_empid,
+    filedby: data.details.filedby,
     filed_date: data.details.DateFiled,
   }));
 
@@ -191,8 +191,9 @@ onMounted(async () => {
                   Name of Employee: {{ data["details"].Employee?.trim() }}
                 </div>
                 <div class="row col-12 q-px-sm sub-header text-weight-bold" style="font-size: small">
-                  File Date:
-                  {{ makeDateReadable(data["details"].DateFiled) }}
+                  Reason: {{ data["details"].Reason?.trim() }}
+                  <!-- File Date:
+                  {{ makeDateReadable(data["details"].DateFiled) }} -->
                 </div>
               </div>
             </div>
@@ -204,7 +205,6 @@ onMounted(async () => {
             </div>
             <div class="col-12 q-pa-sm">
               <div class="row q-mt-md q-px-sm sub-header text-weight-bold" style="font-size: small">
-                Reason: {{ data["details"].Reason?.trim() }}
               </div>
             </div>
 

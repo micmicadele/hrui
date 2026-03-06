@@ -28,9 +28,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEmployeeInformation = async (id) => {
+  const getEmployeeInformation = async (id, hrid) => {
     const response = await api.get(
-      `/api/employee/information-sheet/show/${id}`
+      `/api/employee/information-sheet/show/${id}/${hrid}`
     );
     return response;
   };
@@ -39,7 +39,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     const API_URL_NON_HR = `/api/employee/information-sheet/fetch-non-hr-data/${EmpID}`;
     const API_URL_HR = `/api/employee/information-sheet`;
 
-    const response = await api.get(is_hr == 1 ? API_URL_HR : API_URL_NON_HR);
+    const response = await api.get(
+      is_hr == 1 || is_hr == 2 ? API_URL_HR : API_URL_NON_HR
+    );
 
     const { data } = response;
 
@@ -172,8 +174,54 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  //for extraction of info
+  const getExtractColumns = async () => {
+    const response = await api.get(`/api/utility/libraries/extract-columns`);
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        ...dt,
+      }));
+      return result;
+    }
+
+    return [];
+  };
+
+  const extractInfosheet = async (formData) => {
+    if (formData.type == "print") {
+      const response = await api.post(
+        `/api/employee/information-sheet/extract-information-sheet`,
+        formData,
+        {
+          responseType: "blob",
+          headers: {
+            Accept: "application/pdf",
+          },
+        }
+      );
+      const { data } = response;
+
+      const blob = new Blob([data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      return url;
+    }
+
+    const response = await api.post(
+      `/api/employee/information-sheet/extract-information-sheet`,
+      formData
+    );
+
+    const { data } = response;
+    return data;
+  };
+
   return {
+    extractInfosheet,
     saveImage,
+    getExtractColumns,
     uploadExcelFile,
     fetchGeneratedVCard,
     getContributionStatus,

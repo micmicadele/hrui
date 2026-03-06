@@ -119,7 +119,7 @@ const details = reactive(initialValue);
 
 const getDetails = async () => {
   isSubmitting.value = true;
-  const response = await infoSheetStore.getEmployeeInformation(Employee);
+  const response = await infoSheetStore.getEmployeeInformation(Employee, empid);
 
   const { data } = response;
 

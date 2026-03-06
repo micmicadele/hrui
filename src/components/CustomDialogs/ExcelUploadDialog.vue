@@ -1,15 +1,15 @@
 <script setup>
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import CardContainer from "../CardContainer.vue";
 import { reactive, toRefs, watch } from "vue";
 import LoadingComponent from "../LoadingComponent.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
+const emp_id = SessionStorage.getItem("auth-store");
 const $q = useQuasar();
 const data = reactive({
   rows: [],
@@ -25,14 +25,17 @@ const extractFile = async () => {
 
   formData.append("file", dialog.value.data.file);
   formData.append("type", dialog.value.type);
+  formData.append('UserID', emp_id);
 
   if (typeof dialog.value.data.file == 'undefined' || dialog.value.data.file == null) {
     data.loading = false;
     return;
   }
 
+  console.log(dialog.value);
   try {
-    const response = await utilitiesStore.extractExcelFile(formData);
+    const response = await utilitiesStore.extractExcelFile(formData, dialog.value.type);
+
     data.rows = response.data;
   } catch (error) {
     console.error("Error extracting file:", error);
@@ -42,6 +45,7 @@ const extractFile = async () => {
     });
   }
   data.loading = false;
+  return;
 };
 
 const closePopup = () => {
@@ -87,6 +91,11 @@ watch(
           <q-file class="q-pa-xs" outlined label="Upload Excel File (Required)" v-model="dialog.data.file">
             <template v-slot:prepend>
               <q-icon name="attach_file" />
+            </template>
+
+            <template v-slot:append>
+              <q-btn v-if="dialog.data.file" icon="close" flat dense
+                @click="() => { dialog.data.file = null; data.rows = [] }" />
             </template>
           </q-file>
         </div>

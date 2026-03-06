@@ -167,6 +167,17 @@ export const useUtilityStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getPayingCompany = async () => {
+    const response = await api.get(`/api/utility/libraries/paying-company`);
+    const { data } = response;
+
+    if (data) {
+      return data;
+    }
+
+    return [];
+  };
+
   const getExecutives = async () => {
     const response = await api.get(`/api/utility/libraries/executives`);
     const { data } = response;
@@ -261,12 +272,18 @@ export const useUtilityStore = defineStore(storeName, () => {
     return response;
   };
 
-  const extractExcelFile = async (formData) => {
+  const extractExcelFile = async (formData, type) => {
     let url = `/api`;
 
-    switch (formData.type) {
+    switch (type) {
       case "salary":
         url += `/employee/salary-information/upload-excel-file`;
+        break;
+      case "mrf":
+        url += `/tasks/mrf/extract-excel`;
+        break;
+      case "applicants":
+        url += `/tasks/mrf/extract-application-excel`;
         break;
       // TODO: uncomment when needed
       // case "employee-information":
@@ -283,14 +300,30 @@ export const useUtilityStore = defineStore(storeName, () => {
 
     return response;
   };
+
+  const getContractuals = async () => {
+    const response = await api.get(`/api/libraries/contractuals`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((staff, index) => ({
+        ...staff,
+      }));
+
+      return result;
+    }
+    return [];
+  };
   return {
     extractExcelFile,
+    getContractuals,
     getAllEmployees,
     getAllBranches,
     getActiveEmployees,
     getCutoffs,
     getJobDescription,
     getPositions,
+    getPayingCompany,
     getDepartments,
     getManagersAndUp,
     getExecutives,

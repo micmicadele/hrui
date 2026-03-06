@@ -5,6 +5,15 @@ import {
 
 export const columns = [
   {
+    name: "Others",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "Others",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "date_filed",
     required: true,
     label: "Application Date",

@@ -67,3 +67,7 @@ export const newDateTimeForMonitoring = (date_time) => {
 export const newDateForMonitoring = (date_time) => {
   return moment(date_time).format("YYYY-MM-DD");
 };
+
+export const newTimeForMonitoring = (date_time) => {
+  return moment(date_time).format("hh:mm A");
+};

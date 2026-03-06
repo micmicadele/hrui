@@ -30,8 +30,7 @@ export const useWAIRStore = defineStore(wairStore, () => {
     const response = await api.get(
       `/api/reports/work-accident-report/show/${id}`
     );
-
-    return response;
+    return response.data;
   };
 
   const deleteWAIR = async (id) => {

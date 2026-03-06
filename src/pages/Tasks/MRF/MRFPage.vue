@@ -13,6 +13,10 @@ import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
 import ForPool from "./components/ForPool.vue";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import CardContainer from "src/components/CardContainer.vue";
+import GraphComponent from "./components/GraphComponent.vue"
+
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,9 +28,10 @@ const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const isLoading = ref(false);
-
 const tab = ref("");
 const dump_val = ref([]);
+
+
 
 const initialVal = {
   branch: "",
@@ -215,93 +220,121 @@ watch(
   }
 );
 
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await mrfStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message || "Excel file uploaded successfully"
+        }`,
+    });
+
+    excel_upload_dialog.data.file = null;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+}
+
+const excel_upload_dialog = reactive({
+  show: false,
+  header: ["MRF ID : 'rsno'", "Branch Code : 'brcode'", "Request Date : 'rsdate'", "Department : 'department'", "Position : 'position'", "Purpose : 'purpose'", "Nature : 'nature'", "No. of Personnel : 'noofpersonnel'"],
+  type: "mrf",
+  action: uploadExcel,
+  data: { file: null },
+  icon: "upload_file",
+  title: "Upload excel file!",
+  label: "Upload",
+});
+
+
 onMounted(async () => {
   rows.value = await getDetails();
   dump_val.value = await rows.value;
   loading.value = false;
 });
+
+
 </script>
 <template>
   <PageWrapper>
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="rsno"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20, 30, 40, 50, rows.length]"
-      no-data-label="No Records Available."
-    >
+    <CardContainer v-if="is_hr == 1">
+      <GraphComponent />
+    </CardContainer>
+
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="rsno" :filter="filter" :loading="loading"
+      :rows-per-page-options="[10, 20, 30, 40, 50, rows.length]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
+        <q-btn-dropdown color="primary" label="Actions">
+          <q-list>
+            <q-item clickable v-close-popup @click="link.add_page()">
+              <q-item-section avatar>
+                <q-avatar icon="save" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>New</q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item v-if="is_hr == 1" clickable v-close-popup @click="() => (excel_upload_dialog.show = true)">
+              <q-item-section avatar>
+                <q-avatar icon="upload" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Upload Excel</q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
+        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="3"
-            label="Pre-Employment"
-          />
+          <q-tab :ripple="{ color: 'primary' }" name="3" label="Pre-Employment" />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
           <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
         </q-tabs>
         <q-space />
-        <q-btn
-          v-if="is_hr == 1"
-          color="primary "
-          dense
-          flat
-          icon="group"
-          align="center"
-          tooltip="Applicant Pool"
-          @click="confirmAction(null, 'pool')"
-        >
+        <q-btn v-if="is_hr == 1" color="primary " dense flat icon="group" align="center" tooltip="Applicant Pool"
+          @click="confirmAction(null, 'pool')">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Show For Pool
           </q-tooltip>
         </q-btn>
-        <q-btn
-          v-if="is_hr == 1"
-          color="primary q-pr-md"
-          dense
-          flat
-          icon="archive"
-          align="center"
-          tooltip="Generate Excel"
-          @click="confirmAction(null, 'download')"
-        >
+        <q-btn v-if="is_hr == 1" color="primary q-pr-md" dense flat icon="archive" align="center"
+          tooltip="Generate Excel" @click="confirmAction(null, 'download')">
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate Excel
           </q-tooltip>
         </q-btn>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
+        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -315,11 +348,7 @@ onMounted(async () => {
               ? truncateData(props.row.department, 17)
               : "No Indicated Department"
           }}
-          <q-tooltip
-            v-if="props.row.department"
-            content-class="bg-grey-9 text-white"
-            :offset="[5, 5]"
-          >
+          <q-tooltip v-if="props.row.department" content-class="bg-grey-9 text-white" :offset="[5, 5]">
             {{ props.row.department }}
           </q-tooltip>
         </q-td>
@@ -328,11 +357,7 @@ onMounted(async () => {
       <template v-slot:body-cell-applicant_names="props">
         <q-td :props="props">
           {{ props.row.applicants }}
-          <q-tooltip
-            v-if="props.row.applicant_names"
-            content-class="bg-grey-9 text-white"
-            :offset="[5, 5]"
-          >
+          <q-tooltip v-if="props.row.applicant_names" content-class="bg-grey-9 text-white" :offset="[5, 5]">
             {{ props.row.applicant_names }}
           </q-tooltip>
         </q-td>
@@ -346,67 +371,32 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.rsno, 'print')"
-          >
+          <q-btn dense round flat icon="print" align="center" @click="confirmAction(props.row.rsno, 'print')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print MRF
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="+props.row.status !== 5"
-            dense
-            round
-            flat
-            icon="group"
-            align="center"
-            @click="link.see_applicants(props.row.rsno)"
-          >
+          <q-btn v-if="+props.row.status !== 5" dense round flat icon="group" align="center"
+            @click="link.see_applicants(props.row.rsno)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Applicant Monitoring
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="+props.row.status === 5 || is_hr == 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.rsno)"
-          >
+          <q-btn v-if="+props.row.status === 5 || is_hr == 1" dense round flat icon="edit" align="center"
+            @click="link.edit_page(props.row.rsno)">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
           </q-btn>
 
-          <q-btn
-            v-if="+props.row.status === 5 && is_hr == 1"
-            dense
-            round
-            flat
-            icon="recommend"
-            align="center"
-            @click="confirmAction(props.row.rsno, 'recommend')"
-          >
+          <q-btn v-if="+props.row.status === 5 && is_hr == 1" dense round flat icon="recommend" align="center"
+            @click="confirmAction(props.row.rsno, 'recommend')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Approve MRF
             </q-tooltip>
           </q-btn>
-          <q-btn
-            v-if="+props.row.status !== 5 && is_hr == 1"
-            dense
-            round
-            flat
-            icon="change_circle"
-            align="center"
-            @click="confirmAction(props.row.rsno, 'inactive')"
-          >
+          <q-btn v-if="+props.row.status !== 5 && is_hr == 1" dense round flat icon="change_circle" align="center"
+            @click="confirmAction(props.row.rsno, 'inactive')">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag as Inactive
             </q-tooltip>
@@ -416,10 +406,23 @@ onMounted(async () => {
     </q-table>
     <ExtractorDialog v-if="dialog.type == 'download'" :dialog="dialog" />
     <ForPool v-if="dialog.type == 'pool'" :dialog="dialog" />
-    <FormDialog
-      v-if="dialog.type != 'download' || dialog.type != 'pool'"
-      :dialog="dialog"
-    />
+    <FormDialog v-if="dialog.type != 'download' || dialog.type != 'pool'" :dialog="dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>
+
+<style lang="css" scoped>
+.chart-container {
+  width: 100%;
+  max-width: 720px;
+  /* same size for both */
+  height: 420px;
+  /* force square */
+  position: relative;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+</style>

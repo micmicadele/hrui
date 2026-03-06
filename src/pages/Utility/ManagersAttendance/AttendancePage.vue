@@ -554,6 +554,13 @@ onMounted(async () => {
               : "-"
           }}</q-td>
 
+          <q-td
+            key="awop"
+            class="text-weight-bolder"
+            v-bind:class="props.row?.awop ? 'text-red' : 'text-black'"
+            style=""
+            >{{ props.row?.awop ? props.row.awop + "d" : "-" }}</q-td
+          >
           <q-td key="el">{{ props.row?.el ? props.row.el + "d" : "-" }}</q-td>
           <q-td key="vl">{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
@@ -611,6 +618,7 @@ onMounted(async () => {
         >
           <tr>
             <th>Days Worked</th>
+            <th>AWOP</th>
             <th>OB</th>
             <th>WFH</th>
             <th>EL</th>
@@ -624,6 +632,7 @@ onMounted(async () => {
           </tr>
           <tr align="center">
             <td>{{ summary["total_days_of_month"] }}</td>
+            <td>{{ summary["awop"] }}</td>
             <td>{{ summary["ob"] }}</td>
             <td>{{ summary["wfh"] }}</td>
             <td>{{ summary["el"] }}</td>
@@ -635,7 +644,7 @@ onMounted(async () => {
             <td>{{ summary["rd"] }}</td>
           </tr>
         </table>
-      </div></CardContainer
-    >
+      </div>
+    </CardContainer>
   </PageWrapper>
 </template>

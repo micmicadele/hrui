@@ -29,9 +29,9 @@ const showDialog = () => {
       <div class="row">
         <BranchSelector :data="data" :isRange="false" :css="'col-xs-12 col-md-4 q-pa-md'" />
 
-        <q-select outlined fill-input class="col-xs-12 col-md-4 q-pa-md"
-          :options="[{ value: 'With Salary' }, { value: 'Without Salary' }]" label="Additional Parameters"
-          v-model="data.params" option-label="value" option-value="value" emit-value map-options>
+        <q-select outlined fill-input class="col-xs-12 col-md-4 q-pa-md" :options="[{ value: 'Without Salary' }]"
+          label="Additional Parameters" v-model="data.params" option-label="value" option-value="value" emit-value
+          map-options>
         </q-select>
 
         <q-select outlined fill-input class="col-xs-12 col-md-4 q-pa-md"

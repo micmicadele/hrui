@@ -3,7 +3,7 @@ import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 
-import hr_logo from "src/assets/hrv2_logo.png";
+import hr_logo from "src/assets/PeopleHub.jpg";
 import { useAuthStore } from "src/stores/auth/auth-store";
 import LoadingComponent from "./LoadingComponent.vue";
 
@@ -81,22 +81,22 @@ onMounted(async () => {
 
     menus_parent.value = users_menu.value
       ? Array.from(
-          new Set(
-            users_menu.value
-              .map((item) => ({
-                groupName: item.meta.groupName,
-                icon: item.meta.icon,
-              }))
-              .filter(
-                (item, index, self) =>
-                  index ===
-                  self.findIndex(
-                    (t) =>
-                      t.groupName === item.groupName && t.icon === item.icon
-                  )
-              )
-          )
+        new Set(
+          users_menu.value
+            .map((item) => ({
+              groupName: item.meta.groupName,
+              icon: item.meta.icon,
+            }))
+            .filter(
+              (item, index, self) =>
+                index ===
+                self.findIndex(
+                  (t) =>
+                    t.groupName === item.groupName && t.icon === item.icon
+                )
+            )
         )
+      )
       : [];
   }
 });
@@ -109,29 +109,14 @@ onMounted(async () => {
     <q-list>
       <q-item-label header> </q-item-label>
 
-      <div
-        target="_blank"
-        v-for="(menuTitle, index) in menus_parent"
-        :key="index"
-      >
-        <q-expansion-item
-          header-class="text-black"
-          :icon="menuTitle.icon"
-          expand-separator
-          :label="menuTitle.groupName"
-        >
+      <div target="_blank" v-for="(menuTitle, index) in menus_parent" :key="index">
+        <q-expansion-item header-class="text-black" :icon="menuTitle.icon" expand-separator
+          :label="menuTitle.groupName">
           <span v-for="menu in users_menu" :key="menu.index">
             <span v-if="menu.meta.groupName == menuTitle.groupName">
-              <q-item
-                :to="{ name: menu.name }"
-                clickable
-                v-ripple
-                :active="currentRouteName == menu.name"
-                @click="setActiveRoute(menu.name)"
-                active-class="bg-blue-1 rounded-borders"
-                dense
-                class="rounded-borders"
-              >
+              <q-item :to="{ name: menu.name }" clickable v-ripple :active="currentRouteName == menu.name"
+                @click="setActiveRoute(menu.name)" active-class="bg-blue-1 rounded-borders" dense
+                class="rounded-borders">
                 <q-item-section class="q-pl-md" style="font-size: 1em">
                   <div class="q-pl-lg">
                     <q-icon name="horizontal_rule" />

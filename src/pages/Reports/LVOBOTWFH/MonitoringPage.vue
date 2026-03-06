@@ -100,7 +100,10 @@ const extract = async () => {
     }
 
     data_dump.row = filed_applications;
-    data_dump.signatories = signatories;
+
+    if (signatories?.length > 0) {
+      data_dump.signatories = signatories;
+    }
   } catch (e) {
     $q.notify({
       type: "negative",
@@ -405,6 +408,7 @@ onMounted(async () => {
           fill-input
           hide-selected
           map-options
+          clearable
         >
           <template v-slot:prepend>
             <q-icon name="assignment_ind" class="cursor-pointer" />
@@ -482,6 +486,11 @@ onMounted(async () => {
 
       <div class="text-right q-gutter-md q-pa-sm">
         <q-btn
+          :disable="
+            is_hr == 1
+              ? lvobotwfh.Type == ''
+              : lvobotwfh.Type == '' || lvobotwfh.Employee == ''
+          "
           color="primary"
           icon="room_preferences"
           label="Extract"
@@ -501,6 +510,7 @@ onMounted(async () => {
       <!-- Approvers -->
       <q-table
         class="q-mb-md"
+        v-if="data_dump.signatories?.length > 0"
         flat
         title="Approving Officers"
         bordered
