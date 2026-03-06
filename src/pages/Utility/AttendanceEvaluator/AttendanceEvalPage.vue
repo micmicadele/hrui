@@ -1741,7 +1741,9 @@ const showConfirm = (modalType, data) => {
           <q-td key="pml" :props="props">{{
             props.row?.pml ? props.row.pml + "d" : "-"
           }}</q-td>
-
+          <q-td key="mcl" :props="props">{{
+            props.row?.mcl ? props.row.mcl + "d" : "-"
+          }}</q-td>
           <q-td
             key="el"
             :props="props"
