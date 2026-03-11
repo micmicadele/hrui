@@ -311,5 +311,24 @@ export const reports = {
       component: () =>
         import("pages/Reports/PayrollAdjustments/PayrollAdjustmentPage.vue"),
     },
+
+    //Time Adjustment
+    {
+      path: "/reports/time-adjustment",
+      name: "hr-route-reports-time-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Time Adjustment",
+        icon: "inventory_2",
+        title: "Time Adjustment Monitoring",
+        MenuCode: "501500",
+      },
+      component: () =>
+        import(
+          "pages/Reports/TimeAdjustmentMonitoring/TimeAdjustmentMonitoringPage.vue"
+        ),
+    },
   ],
 };
