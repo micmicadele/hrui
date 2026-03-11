@@ -2,27 +2,27 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
-import { columns } from "./constants/columns";
-import { ref, reactive, watch } from "vue";
+import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import BranchSelector from "src/components/Selectors/BranchSelector.vue";
-import { useQuasar } from "quasar";
-import ChipStatus from "./components/ChipStatus.vue";
+import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { useHealthDecStore } from "src/stores/Reports/HealthDec/healthdec-store";
 import moment from "moment";
+import { usePayrollAdjStore } from "src/stores/Reports/PayrollAdjustments/payroll-adj-store";
 
 const now = moment();
 const fetching = ref(false);
-const filter = ref("");
 const $q = useQuasar();
-const healthDeclarationStore = useHealthDecStore();
-const rows = ref([]);
-
+const payrollAdjStore = usePayrollAdjStore();
+const userID = SessionStorage.getItem("auth-store");
 const InitialValues = {
-  dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
-  Branches: "",
+  year: now.format("YYYY"),
+  payfreq: "",
+  month: "",
   type: "all",
+  preparedBy: userID,
+  checkedBy: 350,
+  notedBy: 176,
+  approvedBy: 413,
 };
 
 const formData = reactive(InitialValues);
@@ -37,38 +37,59 @@ const show = reactive({
 const extract = async () => {
   fetching.value = true;
 
+  let nonHOpopup = "";
+  let HOpopup = "";
+
   try {
-    const response = await healthDeclarationStore.extractDetails(formData);
-    const { data } = response;
+    const nonHoResponse = await payrollAdjStore.extractDetails({
+      ...formData,
+      is_ho: 0,
+    });
 
-    rows.value = data;
+    nonHOpopup = nonHoResponse;
 
-    if (rows.value?.length == 0) {
-      $q.notify({
-        type: "negative",
-        message: `No Data Found.`,
-      });
-    }
+    const HoResponse = await payrollAdjStore.extractDetails({
+      ...formData,
+      is_ho: 1,
+    });
+
+    HOpopup = HoResponse;
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${
+        error.response.data.message ||
+        "No payroll adjustments found on this period."
+      }`,
     });
+  }
+
+  if (nonHOpopup != "") {
+    window.open(
+      nonHOpopup,
+      `${formData.type}-Branch-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
+      "status=1,toolbar=1,menubar=1"
+    );
+  }
+
+  if (HOpopup != "") {
+    window.open(
+      HOpopup,
+      `${formData.type}-HeadOffice-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   }
 
   fetching.value = false;
   return;
 };
 
-const showDialog = (row_data, act_type = "extract") => {
+const showDialog = () => {
   show.show = true;
 
-  if (act_type == "extract") {
-    show.action = extract;
+  show.action = extract;
 
-    show.title = "Extract data?";
-  }
+  show.title = "Generate payroll adjustment report?";
 };
 </script>
 
@@ -77,53 +98,91 @@ const showDialog = (row_data, act_type = "extract") => {
     <PageTitle />
     <CardContainer>
       <div class="row q-col-gutter-md">
-        <!-- Date Range -->
-        <div class="col-xs-12 col-md-4">
-          <q-input
-            class="q-pa-md"
-            outlined
-            v-model="formData.dateFrom"
-            label="Date"
-            readonly
-          >
-            <template v-slot:append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="formData.dateFrom" mask="YYYY-MM-DD">
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </div>
-
-        <!-- Company -->
-        <div class="col-xs-12 col-md-4">
-          <BranchSelector :data="formData" />
-        </div>
-        <div class="col-xs-12 col-md-4">
+        <div class="col-xs-12 col-md-3">
           <q-select
             outlined
             class="q-pa-md"
             :options="[
               {
-                label: 'Extraction of All Applications',
+                label: 'Monthly',
+                value: 'Monthly',
+              },
+              {
+                label: 'Semi-Monthly',
+                value: 'Semi-Monthly',
+              },
+            ]"
+            label="Pay Frequency"
+            v-model="formData.payfreq"
+            option-label="label"
+            option-value="value"
+            clearable
+            emit-value
+            map-options
+          />
+        </div>
+        <div class="col-xs-12 col-md-3">
+          <q-select
+            outlined
+            class="q-pa-md"
+            :options="[
+              { value: 'January', label: 'January' },
+              { value: 'February', label: 'February' },
+              { value: 'March', label: 'March' },
+              { value: 'April', label: 'April' },
+              { value: 'May', label: 'May' },
+              { value: 'June', label: 'June' },
+              { value: 'July', label: 'July' },
+              { value: 'August', label: 'August' },
+              { value: 'September', label: 'September' },
+              { value: 'October', label: 'October' },
+              { value: 'November', label: 'November' },
+              { value: 'December', label: 'December' },
+            ]"
+            label="Month"
+            v-model="formData.month"
+            option-label="label"
+            option-value="value"
+            emit-value
+            map-options
+          />
+        </div>
+
+        <!-- Company -->
+        <div class="col-xs-12 col-md-3">
+          <q-select
+            outlined
+            class="q-pa-md"
+            :options="[
+              { label: +formData.year - 2, value: +formData.year - 2 },
+              { label: +formData.year - 1, value: +formData.year - 1 },
+              { label: +formData.year, value: +formData.year },
+              { label: +formData.year + 1, value: +formData.year + 1 },
+              { label: +formData.year + 2, value: +formData.year + 2 },
+            ]"
+            label="Year"
+            v-model="formData.year"
+            option-label="label"
+            option-value="value"
+            emit-value
+            map-options
+          />
+        </div>
+        <div class="col-xs-12 col-md-3">
+          <q-select
+            outlined
+            class="q-pa-md"
+            :options="[
+              {
+                label: 'All',
                 value: 'all',
               },
               {
-                label: 'List of Alarming Scores',
-                value: 'alarming',
+                label: 'Approved Only',
+                value: 'approved',
               },
-              { label: 'No Health Declarations', value: 'nodec' },
             ]"
-            label="Type"
+            label="Report Type"
             v-model="formData.type"
             option-label="label"
             option-value="value"
@@ -136,8 +195,8 @@ const showDialog = (row_data, act_type = "extract") => {
         <q-btn
           class="q-mr-sm"
           color="primary"
-          icon="room_preferences"
-          label="Extract"
+          icon="print"
+          label="Print Adjustments"
           @click="
             () => {
               showDialog(null, 'extract');
@@ -146,41 +205,6 @@ const showDialog = (row_data, act_type = "extract") => {
         />
       </div>
     </CardContainer>
-
-    <CardContainer v-if="rows.length > 0">
-      <q-table
-        flat
-        bordered
-        dense
-        :rows="rows"
-        :columns="columns"
-        row-key="EmpID"
-        :filter="filter"
-        :loading="fetching"
-        :rows-per-page-options="[10, 20]"
-        no-data-label="No Records available."
-      >
-        <template v-slot:top>
-          <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
-        </template>
-        <template v-slot:body-cell-status="props">
-          <q-td :props="props">
-            <ChipStatus :status="+props.row.status" />
-          </q-td>
-        </template> </q-table
-    ></CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />

@@ -11,6 +11,7 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
 import moment from "moment";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -20,7 +21,7 @@ const dump_val = ref([]);
 const tab = ref("");
 const filter = ref("");
 const loading = ref(true);
-const extractDialog = ref(true);
+const extractDialog = ref(false);
 const contractualsStore = useContractualsStore();
 const $q = useQuasar();
 const row_id = ref(null);
@@ -94,6 +95,7 @@ const dialog = reactive({
 const confirmAction = (id, type) => {
   row_id.value = id;
   if (type == "printing") {
+    formData.Employee = id;
     extractDialog.value = true;
   } else {
     dialog.show = true;
@@ -129,7 +131,35 @@ watch(
   }
 );
 
-const extractLogs = async () => {};
+const extractLogs = async (type) => {
+  loading.value = true;
+
+  try {
+    const response = await contractualsStore.extractTimeLogs({
+      ...formData,
+      reporttype: type,
+    });
+
+    if (type == "print") {
+      window.open(
+        response,
+        "contractual_logs_" + formData.Employee,
+        "status=1,toolbar=1,menubar=1"
+      );
+    } else {
+      //csv
+      exportDataToCSV(response, "contractual_logs_" + formData.Employee);
+    }
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e?.response?.data?.message || "An error occurred."}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+};
 </script>
 
 <template>
@@ -240,6 +270,7 @@ const extractLogs = async () => {};
           <p>Details</p>
           <div class="q-ma-sm row w-full">
             <ContractualSelector
+              readonly
               :data="formData"
               :css="'col-xs-12 col-md-4'"
               :customLabel="'Employee'"
@@ -324,10 +355,25 @@ const extractLogs = async () => {};
             label="Close"
             color="red"
             v-close-popup
-            @click="() => (extractDialog = !extractDialog)"
+            @click="
+              () => {
+                extractDialog = !extractDialog;
+                formData.Employee = null;
+              }
+            "
           />
-          <q-btn label="Extract To PDF" color="primary" v-close-popup />
-          <q-btn label="Extract to Excel" color="primary" v-close-popup />
+          <q-btn
+            label="Extract To PDF"
+            color="primary"
+            @click="extractLogs('print')"
+            v-close-popup
+          />
+          <q-btn
+            label="Extract to Excel"
+            color="primary"
+            @click="extractLogs('excel')"
+            v-close-popup
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>

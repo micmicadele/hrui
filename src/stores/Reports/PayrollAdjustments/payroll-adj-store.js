@@ -7,10 +7,21 @@ export const usePayrollAdjStore = defineStore(storeName, () => {
   const extractDetails = async (formData) => {
     const response = await api.post(
       `/api/reports/payroll-adjustment/extract`,
-      formData
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
 
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
   return { extractDetails };
 });
