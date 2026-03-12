@@ -118,4 +118,13 @@ export const columns = [
     format: (val) => `${val ? val : 0}`,
     sortable: true,
   },
+  {
+    name: "action",
+    required: true,
+    label: "Actions",
+    align: "center",
+    field: "action",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
 ];

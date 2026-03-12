@@ -18,6 +18,7 @@ const filter = ref("");
 const $q = useQuasar();
 const healthDeclarationStore = useHealthDecStore();
 const rows = ref([]);
+const row_val = ref(null);
 
 const InitialValues = {
   dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
@@ -61,13 +62,44 @@ const extract = async () => {
   return;
 };
 
+const printDetails = async () => {
+  fetching.value = true;
+
+  const formData = { uid: row_val.value };
+
+  try {
+    const response = await healthDeclarationStore.printHealthDec(formData);
+
+    // forms
+    if (response) {
+      window.open(
+        response,
+        `health_declaration_form_${formData.uid}`,
+        "status=1,toolbar=1,menubar=1"
+      );
+    }
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  fetching.value = false;
+};
+
 const showDialog = (row_data, act_type = "extract") => {
   show.show = true;
+  row_val.value = row_data;
 
   if (act_type == "extract") {
     show.action = extract;
 
     show.title = "Extract data?";
+  } else if (act_type == "print") {
+    show.action = printDetails;
+
+    show.title = "Print health declaration form?";
   }
 };
 </script>
@@ -179,8 +211,30 @@ const showDialog = (row_data, act_type = "extract") => {
           <q-td :props="props">
             <ChipStatus :status="+props.row.status" />
           </q-td>
-        </template> </q-table
-    ></CardContainer>
+        </template>
+        <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              :disable="formData.type == 'nodec'"
+              dense
+              round
+              flat
+              icon="print"
+              align="center"
+              @click="
+                () => {
+                  showDialog(props.row.uid, 'print');
+                }
+              "
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "PRINT HEALTH DECLARATION FORM" }}
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+      </q-table>
+    </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />

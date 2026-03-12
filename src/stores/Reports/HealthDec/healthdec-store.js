@@ -12,5 +12,25 @@ export const useHealthDecStore = defineStore(storeName, () => {
 
     return response;
   };
-  return { extractDetails };
+
+  const printHealthDec = async (formData) => {
+    const response = await api.post(
+      `/api/reports/health-declaration/print`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
+    );
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
+  };
+  return { extractDetails, printHealthDec };
 });
