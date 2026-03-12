@@ -102,6 +102,15 @@ const showDialog = (row_data, act_type = "extract") => {
     show.title = "Print health declaration form?";
   }
 };
+
+watch(
+  () => formData.type,
+  (newVal, oldVal) => {
+    if (newVal != oldVal) {
+      rows.value = [];
+    }
+  }
+);
 </script>
 
 <template>

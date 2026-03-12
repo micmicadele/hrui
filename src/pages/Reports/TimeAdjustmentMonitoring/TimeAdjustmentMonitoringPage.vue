@@ -6,10 +6,7 @@ import { columns } from "./constants/columns";
 import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { useManagersDTRStore } from "src/stores/Reports/ManagersDTR/managers-dtr-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
-import PayPeriodDialog from "src/components/CustomDialogs/PayPeriodDialog.vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { useTimeRecordAdjustmentStore } from "src/stores/Reports/TimeAdjustment/time-adj-store";
 import { truncateData } from "src/hooks/dataManipulation";
@@ -78,6 +75,15 @@ const printDetails = async () => {
   }
   fetching.value = false;
 };
+
+watch(
+  () => formData.Employee,
+  (newVal, oldVal) => {
+    if (newVal != oldVal) {
+      rows.value = [];
+    }
+  }
+);
 </script>
 
 <template>
