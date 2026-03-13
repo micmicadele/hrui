@@ -1613,32 +1613,20 @@ const showConfirm = (modalType, data) => {
             </div>
           </q-td>
           <!-- TIME LOGS START -->
-          <q-td
-            :props="props"
-            key="in"
-            @click="selectRowAction(props.row, 'in1')"
-          >
+          <!-- @click="selectRowAction(props.row, 'in1')" -->
+          <q-td :props="props" key="in">
             {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
           </q-td>
-          <q-td
-            key="out"
-            :props="props"
-            @click="selectRowAction(props.row, 'out1')"
-          >
+          <!--   @click="selectRowAction(props.row, 'out1')" -->
+          <q-td key="out" :props="props">
             {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
           </q-td>
-          <q-td
-            key="in2"
-            :props="props"
-            @click="selectRowAction(props.row, 'in2')"
-          >
+          <!--       @click="selectRowAction(props.row, 'in2')" -->
+          <q-td key="in2" :props="props">
             {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
           </q-td>
-          <q-td
-            key="out2"
-            :props="props"
-            @click="selectRowAction(props.row, 'out2')"
-          >
+          <!--      @click="selectRowAction(props.row, 'out2')" -->
+          <q-td key="out2" :props="props">
             {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
           </q-td>
           <!-- TIME LOGS END -->

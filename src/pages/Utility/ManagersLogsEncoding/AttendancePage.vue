@@ -28,6 +28,7 @@ const base_data = reactive({
     managers: [],
     options: [],
   },
+  logs: [],
 });
 
 const states = reactive({
@@ -114,6 +115,7 @@ const initializeForm = async () => {
 
     if (data) {
       base_data["employee_info"] = data;
+      base_data.logs = data?.raw_logs;
     }
 
     base_data["empImg"] = base_data["employee_info"]?.img_src
@@ -194,7 +196,7 @@ onMounted(async () => {
                 label="Select Employee"
                 dense
                 outlined
-                class="col-xs-12 col-md-3 q-pa-md"
+                class="col-xs-12 col-md-3 q-ma-md"
                 :options="base_data['ee_data'].managers"
                 hide-selected
                 fill-input
@@ -216,7 +218,7 @@ onMounted(async () => {
               <q-select
                 dense
                 outlined
-                class="col-xs-12 col-md-3 q-pa-md"
+                class="col-xs-12 col-md-2 q-ma-md"
                 :options="months"
                 label="Select Month"
                 v-model="details.month"
@@ -229,7 +231,7 @@ onMounted(async () => {
               <q-select
                 dense
                 outlined
-                class="col-xs-12 col-md-3 q-pa-md"
+                class="col-xs-12 col-md-2 q-ma-md"
                 :options="[
                   { label: +details.year - 1, value: +details.year - 1 },
                   { label: +details.year, value: +details.year },
@@ -246,10 +248,10 @@ onMounted(async () => {
               <q-btn
                 @click="showDialog(null, 'initialize')"
                 label="Extract"
-                class="col-xs-12 col-md-3"
-                flat
+                class="col-xs-12 col-md-3 q-ma-md"
                 color="primary"
                 icon="info"
+                dense
                 ><q-tooltip>Initialize Form</q-tooltip></q-btn
               >
             </div>
@@ -416,7 +418,7 @@ onMounted(async () => {
     </div>
     <q-table
       dense
-      :rows="base_data['employee_info']?.raw_logs"
+      :rows="base_data?.logs"
       :columns="columns"
       :rows-per-page-options="[0, 0]"
       no-data-label="No Records Available."
@@ -425,6 +427,7 @@ onMounted(async () => {
         <q-tr :props="props" class="bg-white">
           <q-td key="trdate" :props="props">
             <div class="q-mx-sm">
+              {{ props.row.date }}
               {{ formatDate(props.row.trdate) }}
             </div>
           </q-td>
@@ -542,6 +545,7 @@ onMounted(async () => {
               <div class="row q-pa-md">
                 <q-chip class="col-12" color="white">
                   <q-avatar icon="event" />
+
                   {{ formatDate(props.row.trdate) }}
                 </q-chip>
                 <q-input
