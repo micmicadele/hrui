@@ -10,7 +10,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { copyText } from "src/hooks/dataManipulation";
+import { copyText, truncateData } from "src/hooks/dataManipulation";
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 
 const rows = ref([]);
@@ -41,11 +41,9 @@ const printAssessment = async () => {
       print_type.value
     );
 
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
+    if (response) {
       window.open(
-        responseURL,
+        response,
         "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value,
         "status=1,toolbar=1,menubar=1"
       );
@@ -106,11 +104,9 @@ const generateSummary = async () => {
       data.end_date
     );
 
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
+    if (response) {
       window.open(
-        responseURL,
+        response,
         "exit_interview_printing_summary_report_" +
           data.start_date +
           "_" +

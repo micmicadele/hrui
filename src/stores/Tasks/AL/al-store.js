@@ -5,31 +5,71 @@ const storeName = "AL-profiling-store";
 
 export const useALStore = defineStore(storeName, () => {
   const printLetter = async (formData) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/print/${formData.empid}/${
-        formData.interview_type
-      }/${formData.interview_date}/${
-        formData.meeting_id ? formData.meeting_id : "none"
-      }/${formData.meeting_passcode ? formData.meeting_passcode : "none"}/${
-        formData.language
-      }/${formData.notice}/${formData.resignation_date}/${formData.UserID}`,
-      formData
+    if (formData.meeting_id != "" && formData.meeting_passcode != "") {
+      const encodedPasscode = btoa(formData.meeting_passcode);
+
+      formData.zoom_link = `https://zoom.us/j/${formData.meeting_id}?pwd=${encodedPasscode}`;
+    }
+
+    const response = await api.post(
+      `/api/tasks/acknowledgement-letter/print`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const printURL = window.URL.createObjectURL(blob);
+
+    return printURL;
   };
 
   const printClearance = async (empid) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/generate-clearance-forms/${empid}`
+    const response = await api.post(
+      `/api/tasks/acknowledgement-letter/generate-clearance-forms`,
+      {
+        empid: empid,
+      },
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const printURL = window.URL.createObjectURL(blob);
+
+    return printURL;
   };
 
   const printAccountability = async (empid, type) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}/${type}`
+    const response = await api.post(
+      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms`,
+      {
+        empid: empid,
+        type: type,
+      },
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const printURL = window.URL.createObjectURL(blob);
+
+    return printURL;
   };
 
   const getResignedEmployees = async () => {

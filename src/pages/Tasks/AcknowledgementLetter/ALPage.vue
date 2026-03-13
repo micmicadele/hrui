@@ -93,21 +93,18 @@ const printAL = async () => {
   try {
     const ALresponse = await ALStore.printLetter(formData);
 
-    const { responseURL: ALResponse } = ALresponse?.request;
     //Ack letter
     window.open(
-      ALResponse,
+      ALresponse,
       `acknowledgement_letter_${formData.empid}`,
       "status=1,toolbar=1,menubar=1"
     );
 
     const ClearanceResponse = await ALStore.printClearance(formData.empid);
 
-    const { responseURL: clResponse } = ClearanceResponse?.request;
-
     //clearance forms
     window.open(
-      clResponse,
+      ClearanceResponse,
       `clearance_forms_${formData.empid}`,
       "status=1,toolbar=1,menubar=1"
     );
@@ -116,12 +113,9 @@ const printAL = async () => {
       formData.empid,
       "ho"
     );
-
-    const { responseURL: accountResponse } = accountabilityResponse?.request;
-
     //clearance forms
     window.open(
-      accountResponse,
+      accountabilityResponse,
       `accountability_form_ho_${formData.empid}`,
       "status=1,toolbar=1,menubar=1"
     );
@@ -130,14 +124,11 @@ const printAL = async () => {
       formData.empid,
       "br"
     );
-    const { data: brResponse } = accountabilityResponseBr;
-    const { responseURL: accountResponseBr } =
-      accountabilityResponseBr?.request;
 
     //clearance forms
-    if (!brResponse?.status && brResponse?.status != "no") {
+    if (!accountabilityResponseBr) {
       window.open(
-        accountResponseBr,
+        accountabilityResponseBr,
         `accountability_form_br_${formData.empid}`,
         "status=1,toolbar=1,menubar=1"
       );

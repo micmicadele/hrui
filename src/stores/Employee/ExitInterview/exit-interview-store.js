@@ -56,17 +56,44 @@ export const useExitInterviewStore = defineStore(storeName, () => {
       url = "print-blank";
     }
 
-    const response = await api.get(
-      `/api/employee/exit-interview/${url}/${headid}/${empid}`
+    const response = await api.post(
+      `/api/employee/exit-interview/${url}`,
+      {
+        headid: headid,
+        empid: empid,
+      },
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const printURL = window.URL.createObjectURL(blob);
+
+    return printURL;
   };
 
-  const generateSummaryReport = async (start_date, end_data) => {
-    const response = await api.get(
-      `api/employee/exit-interview/print-summary-report/${start_date}/${end_data}`
+  const generateSummaryReport = async (start_date, end_date) => {
+    const response = await api.post(
+      `api/employee/exit-interview/print-summary-report`,
+      { start_date: start_date, end_date: end_date },
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
     );
-    return response;
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
   };
 
   return {

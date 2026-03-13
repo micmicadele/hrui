@@ -3,7 +3,7 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import { columns } from "./constants/columns";
-import { ref, reactive } from "vue";
+import { ref, reactive, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";

@@ -3,6 +3,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, computed, watch } from "vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   data: Object,
@@ -13,6 +14,7 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
+const $q = useQuasar();
 // Computed property for separation-related reasons
 const isSeparated = computed(() => {
   return [
@@ -87,6 +89,51 @@ watch(
 // );
 
 const showDialog = () => {
+  if (isIncluded.value) {
+    if (!data.value.include) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate inclusion date!",
+      });
+      return;
+    }
+  }
+
+  if (isSeparated.value) {
+    if (!data.value.separation && !data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate separation and exclusion date!",
+      });
+      return;
+    }
+
+    if (!data.value.separation) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate separation date!",
+      });
+    }
+
+    if (!data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate exclusion date!",
+      });
+      return;
+    }
+  }
+
+  if (isExcluded.value) {
+    if (!data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate exclusion date!",
+      });
+      return;
+    }
+  }
+
   dialog.value.show = true;
   dialog.value.action = action;
 };
