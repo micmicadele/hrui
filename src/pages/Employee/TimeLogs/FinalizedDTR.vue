@@ -159,7 +159,7 @@ onMounted(async () => {});
           <BranchSelector
             :isRange="false"
             :data="data"
-            :css="'col-xs-12 col-md-6'"
+            :css="'col-xs-12 col-md-6 q-pa-md'"
           />
           <q-select
             outlined

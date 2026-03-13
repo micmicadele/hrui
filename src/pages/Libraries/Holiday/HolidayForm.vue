@@ -1,7 +1,7 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import { onMounted, reactive, toRefs } from "vue";
+import { onMounted, reactive, ref, toRefs } from "vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 
 const props = defineProps({
@@ -13,24 +13,36 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
+const isEG = ref(true);
+
 const showDialog = () => {
   dialog.value.show = true;
   dialog.value.action = action;
 };
 
-const branches = reactive({ options: [] });
+const branches = reactive({ main: [], options: [] });
 
 const utilityStore = useUtilityStore();
 
 const getDetails = async () => {
   const response = await utilityStore.getAllBranches("all");
-  branches.options = response;
+  branches.options = branches.main = response;
   return;
 };
 
 onMounted(async () => {
   await getDetails();
 });
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    branches.main = branches.options.filter(
+      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
 </script>
 <template>
   <q-form @submit.prevent="action">
@@ -74,14 +86,71 @@ onMounted(async () => {
               'Holiday Type is Required',
           ]"
         />
+      </div>
+      <div class="row q-mb-md q-gutter-md justify-center">
+        <q-btn
+          class="col-xs-12 col-md-1"
+          color="green"
+          :icon="isEG ? 'person_2' : 'group'"
+          dense
+          :disable="data.is_editing"
+          :label="isEG ? 'Non - EG' : 'EG Group'"
+          @click="
+            () => {
+              if (isEG) {
+                data.Branches = [];
+              } else {
+                data.NonEgBranch = '';
+              }
+              isEG = !isEG;
+            }
+          "
+        />
+
+        <q-select
+          v-if="isEG"
+          outlined
+          use-chips
+          dense
+          use-input
+          fill-input
+          emit-value
+          class="col-xs-12 col-md-10"
+          map-options
+          stack-label
+          :disable="data.is_editing"
+          multiple
+          @filter="filterFn"
+          :options="branches.main"
+          label="Select Branch"
+          v-model="data.Branches"
+          option-label="brloc"
+          option-value="brloc"
+        >
+          <template v-if="data.Branches" v-slot:append>
+            <q-icon
+              name="cancel"
+              @click.stop.prevent="data.Branches = null"
+              class="cursor-pointer"
+            />
+          </template>
+
+          <template v-slot:prepend>
+            <q-icon name="location_on" class="cursor-pointer" />
+          </template>
+        </q-select>
+
         <q-input
+          v-else
           list="branches"
           id="branches"
           name="branches"
-          class="col-12 q-pa-md"
+          class="col-xs-12 col-md-10"
+          dense
           outlined
           label="Select Branch"
-          v-model="data.Branch"
+          v-model="data.NonEgBranch"
+          :disable="data.is_editing"
         />
       </div>
 

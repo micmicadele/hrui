@@ -147,7 +147,7 @@ watch(
 
         <!-- Company -->
         <div class="col-xs-12 col-md-4">
-          <BranchSelector :data="formData" />
+          <BranchSelector :data="formData" :css="'q-pa-md'" />
         </div>
         <div class="col-xs-12 col-md-4">
           <q-select

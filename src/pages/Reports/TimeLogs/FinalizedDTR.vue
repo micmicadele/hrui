@@ -280,7 +280,7 @@ watch(
       </div>
       <BranchSelector
         :data="data"
-        :css="'col-12'"
+        :css="'col-12 q-pa-md'"
         :custom_label="'Branch'"
         v-if="data.type == 'division'"
       />

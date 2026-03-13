@@ -42,9 +42,11 @@ const showDialog = () => {
       <div class="row q-col-gutter-sm">
         <q-input
           outlined
-          label="Description *"
+          label="Description will be automatically generated."
           class="col-xs-12 col-md-6"
           type="text"
+          placeholder="Description will be automatically generated."
+          disable
           v-model="data.descript"
         />
         <q-input

@@ -38,7 +38,7 @@ const actionType = async (type) => {
         <BranchSelector
           :data="data"
           :isRange="false"
-          :css="'col-xs-12 col-md-4'"
+          :css="'col-xs-12 col-md-4 q-pa-md'"
         />
         <q-select
           outlined

@@ -81,7 +81,7 @@ const showDialog = (type) => {
               'Pay Year is Required',
           ]"
         />
-        <BranchSelector :data="data" :css="'col-xs-12 col-md-6'" />
+        <BranchSelector :data="data" :css="'col-xs-12 col-md-6 q-pa-md'" />
 
         <q-select
           outlined
