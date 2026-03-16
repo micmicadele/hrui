@@ -65,6 +65,7 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    amt: details.computed_amt + details.excess_amt,
     min: details.type == "min" ? details.particular : 0,
     day: details.type == "day" ? details.particular : 0,
   };
