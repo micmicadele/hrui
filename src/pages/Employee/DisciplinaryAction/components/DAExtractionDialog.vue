@@ -120,6 +120,16 @@ watch(
     formData.dateTo = to.format("YYYY-MM-DD");
   }
 );
+
+const closeDialog = () => {
+  formData.data_to_extract = "";
+  formData.pay_freq = "";
+  data.rows = [];
+
+  //
+  dialog.value.show = !dialog.value.show;
+  return;
+};
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -375,7 +385,7 @@ watch(
           color="red"
           :disable="utils.loading"
           v-close-popup
-          @click="() => (dialog.show = !dialog.show)"
+          @click="closeDialog"
         />
         <q-btn
           label="Extract"
