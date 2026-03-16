@@ -376,6 +376,17 @@ const closeDialog = () => {
               </template>
             </q-input>
           </template>
+
+          <template v-slot:body-cell-action="props">
+            <q-td>
+              <q-btn
+                dense
+                flat
+                icon="print"
+                @click="() => console.log(props.row)"
+              />
+            </q-td>
+          </template>
         </q-table>
       </q-card-section>
 
