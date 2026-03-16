@@ -1,5 +1,3 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
-
 export const columns = [
   {
     name: "EmpID",
@@ -11,15 +9,33 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "wname",
+    name: "fullname",
     required: true,
     label: "Name",
     align: "left",
-    field: "name",
+    field: "fullname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "last_log",
+    required: true,
+    label: "Last Recorded Log",
+    align: "left",
+    field: "last_log",
     format: (val) => `${val}`,
     sortable: true,
   },
 
+  {
+    name: "days_absent",
+    required: true,
+    label: "Days gone.",
+    align: "left",
+    field: "days_absent",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
   {
     name: "action",
     required: true,

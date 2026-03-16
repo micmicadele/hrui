@@ -5,11 +5,11 @@ import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "./components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import DADialog from "./components/DADialog.vue";
+import DAExtractionDialog from "./components/DAExtractionDialog.vue";
 
 const disciplinaryActionStore = useDisciplinaryActionStore();
 
@@ -94,40 +94,6 @@ const cancelDA = async () => {
   loading.value = false;
 };
 
-const extractDA = async () => {
-  loading.value = true;
-
-  const formData = {
-    pay_year: "",
-    pay_month: "",
-    pay_freq: "",
-    type: "",
-    type_meaning: "",
-    days_param: "",
-    query_mode: "",
-    category: "",
-  };
-
-  try {
-    const response = await disciplinaryActionStore.extractDA(formData);
-
-    const { data, message } = response?.data;
-
-    $q.notify({
-      type: "positive",
-      message: message,
-    });
-
-    exportDataToCSV(data, "");
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
-  }
-  loading.value = false;
-};
-
 const dialog = reactive({
   show: false,
   action: null,
@@ -173,6 +139,11 @@ const summaryDialog = reactive({
   title: "Extract all DA for a specific period",
 });
 
+const extractionDialog = reactive({
+  show: false,
+  title: "Extract employees subject for disciplinary action.",
+});
+
 const confirmAction = (id, type) => {
   dialog.title = "Are you sure you want to " + type + " this DA?";
 
@@ -196,7 +167,6 @@ const confirmAction = (id, type) => {
     case "summary_report":
       dialog.title = "You are about to generate summary of violations.";
       dialog.action = () => {
-        w;
         console.log("hit");
       };
       break;
@@ -272,7 +242,7 @@ onMounted(async () => {
             <q-item
               clickable
               v-close-popup
-              @click="confirmAction(null, 'extract')"
+              @click="() => (extractionDialog.show = true)"
             >
               <q-item-section avatar>
                 <q-avatar icon="list_alt" color="primary" text-color="white" />
@@ -394,6 +364,7 @@ onMounted(async () => {
       </template>
     </q-table>
 
+    <DAExtractionDialog :dialog="extractionDialog" />
     <DADialog :dialog="summaryDialog" />
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="loading" />

@@ -184,3 +184,39 @@ export const da_details_columns = [
     align: "left",
   },
 ];
+
+export const daExtraction_columns = [
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "particulars",
+    required: true,
+    label: "Particulars",
+    align: "left",
+    field: "particulars",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
