@@ -66,6 +66,29 @@ const printSchedule = async () => {
   return;
 };
 
+const deleteSched = async () => {
+  loading.value = true;
+  try {
+    const response = await staffSchedStore.deleteSched(row_val.value, emp_id);
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message}`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${
+        error?.response?.data?.message || "Failed to remove schedule."
+      } `,
+    });
+  }
+
+  rows.dump = rows.val = await getDetails();
+  loading.value = false;
+  return;
+};
+
 const dialog = reactive({
   show: false,
   action: null,
@@ -95,6 +118,11 @@ const confirmAction = (row, type) => {
       dialog.title = "Print this schedule?";
       dialog.icon = "print";
       dialog.action = printSchedule;
+      break;
+    case "delete":
+      dialog.title = "Delete this schedule?";
+      dialog.icon = "delete";
+      dialog.action = deleteSched;
       break;
   }
 
@@ -198,6 +226,19 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.schedule_id, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
             </q-tooltip>
           </q-btn>
         </q-td>

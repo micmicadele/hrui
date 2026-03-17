@@ -98,7 +98,16 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteSched = async (headuid, empid) => {
+    const response = await api.post(`/api/tasks/staff-scheduling/delete`, {
+      headuid: headuid,
+      empid: empid,
+    });
+    return response;
+  };
+
   return {
+    deleteSched,
     printSchedule,
     saveStaffSched,
     getAllStaffSched,
