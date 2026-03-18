@@ -20,6 +20,7 @@ const fetching = ref(false);
 const filter = ref("");
 const link = redirect();
 const empid = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 const $q = useQuasar();
 const timeAdjustmentStore = useTimeRecordAdjustmentStore();
 const rows = ref([]);
@@ -141,6 +142,7 @@ watch(
         :data="formData"
         :css="'col-xs-12 col-md-4'"
         :customLabel="'Employee'"
+        :readonly="is_hr == 0"
       />
 
       <div class="text-right q-mt-sm q-mr-sm">

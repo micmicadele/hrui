@@ -4,23 +4,29 @@ import { SessionStorage, useQuasar } from "quasar";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import { reactive, toRefs, watch } from "vue";
 import { daExtraction_columns } from "../constants/columns";
-
+import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
-const { extractDA } = useDisciplinaryActionStore();
+const { extractDA, printExtractedDA } = useDisciplinaryActionStore();
+const { print } = useFinalizedDTRStore();
 const $q = useQuasar();
+const emp_id = SessionStorage.getItem("auth-store");
+
 const utils = reactive({
   loading: false,
   filter: "",
 });
-const emp_id = SessionStorage.getItem("auth-store");
+
 const now = moment();
 const data = reactive({
   rows: [],
 });
+
 const formData = reactive({
   dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
   dateTo: now.clone().endOf("month").format("YYYY-MM-DD"),
@@ -34,14 +40,43 @@ const formData = reactive({
 });
 
 const validate = () => {
-  for (let key in dialog.value.data) {
-    if (dialog.value.data[key] == "" && key != "pay_freq") {
-      console.log(key);
-      return false;
-    }
+  if (formData.data_to_extract == "") {
+    return false;
   }
 
   return true;
+};
+
+const printFinalizedDTR = async (row_details) => {
+  utils.loading = true;
+
+  const formData = {
+    particulars: row_details.EmpID,
+    type: row_details.type,
+    year: row_details.year,
+    month: row_details.month,
+  };
+
+  try {
+    const response = await print(formData);
+
+    // forms
+    window.open(
+      response,
+      `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`,
+      "status=1,toolbar=1,menubar=1"
+    );
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${
+        error?.response.data.message || "Failed to print, please try again"
+      }.`,
+    });
+  }
+
+  utils.loading = false;
+  return;
 };
 
 const confirmAction = () => {
@@ -74,19 +109,63 @@ const extract = async () => {
 
     const { data: responseData } = response;
 
-    if (responseData?.length > 0) {
+    if (responseData?.length <= 0) {
+      data.rows = [];
+    } else {
       const result = responseData.map((details, index) => ({
         ...details,
       }));
 
       data.rows = result;
     }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "No data found."}`,
+    });
+  }
+  utils.loading = false;
+  return;
+};
 
-    console.log(data.rows);
-    // $q.notify({
-    //   type: "positive",
-    //   message: message,
-    // });
+const generateExcelOnExtractedData = async () => {
+  utils.loading = true;
+
+  const reportData = data.rows.map((dt) => ({
+    EmployeeID: dt.EmpID,
+    Name: dt.Wname,
+    Division: dt.Division,
+    Particulars: dt.particulars,
+  }));
+
+  exportDataToCSV(
+    reportData,
+    `CSV_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`
+  );
+
+  utils.loading = false;
+  return;
+};
+
+const printExtractedData = async () => {
+  utils.loading = true;
+
+  const dataToSubmit = {
+    ...formData,
+    type: formData.data_to_extract?.type,
+    category: formData.data_to_extract?.category,
+    type_meaning: formData.data_to_extract?.type_meaning,
+    query_mode: formData.data_to_extract?.query_mode,
+  };
+
+  try {
+    const response = await printExtractedDA(dataToSubmit);
+
+    window.open(
+      response,
+      `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -104,21 +183,49 @@ watch(
 
     const from = moment(newFrom, moment.ISO_8601, true);
     const to = moment(newTo, moment.ISO_8601, true);
+
     if (!from.isValid() || !to.isValid()) return;
 
-    if (newFrom !== oldFrom && from.isAfter(to)) {
-      formData.dateTo = from.format("YYYY-MM-DD");
-      return;
+    if (newFrom !== oldFrom) {
+      if (!from.isSame(moment(oldFrom), "month")) {
+        formData.dateTo = from.clone().endOf("month").format("YYYY-MM-DD");
+        return;
+      }
+
+      if (from.isAfter(to)) {
+        formData.dateTo = from.format("YYYY-MM-DD");
+        return;
+      }
     }
 
-    if (newTo !== oldTo && to.isBefore(from)) {
-      formData.dateFrom = to.format("YYYY-MM-DD");
-      return;
+    if (newTo !== oldTo) {
+      if (!to.isSame(moment(oldTo), "month")) {
+        formData.dateFrom = to.clone().startOf("month").format("YYYY-MM-DD");
+        return;
+      }
+
+      if (to.isBefore(from)) {
+        formData.dateFrom = to.format("YYYY-MM-DD");
+        return;
+      }
     }
 
     formData.dateFrom = from.format("YYYY-MM-DD");
     formData.dateTo = to.format("YYYY-MM-DD");
   }
+);
+
+watch(
+  () => [
+    formData.dateFrom,
+    formData.dateTo,
+    formData.data_to_extract,
+    formData.pay_freq,
+  ],
+  ([newValStart, newValEnd]) => {
+    data.rows = [];
+  },
+  { immediate: true }
 );
 
 const closeDialog = () => {
@@ -135,7 +242,16 @@ const closeDialog = () => {
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent full-width>
     <q-card>
-      <q-card-section class="row items-center">
+      <q-card-section class="q-gutter-md">
+        <q-btn
+          rounded
+          icon="close"
+          color="red"
+          :disable="utils.loading"
+          v-close-popup
+          @click="closeDialog"
+        />
+
         <q-avatar icon="archive" color="primary" text-color="white" />
         <span class="q-ml-sm">{{ dialog.title }}</span>
       </q-card-section>
@@ -284,15 +400,6 @@ const closeDialog = () => {
                   category: '',
                 },
               },
-              {
-                label: 'SUSPENSION',
-                value: {
-                  type: 'SUS',
-                  type_meaning: 'SUS',
-                  query_mode: 1,
-                  category: '',
-                },
-              },
             ]"
             label="Data to Extract"
             v-model="formData.data_to_extract"
@@ -321,6 +428,14 @@ const closeDialog = () => {
             new-value-mode="add"
           />
         </div>
+        <div align="right" class="q-mr-md">
+          <q-btn
+            label="Extract"
+            color="primary"
+            :loading="utils.loading"
+            @click="confirmAction"
+          />
+        </div>
       </q-card-section>
 
       <q-card-section v-if="data.rows?.length > 0" class="row items-center">
@@ -344,7 +459,7 @@ const closeDialog = () => {
               auto-close
             >
               <q-list class="q-pa-sm" align="left" style="font-size: medium">
-                <q-item clickable>
+                <q-item clickable @click="generateExcelOnExtractedData">
                   <q-item-section avatar>
                     <q-avatar icon="archive" color="green" text-color="white" />
                   </q-item-section>
@@ -352,7 +467,7 @@ const closeDialog = () => {
                     <q-item-label>Download as Excel</q-item-label>
                   </q-item-section>
                 </q-item>
-                <q-item clickable>
+                <q-item clickable @click="printExtractedData">
                   <q-item-section avatar>
                     <q-avatar icon="print" color="primary" text-color="white" />
                   </q-item-section>
@@ -383,28 +498,32 @@ const closeDialog = () => {
                 dense
                 flat
                 icon="print"
+                @click="() => printFinalizedDTR(props.row)"
+              >
+                <q-tooltip>Print Finalized DTR</q-tooltip>
+              </q-btn>
+              <q-btn
+                dense
+                flat
+                icon="visibility"
                 @click="() => console.log(props.row)"
-              />
+              >
+                <q-tooltip>View Filing Requests</q-tooltip>
+              </q-btn>
+              <q-btn
+                dense
+                flat
+                icon="arrow_outward"
+                @click="() => console.log(props.row)"
+              >
+                <q-tooltip>Generate Memo</q-tooltip>
+              </q-btn>
             </q-td>
           </template>
         </q-table>
       </q-card-section>
-
-      <q-card-actions align="right" class="q-pa-md">
-        <q-btn
-          label="Close"
-          color="red"
-          :disable="utils.loading"
-          v-close-popup
-          @click="closeDialog"
-        />
-        <q-btn
-          label="Extract"
-          color="primary"
-          :loading="utils.loading"
-          @click="confirmAction"
-        />
-      </q-card-actions>
     </q-card>
+
+    <LoadingComponent :isSubmitting="utils.loading" />
   </q-dialog>
 </template>

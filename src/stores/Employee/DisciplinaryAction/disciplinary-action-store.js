@@ -75,6 +75,26 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const printExtractedDA = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/print`,
+      formData,
+      {
+        responseType: "blob",
+        headers: {
+          Accept: "application/pdf",
+        },
+      }
+    );
+
+    const { data } = response;
+
+    const blob = new Blob([data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+
+    return url;
+  };
+
   const extractSummaryOfDA = async (formData) => {
     const response = await api.get(
       `/api/employee/disciplinary-action/details/summary/${formData.Employee}/${
@@ -147,5 +167,6 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     fetchAllDA,
     saveDA,
     fetchDAFromID,
+    printExtractedDA,
   };
 });
