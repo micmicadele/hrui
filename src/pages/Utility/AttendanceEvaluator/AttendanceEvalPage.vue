@@ -532,28 +532,26 @@ const updateDateAndTime = async () => {
 
     $q.notify({
       type: "positive",
-      message: `${
-        response?.data.message + " " + "Re-Extracting Data, Please Wait..."
-      }`,
+      message: `${response?.data.message}`,
     });
     editingOfDateTime.value = "";
     selectedRow.value = null;
     selectedType.value = "";
     editLogs.value = false;
-    const extractedDtr = await fetchDTR(
-      selectedEmployee.value,
-      selectedMonth.value.value,
-      selectedYear.value
-    );
+    // const extractedDtr = await fetchDTR(
+    //   selectedEmployee.value,
+    //   selectedMonth.value.value,
+    //   selectedYear.value
+    // );
 
-    if (extractedDtr.rows.length > 0) {
-      rows.value = extractedDtr.rows;
-      is_finalized.value = extractedDtr.is_finalized;
-    }
+    // if (extractedDtr.rows.length > 0) {
+    //   rows.value = extractedDtr.rows;
+    //   is_finalized.value = extractedDtr.is_finalized;
+    // }
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error}`,
+      message: `${error?.response?.data?.message || "Something went wrong"}`,
     });
   }
 
@@ -1613,20 +1611,36 @@ const showConfirm = (modalType, data) => {
             </div>
           </q-td>
           <!-- TIME LOGS START -->
-          <!-- @click="selectRowAction(props.row, 'in1')" -->
-          <q-td :props="props" key="in">
+
+          <q-td
+            :props="props"
+            key="in"
+            @click="selectRowAction(props.row, 'in1')"
+          >
             {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
           </q-td>
-          <!--   @click="selectRowAction(props.row, 'out1')" -->
-          <q-td key="out" :props="props">
+
+          <q-td
+            key="out"
+            :props="props"
+            @click="selectRowAction(props.row, 'out1')"
+          >
             {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
           </q-td>
-          <!--       @click="selectRowAction(props.row, 'in2')" -->
-          <q-td key="in2" :props="props">
+
+          <q-td
+            key="in2"
+            :props="props"
+            @click="selectRowAction(props.row, 'in2')"
+          >
             {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
           </q-td>
-          <!--      @click="selectRowAction(props.row, 'out2')" -->
-          <q-td key="out2" :props="props">
+
+          <q-td
+            key="out2"
+            :props="props"
+            @click="selectRowAction(props.row, 'out2')"
+          >
             {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
           </q-td>
           <!-- TIME LOGS END -->
