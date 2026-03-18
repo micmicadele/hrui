@@ -40,6 +40,7 @@ const options = reactive({
       { label: "Employment Type", value: "tEmployee.eStatus" },
       { label: "Date Hired", value: "tEmployee.dHired" },
       { label: "Date of Birth", value: "tEmployee.DOB" },
+      { label: "Level ID", value: "tEmployee.LevelID" },
     ],
     dump: [
       { label: "Last Name", value: "tEmployee.Lname" },
@@ -52,6 +53,7 @@ const options = reactive({
       { label: "Employment Type", value: "tEmployee.eStatus" },
       { label: "Date Hired", value: "tEmployee.dHired" },
       { label: "Date of Birth", value: "tEmployee.DOB" },
+      { label: "Level ID", value: "tEmployee.LevelID" },
     ],
   },
 });
