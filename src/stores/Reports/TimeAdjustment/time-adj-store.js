@@ -23,6 +23,37 @@ export const useTimeRecordAdjustmentStore = defineStore(storeName, () => {
     return [];
   };
 
+  const fetchLogs = async (formData) => {
+    const response = await api.post(
+      `/api/reports/time-adjustment/fetch-logs`,
+      formData
+    );
+
+    const { data } = response;
+
+    return data;
+  };
+
+  const deleteFiling = async (formData) => {
+    const response = await api.post(
+      `/api/reports/time-adjustment/delete`,
+      formData
+    );
+
+    const { data } = response;
+
+    return data;
+  };
+
+  const saveAdjustment = async (formData) => {
+    const response = await api.post(
+      `/api/reports/time-adjustment/save`,
+      formData
+    );
+
+    return response;
+  };
+
   const printAdjustment = async (formData) => {
     const response = await api.post(
       `/api/reports/time-adjustment/print`,
@@ -42,5 +73,11 @@ export const useTimeRecordAdjustmentStore = defineStore(storeName, () => {
 
     return url;
   };
-  return { extractDetails, printAdjustment };
+  return {
+    extractDetails,
+    printAdjustment,
+    fetchLogs,
+    deleteFiling,
+    saveAdjustment,
+  };
 });

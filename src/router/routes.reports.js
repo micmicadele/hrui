@@ -330,5 +330,16 @@ export const reports = {
           "pages/Reports/TimeAdjustmentMonitoring/TimeAdjustmentMonitoringPage.vue"
         ),
     },
+    {
+      path: "/reports/time-adjustment/:empid",
+      name: "hr-route-time-adjustment-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Time Adjustment Entry",
+      },
+      component: () =>
+        import("pages/Reports/TimeAdjustmentMonitoring/AdjustmentEntry.vue"),
+    },
   ],
 };

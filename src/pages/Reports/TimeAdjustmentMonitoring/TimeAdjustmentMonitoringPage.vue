@@ -10,6 +10,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { useTimeRecordAdjustmentStore } from "src/stores/Reports/TimeAdjustment/time-adj-store";
 import { truncateData } from "src/hooks/dataManipulation";
+import { redirect } from "./constants/route-names";
 
 const InitialValues = {
   Employee: "",
@@ -17,6 +18,7 @@ const InitialValues = {
 
 const fetching = ref(false);
 const filter = ref("");
+const link = redirect();
 const empid = SessionStorage.getItem("auth-store");
 const $q = useQuasar();
 const timeAdjustmentStore = useTimeRecordAdjustmentStore();
@@ -33,21 +35,38 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
+
   rows.value = await timeAdjustmentStore.extractDetails(formData);
   if (rows.value.length == 0) {
+    rows.value = [];
     $q.notify({
       type: "negative",
       message: `No Records Found!`,
     });
   }
+
   fetching.value = false;
+  return;
 };
 
-const showDialog = (action, row) => {
+const showDialog = (action, type, row) => {
   show.show = true;
   show.action = action;
   row_data.value = row;
-  show.title = "Print this adjustment?";
+
+  switch (type) {
+    case "print":
+      show.title = "Print this adjustment?";
+      break;
+    case "extract":
+      show.title = "Extract filed adjustments?";
+      break;
+    case "new":
+      show.title = "File new adjustment?";
+      break;
+  }
+
+  return;
 };
 
 const printDetails = async () => {
@@ -59,21 +78,49 @@ const printDetails = async () => {
     const response = await timeAdjustmentStore.printAdjustment(formData);
 
     // forms
-    if (response) {
-      window.open(
-        response,
-        `time_adjustment_form_${formData.adjno}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    window.open(
+      response,
+      `time_adjustment_form_${formData.adjno}`,
+      "status=1,toolbar=1,menubar=1"
+    );
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}.`,
     });
   }
+
   fetching.value = false;
+  return;
+};
+
+const deleteFiling = async () => {
+  fetching.value = true;
+
+  const formData = { adjno: row_data.value };
+
+  try {
+    const response = await timeAdjustmentStore.deleteFiling(formData);
+
+    // forms
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}.`,
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+
+  fetching.value = false;
+  extract();
+  return;
+};
+
+const newPage = () => {
+  link.new_adjustment_page(formData.Employee);
 };
 
 watch(
@@ -100,9 +147,17 @@ watch(
         <q-btn
           class="q-mr-sm"
           color="primary"
+          icon="add"
+          :disable="!formData.Employee"
+          label="New Adjustment"
+          @click="showDialog(newPage, 'new', null)"
+        />
+        <q-btn
+          class="q-mr-sm"
+          color="primary"
           icon="room_preferences"
           label="Extract"
-          @click="showDialog(extract, 'all', null)"
+          @click="showDialog(extract, 'extract', null)"
         />
       </div>
     </CardContainer>
@@ -157,12 +212,25 @@ watch(
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
+              :disable="props.row.status != 0"
+              dense
+              round
+              flat
+              icon="delete"
+              align="center"
+              @click="showDialog(deleteFiling, 'delete', props.row.adjno)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "REMOVE ADJUSTMENT" }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
               dense
               round
               flat
               icon="print"
               align="center"
-              @click="showDialog(printDetails, props.row.adjno)"
+              @click="showDialog(printDetails, 'print', props.row.adjno)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "PRINT ADJUSTMENT" }}
