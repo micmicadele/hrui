@@ -7,12 +7,14 @@ import { daExtraction_columns } from "../constants/columns";
 import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import FilingRequestsDialog from "./FilingRequestsDialog.vue";
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
-const { extractDA, printExtractedDA } = useDisciplinaryActionStore();
+const { extractDA, printExtractedDA, extractFilings } =
+  useDisciplinaryActionStore();
 const { print } = useFinalizedDTRStore();
 const $q = useQuasar();
 const emp_id = SessionStorage.getItem("auth-store");
@@ -25,6 +27,14 @@ const utils = reactive({
 const now = moment();
 const data = reactive({
   rows: [],
+});
+
+const filingsDialog = reactive({
+  show: false,
+  icon: "visibility",
+  title: "HR Filing Requests",
+  rowData: null,
+  filings: [],
 });
 
 const formData = reactive({
@@ -124,6 +134,43 @@ const extract = async () => {
       message: `${error?.response?.data?.message || "No data found."}`,
     });
   }
+  utils.loading = false;
+  return;
+};
+
+const extractFiledApplications = async (row_details) => {
+  utils.loading = true;
+  console.log(row_details);
+  const dataToSubmit = {
+    start_date: formData.dateFrom,
+    end_date: formData.dateTo,
+    empid: row_details.EmpID,
+  };
+
+  filingsDialog.rowData = row_details;
+
+  try {
+    const response = await extractFilings(dataToSubmit);
+
+    const { data: responseData } = response;
+
+    if (responseData?.length <= 0) {
+      filingsDialog.filings = [];
+    } else {
+      const result = responseData.map((details, index) => ({
+        ...details,
+      }));
+
+      filingsDialog.filings = result;
+    }
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "No data found."}`,
+    });
+  }
+
+  filingsDialog.show = true;
   utils.loading = false;
   return;
 };
@@ -506,7 +553,7 @@ const closeDialog = () => {
                 dense
                 flat
                 icon="visibility"
-                @click="() => console.log(props.row)"
+                @click="() => extractFiledApplications(props.row)"
               >
                 <q-tooltip>View Filing Requests</q-tooltip>
               </q-btn>
@@ -524,6 +571,7 @@ const closeDialog = () => {
       </q-card-section>
     </q-card>
 
+    <FilingRequestsDialog :dialog="filingsDialog" />
     <LoadingComponent :isSubmitting="utils.loading" />
   </q-dialog>
 </template>

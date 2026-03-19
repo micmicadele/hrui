@@ -75,6 +75,15 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
+  const extractFilings = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/extract-filings`,
+      formData
+    );
+
+    return response;
+  };
+
   const printExtractedDA = async (formData) => {
     const response = await api.post(
       `/api/employee/disciplinary-action/print`,
@@ -168,5 +177,6 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     saveDA,
     fetchDAFromID,
     printExtractedDA,
+    extractFilings,
   };
 });
