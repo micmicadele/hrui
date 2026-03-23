@@ -126,13 +126,14 @@ const printAL = async () => {
     );
 
     //clearance forms
-    if (!accountabilityResponseBr) {
+    if (accountabilityResponseBr) {
       window.open(
         accountabilityResponseBr,
         `accountability_form_br_${formData.empid}`,
         "status=1,toolbar=1,menubar=1"
       );
     }
+
     $q.notify({
       type: "positive",
       message: `Printing Documents Now...`,

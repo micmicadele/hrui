@@ -42,6 +42,10 @@ const showDialog = (type) => {
   <q-form @submit.prevent="action">
     <CardContainer>
       <p class="text-subtitle2">Extraction Details</p>
+      <p class="text-caption text-red">
+        Note: Please leave the Division and Pay Frequency fields blank when
+        generating the Total Manpower Report.
+      </p>
       <div class="row">
         <q-select
           outlined
