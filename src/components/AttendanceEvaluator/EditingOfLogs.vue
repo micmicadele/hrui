@@ -53,9 +53,7 @@ const highlightInput = async (edit, label) => {
 
     try {
       const response = await evaluatorStore.updateLogs(formData);
-      console.log(response);
-      loadingState.value = false;
-      disabled.value = false;
+
       data.value.rows[edit].editedin1 = true;
     } catch (error) {
       notify.showNotify(
@@ -86,9 +84,7 @@ const highlightInput = async (edit, label) => {
 
     try {
       const response = await evaluatorStore.updateLogs(formData);
-      console.log(response);
-      loadingState.value = false;
-      disabled.value = false;
+
       data.value.rows[edit].editedout1 = true;
     } catch (error) {
       notify.showNotify(
@@ -119,9 +115,7 @@ const highlightInput = async (edit, label) => {
 
     try {
       const response = await evaluatorStore.updateLogs(formData);
-      console.log(response);
-      loadingState.value = false;
-      disabled.value = false;
+
       data.value.rows[edit].editedin2 = true;
     } catch (error) {
       notify.showNotify(
@@ -152,9 +146,7 @@ const highlightInput = async (edit, label) => {
 
     try {
       const response = await evaluatorStore.updateLogs(formData);
-      console.log(response);
-      loadingState.value = false;
-      disabled.value = false;
+
       data.value.rows[edit].editedout2 = true;
     } catch (error) {
       notify.showNotify(
@@ -163,6 +155,10 @@ const highlightInput = async (edit, label) => {
       );
     }
   }
+
+  loadingState.value = false;
+  disabled.value = false;
+  return;
 };
 /////// Caret Manipulation //////
 const inputFieldIn1 = reactive({});
