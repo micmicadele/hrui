@@ -1,19 +1,11 @@
 ;
 <script setup>
 import moment from "moment";
-import {
-  shortenDate,
-  makeDateReadable,
-  newDateTime,
-} from "src/hooks/dateTimeFormatter";
 import { onMounted, ref, reactive } from "vue";
-import ButtonSelection from "src/components/AttendanceEvaluator/ButtonSelection.vue";
 import {
   columns,
   months,
-  obCols,
   pendLeave,
-  uneditObCols,
   timeIDCols,
   timeIData,
   leaveColumns,
@@ -21,8 +13,6 @@ import {
   otColumns,
 } from "../AttendanceEvaluator/constants/columns";
 import placeholder from "src/assets/placeholder.png";
-import { styles } from "./constants/colors";
-import { formatDate } from "src/hooks/convertDateToDay";
 import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -34,6 +24,7 @@ import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import AttendanceEvaluatorProfilePanel from "src/components/AttendanceEvaluator/AttendanceEvaluatorProfilePanel.vue";
 import AttendanceEvaluatorDtrTable from "src/components/AttendanceEvaluator/AttendanceEvaluatorDtrTable.vue";
+import AttendanceEvaluatorDialogs from "src/components/AttendanceEvaluator/AttendanceEvaluatorDialogs.vue";
 
 const { info, handleOnchangeBranch, fetchBranches, fetchTimeIds } = fetchData();
 const {
@@ -55,7 +46,6 @@ const brSearch = ref([]);
 const leaveData = ref([]);
 const fileColumns = ref([]);
 const disbExtract = ref(true);
-const editTime = ref(true);
 const editRemarks = ref(false);
 const editingOfDateTime = ref("");
 const editType = ref("");
@@ -68,8 +58,6 @@ const employeePayFreq = ref("Monthly");
 const employeeStatus = ref("Active");
 const timeIdSearch = ref([]);
 const selectedBranch = ref();
-const loading = ref(false);
-const imgload = ref(false);
 const currEmp = ref([]);
 const selectedRow = ref(null);
 const selectedType = ref("");
@@ -91,7 +79,6 @@ const subCols = ref([]);
 const userLoggedIn = SessionStorage.getItem("auth-store");
 const selectedEmployee = ref();
 const empImg = ref(placeholder);
-const currentEmployee = ref(null);
 const TimeIdRange = ref({ date_from: "", date_to: "" });
 const is_finalized = ref(0);
 const { openBlobUrl } = usePrintBlob();
@@ -124,7 +111,6 @@ const showUnExtracted = reactive({
 const InputedRange = ref();
 
 const onChangeParams = async () => {
-  currentEmployee.value = null;
   selectedEmployee.value = null;
   selectedBranch.value = null;
   info.employees = [];
@@ -235,7 +221,6 @@ const updateTimeID = async (data, type) => {
     ///
     InputedRange.value = "";
     currentTimeID.value = "";
-    editTime.value = false;
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -251,8 +236,6 @@ const updateTimeID = async (data, type) => {
 
 const onChangeOfBranch = async (e) => {
   is_finalized.value = 0;
-  loading.value = true;
-  currentEmployee.value = null;
   selectedEmployee.value = null;
   await handleOnchangeBranch(employeeStatus.value, e, employeePayFreq.value);
   empSearch.value = info.employees;
@@ -632,7 +615,6 @@ const finalizeDTR = async () => {
       employee_info.EL = "";
       employee_info.YearsInService = "";
       is_finalized.value = 0;
-      currentEmployee.value = null;
       selectedEmployee.value = null;
       selectedBranch.value = null;
       info.employees = [];
@@ -658,7 +640,6 @@ onMounted(async () => {
 });
 
 const showConfirm = (modalType, data) => {
-  // console.log(editType);
   editType.value = modalType;
   confirm.value = true;
   currEmp.value = data;
@@ -675,364 +656,39 @@ const showConfirm = (modalType, data) => {
   />
   <UnextractedEmployees :data="showUnExtracted" />
   <PageWrapper>
-    <!-- for editing of time logs -->
-    <q-dialog v-model="editLogs">
-      <q-card style="width: 100%">
-        <div class="row q-pa-sm">
-          <div class="col-12 q-pa-md text-bold">
-            Editing of Log for {{ makeDateReadable(selectedRow.trdate) }}
-          </div>
-          <div class="col-12 q-pa-md">
-            <q-input
-              outline
-              :label="'Date and Time'"
-              v-model="editingOfDateTime"
-            >
-              <template v-slot:prepend>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
+    <AttendanceEvaluatorDialogs
+      v-model:edit-logs="editLogs"
+      v-model:pending="pending"
+      v-model:edit-table="editTable"
+      v-model:edit-remarks="editRemarks"
+      v-model:confirm="confirm"
+      v-model:editing-of-date-time="editingOfDateTime"
+      v-model:inputed-range="InputedRange"
+      v-model:time-id-range="TimeIdRange"
+      v-model:current-time-id="currentTimeID"
+      v-model:remarks-value="updateRemarks.Remarks"
+      :extract-type="extractType"
+      :selected-row="selectedRow"
+      :sub-o-b-rows="subOBRows"
+      :sub-rows="subRows"
+      :sub-cols="subCols"
+      :time-id-options="info.timeid"
+      :selected-branch="selectedBranch"
+      :selected-month="selectedMonth"
+      :leave-data="leaveData"
+      :file-columns="fileColumns"
+      :col-sel="colSel"
+      :edit-type="editType"
+      @show-confirm="({ type, row }) => showConfirm(type, row)"
+      @get-range="getRange"
+      @filter-timeid="({ val, update, abort, type }) => filterFn(val, update, abort, type)"
+      @finalize-dtr="finalizeDTR"
+      @save-remarks="saveOrUpdateRemarks(updateRemarks)"
+      @update-timeid-range="updateTimeID({ empid: selectedEmployee }, 'Range')"
+      @update-log="updateDateAndTime"
+      @update-timeid-single="updateTimeID(currEmp, 'Single')"
+    />
 
-              <template v-slot:append>
-                <q-icon name="access_time" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-time v-model="editingOfDateTime" mask="YYYY-MM-DD HH:mm">
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-time>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-          </div>
-        </div>
-        <div class="q-pa-lg" align="right">
-          <q-btn
-            label="Update Log"
-            color="primary"
-            @click="showConfirm('TimeLogs')"
-          />
-        </div>
-      </q-card>
-    </q-dialog>
-    <!-- end -->
-    <q-dialog v-model="pending">
-      <q-card style="width: 100%">
-        <q-card-section
-          v-if="extractType == 'OB'"
-          class="q-pa-lg"
-          style="font-weight: bold"
-        >
-          <div class="row">
-            Pending {{ extractType }}
-            <q-table
-              class="col-md-12 col-xs-12 q-mt-sm q-mb-md"
-              :rows="subOBRows"
-              :columns="obCols"
-            >
-            </q-table>
-            Unedited {{ extractType }}
-            <q-table
-              class="col-md-12 col-xs-12 q-mt-sm"
-              :rows="subRows"
-              :columns="subCols"
-            >
-            </q-table>
-          </div>
-          <q-card-actions align="right">
-            <q-btn flat label="OK" color="primary" v-close-popup />
-          </q-card-actions>
-        </q-card-section>
-
-        <q-card-section
-          v-if="
-            extractType != 'OB' &&
-            extractType != 'TID' &&
-            extractType != 'Finalize' &&
-            extractType != 'Logs'
-          "
-          class="q-pa-lg"
-          style="font-weight: bold"
-        >
-          Pending {{ extractType }}
-          <q-table :rows="subRows" :columns="subCols"> </q-table>
-          <q-card-actions align="right">
-            <q-btn flat label="OK" color="primary" v-close-popup />
-          </q-card-actions>
-        </q-card-section>
-
-        <q-card-section
-          v-else-if="extractType == 'TID'"
-          class="q-pa-md"
-          style="font-weight: bold"
-        >
-          <div class="q-px-sm">Change Time ID Details</div>
-          <div>
-            <q-input
-              outlined
-              label="Select Date Range"
-              dense
-              v-model="InputedRange"
-              class="col-xs-12 col-lg-2 q-ma-sm"
-            >
-              <template v-slot:append>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy
-                    cover
-                    transition-show="scale"
-                    transition-hide="scale"
-                  >
-                    <q-date
-                      v-model="TimeIdRange"
-                      @update:model-value="getRange"
-                      range
-                    >
-                      <div class="row items-center justify-end">
-                        <q-btn
-                          v-close-popup
-                          label="Close"
-                          color="primary"
-                          flat
-                        />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
-            <q-select
-              use-input
-              label="Select Time ID"
-              dense
-              outlined
-              class="col-xs-12 col-lg-2 q-ma-sm"
-              :options="info.timeid"
-              hide-selected
-              fill-input
-              v-model="currentTimeID"
-              @filter="
-                (val, update, abort) => filterFn(val, update, abort, 'timeid')
-              "
-              option-label="label"
-              option-value="value"
-              emit-value
-              map-options
-            >
-              <template v-slot:no-option>
-                <q-item>
-                  <q-item-section class="text-black">
-                    No results
-                  </q-item-section>
-                </q-item>
-              </template>
-            </q-select>
-            <q-btn
-              flat
-              label="Change"
-              color="primary"
-              @click="showConfirm('BatchTimeId')"
-            />
-          </div>
-        </q-card-section>
-        <!-- finalize -->
-        <q-card-section
-          v-else-if="extractType == 'Finalize'"
-          class="q-pa-md"
-          style="font-weight: bold"
-        >
-          <div class="q-pa-sm">
-            Are you sure you want to finalize the DTR of
-            {{ selectedBranch }} for {{ selectedMonth.label }}?
-          </div>
-          <div align="right">
-            <q-btn flat label="Cancel" color="red" @click="pending = false" />
-            <q-btn flat label="Finalize" color="primary" @click="finalizeDTR" />
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-    <q-dialog v-model="editTable">
-      <q-card style="max-width: 100%">
-        <q-card-section>
-          Filed {{ colSel }}
-          <q-table
-            hide-bottom
-            :rows="leaveData"
-            :columns="fileColumns"
-          ></q-table>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="editRemarks">
-      <q-card style="width: 100%">
-        <div class="q-px-md q-pt-md q-mx-md text-bold">
-          Remarks for {{ makeDateReadable(selectedRow.trdate) }}
-        </div>
-        <q-card-section
-          v-if="selectedRow.Remarks == '' || selectedRow.Remarks == null"
-        >
-          <q-input
-            outlined
-            type="text"
-            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-            label="Remarks"
-            v-model="updateRemarks.Remarks"
-          />
-          <div align="right">
-            <q-btn
-              label="Save"
-              @click="showConfirm('Remarks')"
-              color="primary"
-            />
-          </div>
-        </q-card-section>
-        <q-card-section v-else>
-          <q-input
-            outlined
-            type="text"
-            class="col-xs-12 col-md-6 q-py-md q-px-md q-pb-md"
-            label="Remarks"
-            v-model="updateRemarks.Remarks"
-          />
-          <div align="right">
-            <q-btn
-              label="Update"
-              @click="showConfirm('Remarks')"
-              color="primary"
-            />
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-    <!-- Confirmation -->
-
-    <q-dialog v-model="confirm" persistent>
-      <!-- Remarks -->
-      <q-card v-if="editType == 'Remarks'">
-        <q-card-section class="row items-center">
-          <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm"
-            >Are you sure you want to update remarks ?.</span
-          >
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn
-            flat
-            label="Confirm"
-            color="primary"
-            v-close-popup
-            @click="saveOrUpdateRemarks(updateRemarks)"
-          />
-        </q-card-actions>
-      </q-card>
-
-      <!-- TimeID Batch -->
-      <q-card v-if="editType == 'BatchTimeId'">
-        <q-card-section class="row items-center">
-          <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm"
-            >Are you sure you want to update all time ID in range of
-            {{
-              "(" +
-              shortenDate(TimeIdRange.from) +
-              ") To (" +
-              shortenDate(TimeIdRange.to) +
-              ")"
-            }}
-            ?.</span
-          >
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn
-            flat
-            label="Confirm"
-            color="primary"
-            v-close-popup
-            @click="
-              updateTimeID(
-                {
-                  empid: selectedEmployee,
-                },
-                'Range'
-              )
-            "
-          />
-        </q-card-actions>
-      </q-card>
-      <!-- TimeLogs -->
-      <q-card v-if="editType == 'TimeLogs'">
-        <q-card-section class="row items-center">
-          <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm"
-            >Are you sure you want to update time logs ?.</span
-          >
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn
-            flat
-            label="Confirm"
-            color="primary"
-            v-close-popup
-            @click="updateDateAndTime()"
-          />
-        </q-card-actions>
-      </q-card>
-      <!-- Time Id Individual -->
-      <q-card v-if="editType == 'TimeIdIndi'">
-        <q-card-section class="row items-center">
-          <q-avatar icon="help" color="primary" text-color="white" />
-          <span class="q-ml-sm"
-            >Are you sure you want to update time ID ?.</span
-          >
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="Cancel" color="red" v-close-popup />
-          <q-btn
-            flat
-            label="Confirm"
-            color="primary"
-            v-close-popup
-            @click="updateTimeID(currEmp, 'Single')"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <!-- Confirmation -->
     <AttendanceEvaluatorProfilePanel
       :hide="hide"
       :emp-img="empImg"

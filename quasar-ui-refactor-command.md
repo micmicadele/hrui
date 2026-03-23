@@ -26,6 +26,10 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Position, LVOBOT monitoring, utility attendance, and CFD print flows standardized
 - [x] Scheduled Leave page sections and DA extraction dialog sections split into child components
 - [x] Attendance Evaluator profile and DTR table sections split into child components
+- [x] Attendance Evaluator dialog cluster split into child components
+- [x] Exit Interview form split into employee summary and questionnaire sections
+- [x] Time Schedule weekday fields extracted into a reusable form component
+- [x] Staff Scheduling form split into filter and editable schedule table components
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress
