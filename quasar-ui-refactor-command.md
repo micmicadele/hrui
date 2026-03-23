@@ -30,6 +30,7 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Exit Interview form split into employee summary and questionnaire sections
 - [x] Time Schedule weekday fields extracted into a reusable form component
 - [x] Staff Scheduling form split into filter and editable schedule table components
+- [x] Disciplinary Action form split into violation section and history table components
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress

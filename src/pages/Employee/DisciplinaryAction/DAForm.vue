@@ -1,13 +1,12 @@
 <script setup>
 import CardContainer from "src/components/CardContainer.vue";
+import DAHistoryTable from "./components/DAHistoryTable.vue";
+import DAViolationFormSection from "./components/DAViolationFormSection.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import { employee_da_columns } from "./constants/columns";
 import { onMounted, toRefs, watchEffect, reactive, ref } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { truncateData } from "src/hooks/dataManipulation";
-import ChipStatus from "./components/ChipStatus.vue";
 import { watch } from "vue";
 import { redirect } from "./constants/route-names";
 import { usePrintBlob } from "src/composables/usePrintBlob";
@@ -292,136 +291,30 @@ const handleViolationChange = (val) => {
 </script>
 <template>
   <q-form @submit.prevent="action">
+    <DAViolationFormSection
+      :form-data="data"
+      :description="data.description"
+      :detail="data.detail"
+      :memo-from="data.MemoFrom"
+      :memo-served="data.memoserved"
+      :penalty-options="options.penalties"
+      :penalty-value="data.penalty"
+      :remarks="data.remarks"
+      :selected-violation="selectedViolation"
+      :violation-date="data.vdate"
+      :violation-options="options.violation"
+      @update:description="data.description = $event"
+      @update:detail="data.detail = $event"
+      @update:penalty-value="data.penalty = $event"
+      @update:remarks="data.remarks = $event"
+      @update:selected-violation="handleViolationChange($event)"
+      @update:violation-date="data.vdate = $event"
+      @filter-penalties="
+        ({ val, update, abort }) => filterFn(val, update, abort, 'penalties')
+      "
+    />
+
     <CardContainer>
-      <p class="text-subtitle2">Violation Information</p>
-      <div class="row">
-        <EmployeeSelectorAll
-          :data="data"
-          :css="'col-xs-12 col-md-4'"
-          :customLabel="'Employee'"
-        />
-
-        <q-input
-          readonly
-          outlined
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Memorandum From"
-          v-model="data.MemoFrom"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Memo Served on"
-          v-model="data.memoserved"
-        />
-        <q-input
-          outlined
-          readonly
-          class="col-xs-12 col-md-4 q-pa-md"
-          label="Date of Violation"
-          v-model="data.vdate"
-          mask="####-##-##"
-          fill-mask
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.vdate" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon> </template
-        ></q-input>
-
-        <q-input
-          list="violation"
-          id="violation"
-          name="violation"
-          class="col-xs-12 col-md-4 q-pa-md q-pb-md"
-          outlined
-          label="Violation"
-          v-model="selectedViolation"
-          @update:model-value="handleViolationChange"
-        />
-        <datalist id="violation">
-          <option
-            v-bind:key="violation.value"
-            v-for="violation in options.violation"
-            :value="violation.value"
-          >
-            {{ violation.label }}
-          </option>
-        </datalist>
-
-        <q-select
-          outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="options.penalties"
-          label="Penalty"
-          v-model="data.penalty"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-          use-input
-          fill-input
-          hide-selected
-          clearable
-          new-value-mode="add"
-          @filter="
-            (val, update, abort) => filterFn(val, update, abort, 'penalties')
-          "
-        />
-        <q-separator />
-        <q-editor
-          placeholder="Please enter description"
-          class="col-12 q-pa-md"
-          v-model="data.description"
-          :toolbar="[
-            [
-              {
-                label: $q.lang.editor.align,
-                icon: $q.iconSet.editor.align,
-                fixedLabel: true,
-                list: 'only-icons',
-                options: ['left', 'center', 'right', 'justify'],
-              },
-            ],
-            [
-              'bold',
-              'italic',
-              'strike',
-              'underline',
-              'subscript',
-              'superscript',
-            ],
-            ['quote', 'unordered', 'ordered', 'indent', 'outdent'],
-          ]"
-        />
-
-        <q-input
-          outlined
-          type="textarea"
-          class="col-12 q-mt-sm"
-          label="Particulars"
-          v-model="data.detail"
-        />
-
-        <q-input
-          outlined
-          class="col-12 q-mt-sm"
-          label="Remarks"
-          v-model="data.remarks"
-        />
-      </div>
-
       <div align="right">
         <q-btn
           class="q-ma-md"
@@ -437,95 +330,14 @@ const handleViolationChange = (val) => {
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
   </q-form>
-  <q-table
+  <DAHistoryTable
     v-if="utils.rows.length > 0"
-    :dense="$q.screen.lt.md"
-    :rows="utils.rows"
     :columns="employee_da_columns"
-    row-key="UniqueId"
+    :dense="$q.screen.lt.md"
     :loading="utils.loading"
-    :rows-per-page-options="[5, 10, 15, 20]"
-    no-data-label="No Records Available."
-  >
-    <template v-slot:body-cell-description="props">
-      <q-td :props="props">
-        {{
-          props.row.description
-            ? truncateData(props.row.description, 60)
-            : "No Indicated Description"
-        }}
-        <q-tooltip
-          v-if="props.row.description"
-          content-class="bg-grey-9 text-white"
-          :offset="[5, 5]"
-        >
-          {{ props.row.description }}
-        </q-tooltip>
-      </q-td>
-    </template>
-
-    <template v-slot:body-cell-suspensionDates="props">
-      <q-td :props="props">
-        {{
-          props.row.suspensionDates
-            ? truncateData(props.row.suspensionDates, 35)
-            : "No Suspension Dates"
-        }}
-        <q-tooltip
-          v-if="props.row.suspensionDates"
-          content-class="bg-grey-9 text-white"
-          :offset="[5, 5]"
-        >
-          {{ props.row.suspensionDates }}
-        </q-tooltip>
-      </q-td>
-    </template>
-
-    <template v-slot:body-cell-cancel="props">
-      <q-td :props="props">
-        <ChipStatus :status="props.row.cancel" />
-      </q-td>
-    </template>
-
-    <template v-slot:body-cell-action="props">
-      <q-td>
-        <q-btn
-          dense
-          round
-          flat
-          icon="edit"
-          align="center"
-          @click="confirmAction('editing', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Edit
-          </q-tooltip>
-        </q-btn>
-        <q-btn
-          dense
-          round
-          flat
-          icon="cancel"
-          align="center"
-          @click="confirmAction('cancelling', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Cancel
-          </q-tooltip>
-        </q-btn>
-        <q-btn
-          dense
-          round
-          flat
-          icon="print"
-          align="center"
-          @click="confirmAction('printing', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Print
-          </q-tooltip>
-        </q-btn>
-      </q-td>
-    </template>
-  </q-table>
+    :rows="utils.rows"
+    @cancel="confirmAction('cancelling', $event)"
+    @edit="confirmAction('editing', $event)"
+    @print="confirmAction('printing', $event)"
+  />
 </template>
