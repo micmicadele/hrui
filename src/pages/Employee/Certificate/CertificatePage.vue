@@ -8,6 +8,8 @@ import ChipStatus from "src/pages/Employee/Certificate/components/ChipStatus.vue
 import { useCertificateStore } from "src/stores/Employee/Certificate/certificate-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { copyText } from "src/hooks/dataManipulation";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -18,6 +20,8 @@ const emp_id = SessionStorage.getItem("auth-store");
 const tab = ref("");
 const year = ref(new Date().getFullYear());
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await certificateStore.getAllTrainings(year.value, emp_id);
@@ -30,25 +34,10 @@ const printCertificate = async (dt) => {
 
   try {
     const response = await certificateStore.printCertificate(dt.id, dt.empid);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      $q.notify({
-        type: "positive",
-        message: `Printing Certificate, please wait...`,
-      });
-      window.open(
-        responseURL,
-        "event_with_id_#_" + dt.id,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    notifySuccess("Printing Certificate, please wait...");
+    openBlobUrl(response, "event_with_id_#_" + dt.id);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Printing failed, please try again!`,
-    });
+    notifyError(error, "Printing failed, please try again!");
   }
   loading.value = false;
 };

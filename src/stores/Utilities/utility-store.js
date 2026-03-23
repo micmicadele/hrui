@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  fetchBranches,
+  fetchReferenceData,
+} from "src/services/utility/referenceDataService";
+import { addRowNumbers } from "src/utils/listTransformers";
 
 const storeName = "utility-store";
 
@@ -21,22 +26,8 @@ export const useUtilityStore = defineStore(storeName, () => {
     return [];
   };
   const getAllBranches = async (type) => {
-    const employee_id = sessionStorage.getItem("hr_emp_id");
-
-    const response = await api.get(
-      `/api/utility/libraries/branches/${employee_id}/${type}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((br, index) => ({
-        no: index + 1,
-        ...br,
-      }));
-
-      return result;
-    }
-    return [];
+    const branches = await fetchBranches({ scope: type });
+    return addRowNumbers(branches);
   };
   const getAllQuestionnaire = async () => {
     const response = await api.get(`/api/utility/libraries/questionnaire-list`);
@@ -118,48 +109,18 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getDepartments = async () => {
-    const response = await api.get(`/api/utility/libraries/departments`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dep, index) => ({
-        no: index + 1,
-        ...dep,
-      }));
-
-      return result;
-    }
-    return [];
+    const departments = await fetchReferenceData("departments");
+    return addRowNumbers(departments);
   };
 
   const getTrainors = async () => {
-    const response = await api.get(`/api/utility/libraries/trainors`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((tr, index) => ({
-        no: index + 1,
-        ...tr,
-      }));
-
-      return result;
-    }
-    return [];
+    const trainors = await fetchReferenceData("trainors");
+    return addRowNumbers(trainors);
   };
 
   const getPositions = async () => {
-    const response = await api.get(`/api/utility/libraries/positions`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((pos, index) => ({
-        no: index + 1,
-        ...pos,
-      }));
-
-      return result;
-    }
-    return [];
+    const positions = await fetchReferenceData("positions");
+    return addRowNumbers(positions);
   };
 
   const getJobDescription = async (id) => {
@@ -168,44 +129,17 @@ export const useUtilityStore = defineStore(storeName, () => {
   };
 
   const getPayingCompany = async () => {
-    const response = await api.get(`/api/utility/libraries/paying-company`);
-    const { data } = response;
-
-    if (data) {
-      return data;
-    }
-
-    return [];
+    return fetchReferenceData("paying-company");
   };
 
   const getExecutives = async () => {
-    const response = await api.get(`/api/utility/libraries/executives`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((exec, index) => ({
-        no: index + 1,
-        ...exec,
-      }));
-
-      return result;
-    }
-    return [];
+    const executives = await fetchReferenceData("executives");
+    return addRowNumbers(executives);
   };
 
   const getManagersAndUp = async () => {
-    const response = await api.get(`/api/utility/libraries/managers`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((mng, index) => ({
-        no: index + 1,
-        ...mng,
-      }));
-
-      return result;
-    }
-    return [];
+    const managers = await fetchReferenceData("managers");
+    return addRowNumbers(managers);
   };
 
   const getSupervisors = async (empid) => {

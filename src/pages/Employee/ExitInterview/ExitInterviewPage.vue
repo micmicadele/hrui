@@ -12,6 +12,9 @@ import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { copyText, truncateData } from "src/hooks/dataManipulation";
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -26,6 +29,12 @@ const isLoading = ref(false);
 const tab = ref("0");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const { openBlobUrl } = usePrintBlob();
+const {
+  dateDialog: summary_dialog,
+  openDateRangeDialog,
+  resetDateRangeDialog,
+} = useDateRangeDialog();
 
 const getDetails = async (yr) => {
   return await exitInterviewStore.getAllExitInterview(yr);
@@ -42,10 +51,9 @@ const printAssessment = async () => {
     );
 
     if (response) {
-      window.open(
+      openBlobUrl(
         response,
         "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value,
-        "status=1,toolbar=1,menubar=1"
       );
     }
   } catch (error) {
@@ -84,34 +92,23 @@ const zoom_dialog = reactive({
   label: "Confirm",
 });
 
-const summary_dialog = reactive({
-  show: false,
-  action: null,
-  data: data,
-  icon: "",
-  title: "",
-  label: "Confirm",
-  state: false,
-});
-
 const generateSummary = async () => {
   isLoading.value = true;
   summary_dialog.show = false;
   summary_dialog.state = true;
   try {
     const response = await exitInterviewStore.generateSummaryReport(
-      data.start_date,
-      data.end_date
+      summary_dialog.data.start_date,
+      summary_dialog.data.end_date
     );
 
     if (response) {
-      window.open(
+      openBlobUrl(
         response,
         "exit_interview_printing_summary_report_" +
-          data.start_date +
+          summary_dialog.data.start_date +
           "_" +
-          data.end_date,
-        "status=1,toolbar=1,menubar=1"
+          summary_dialog.data.end_date
       );
     }
   } catch (error) {
@@ -122,6 +119,7 @@ const generateSummary = async () => {
   }
 
   summary_dialog.state = false;
+  resetDateRangeDialog();
   isLoading.value = false;
 };
 
@@ -246,10 +244,10 @@ const confirmAction = (id, empid, type) => {
       break;
     case "summary":
       print_type.value = type;
-      summary_dialog.show = true;
-      summary_dialog.action = generateSummary;
-      summary_dialog.icon = "info";
-      summary_dialog.title = "Print Exit Interview Summary?";
+      openDateRangeDialog({
+        action: generateSummary,
+        title: "Print Exit Interview Summary?",
+      });
       break;
   }
 
@@ -305,78 +303,71 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-dropdown color="primary" label="Print">
-          <q-list>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction('ENGLISH', 9999, 'blank')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Blank Form </q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction('ENGLISH', 9999, 'summary')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Summary Report </q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
+        <TableSearchToolbar v-model="filter" input-class="">
+          <template v-slot:actions>
+            <q-btn-dropdown color="primary" label="Print">
+              <q-list>
+                <q-item
+                  clickable
+                  v-close-popup
+                  @click="confirmAction('ENGLISH', 9999, 'blank')"
+                >
+                  <q-item-section avatar>
+                    <q-avatar icon="print" color="primary" text-color="white" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>Blank Form </q-item-label>
+                  </q-item-section>
+                </q-item>
+                <q-item
+                  clickable
+                  v-close-popup
+                  @click="confirmAction('ENGLISH', 9999, 'summary')"
+                >
+                  <q-item-section avatar>
+                    <q-avatar icon="print" color="primary" text-color="white" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>Summary Report </q-item-label>
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </q-btn-dropdown>
 
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
-        </q-tabs>
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
+            <q-space />
+            <q-tabs
+              v-model="tab"
+              narrow-indicator
+              dense
+              align="justify"
+              class="text-secondary"
+            >
+              <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+              <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
+            </q-tabs>
+            <q-space />
+            <q-select
+              borderless
+              dense
+              class="col-2 q-pr-xl"
+              :options="[
+                { label: +year - 1, value: +year - 1 },
+                { label: +year, value: +year },
+                { label: +year + 1, value: +year + 1 },
+              ]"
+              label="Filter by Year"
+              v-model="year"
+              option-label="label"
+              option-value="value"
+              emit-value
+              map-options
+            >
+              <template v-slot:append>
+                <q-icon name="filter_alt" />
+              </template>
+            </q-select>
           </template>
-        </q-select>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        </TableSearchToolbar>
       </template>
 
       <template v-slot:body-cell-zoom_link="props">

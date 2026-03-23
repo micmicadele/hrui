@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  requestAssessmentPrint,
+  requestBlankAssessmentPrint,
+  requestOverallAssessmentPrint,
+} from "src/services/tasks/assessmentPrintService";
 
 const storeName = "9-box-tool-store";
 export const use9BoxToolstore = defineStore(storeName, () => {
@@ -58,15 +63,11 @@ export const use9BoxToolstore = defineStore(storeName, () => {
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/9-box-tool/print/individual/${id}`
-    );
-    return response;
+    return requestAssessmentPrint("9-box-tool", id);
   };
 
   const printOverallAssessment = async (id) => {
-    const response = await api.get(`/api/tasks/9-box-tool/print/overall/${id}`);
-    return response;
+    return requestOverallAssessmentPrint("9-box-tool", id);
   };
 
   const postAssessment = async (id, continueAction) => {
@@ -77,10 +78,7 @@ export const use9BoxToolstore = defineStore(storeName, () => {
   };
 
   const printBlankForm = async (id) => {
-    const response = await api.get(
-      `/api/tasks/9-box-tool/print/blank-form/${id}`
-    );
-    return response;
+    return requestBlankAssessmentPrint("9-box-tool", id);
   };
 
   return {

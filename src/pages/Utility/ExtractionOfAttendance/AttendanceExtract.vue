@@ -10,6 +10,8 @@ import AttendanceForm from "./AttendanceForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { request_columns } from "./constants/columns";
 import CardContainer from "src/components/CardContainer.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const link = redirect();
 const attendanceStore = useAttendanceStore();
@@ -17,6 +19,9 @@ const isSubmitting = ref(false);
 const router = useRouter();
 const emp_id = SessionStorage.getItem("auth-store");
 const rows = ref([]);
+const loading = ref(false);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const initialValue = {
   pay_month: "",
@@ -72,31 +77,19 @@ const extractDTR = async () => {
   try {
     const response = await attendanceStore.extractDTR(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
-    const responseAttendance = await attendanceStore.printAttendanceSummary(
-      formData
-    );
+    const responseAttendance = await attendanceStore.printAttendanceSummary(formData);
 
-    const { responseURL } = responseAttendance?.request;
-
-    // OPEN EXTRACTED
-    window.open(
-      responseURL,
-      `${formData.pay_freq}_attendance_report`,
-      "status=1,toolbar=1,menubar=1"
+    openBlobUrl(
+      responseAttendance,
+      `${formData.pay_freq}_attendance_report`
     );
 
     data.Branches = "";
     data.pay_freq = "";
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isSubmitting.value = false;
 };
@@ -106,18 +99,12 @@ const printTMANEReport = async (formData) => {
   try {
     const response = await attendanceStore.printTMANEReport(formData);
 
-    window.open(
+    openBlobUrl(
       response,
-      `tmane_report_${formData.pay_month}_${formData.pay_year}`,
-      "status=1,toolbar=1,menubar=1"
+      `tmane_report_${formData.pay_month}_${formData.pay_year}`
     );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${
-        error.response.data.message || "Error generating TMANE report."
-      }`,
-    });
+    notifyError(error, "Error generating TMANE report.");
   }
 
   isSubmitting.value = false;
@@ -169,16 +156,10 @@ const requestRefinalization = async () => {
   try {
     const response = await attendanceStore.requestForRefinalization(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
     rows.value = await getDetails();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   isSubmitting.value = false;

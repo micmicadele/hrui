@@ -9,11 +9,15 @@ import BirthdayCelebrantForm from "./components/BirthdayCelebrantForm.vue";
 import { useAwardeeExtractor } from "src/stores/Reports/Awards/awards-store";
 import { SessionStorage, useQuasar } from "quasar";
 import { ref, reactive } from "vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const $q = useQuasar();
 const awardeeStore = useAwardeeExtractor();
 const loading = ref(false);
 const empid = SessionStorage.getItem("hr_emp_id");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const details = reactive({
   type: "",
@@ -64,21 +68,10 @@ const extractData = async () => {
   try {
     const response = await awardeeStore.extractDetails(formData);
 
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(responseURL, formData.type, "status=1,toolbar=1,menubar=1");
-    }
-
-    $q.notify({
-      type: "positive",
-      message: `Printing details now...`,
-    });
+    openBlobUrl(response, formData.type);
+    notifySuccess("Printing details now...");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };

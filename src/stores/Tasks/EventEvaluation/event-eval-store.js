@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestAssessmentPrint } from "src/services/tasks/assessmentPrintService";
 
 const storeName = "event-and-eval-store";
 export const useEventAndEvalStore = defineStore(storeName, () => {
@@ -82,10 +83,7 @@ export const useEventAndEvalStore = defineStore(storeName, () => {
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/event-and-evaluation/print/individual/${id}`
-    );
-    return response;
+    return requestAssessmentPrint("event-and-evaluation", id);
   };
 
   const printOverallAssessment = async (id) => {

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "summary-of-attendance-profiling-store";
 
@@ -25,30 +26,17 @@ export const useAttendanceStore = defineStore(storeName, () => {
   };
 
   const printAttendanceSummary = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/${formData.pay_freq}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/${formData.pay_freq}`,
+    });
   };
 
   const printTMANEReport = async (formData) => {
-    const response = await api.post(
-      `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`,
-      {},
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
-
-    return url;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`,
+      data: {},
+    });
   };
 
   const getRequests = async (formData) => {

@@ -11,6 +11,8 @@ import { useRouter } from "vue-router";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -25,6 +27,8 @@ const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const getDetails = async () => {
   return await skipLevelStore.getEvaluators(headid);
@@ -35,18 +39,9 @@ const printAssessment = async () => {
 
   try {
     const response = await skipLevelStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    window.open(
-      responseURL,
-      "skip-level-individual-" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "skip-level-individual-" + row_id.value);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };

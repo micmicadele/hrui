@@ -6,6 +6,8 @@ import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { toRefs, ref, reactive, onMounted, watch } from "vue";
 import { data_columns, sort_columns } from "./constants/constants";
 import moment from "moment";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const props = defineProps({
   dialog: Object,
@@ -16,6 +18,8 @@ const loadingBtn = ref(false);
 const $q = useQuasar();
 const utilityStore = useUtilityStore();
 const infosheetStore = useInfoSheetStore();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const { dialog: propsData } = toRefs(props);
 
@@ -129,10 +133,9 @@ const extractDetails = async () => {
     const response = await infosheetStore.extractInfosheet(formData);
 
     if (formData.type == "print") {
-      window.open(
+      openBlobUrl(
         response,
-        `EMPLOYEE_INFORMATION`,
-        "status=1,toolbar=1,menubar=1"
+        `EMPLOYEE_INFORMATION`
       );
     }
 
@@ -141,10 +144,7 @@ const extractDetails = async () => {
     }
     //
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${"Something went wrong, double check and try again."}`,
-    });
+    notifyError(error, "Something went wrong, double check and try again.");
   }
 
   loadingBtn.value = false;

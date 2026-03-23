@@ -2,15 +2,14 @@
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import CardContainer from "src/components/CardContainer.vue";
-import { ref, reactive, onMounted, watch } from "vue";
+import { ref, reactive, watch } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
-import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useTimeLogsStore } from "src/stores/Employee/TimeLogs/logs-store";
-import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { getDate } from "./hooks/date_manip";
-import moment from "moment";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TimeLogsReportFilters from "./components/TimeLogsReportFilters.vue";
 
 const isLoading = ref(false);
 const $q = useQuasar();
@@ -19,6 +18,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 const EmpID = SessionStorage.getItem("auth-store");
 const curr_year = new Date().getFullYear();
 const current_date = getDate(curr_year, "current");
+const { openBlobUrl } = usePrintBlob();
 
 const InitialValues = {
   Employee: is_hr == 1 ? "" : +EmpID,
@@ -110,11 +110,9 @@ const printDetails = async () => {
   try {
     const response = await timeLogsStore.printDTR(formData);
 
-    // forms
-    window.open(
+    openBlobUrl(
       response,
       `dtr_${formData.type}_${formData.EmpID}_${formData.start_period}_${formData.end_period}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     console.log(error);
@@ -130,127 +128,24 @@ const printDetails = async () => {
 
 watch(
   () => data.start_period,
-  (newVal, oldVal) => {
+  (newVal) => {
     if (newVal != "") {
       data.end_period = getDate(curr_year, "max", newVal);
     }
   }
 );
-
-onMounted(async () => {});
 </script>
 
 <template>
   <PageWrapper>
     <PageTitle />
     <CardContainer>
-      <div class="q-gutter-sm" v-if="is_hr == 1">
-        <q-radio v-model="data.type" val="emp" label="Per Employee" />
-        <q-radio v-model="data.type" val="division" label="Per Division" />
-      </div>
-      <div class="row">
-        <EmployeeSelectorAll
-          v-if="data.type == 'emp' && is_hr == 1"
-          :data="data"
-          :css="'col-12'"
-          :customLabel="'Employee'"
-        />
-        <div class="col-12 row" v-if="data.type == 'division'">
-          <BranchSelector
-            :isRange="false"
-            :data="data"
-            :css="'col-xs-12 col-md-6 q-pa-md'"
-          />
-          <q-select
-            outlined
-            class="col-xs-12 col-md-6 q-pa-md"
-            :options="[
-              { label: 'Monthly', value: 'Monthly' },
-              { label: 'Semi-Monthly', value: 'Semi-Monthly' },
-            ]"
-            label="Pay Frequency"
-            v-model="data.pay_freq"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-          />
-        </div>
-
-        <q-input
-          outlined
-          label="From"
-          class="col-xs-12 col-md-6 q-pa-md"
-          v-model="data.start_period"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="data.start_period"
-                  :options="(date) => date <= current_date"
-                >
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-
-        <!-- to -->
-        <q-input
-          outlined
-          label="To"
-          class="col-xs-12 col-md-6 q-pa-md"
-          v-model="data.end_period"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date
-                  v-model="data.end_period"
-                  :options="
-                    (date) => {
-                      const maxDate = moment(data.start_period)
-                        .add(30, 'days')
-                        .format('YYYY/MM/DD');
-                      return (
-                        date >= data.start_period &&
-                        date <= maxDate &&
-                        date <= current_date
-                      );
-                    }
-                  "
-                >
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
-          </template>
-        </q-input>
-      </div>
-      <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn
-          color="primary"
-          icon="print"
-          label="Print"
-          @click="showDialog()"
-        />
-      </div>
+      <TimeLogsReportFilters
+        :data="data"
+        :is-hr="is_hr"
+        :current-date="current_date"
+        @submit="showDialog"
+      />
     </CardContainer>
 
     <FormDialog :dialog="show" />

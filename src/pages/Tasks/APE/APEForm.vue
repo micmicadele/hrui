@@ -4,19 +4,20 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, reactive, ref, toRefs } from "vue";
 import { medicalAssessment } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import { useQuasar } from "quasar";
-import { useAPEStore } from "src/stores/Tasks/APE/ape-store";
+import { useApeNoticePrinting } from "src/composables/useApeNoticePrinting";
 
 const props = defineProps({
   data: Object,
   action: Function,
   dialog: Object,
-  submitting: Boolean,
+  submitting: {
+    type: [Boolean, Object],
+    default: false,
+  },
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
 const options = ref([]);
-const $q = useQuasar();
 
 const util_data = reactive({
   employees: [],
@@ -27,8 +28,9 @@ const util_data = reactive({
 
 const division = ref("");
 const is_selected = ref(false);
-const apeStore = useAPEStore();
 const utilityStore = useUtilityStore();
+const noticeLoading = ref(false);
+const { printNotice } = useApeNoticePrinting();
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
@@ -87,36 +89,12 @@ const confirmAction = async (type) => {
 };
 
 const generateForm = async () => {
-  submitting.value = true;
-  const formData = {
+  await printNotice({
     empId: data.value.empId,
     year: data.value.year,
-  };
-
-  try {
-    const print = await apeStore.printNoticeForAPE({
-      EmpID: formData.empId,
-      year: formData.year,
-    });
-
-    const { responseURL } = print?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
-  } catch (e) {
-    $q.notify({
-      type: "negative",
-      message: `${e || "An Error Occured"}`,
-      // message: `${e.response.data.message}`,
-    });
-  }
-
-  submitting.value = false;
+    loadingRef: noticeLoading,
+    errorMessage: "An Error Occured",
+  });
 };
 
 onMounted(async () => {
@@ -143,7 +121,7 @@ onMounted(async () => {
             data.deadlineMedical != ``
           "
           @click="confirmAction('generate')"
-          :loading="submitting"
+          :loading="noticeLoading"
         >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             Generate APE Form

@@ -10,6 +10,8 @@ import { useOvertimeAuthorizationStore } from "src/stores/Reports/OTAuth/ot-auth
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { columns } from "./constants/columns";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const fetching = ref(false);
 const filter = ref("");
@@ -18,6 +20,8 @@ const otAuthStore = useOvertimeAuthorizationStore();
 const rows = ref([]);
 const row_val = ref(null);
 const emp_id = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const details = reactive({
   start: "",
@@ -44,21 +48,9 @@ const printOt = async () => {
 
   try {
     const response = await otAuthStore.printOvertime(JSON.stringify(formData));
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "OVERTIME_AUTHORIZATION",
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, "OVERTIME_AUTHORIZATION");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   fetching.value = false;
@@ -81,11 +73,7 @@ const extractOt = async () => {
 
     rows.value = data;
   } catch (error) {
-    console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   fetching.value = false;

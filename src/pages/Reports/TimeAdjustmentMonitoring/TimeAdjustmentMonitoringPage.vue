@@ -11,6 +11,8 @@ import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vu
 import { useTimeRecordAdjustmentStore } from "src/stores/Reports/TimeAdjustment/time-adj-store";
 import { truncateData } from "src/hooks/dataManipulation";
 import { redirect } from "./constants/route-names";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const InitialValues = {
   Employee: "",
@@ -26,6 +28,7 @@ const timeAdjustmentStore = useTimeRecordAdjustmentStore();
 const rows = ref([]);
 const row_data = ref(null);
 const formData = reactive(InitialValues);
+const { openBlobUrl } = usePrintBlob();
 
 const show = reactive({
   show: false,
@@ -78,11 +81,9 @@ const printDetails = async () => {
   try {
     const response = await timeAdjustmentStore.printAdjustment(formData);
 
-    // forms
-    window.open(
+    openBlobUrl(
       response,
       `time_adjustment_form_${formData.adjno}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
@@ -178,21 +179,7 @@ watch(
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Filed Adjustments</h5>
-          <q-space />
-
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" title="Filed Adjustments" />
         </template>
 
         <template v-slot:body-cell-reason="props">

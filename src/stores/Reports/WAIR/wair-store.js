@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { useQuasar } from "quasar";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 let wairStore = "wair-store";
 
@@ -83,8 +84,9 @@ export const useWAIRStore = defineStore(wairStore, () => {
       return;
     }
 
-    const response = await api.get(use_url);
-    return response;
+    return requestPrintBlob({
+      url: use_url,
+    });
   };
 
   return {

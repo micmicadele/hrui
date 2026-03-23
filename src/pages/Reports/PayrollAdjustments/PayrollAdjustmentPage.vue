@@ -8,12 +8,14 @@ import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import moment from "moment";
 import { usePayrollAdjStore } from "src/stores/Reports/PayrollAdjustments/payroll-adj-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const now = moment();
 const fetching = ref(false);
 const $q = useQuasar();
 const payrollAdjStore = usePayrollAdjStore();
 const userID = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
 const InitialValues = {
   year: now.format("YYYY"),
   payfreq: "",
@@ -65,18 +67,16 @@ const extract = async () => {
   }
 
   if (nonHOpopup != "") {
-    window.open(
+    openBlobUrl(
       nonHOpopup,
       `${formData.type}-Branch-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
-      "status=1,toolbar=1,menubar=1"
     );
   }
 
   if (HOpopup != "") {
-    window.open(
+    openBlobUrl(
       HOpopup,
       `${formData.type}-HeadOffice-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
-      "status=1,toolbar=1,menubar=1"
     );
   }
 

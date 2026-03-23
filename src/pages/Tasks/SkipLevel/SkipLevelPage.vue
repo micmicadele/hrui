@@ -11,6 +11,8 @@ import { useSkipLevelStore } from "src/stores/Tasks/SkipLevel/skip-level-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -23,6 +25,8 @@ const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async (year) => {
   return await skipLevelStore.getAllSkipLevel(year);
@@ -33,19 +37,9 @@ const printAssessment = async () => {
 
   try {
     const response = await skipLevelStore.printOverallAssessment(row_id.value);
-
-    const { responseURL } = response?.request;
-
-    window.open(
-      responseURL,
-      "skip-level-overall-" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "skip-level-overall-" + row_id.value);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -55,18 +49,11 @@ const postAssessment = async () => {
 
   try {
     const response = await skipLevelStore.postAssessment(row_id.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isLoading.value = false;
 };
@@ -77,17 +64,11 @@ const extractExcel = async () => {
   try {
     const response = await skipLevelStore.extractExcel(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `Downloading excel file now...`,
-    });
+    notifySuccess("Downloading excel file now...");
 
     exportDataToCSV(response, `SKIP_LEVEL_RESULTS_${row_id.value}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response.data.message || "An Error Occured"}`,
-    });
+    notifyError(error, "An Error Occured");
   }
   isLoading.value = false;
   return;

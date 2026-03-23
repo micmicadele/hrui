@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "disciplinary-action-store";
 
@@ -85,23 +86,11 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const printExtractedDA = async (formData) => {
-    const response = await api.post(
-      `/api/employee/disciplinary-action/print`,
-      formData,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
-
-    return url;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/employee/disciplinary-action/print`,
+      data: formData,
+    });
   };
 
   const extractSummaryOfDA = async (formData) => {

@@ -8,6 +8,7 @@ import AdjustmentForm from "./AdjustmentForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useRouter } from "vue-router";
 import { useTimeRecordAdjustmentStore } from "src/stores/Reports/TimeAdjustment/time-adj-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const link = redirect();
 const router = useRouter();
@@ -16,6 +17,7 @@ const isSubmitting = ref(false);
 const $q = useQuasar();
 const UserID = SessionStorage.getItem("auth-store");
 const EmpID = router.currentRoute.value.params.empid;
+const { openBlobUrl } = usePrintBlob();
 
 const initialValue = {
   empid: EmpID,
@@ -57,15 +59,14 @@ const storeData = async () => {
     });
 
     if (response) {
+      const adjustmentId = response?.data?.adjustment_id;
       const print = await adjStore.printAdjustment({
-        adjno: response?.data?.adjustment_id,
+        adjno: adjustmentId,
       });
 
-      // forms
-      window.open(
+      openBlobUrl(
         print,
-        `time_adjustment_form_${formData.adjno}`,
-        "status=1,toolbar=1,menubar=1"
+        `time_adjustment_form_${adjustmentId}`,
       );
     }
   } catch (error) {

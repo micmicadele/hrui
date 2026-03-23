@@ -11,6 +11,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import SetAttendees from "../components/SetAttendees.vue";
 import { useEventAndEvalStore } from "src/stores/Tasks/EventEvaluation/event-eval-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -26,6 +28,8 @@ const tab = ref("");
 const branch_code = ref("");
 const dump_val = ref([]);
 const empid = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const selectProps = reactive({
   division: [],
@@ -90,19 +94,13 @@ const addAttendee = async () => {
         const response = await eventAndEvalStore.addAttendeesToEvent(formData);
         status = false;
 
-        $q.notify({
-          type: "positive",
-          message: `${response?.data.message}`,
-        });
+        notifySuccess(response?.data.message);
         //
         data.selected_attendees = [];
         branch_code.value = "";
         await getBranches();
       } catch (error) {
-        $q.notify({
-          type: "negative",
-          message: `${error.response?.data.message}`,
-        });
+        notifyError(error);
       }
 
       isLoading.value = false;
@@ -121,20 +119,12 @@ const printAssessment = async () => {
 
   try {
     const response = await eventAndEvalStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "individual_printing_result_" + row_id.value,
-        "print-eval-training-individual"
-      );
-    }
+    openBlobUrl(
+      response,
+      "individual_printing_result_" + row_id.value
+    );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Printing has failed!`,
-    });
+    notifyError(error, "Printing has failed!");
   }
   isLoading.value = false;
 };
@@ -147,10 +137,7 @@ const removeAttendee = async () => {
       row_id.value
     );
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     branch_code.value = "";
     await getBranches();
@@ -158,10 +145,7 @@ const removeAttendee = async () => {
     rows.value = [];
     dump_val.value = [];
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Action has failed!`,
-    });
+    notifyError(error, "Action has failed!");
   }
   isLoading.value = false;
 };

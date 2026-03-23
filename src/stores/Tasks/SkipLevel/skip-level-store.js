@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  requestAssessmentPrint,
+  requestOverallAssessmentPrint,
+} from "src/services/tasks/assessmentPrintService";
 
 const storeName = "skip-level-store";
 export const useSkipLevelStore = defineStore(storeName, () => {
@@ -58,15 +62,11 @@ export const useSkipLevelStore = defineStore(storeName, () => {
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/skip-level/print/individual/${id}`
-    );
-    return response;
+    return requestAssessmentPrint("skip-level", id);
   };
 
   const printOverallAssessment = async (id) => {
-    const response = await api.get(`/api/tasks/skip-level/print/overall/${id}`);
-    return response;
+    return requestOverallAssessmentPrint("skip-level", id);
   };
 
   const postAssessment = async (id) => {

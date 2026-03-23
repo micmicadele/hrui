@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  requestAssessmentPrint,
+  requestOverallAssessmentPrint,
+} from "src/services/tasks/assessmentPrintService";
 
 const storeName = "staff-to-supervisor-store";
 export const useStaffToSupStore = defineStore(storeName, () => {
@@ -61,17 +65,11 @@ export const useStaffToSupStore = defineStore(storeName, () => {
     return response;
   };
   const printAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/staff-to-supervisor/print/individual/${id}`
-    );
-    return response;
+    return requestAssessmentPrint("staff-to-supervisor", id);
   };
 
   const printOverallAssessment = async (id) => {
-    const response = await api.get(
-      `/api/tasks/staff-to-supervisor/print/overall/${id}`
-    );
-    return response;
+    return requestOverallAssessmentPrint("staff-to-supervisor", id);
   };
 
   const postAssessment = async (id) => {

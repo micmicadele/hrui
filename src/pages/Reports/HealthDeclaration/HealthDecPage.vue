@@ -11,6 +11,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useHealthDecStore } from "src/stores/Reports/HealthDec/healthdec-store";
 import moment from "moment";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const now = moment();
 const fetching = ref(false);
@@ -19,6 +21,7 @@ const $q = useQuasar();
 const healthDeclarationStore = useHealthDecStore();
 const rows = ref([]);
 const row_val = ref(null);
+const { openBlobUrl } = usePrintBlob();
 
 const InitialValues = {
   dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
@@ -70,12 +73,10 @@ const printDetails = async () => {
   try {
     const response = await healthDeclarationStore.printHealthDec(formData);
 
-    // forms
     if (response) {
-      window.open(
+      openBlobUrl(
         response,
         `health_declaration_form_${formData.uid}`,
-        "status=1,toolbar=1,menubar=1"
       );
     }
   } catch (error) {
@@ -202,19 +203,7 @@ watch(
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" />
         </template>
         <template v-slot:body-cell-status="props">
           <q-td :props="props">

@@ -4,6 +4,7 @@ import {
   makeDateReadableBasic,
   newTimeForMonitoring,
 } from "src/hooks/dateTimeFormatter";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "contractuals-profiling-store";
 
@@ -42,23 +43,11 @@ export const useContractualsStore = defineStore(storeName, () => {
 
   const extractTimeLogs = async (formData) => {
     if (formData.reporttype == "print") {
-      const response = await api.post(
-        `/api/libraries/contractuals/extract-logs`,
-        formData,
-        {
-          responseType: "blob",
-          headers: {
-            Accept: "application/pdf",
-          },
-        }
-      );
-
-      const { data } = response;
-
-      const blob = new Blob([data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-
-      return url;
+      return requestPrintBlob({
+        method: "post",
+        url: `/api/libraries/contractuals/extract-logs`,
+        data: formData,
+      });
     } else {
       const response = await api.post(
         `/api/libraries/contractuals/extract-logs`,

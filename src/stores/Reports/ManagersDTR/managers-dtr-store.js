@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "managers-dtr";
 
@@ -23,24 +24,21 @@ export const useManagersDTRStore = defineStore(storeName, () => {
   };
 
   const print = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance/${formData.empid}/${formData.month}/${formData.year}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/utility/print/generate-managers-attendance/${formData.empid}/${formData.month}/${formData.year}`,
+    });
   };
 
   const printAll = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance-range/${formData.empid}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/utility/print/generate-managers-attendance-range/${formData.empid}`,
+    });
   };
 
   const printRange = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance-date-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/utility/print/generate-managers-attendance-date-range/${formData.empid}/${formData.start_period}/${formData.end_period}`,
+    });
   };
 
   const fetchExcelData = async (formData) => {

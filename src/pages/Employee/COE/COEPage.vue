@@ -9,6 +9,8 @@ import ChipStatus from "src/pages/Employee/COE/components/ChipStatus.vue";
 import { useCOEStore } from "src/stores/Employee/COE/coe-store";
 import PrintForm from "src/components/PrintForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -20,6 +22,8 @@ const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const print_data = ref();
 const isLoading = ref(false);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const tab = ref("");
 const dump_val = ref([]);
@@ -41,15 +45,9 @@ const printCOE = async (id) => {
   isLoading.value = true;
   try {
     const response = await coeStore.printCOE(id, emp_id);
-
-    const { responseURL } = response.request;
-
-    window.open(responseURL, "COE Document", "width=800,height=600");
+    openBlobUrl(response, "COE Document");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "No Data"}`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
   return;
@@ -63,18 +61,12 @@ const changeStatusOfCOE = async (id, type) => {
   try {
     const response = await coeStore.updateCOE(formData, id);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isLoading.value = false;
 };

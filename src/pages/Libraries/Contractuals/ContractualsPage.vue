@@ -12,6 +12,7 @@ import ContractualSelector from "src/components/Selectors/ContractualSelector.vu
 import moment from "moment";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -25,6 +26,7 @@ const extractDialog = ref(false);
 const contractualsStore = useContractualsStore();
 const $q = useQuasar();
 const row_id = ref(null);
+const { openBlobUrl } = usePrintBlob();
 
 const formData = reactive({
   Employee: "",
@@ -141,10 +143,9 @@ const extractLogs = async (type) => {
     });
 
     if (type == "print") {
-      window.open(
+      openBlobUrl(
         response,
-        "contractual_logs_" + formData.Employee,
-        "status=1,toolbar=1,menubar=1"
+        "contractual_logs_" + formData.Employee
       );
     } else {
       //csv

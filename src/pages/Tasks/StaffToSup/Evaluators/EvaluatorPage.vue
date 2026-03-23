@@ -10,6 +10,8 @@ import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-sto
 import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,6 +26,8 @@ const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   return await staffToSupStore.getEvaluators(headid);
@@ -34,15 +38,9 @@ const printAssessment = async () => {
 
   try {
     const response = await staffToSupStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(responseURL, "w2", "status=1,toolbar=1,menubar=1");
+    openBlobUrl(response, "w2");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
   isLoading.value = false;
 };
@@ -52,21 +50,13 @@ const postAssessment = async () => {
 
   try {
     const response = await staffToSupStore.postSingleAssessment(row_id.value);
-
-    // forms
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
     console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `Failed to post, please try again.`,
-    });
+    notifyError(error, "Failed to post, please try again.");
   }
   isLoading.value = false;
 };

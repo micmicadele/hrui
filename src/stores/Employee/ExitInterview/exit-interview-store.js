@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "exit-interview-store";
 
@@ -56,44 +57,22 @@ export const useExitInterviewStore = defineStore(storeName, () => {
       url = "print-blank";
     }
 
-    const response = await api.post(
-      `/api/employee/exit-interview/${url}`,
-      {
-        headid: headid,
-        empid: empid,
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/employee/exit-interview/${url}`,
+      data: {
+        headid,
+        empid,
       },
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const printURL = window.URL.createObjectURL(blob);
-
-    return printURL;
+    });
   };
 
   const generateSummaryReport = async (start_date, end_date) => {
-    const response = await api.post(
-      `api/employee/exit-interview/print-summary-report`,
-      { start_date: start_date, end_date: end_date },
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
-
-    return url;
+    return requestPrintBlob({
+      method: "post",
+      url: `api/employee/exit-interview/print-summary-report`,
+      data: { start_date, end_date },
+    });
   };
 
   return {

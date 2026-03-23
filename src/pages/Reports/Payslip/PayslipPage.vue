@@ -11,6 +11,8 @@ import { SessionStorage, useQuasar } from "quasar";
 import { usePayslipStore } from "src/stores/Reports/Payslip/payslip-store";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const InitialValues = {
   Employee: "",
@@ -26,6 +28,8 @@ const payslipStore = usePayslipStore();
 const rows = ref([]);
 const row_val = ref(null);
 const emp_id = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const payslip = reactive(InitialValues);
 
@@ -60,10 +64,7 @@ const extract = async () => {
       });
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   fetching.value = false;
@@ -138,28 +139,19 @@ const printBatchPayslips = async () => {
 
   try {
     const response = await payslipStore.print(formData, payslip.type);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "batchPAYSLIP_" +
-          formData.Branches +
-          "_" +
-          formData.pay_freq +
-          "_FOR_" +
-          formData.month +
-          "_" +
-          formData.year,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "batchPAYSLIP_" +
+        formData.division +
+        "_" +
+        formData.payfreq +
+        "_FOR_" +
+        formData.month +
+        "_" +
+        formData.year
+    );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   fetching.value = false;
@@ -178,26 +170,17 @@ const printIndividual = async () => {
 
   try {
     const response = await payslipStore.print(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "myPAYSLIP_" +
-          formData.empid +
-          "_FOR_" +
-          formData.month +
-          "_" +
-          formData.year,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "myPAYSLIP_" +
+        formData.empid +
+        "_FOR_" +
+        formData.month +
+        "_" +
+        formData.year
+    );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   fetching.value = false;

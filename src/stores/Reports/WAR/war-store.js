@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "war-store";
 
@@ -17,11 +18,9 @@ export const useWarStore = defineStore(storeName, () => {
         break;
     }
 
-    const response = await api.get(
-      `/api/reports/weekly-accomp-report/print/${route}/${formData.UserID}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/reports/weekly-accomp-report/print/${route}/${formData.UserID}`,
+    });
   };
 
   const saveWAR = async (formData) => {

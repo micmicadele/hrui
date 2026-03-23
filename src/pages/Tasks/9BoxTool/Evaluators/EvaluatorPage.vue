@@ -10,6 +10,8 @@ import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -26,6 +28,8 @@ const evaluator = router.currentRoute.value.params.evaluator;
 
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const getDetails = async () => {
   return await boxToolStore.getEvaluators(headid);
@@ -36,19 +40,9 @@ const printAssessment = async () => {
 
   try {
     const response = await boxToolStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "assessment_no_" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "assessment_no_" + row_id.value);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
   isLoading.value = false;
 };

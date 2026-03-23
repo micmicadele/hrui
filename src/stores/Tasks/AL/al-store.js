@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "AL-profiling-store";
 
@@ -11,65 +12,32 @@ export const useALStore = defineStore(storeName, () => {
       formData.zoom_link = `https://zoom.us/j/${formData.meeting_id}?pwd=${encodedPasscode}`;
     }
 
-    const response = await api.post(
-      `/api/tasks/acknowledgement-letter/print`,
-      formData,
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const printURL = window.URL.createObjectURL(blob);
-
-    return printURL;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/print`,
+      data: formData,
+    });
   };
 
   const printClearance = async (empid) => {
-    const response = await api.post(
-      `/api/tasks/acknowledgement-letter/generate-clearance-forms`,
-      {
-        empid: empid,
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/generate-clearance-forms`,
+      data: {
+        empid,
       },
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const printURL = window.URL.createObjectURL(blob);
-
-    return printURL;
+    });
   };
 
   const printAccountability = async (empid, type) => {
-    const response = await api.post(
-      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms`,
-      {
-        empid: empid,
-        type: type,
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms`,
+      data: {
+        empid,
+        type,
       },
-      {
-        responseType: "blob",
-        headers: {
-          Accept: "application/pdf",
-        },
-      }
-    );
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const printURL = window.URL.createObjectURL(blob);
-
-    return printURL;
+    });
   };
 
   const getResignedEmployees = async () => {

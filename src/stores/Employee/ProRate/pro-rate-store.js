@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { SessionStorage } from "quasar";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "proRate";
 
@@ -23,19 +24,11 @@ export const useProRateStore = defineStore(storeName, () => {
         break;
     }
 
-    const response = await api.post(`${baseURL}/${route}`, formData, {
-      responseType: "blob",
-      headers: {
-        Accept: "application/pdf",
-      },
+    return requestPrintBlob({
+      method: "post",
+      url: `${baseURL}/${route}`,
+      data: formData,
     });
-
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const url = window.URL.createObjectURL(blob);
-
-    return url;
   };
 
   const fetchData = async (formData, type) => {

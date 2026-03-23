@@ -42,15 +42,6 @@ const printAssessment = async () => {
       response.data.body,
       `${response.data['head'].event_name}-${response.data['head'].speaker}`
     );
-
-    // const { responseURL } = response?.request;
-
-    // // forms
-    // window.open(
-    //   responseURL,
-    //   "overall_assessment_" + row_id.value,
-    //   "status=1,toolbar=1,menubar=1"
-    // );
   } catch (error) {
     console.log(error);
     $q.notify({

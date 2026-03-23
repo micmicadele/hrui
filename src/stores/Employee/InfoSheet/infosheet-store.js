@@ -1,5 +1,7 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
+import { fetchBranches } from "src/services/utility/referenceDataService";
 
 const storeName = "infosheet-store";
 
@@ -56,20 +58,17 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const getLibraries = async (type) => {
-    const employee_id = sessionStorage.getItem("hr_emp_id");
-
-    let url = `/api/utility/libraries/branches/${employee_id}/all`;
+    let data = [];
 
     if (type !== "branches") {
-      url = `/api/utility/libraries/${type}`;
+      const response = await api.get(`/api/utility/libraries/${type}`);
+      data = response.data;
+    } else {
+      data = await fetchBranches();
     }
 
-    const response = await api.get(url);
-
-    const { data } = response;
-
     if (data.length > 0) {
-      const result = data.map((lib, index) => ({
+      const result = data.map((lib) => ({
         ...lib,
       }));
       return result;
@@ -91,9 +90,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   const printPersonnelRecord = async (EmpID) => {
-    const response = await api.get(`/api/employee/records/print/${EmpID}`);
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/employee/records/print/${EmpID}`,
+    });
   };
 
   const updateContriStatus = async (formData, empid) => {
@@ -192,21 +191,11 @@ export const useInfoSheetStore = defineStore(storeName, () => {
 
   const extractInfosheet = async (formData) => {
     if (formData.type == "print") {
-      const response = await api.post(
-        `/api/employee/information-sheet/extract-information-sheet`,
-        formData,
-        {
-          responseType: "blob",
-          headers: {
-            Accept: "application/pdf",
-          },
-        }
-      );
-      const { data } = response;
-
-      const blob = new Blob([data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-      return url;
+      return requestPrintBlob({
+        method: "post",
+        url: `/api/employee/information-sheet/extract-information-sheet`,
+        data: formData,
+      });
     }
 
     const response = await api.post(

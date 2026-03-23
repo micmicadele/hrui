@@ -8,6 +8,7 @@ import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dt
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import FilingRequestsDialog from "./FilingRequestsDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 const props = defineProps({
   dialog: Object,
 });
@@ -18,6 +19,7 @@ const { extractDA, printExtractedDA, extractFilings } =
 const { print } = useFinalizedDTRStore();
 const $q = useQuasar();
 const emp_id = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
 
 const utils = reactive({
   loading: false,
@@ -70,11 +72,9 @@ const printFinalizedDTR = async (row_details) => {
   try {
     const response = await print(formData);
 
-    // forms
-    window.open(
+    openBlobUrl(
       response,
       `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
@@ -208,10 +208,9 @@ const printExtractedData = async () => {
   try {
     const response = await printExtractedDA(dataToSubmit);
 
-    window.open(
+    openBlobUrl(
       response,
       `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({

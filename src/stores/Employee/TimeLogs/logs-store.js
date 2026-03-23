@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "time-logs-store";
 
@@ -11,18 +11,11 @@ export const useTimeLogsStore = defineStore(storeName, () => {
       url = `/api/utility/print/generate-daily-time-record`;
     }
 
-    const response = await api.post(url, formData, {
-      responseType: "blob",
-      headers: {
-        Accept: "application/pdf",
-      },
+    return requestPrintBlob({
+      method: "post",
+      url,
+      data: formData,
     });
-    const { data } = response;
-
-    const blob = new Blob([data], { type: "application/pdf" });
-    const printURL = window.URL.createObjectURL(blob);
-
-    return printURL;
   };
 
   return {

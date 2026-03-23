@@ -10,6 +10,8 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
 import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const continueAction = ref("no");
@@ -24,6 +26,8 @@ const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
 const userLoggedIn = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async (year) => {
   return await boxToolStore.getAll9BoxTool(year);
@@ -34,19 +38,9 @@ const printAssessment = async () => {
 
   try {
     const response = await boxToolStore.printOverallAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "overall_9_box_assessment_" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "overall_9_box_assessment_" + row_id.value);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
   isLoading.value = false;
 };
@@ -56,19 +50,9 @@ const printBlankForm = async () => {
 
   try {
     const response = await boxToolStore.printBlankForm(userLoggedIn);
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "blank_form_9_box_assessment",
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "blank_form_9_box_assessment");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
   isLoading.value = false;
 };
@@ -82,19 +66,13 @@ const postAssessment = async () => {
       continueAction.value
     );
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails(year.value);
     dump_val.value = await rows.value;
     tab.value = "";
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
 
     if (error?.response?.data?.status == 1) {
       continueAction.value = "yes";

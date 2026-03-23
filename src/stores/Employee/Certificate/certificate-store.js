@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "certificate-store";
 
@@ -22,10 +23,9 @@ export const useCertificateStore = defineStore(storeName, () => {
   };
 
   const printCertificate = async (event_id, empid) => {
-    const response = await api.get(
-      `/api/employee/certificate/print/${event_id}/${empid}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/employee/certificate/print/${event_id}/${empid}`,
+    });
   };
 
   return {
