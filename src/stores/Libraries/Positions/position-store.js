@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "position-profiling-store";
 
@@ -35,11 +36,9 @@ export const usePositionStore = defineStore(storeName, () => {
   };
 
   const printPositionDetails = async (position_id) => {
-    const response = await api.get(
-      `/api/tasks/employee-evaluation/print-job-description/${position_id}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/employee-evaluation/print-job-description/${position_id}`,
+    });
   };
 
   const uploadExcelFile = async (formData) => {

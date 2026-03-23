@@ -10,12 +10,14 @@ import { columns } from "./constants/columns";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import SchedLeaveEdit from "./SchedLeaveEdit.vue";
-import { eventsFn, getDate, getEventDetails } from "./constants/hooks";
+import { getDate } from "./constants/hooks";
 import moment from "moment";
-import CardContainer from "src/components/CardContainer.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 import LeaveDetailsDialog from "src/components/CustomDialogs/LeaveDetailsDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import ScheduledLeaveTracker from "./components/ScheduledLeaveTracker.vue";
+import ScheduledLeaveToolbar from "./components/ScheduledLeaveToolbar.vue";
 
 const $q = useQuasar();
 const link = redirect();
@@ -38,6 +40,8 @@ const filter = ref("");
 const row_id = ref(null);
 const emp_id = SessionStorage.getItem("auth-store");
 const curr_year = new Date().getFullYear();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const details = reactive({
   EmpID: SessionStorage.getItem("auth-store"),
@@ -68,10 +72,7 @@ const fetchSched = async () => {
 
     leaveSchedules.events = response.data;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };
@@ -84,21 +85,12 @@ const printSchedule = async () => {
       details.EmpID,
       details.nyear
     );
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `Scheduled_Leave_${details.EmpID}_year_${details.nyear}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      `Scheduled_Leave_${details.EmpID}_year_${details.nyear}`
+    );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -109,17 +101,10 @@ const deleteRow = async () => {
 
   try {
     const response = await schedLeaveStore.deleteScheduledLeave(row_id.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
     rows.data = await getDetails();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -172,10 +157,7 @@ const editRow = async () => {
       editProp.show = true;
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -312,108 +294,14 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <CardContainer>
-      <div class="row">
-        <div class="col-12 q-pa-md">
-          <q-expansion-item
-            v-model="leaveSchedules.show"
-            icon="flight"
-            label="Scheduled Leave"
-            caption="Leave Tracker: Keep an eye on who's out and when."
-          >
-            <q-card>
-              <q-card-section>
-                <q-splitter class="row" v-model="leaveSchedules.splitterModel">
-                  <template v-slot:before>
-                    <div class="col-12 row q-pa-md">
-                      <q-date
-                        class="col-12 q-pa-sm"
-                        v-model="leaveSchedules.date"
-                        :events="
-                          (date) => eventsFn(leaveSchedules.events, date)
-                        "
-                        event-color="red"
-                      />
-                    </div>
-                  </template>
-
-                  <template v-slot:after>
-                    <q-tab-panels
-                      class="col-xs-12 col-md-6"
-                      v-model="leaveSchedules.date"
-                      animated
-                      transition-prev="jump-up"
-                      transition-next="jump-up"
-                    >
-                      <q-tab-panel
-                        class="col-xs-12"
-                        v-for="(ee_deets, index) in leaveSchedules.events"
-                        :key="index"
-                        :name="ee_deets.date"
-                      >
-                        <div class="text-h4 q-mb-md">
-                          <b style="font-size: x-large">
-                            Employees with Scheduled Leave
-                          </b>
-                          <p
-                            style="
-                              font-size: medium;
-                              font-style: italic;
-                              font-weight: bold;
-                              font-family: 'Courier New', Courier, monospace;
-                            "
-                          >
-                            ({{ makeDateReadable(leaveSchedules.date) }})
-                          </p>
-                          <q-list bordered>
-                            <q-item
-                              clickable
-                              @click="
-                                openLeaveDetails({
-                                  ...ee_involved,
-                                  src: leaveSchedules.imageURLS[
-                                    ee_involved.EmpID
-                                  ],
-                                })
-                              "
-                              v-ripple
-                              v-for="(ee_involved, index) in ee_deets.ee"
-                              :key="index"
-                            >
-                              <q-item-section avatar>
-                                <q-avatar rounded>
-                                  <img
-                                    :src="
-                                      leaveSchedules.imageURLS[
-                                        ee_involved.EmpID
-                                      ]
-                                    "
-                                  />
-                                </q-avatar>
-                              </q-item-section>
-                              <q-item-section
-                                style="
-                                  font-size: small;
-                                  font-style: italic;
-                                  font-weight: bold;
-                                  font-family: 'Courier New', Courier, monospace;
-                                "
-                              >
-                                {{ ee_involved.Name }}</q-item-section
-                              >
-                            </q-item>
-                          </q-list>
-                        </div>
-                      </q-tab-panel>
-                    </q-tab-panels>
-                  </template>
-                </q-splitter>
-              </q-card-section>
-            </q-card>
-          </q-expansion-item>
-        </div>
-      </div>
-    </CardContainer>
+    <ScheduledLeaveTracker
+      v-model:show="leaveSchedules.show"
+      v-model:date="leaveSchedules.date"
+      v-model:splitter-model="leaveSchedules.splitterModel"
+      :events="leaveSchedules.events"
+      :image-urls="leaveSchedules.imageURLS"
+      @view-details="openLeaveDetails"
+    />
     <q-table
       :dense="$q.screen.lt.md"
       :rows="rows.data"
@@ -425,83 +313,12 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-dropdown
-          class="col-xs-12 col-md-2"
-          color="primary"
-          label="Schedule"
-        >
-          <q-list>
-            <q-item clickable v-close-popup @click="link.add_page()">
-              <q-item-section avatar>
-                <q-avatar icon="add" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>New </q-item-label>
-              </q-item-section>
-            </q-item>
-
-            <q-item
-              clickable
-              v-close-popup
-              @click="clickAction(null, 'print-all')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Print </q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-        <q-space />
-        <q-tabs
-          v-if="!$q.screen.lt.md"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="For Approval" />
-          <q-tab :ripple="{ color: 'primary' }" name="2" label="Posted" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="3"
-            label="Disapproved"
-          /> </q-tabs
-        ><q-space />
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-2 q-pa-sm"
-          :options="[
-            { label: +details.nyear - 2, value: +details.nyear - 2 },
-            { label: +details.nyear - 1, value: +details.nyear - 1 },
-            { label: +details.nyear, value: +details.nyear },
-            { label: +details.nyear + 1, value: +details.nyear + 1 },
-            { label: +details.nyear + 2, value: +details.nyear + 2 },
-          ]"
-          label="Year"
-          v-model="details.nyear"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
+        <ScheduledLeaveToolbar
+          v-model:tab="tab"
+          v-model:year="details.nyear"
+          v-model:filter="filter"
+          @print="clickAction(null, 'print-all')"
         />
-        <q-input
-          class="col-xs-12 col-md-2 q-pa-sm"
-          outlined
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
       </template>
       <template v-slot:body-cell-isRescheduled="props">
         <q-td :props="props">

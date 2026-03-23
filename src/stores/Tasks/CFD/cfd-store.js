@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "cfd-store";
 export const useCFDStore = defineStore(storeName, () => {
@@ -81,10 +82,9 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const printExtractedData = async (formData) => {
-    const response = await api.get(
-      `/api/tasks/cfd/print-extracted-data/${formData.type}/${formData.year}/${formData.UserID}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/cfd/print-extracted-data/${formData.type}/${formData.year}/${formData.UserID}`,
+    });
   };
 
   return {

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "mrf-store";
 
@@ -35,8 +36,9 @@ export const useMRFStore = defineStore(storeName, () => {
   };
 
   const printMRF = async (id) => {
-    const response = await api.get(`/api/tasks/mrf/print/${id}`);
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/mrf/print/${id}`,
+    });
   };
 
   const getAllMRF = async () => {

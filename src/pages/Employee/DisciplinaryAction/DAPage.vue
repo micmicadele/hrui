@@ -10,6 +10,8 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import DADialog from "./components/DADialog.vue";
 import DAExtractionDialog from "./components/DAExtractionDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const disciplinaryActionStore = useDisciplinaryActionStore();
 
@@ -27,6 +29,8 @@ const details = reactive({
   is_hr: SessionStorage.getItem("is_hr"),
   UserID: SessionStorage.getItem("hr_emp_id"),
 });
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await disciplinaryActionStore.getDA(details.year);
@@ -44,23 +48,14 @@ const printDA = async () => {
       details.row_id,
       details.UserID
     );
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "disciplinary_action_report_id#_" + details.row_id,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "disciplinary_action_report_id#_" + details.row_id
+    );
 
     //
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   loading.value = false;
 };
@@ -78,18 +73,11 @@ const cancelDA = async () => {
       formData,
       details.row_id
     );
-
-    $q.notify({
-      type: "positive",
-      message: response.data.message,
-    });
+    notifySuccess(response.data.message);
 
     await getDetails();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occured"}`,
-    });
+    notifyError(error, "An Error Occured");
   }
   loading.value = false;
 };
@@ -111,21 +99,12 @@ const extractSummaryOfDA = async () => {
 
   try {
     const response = await disciplinaryActionStore.extractSummaryOfDA(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "disciplinary_action_report_summary_" + formData.Employee,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "disciplinary_action_report_summary_" + formData.Employee
+    );
   } catch (error) {
-    $q.dialog({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occured"}`,
-    });
+    notifyError(error, "An Error Occured");
   }
 
   loading.value = false;

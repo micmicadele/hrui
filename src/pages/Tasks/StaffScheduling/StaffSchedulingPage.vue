@@ -9,6 +9,8 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { columns } from "./constants/columns";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const $q = useQuasar();
 const link = redirect();
@@ -19,6 +21,8 @@ const row_val = ref();
 const staffSchedStore = useStaffSchedStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const rows = reactive({
   val: [],
@@ -44,22 +48,9 @@ const printSchedule = async () => {
   loading.value = true;
   try {
     const response = await staffSchedStore.printSchedule(row_val.value, emp_id);
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `staff_schedule_id_${row_val.value}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, `staff_schedule_id_${row_val.value}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${
-        error?.response?.data?.message || "Failed to print schedule."
-      } `,
-    });
+    notifyError(error, "Failed to print schedule.");
   }
 
   loading.value = false;
@@ -71,17 +62,9 @@ const deleteSched = async () => {
   try {
     const response = await staffSchedStore.deleteSched(row_val.value, emp_id);
 
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message}`,
-    });
+    notifySuccess(response?.data?.message);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${
-        error?.response?.data?.message || "Failed to remove schedule."
-      } `,
-    });
+    notifyError(error, "Failed to remove schedule.");
   }
 
   rows.dump = rows.val = await getDetails();

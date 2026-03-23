@@ -8,6 +8,8 @@ import { redirect } from "./constants/route-names";
 import { useTrainingBondStore } from "src/stores/Employee/TrainingBond/bond-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -20,6 +22,8 @@ const EmpID = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const row_id = ref(null);
 const print_form = ref("");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await trainingBondStore.getAllBonds(
@@ -34,18 +38,11 @@ const deleteBond = async () => {
   loading.value = true;
   try {
     const response = await trainingBondStore.removeBond(row_id.value, EmpID);
-
-    $q.notify({
-      type: "positive",
-      message: response.data.message,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };
@@ -58,21 +55,12 @@ const printBond = async () => {
       row_id.value,
       print_form.value
     );
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "training-" + print_form.value + "-id" + row_id.value,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "training-" + print_form.value + "-id" + row_id.value
+    );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };
@@ -107,7 +95,9 @@ const confirmAction = (id, type) => {
       break;
     case "edit":
       dialog.icon = "edit";
-      dialog.action = link.edit_page(id);
+      dialog.action = () => {
+        link.edit_page(id);
+      };
       break;
   }
 };

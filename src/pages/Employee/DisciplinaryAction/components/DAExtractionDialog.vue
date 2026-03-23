@@ -3,12 +3,13 @@ import moment from "moment";
 import { SessionStorage, useQuasar } from "quasar";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import { reactive, toRefs, watch } from "vue";
-import { daExtraction_columns } from "../constants/columns";
 import { useFinalizedDTRStore } from "src/stores/Reports/FinalDTRPerEmp/final-dtr-emp-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import FilingRequestsDialog from "./FilingRequestsDialog.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import DAExtractionFilters from "./DAExtractionFilters.vue";
+import DAExtractionResultsTable from "./DAExtractionResultsTable.vue";
 const props = defineProps({
   dialog: Object,
 });
@@ -302,272 +303,24 @@ const closeDialog = () => {
         <span class="q-ml-sm">{{ dialog.title }}</span>
       </q-card-section>
 
-      <q-card-section>
-        <div class="row">
-          <q-input
-            outlined
-            v-model="formData.dateFrom"
-            label="From Date"
-            readonly
-            class="q-pa-md col-xs-12 col-md-3"
-          >
-            <template v-slot:append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="formData.dateFrom" mask="YYYY-MM-DD">
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
+      <DAExtractionFilters
+        v-model:date-from="formData.dateFrom"
+        v-model:date-to="formData.dateTo"
+        v-model:data-to-extract="formData.data_to_extract"
+        v-model:pay-freq="formData.pay_freq"
+        :loading="utils.loading"
+        @extract="confirmAction"
+      />
 
-          <q-input
-            outlined
-            v-model="formData.dateTo"
-            label="To Date"
-            readonly
-            class="q-pa-md col-xs-12 col-md-3"
-          >
-            <template v-slot:append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date v-model="formData.dateTo" mask="YYYY-MM-DD">
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-
-          <q-select
-            outlined
-            class="q-pa-md col-xs-12 col-md-3"
-            :options="[
-              {
-                label: 'VACATION LEAVE',
-                value: {
-                  type: 'LV',
-                  type_meaning: 'VL',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'SICK LEAVE',
-                value: {
-                  type: 'LV',
-                  type_meaning: 'SL',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'EMERGENCY LEAVE',
-                value: {
-                  type: 'LV',
-                  type_meaning: 'EL',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'OVERTIME',
-                value: {
-                  type: 'OT',
-                  type_meaning: 'OT',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'WORK FROM HOME',
-                value: {
-                  type: 'WFH',
-                  type_meaning: 'WFH',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'OFFICIAL BUSINESS',
-                value: {
-                  type: 'OBT',
-                  type_meaning: 'OBT',
-                  query_mode: 1,
-                  category: 'LATE',
-                },
-              },
-              {
-                label: 'TARDINESS',
-                value: {
-                  type: 'LT',
-                  type_meaning: 'LT',
-                  query_mode: 1,
-                  category: 'TARDINESS',
-                },
-              },
-              {
-                label: 'NON-FILING LEAVE',
-                value: {
-                  type: 'LV',
-                  type_meaning: 'LV',
-                  query_mode: 1,
-                  category: 'NON',
-                },
-              },
-              {
-                label: 'NON-FILING UT',
-                value: {
-                  type: 'UT',
-                  type_meaning: 'UT',
-                  query_mode: 1,
-                  category: 'NON',
-                },
-              },
-              {
-                label: 'HABITUAL ABSENCES',
-                value: {
-                  type: 'ABS',
-                  type_meaning: 'ABS',
-                  query_mode: 1,
-                  category: '',
-                },
-              },
-            ]"
-            label="Data to Extract"
-            v-model="formData.data_to_extract"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-            fill-input
-            new-value-mode="add"
-          />
-          <q-select
-            outlined
-            class="q-pa-md col-xs-12 col-md-3"
-            :options="[
-              { label: 'Semi-Monthly', value: 'Semi-Monthly' },
-              { label: 'Monthly', value: 'Monthly' },
-            ]"
-            label="Pay Frequency"
-            v-model="formData.pay_freq"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-            fill-input
-            clearable
-            new-value-mode="add"
-          />
-        </div>
-        <div align="right" class="q-mr-md">
-          <q-btn
-            label="Extract"
-            color="primary"
-            :loading="utils.loading"
-            @click="confirmAction"
-          />
-        </div>
-      </q-card-section>
-
-      <q-card-section v-if="data.rows?.length > 0" class="row items-center">
-        <q-table
-          class="col-12 q-pa-md"
-          dense
-          :rows="data.rows"
-          :columns="daExtraction_columns"
-          row-key=""
-          :filter="utils.filter"
-          :rows-per-page-options="[5, 10, 15, 20, 30, 40, 50]"
-          no-data-label="No Records Available."
-        >
-          <template v-slot:top>
-            <p class="text-subtitle1">For Disciplinary Action</p>
-            <q-space />
-            <q-btn-dropdown
-              class="col-xs-12 col-md-2 q-pa-sm"
-              color="primary"
-              label="Actions"
-              auto-close
-            >
-              <q-list class="q-pa-sm" align="left" style="font-size: medium">
-                <q-item clickable @click="generateExcelOnExtractedData">
-                  <q-item-section avatar>
-                    <q-avatar icon="archive" color="green" text-color="white" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>Download as Excel</q-item-label>
-                  </q-item-section>
-                </q-item>
-                <q-item clickable @click="printExtractedData">
-                  <q-item-section avatar>
-                    <q-avatar icon="print" color="primary" text-color="white" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>Download as PDF</q-item-label>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-btn-dropdown>
-
-            <q-input
-              class="col-xs-12 col-md-2 q-pa-sm"
-              outlined
-              dense
-              debounce="300"
-              v-model="utils.filter"
-              placeholder="Search"
-            >
-              <template v-slot:append>
-                <q-icon name="search" />
-              </template>
-            </q-input>
-          </template>
-
-          <template v-slot:body-cell-action="props">
-            <q-td>
-              <q-btn
-                dense
-                flat
-                icon="print"
-                @click="() => printFinalizedDTR(props.row)"
-              >
-                <q-tooltip>Print Finalized DTR</q-tooltip>
-              </q-btn>
-              <q-btn
-                dense
-                flat
-                icon="visibility"
-                @click="() => extractFiledApplications(props.row)"
-              >
-                <q-tooltip>View Filing Requests</q-tooltip>
-              </q-btn>
-              <q-btn
-                dense
-                flat
-                icon="arrow_outward"
-                @click="() => console.log(props.row)"
-              >
-                <q-tooltip>Generate Memo</q-tooltip>
-              </q-btn>
-            </q-td>
-          </template>
-        </q-table>
-      </q-card-section>
+      <DAExtractionResultsTable
+        :rows="data.rows"
+        :filter="utils.filter"
+        @update:filter="utils.filter = $event"
+        @download-excel="generateExcelOnExtractedData"
+        @download-pdf="printExtractedData"
+        @print-dtr="printFinalizedDTR"
+        @view-filings="extractFiledApplications"
+      />
     </q-card>
 
     <FilingRequestsDialog :dialog="filingsDialog" />

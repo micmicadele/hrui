@@ -10,6 +10,8 @@ import { truncateData } from "src/hooks/dataManipulation";
 import ChipStatus from "./components/ChipStatus.vue";
 import { watch } from "vue";
 import { redirect } from "./constants/route-names";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const props = defineProps({
   data: Object,
@@ -39,6 +41,8 @@ const utils = reactive({
 });
 
 const daStore = useDisciplinaryActionStore();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const fetchDADetails = async () => {
   try {
@@ -92,25 +96,14 @@ const printDA = async () => {
   utils.loading = true;
   try {
     const response = await daStore.printDA(row_val.value, UserID);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "disciplinary_action_report_id#_" + row_val.value,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(
+      response,
+      "disciplinary_action_report_id#_" + row_val.value
+    );
     row_val.value = null;
     //
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${
-        error?.response?.data?.message || "An Error Occurred, Failed to Print"
-      }`,
-    });
+    notifyError(error, "An Error Occurred, Failed to Print");
   }
   utils.loading = false;
   return;
@@ -136,19 +129,12 @@ const cancelDA = async () => {
 
   try {
     const response = await daStore.cancelDA(formData, row_val.value);
-
-    $q.notify({
-      type: "positive",
-      message: response.data.message,
-    });
+    notifySuccess(response.data.message);
 
     await getEmployeeDA();
     row_val.value = null;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occurred"}`,
-    });
+    notifyError(error, "An Error Occurred");
   }
   utils.loading = false;
   return;

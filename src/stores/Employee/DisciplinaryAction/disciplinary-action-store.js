@@ -42,11 +42,9 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const printDA = async (id, UserID) => {
-    const response = await api.get(
-      `api/employee/disciplinary-action/print/${id}/${UserID}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `api/employee/disciplinary-action/print/${id}/${UserID}`,
+    });
   };
 
   const fetchAllDA = async (UserID) => {
@@ -94,13 +92,9 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const extractSummaryOfDA = async (formData) => {
-    const response = await api.get(
-      `/api/employee/disciplinary-action/details/summary/${formData.Employee}/${
-        formData.date_from
-      }/${formData.date_to}/${0}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/employee/disciplinary-action/details/summary/${formData.Employee}/${formData.date_from}/${formData.date_to}/${0}`,
+    });
   };
 
   const fetchViolationTypes = async () => {

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "training-bond-store";
 
@@ -54,8 +55,9 @@ export const useTrainingBondStore = defineStore(storeName, () => {
       url = `/api/tasks/training-bond/print-notice/${id}`;
     }
 
-    const response = await api.get(url);
-    return response;
+    return requestPrintBlob({
+      url,
+    });
   };
 
   return {

@@ -21,11 +21,16 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Assessment-family print API wrappers consolidated with `src/services/tasks/assessmentPrintService.js`
 - [x] APE notice printing standardized across add, edit, form, and listing pages
 - [x] OT Authorization, WAR, WAIR, and Payslip report print flows standardized
+- [x] Scheduled Leave, Training Bond, and Disciplinary Action print flows standardized
+- [x] MRF, Applicant Monitoring, Organizational Chart, Skeletal Schedule, and Staff Scheduling print flows standardized
+- [x] Position, LVOBOT monitoring, utility attendance, and CFD print flows standardized
+- [x] Scheduled Leave page sections and DA extraction dialog sections split into child components
+- [x] Attendance Evaluator profile and DTR table sections split into child components
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress
 - [ ] Extract all high-priority reusable components listed in this guide
-- [ ] Standardize every remaining legacy print flow in the project
+- [x] Standardize every remaining legacy print flow in the project
 - [ ] Split all remaining oversized pages into page shell + child sections/composables
 - [ ] Deduplicate all repeated store requests across the full repo
 - [ ] Finish repo-wide naming and folder normalization

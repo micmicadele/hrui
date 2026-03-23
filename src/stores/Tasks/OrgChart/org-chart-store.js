@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "org-chart-store";
 
@@ -83,11 +84,9 @@ export const useChartStore = defineStore(storeName, () => {
   };
 
   const printOrgChart = async (headuid) => {
-    const response = await api.get(
-      `/api/tasks/organizational-chart/print-organizational-chart/${headuid}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/organizational-chart/print-organizational-chart/${headuid}`,
+    });
   };
 
   const getAllEmployees = async () => {

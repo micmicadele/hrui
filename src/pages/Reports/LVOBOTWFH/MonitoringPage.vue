@@ -18,6 +18,8 @@ import {
   newDateTimeForMonitoring,
 } from "src/hooks/dateTimeFormatter";
 import OBArrivalDialog from "src/components/CustomDialogs/OBArrivalDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const InitialValues = {
   Employee: "",
@@ -34,6 +36,8 @@ const row_val = ref(null);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const EmpID = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const lvobotwfh = reactive(InitialValues);
 
@@ -273,16 +277,9 @@ const obArrival = async () => {
       extract();
     }
 
-    //
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message}`,
-    });
+    notifySuccess(response?.data?.message);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occured"}`,
-    });
+    notifyError(error, "An Error Occured");
   }
 
   fetching.value = false;
@@ -301,11 +298,10 @@ const printOBT = async () => {
       row_val.value,
       EmpID
     );
-
-    const { responseURL } = obt_response?.request;
-
-    window.open(responseURL, "OBT_FORM_PRINT_#" + row_val.value);
-  } catch (e) {}
+    openBlobUrl(obt_response, `OBT_FORM_PRINT_#${row_val.value}`);
+  } catch (error) {
+    notifyError(error, "Failed to print OBT form.");
+  }
 
   fetching.value = false;
   return;
@@ -323,20 +319,12 @@ const printAll = async () => {
 
   try {
     const response = await lvobotwfhStore.printAll(formData);
-
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "print-filed-lvobotwfh-" + formData.Employee + "-" + formData.Type,
-      "status=1,toolbar=1,menubar=1"
+    openBlobUrl(
+      response,
+      `print-filed-lvobotwfh-${formData.Employee}-${formData.Type}`
     );
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
 
   fetching.value = false;

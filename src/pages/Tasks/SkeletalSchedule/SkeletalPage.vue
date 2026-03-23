@@ -10,6 +10,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import BadgePercent from "./components/BadgePercent.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useSkeletalScheduleStore } from "src/stores/Tasks/SkeletalSchedule/skeletal-schedule-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const $q = useQuasar();
 const loading = ref(true);
@@ -26,6 +28,8 @@ const details = reactive({
 const rows = ref([]);
 const dump_val = ref([]);
 const row_val = ref();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await skeletalStore.getSkeletalSched(details.year, emp_id);
@@ -40,26 +44,9 @@ const action = async () => {
 
   try {
     const response = await skeletalStore.printSchedule(row_val.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "print-skeletal-schedule",
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, "print-skeletal-schedule");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };

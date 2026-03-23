@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api, parser_api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "applicant-store";
 
@@ -35,10 +36,9 @@ export const useApplicantStore = defineStore(storeName, () => {
   };
 
   const printApplicant = async (id) => {
-    const response = await api.get(
-      `/api/tasks/applicant-monitoring/print/${id}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/applicant-monitoring/print/${id}`,
+    });
   };
 
   const getAllApplicants = async (mrfid) => {
