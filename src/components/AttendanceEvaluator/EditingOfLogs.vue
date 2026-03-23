@@ -5,6 +5,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import loadingGif from "src/assets/snail_loading.gif";
 import moment from "moment";
+import { useNotify } from "src/pages/Others/QrCode/components/useNotify";
 
 const props = defineProps({
   data: Object,
@@ -20,7 +21,7 @@ const userLoggedIn = SessionStorage.getItem("auth-store");
 const disabled = ref(false);
 const loadingState = ref(false);
 const isLoading = ref(false);
-
+const notify = useNotify();
 const OldTimeLog = ref();
 const registerTime = (timekey, label) => {
   OldTimeLog.value = data.value.rows[timekey].in1;
@@ -57,7 +58,10 @@ const highlightInput = async (edit, label) => {
       disabled.value = false;
       data.value.rows[edit].editedin1 = true;
     } catch (error) {
-      console.log(error);
+      notify.showNotify(
+        "negative",
+        error?.response?.data?.message || "Something went wrong."
+      );
     }
   }
   if (label == "Out1") {
@@ -87,7 +91,10 @@ const highlightInput = async (edit, label) => {
       disabled.value = false;
       data.value.rows[edit].editedout1 = true;
     } catch (error) {
-      console.log(error);
+      notify.showNotify(
+        "negative",
+        error?.response?.data?.message || "Something went wrong."
+      );
     }
   }
   if (label == "In2") {
@@ -117,7 +124,10 @@ const highlightInput = async (edit, label) => {
       disabled.value = false;
       data.value.rows[edit].editedin2 = true;
     } catch (error) {
-      console.log(error);
+      notify.showNotify(
+        "negative",
+        error?.response?.data?.message || "Something went wrong."
+      );
     }
   }
   if (label == "Out2") {
@@ -147,7 +157,10 @@ const highlightInput = async (edit, label) => {
       disabled.value = false;
       data.value.rows[edit].editedout2 = true;
     } catch (error) {
-      console.log(error);
+      notify.showNotify(
+        "negative",
+        error?.response?.data?.message || "Something went wrong."
+      );
     }
   }
 };
