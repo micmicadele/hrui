@@ -38,7 +38,7 @@ defineProps({
     </div>
 
     <div class="col-12 col-md-8">
-      <AnnouncementsCard :items="content.announcements" />
+      <!-- <AnnouncementsCard :items="content.announcements" /> -->
     </div>
 
     <div class="col-12 col-md-4">
