@@ -90,15 +90,20 @@ const getDetails = async () => {
         },
       ];
 
-      hrDashboardContent.attendance.timeValue1 = formatLogTime(my_info?.dtr?.in1);
-      hrDashboardContent.attendance.timeValue2 = formatLogTime(my_info?.dtr?.out1);
-      hrDashboardContent.attendance.timeValue3 = formatLogTime(my_info?.dtr?.in2);
-      hrDashboardContent.attendance.timeValue4 = formatLogTime(my_info?.dtr?.out2);
+      hrDashboardContent.attendance.timeValue1 = formatLogTime(
+        my_info?.dtr?.in1
+      );
+      hrDashboardContent.attendance.timeValue2 = formatLogTime(
+        my_info?.dtr?.out1
+      );
+      hrDashboardContent.attendance.timeValue3 = formatLogTime(
+        my_info?.dtr?.in2
+      );
+      hrDashboardContent.attendance.timeValue4 = formatLogTime(
+        my_info?.dtr?.out2
+      );
       hrDashboardContent.attendance.shift =
-        my_info?.dtr?.shift ||
-        my_info?.dtr?.schedule ||
-        my_info?.shift ||
-        "";
+        my_info?.dtr?.shift || my_info?.dtr?.schedule || my_info?.shift || "";
       hrDashboardContent.attendance.restDays =
         my_info?.dtr?.rest_days || my_info?.rest_days || "";
 

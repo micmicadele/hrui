@@ -43,11 +43,11 @@ const timeEntries = computed(() => {
 const statusToneClass = computed(() => {
   const status = `${props.summary.status || ""}`.toLowerCase();
 
-  if (status === "present" || status === "online") {
+  if (status === "Present" || status === "online") {
     return "attendance-status--positive";
   }
 
-  if (status === "away") {
+  if (status === "Away") {
     return "attendance-status--muted";
   }
 
