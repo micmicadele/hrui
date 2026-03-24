@@ -107,7 +107,7 @@ const getDetails = async () => {
       hrDashboardContent.attendance.restDays =
         my_info?.dtr?.rest_days || my_info?.rest_days || "";
 
-      hrDashboardContent.attendance.status = my_info?.dtr?.is_in
+      hrDashboardContent.attendance.status = my_info?.is_in
         ? "Present"
         : "Away";
     }
