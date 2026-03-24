@@ -1,6 +1,7 @@
 import { api } from "src/boot/axios";
 import {
   requestAssessmentPrint,
+  requestBlankAssessmentPrint,
   requestOverallAssessmentPrint,
 } from "src/services/tasks/assessmentPrintService";
 
@@ -32,6 +33,8 @@ const fetchMappedRows = async (url, mapper = mapRowsWithSequence) => {
 
 export const createAssessmentCampaignService = ({
   taskPath,
+  postRequest = null,
+  supportsBlankPrint = false,
   supportsSinglePost = false,
   supportsExcelExtract = false,
 }) => {
@@ -49,7 +52,13 @@ export const createAssessmentCampaignService = ({
     printAssessment: (id) => requestAssessmentPrint(taskPath, id),
     printOverallAssessment: (id) =>
       requestOverallAssessmentPrint(taskPath, id),
-    post: (id) => api.patch(`${basePath}/post/${id}`),
+    post: (id, ...args) =>
+      postRequest
+        ? postRequest({ api, basePath, id, args })
+        : api.patch(`${basePath}/post/${id}`),
+    printBlankForm: supportsBlankPrint
+      ? (id) => requestBlankAssessmentPrint(taskPath, id)
+      : null,
     postSingle: supportsSinglePost
       ? (id) => api.patch(`${basePath}/post-single-assessment/${id}`)
       : null,

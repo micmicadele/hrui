@@ -28,6 +28,7 @@ const payslipStore = usePayslipStore();
 const rows = ref([]);
 const row_val = ref(null);
 const emp_id = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 const { openBlobUrl } = usePrintBlob();
 const { notifyError } = useAsyncAction();
 

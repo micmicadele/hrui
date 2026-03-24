@@ -1,6 +1,8 @@
 <script setup>
-import CardContainer from "src/components/CardContainer.vue";
+import DashboardOverview from "./components/DashboardOverview.vue";
+import { employeeDashboardContent } from "./constants/content";
 </script>
+
 <template>
-  <CardContainer>{{ "Hello! " }}</CardContainer>
+  <DashboardOverview :content="employeeDashboardContent" />
 </template>

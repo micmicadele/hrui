@@ -1,41 +1,20 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "department-profiling-store";
+const departmentService = createLibraryCrudService({
+  resourcePath: "department",
+});
 
 export const useDepartmentStore = defineStore(storeName, () => {
-  const saveDepartment = async (formData) => {
-    const response = await api.post(`/api/libraries/department`, formData);
-    return response;
-  };
+  const saveDepartment = (formData) => departmentService.save(formData);
 
-  const getAllDepartments = async () => {
-    const response = await api.get(`/api/libraries/department`);
-    const { data } = response;
+  const getAllDepartments = () => departmentService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((dept, index) => ({
-        no: index + 1,
-        ...dept,
-      }));
+  const updateDepartment = (formData, id) =>
+    departmentService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
-
-  const updateDepartment = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/department/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getDepartment = async (id) => {
-    const response = await api.get(`/api/libraries/department/${id}`);
-    return response;
-  };
+  const getDepartment = (id) => departmentService.fetchOne(id);
 
   return {
     saveDepartment,

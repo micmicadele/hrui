@@ -49,6 +49,16 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Training Bond and Certificate stores consolidated onto a shared employee training-record service
 - [x] Training and Event evaluation dashboard pages consolidated onto a shared campaign-dashboard composable
 - [x] Skip Level and Staff to Supervisor dashboard pages consolidated onto a shared assessment-dashboard composable
+- [x] 9 Box Tool dashboard aligned with shared assessment-dashboard composable and store consolidation completed
+- [x] Shared status/year/search toolbar generalized for optional tabs and extra actions, and remaining wrappers slimmed down
+- [x] HR dashboard landing page split into greeting and focused analytics section components
+- [x] Dashboard content/constants centralized, duplicate calendar event helpers extracted, and analytics requests moved behind a dashboard service
+- [x] Dashboard entry routing now selects HR vs employee overview, and both dashboards share one overview shell
+- [x] Dashboard quick-action route names centralized and aligned with real employee and HR dashboard destinations
+- [x] Dashboard greeting and attendance cards aligned to object-based content props and legacy dashboard content aliases removed
+- [x] Dashboard quick actions aligned to direct employee filing entry points and HR monitoring shortcuts
+- [x] Non Reporting, Records, and Awards & Recognition employee stores moved behind shared employee service modules
+- [x] Department, Division, Job Class, Paying Company, Position, Time Schedule, Trainors, and Logs Encoder stores consolidated onto a shared library CRUD service
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress

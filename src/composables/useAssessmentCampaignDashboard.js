@@ -18,6 +18,8 @@ export const useAssessmentCampaignDashboard = ({
   onOpenEvaluators,
   evaluatorsTooltip = "Evaluators",
   extraConfirmActions = {},
+  handlePostError = null,
+  resetTabOnPost = false,
 }) => {
   const { notifyError, notifySuccess } = useAsyncAction();
   const { openBlobUrl } = usePrintBlob();
@@ -64,10 +66,28 @@ export const useAssessmentCampaignDashboard = ({
 
     try {
       const response = await postAssessment(rowId.value);
+      if (!response) {
+        return;
+      }
+
       notifySuccess(response.data.message);
+      if (resetTabOnPost) {
+        tab.value = "";
+      }
       await refreshRows();
       dialog.show = false;
     } catch (error) {
+      if (handlePostError) {
+        const handled = await handlePostError({
+          error,
+          retry: postCurrentAssessment,
+        });
+
+        if (handled) {
+          return;
+        }
+      }
+
       notifyError(error);
     } finally {
       isLoading.value = false;

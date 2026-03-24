@@ -7,6 +7,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  showTabs: {
+    type: Boolean,
+    default: true,
+  },
   addLabel: {
     type: String,
     default: "New",
@@ -16,6 +20,10 @@ const props = defineProps({
     default: "New Entry",
   },
   filter: {
+    type: String,
+    default: "",
+  },
+  inputClass: {
     type: String,
     default: "",
   },
@@ -43,7 +51,7 @@ defineEmits(["add", "update:filter", "update:tab", "update:year"]);
 <template>
   <TableSearchToolbar
     :model-value="filter"
-    input-class=""
+    :input-class="inputClass"
     @update:model-value="$emit('update:filter', $event)"
   >
     <template #actions>
@@ -60,9 +68,11 @@ defineEmits(["add", "update:filter", "update:tab", "update:year"]);
           {{ addTooltip }}
         </q-tooltip>
       </q-btn>
+      <slot name="extra-actions" />
 
       <q-space />
       <q-tabs
+        v-if="showTabs"
         :model-value="tab"
         narrow-indicator
         dense
@@ -78,7 +88,7 @@ defineEmits(["add", "update:filter", "update:tab", "update:year"]);
           :label="tabOption.label"
         />
       </q-tabs>
-      <q-space />
+      <q-space v-if="showTabs" />
 
       <TableYearFilter
         :model-value="year"
