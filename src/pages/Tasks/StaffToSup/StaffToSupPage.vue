@@ -1,117 +1,35 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar, SessionStorage } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/SkipLevel/components/ChipStatus.vue";
+import StaffToSupTableToolbar from "./components/StaffToSupTableToolbar.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { truncateData } from "src/hooks/dataManipulation";
-import { usePrintBlob } from "src/composables/usePrintBlob";
-import { useAsyncAction } from "src/composables/useAsyncAction";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import TableTruncatedCell from "src/components/tables/TableTruncatedCell.vue";
+import { useAssessmentCampaignDashboard } from "src/composables/useAssessmentCampaignDashboard";
 
-const rows = ref([]);
-const $q = useQuasar();
-const loading = ref(true);
-const filter = ref("");
 const staffToSupStore = useStaffToSupStore();
 const link = redirect();
-const row_id = ref("");
-const isLoading = ref(false);
-const tab = ref("");
-const dump_val = ref([]);
-const year = ref(new Date().getFullYear());
-const { openBlobUrl } = usePrintBlob();
-const { notifyError, notifySuccess } = useAsyncAction();
-
-const getDetails = async (year) => {
-  return await staffToSupStore.getAllStaffToSup(year);
-};
-
-const printAssessment = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await staffToSupStore.printOverallAssessment(row_id.value);
-    openBlobUrl(response, "staff-to-supervisor-overall");
-  } catch (error) {
-    notifyError(error, "Failed to print, please try again.");
-  }
-  isLoading.value = false;
-};
-
-const postAssessment = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await staffToSupStore.postAssessment(row_id.value);
-    notifySuccess(response.data.message);
-    rows.value = await getDetails();
-    dump_val.value = await rows.value;
-  } catch (error) {
-    notifyError(error);
-  }
-  isLoading.value = false;
-};
-
-const dialog = reactive({
-  show: false,
-  action: null,
-  icon: "",
-  title: "",
-  label: "",
-});
-
-const confirmAction = (id, type) => {
-  dialog.show = true;
-  row_id.value = id;
-
-  switch (type) {
-    case "print":
-      dialog.action = printAssessment;
-      dialog.icon = "print";
-      dialog.title = "Print Assessment Results?";
-      break;
-    case "post":
-      dialog.action = postAssessment;
-      dialog.icon = "publish";
-      dialog.title = "Post Assessment Results?";
-      break;
-  }
-};
-
-watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
-    if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.status == newVal);
-    } else {
-      rows.value = dump_val.value;
-    }
-  }
-);
-
-// for year filter
-watch(
-  () => year.value,
-  async (newVal, oldVal) => {
-    if (newVal != "") {
-      tab.value = "";
-      rows.value = await getDetails(year.value);
-      dump_val.value = await rows.value;
-      loading.value = false;
-    }
-  }
-);
-
-onMounted(async () => {
-  rows.value = await getDetails(year.value);
-  dump_val.value = await rows.value;
-  loading.value = false;
+const {
+  dialog,
+  filter,
+  getRowActions,
+  handleTableAction,
+  isLoading,
+  loading,
+  rows,
+  tab,
+  year,
+} = useAssessmentCampaignDashboard({
+  fetchList: staffToSupStore.getAllStaffToSup,
+  printOverallAssessment: staffToSupStore.printOverallAssessment,
+  postAssessment: staffToSupStore.postAssessment,
+  buildPrintFileName: () => "staff-to-supervisor-overall",
+  onOpenEvaluators: (row) => link.evaluators_page(row.id),
 });
 </script>
 <template>
@@ -128,75 +46,23 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
-        </q-tabs>
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
-        <!-- Search -->
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <StaffToSupTableToolbar
+          :filter="filter"
+          :tab="tab"
+          :year="year"
+          @add="link.add_page()"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @update:year="year = $event"
+        />
       </template>
       <template v-slot:body-cell-not_posted="props">
-        <q-td :props="props">
-          {{
-            props.row.not_posted
-              ? truncateData(props.row.not_posted, 24)
-              : "COMPLETED"
-          }}
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            {{ props.row.not_posted }}
-          </q-tooltip>
-        </q-td>
+        <TableTruncatedCell
+          :cell-props="props"
+          :text="props.row.not_posted"
+          :max-length="24"
+          fallback="COMPLETED"
+        />
       </template>
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
@@ -206,48 +72,10 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            v-if="props.row.status == 0"
-            dense
-            round
-            flat
-            icon="publish"
-            align="center"
-            @click="confirmAction(props.row.id, 'post')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Post Assessment
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :disable="props.row.status == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.id, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.status == 0
-                  ? "Assessment not yet posted"
-                  : "Print Results"
-              }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="group"
-            align="center"
-            @click="link.evaluators_page(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Evaluators
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

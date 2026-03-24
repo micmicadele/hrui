@@ -12,6 +12,8 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import { use9BoxToolstore } from "src/stores/Tasks/9BoxTool/9-box-tool-store";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import BoxToolEvaluatorToolbar from "./BoxToolEvaluatorToolbar.vue";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -58,6 +60,34 @@ const dialog = reactive({
 const confirmPrinting = (id) => {
   dialog.show = true;
   row_id.value = id;
+};
+
+const getRowActions = (row) => [
+  {
+    key: "print",
+    icon: "print",
+    disable: row.posted == 0,
+    tooltip:
+      row.posted == 0 ? "Assessment not yet posted" : "Print Assessment",
+  },
+  {
+    key: "answer",
+    icon: "description",
+    disable: row.posted == 1,
+    tooltip:
+      row.posted == 1 ? "Assessment already posted" : "Answer Assessment",
+  },
+];
+
+const handleTableAction = (action, row) => {
+  switch (action) {
+    case "answer":
+      link.assessment_page(row.box_tool_head_id, row.empid);
+      break;
+    case "print":
+      confirmPrinting(row.id);
+      break;
+  }
 };
 
 watch(
@@ -107,19 +137,10 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-space />
-
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <BoxToolEvaluatorToolbar
+          :filter="filter"
+          @update:filter="filter = $event"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -129,43 +150,10 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.posted == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmPrinting(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.posted == 0
-                  ? "Assessment not yet posted"
-                  : "Print Assessment"
-              }}
-            </q-tooltip>
-          </q-btn>
-
-          <q-btn
-            :disable="props.row.posted == 0 ? false : true"
-            dense
-            round
-            flat
-            icon="description"
-            align="center"
-            @click="
-              link.assessment_page(props.row.box_tool_head_id, props.row.empid)
-            "
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.posted == 1
-                  ? "Assessment already posted"
-                  : "Answer Assessment"
-              }}
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

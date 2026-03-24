@@ -10,6 +10,8 @@ import DateDialog from "src/components/CustomDialogs/DateDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useBranchAssignmentStore } from "src/stores/Employee/BranchAssignment/branch-assignment-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import BranchAssignmentTableToolbar from "./components/BranchAssignmentTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -103,7 +105,7 @@ const dialog = reactive({
   end_date: "",
 });
 
-const confirm_action = (id, type) => {
+const confirmAction = (id, type) => {
   dialog.type = type;
 
   switch (type) {
@@ -118,6 +120,40 @@ const confirm_action = (id, type) => {
   }
   dialog.show = true;
   row_id.value = id;
+};
+
+const getRowActions = (row) => [
+  {
+    key: "tag",
+    icon: "check",
+    tooltip: "Tag as Done",
+    show: row.status == 0 && is_hr == 1,
+  },
+  {
+    key: "edit",
+    icon: "edit",
+    disable: row.status == 1,
+    tooltip:
+      row.status == 1
+        ? "Unable to Edit, already tagged as done."
+        : "Edit Details",
+    show: is_hr == 1,
+  },
+  {
+    key: "delete",
+    icon: "delete",
+    tooltip: "Delete",
+    show: row.status == 0 && is_hr == 1,
+  },
+];
+
+const handleTableAction = (action, row) => {
+  if (action === "edit") {
+    link.edit_page(row.id);
+    return;
+  }
+
+  confirmAction(row.id, action);
 };
 
 watch(
@@ -163,63 +199,16 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New
-          </q-tooltip>
-        </q-btn>
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Ongoing" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
-        </q-tabs>
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <BranchAssignmentTableToolbar
+          :filter="filter"
+          :is-hr="is_hr"
+          :tab="tab"
+          :year="year"
+          @add="link.add_page()"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @update:year="year = $event"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -231,52 +220,10 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-badge v-if="is_hr == 0" rounded color="grey" label="No Actions" />
-
-          <q-btn
-            v-if="props.row.status == 0 && is_hr == 1"
-            dense
-            round
-            flat
-            icon="check"
-            align="center"
-            @click="confirm_action(props.row.id, 'tag')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Tag as Done
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :disable="props.row.status == 1 ? true : false"
-            v-if="is_hr == 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="link.edit_page(props.row.id)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.status == 1
-                  ? "Unable to Edit, already tagged as done."
-                  : "Edit Details"
-              }}
-            </q-tooltip>
-          </q-btn>
-
-          <q-btn
-            v-if="props.row.status == 0 && is_hr == 1"
-            dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirm_action(props.row.id, 'delete')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Delete
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

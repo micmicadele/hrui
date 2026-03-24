@@ -6,7 +6,7 @@ Refactor the existing Quasar UI codebase into a cleaner, more maintainable struc
 Use this guide as the working instruction set for the refactor.
 
 ## Progress Tracker
-Updated: 2026-03-23
+Updated: 2026-03-24
 
 Checked items below are work that has already been completed in the codebase.
 Unchecked items are still active and not yet complete repo-wide.
@@ -31,6 +31,24 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Time Schedule weekday fields extracted into a reusable form component
 - [x] Staff Scheduling form split into filter and editable schedule table components
 - [x] Disciplinary Action form split into violation section and history table components
+- [x] Shared table action-button and truncated-tooltip cell components extracted and reused in Disciplinary Action and Work Suspension
+- [x] Shared year-filter control and feature table toolbar components extracted for Disciplinary Action and Work Suspension
+- [x] Disciplinary Action summary and per-employee report dialog flow normalized into one configurable path
+- [x] Exit Interview table toolbar and row action handling aligned with shared table components
+- [x] Skip Level table toolbar, truncated cell, and row action handling aligned with shared table components
+- [x] Staff to Supervisor table toolbar, truncated cell, and row action handling aligned with shared table components
+- [x] Shared status/year/search table toolbar extracted and reused for assessment-style task pages
+- [x] Training and Event evaluation stores consolidated onto a shared task service factory
+- [x] Training and Event evaluation evaluator pages consolidated onto a shared page composable and branch/status table toolbar
+- [x] Skip Level and Staff to Supervisor stores consolidated onto a shared assessment task service factory
+- [x] Skip Level and Staff to Supervisor evaluator pages aligned with shared search/action table components
+- [x] Training Bond and Certificate pages aligned with shared table toolbar/action components
+- [x] 9 Box Tool store partially consolidated and dashboard/evaluator pages aligned with shared table components
+- [x] Early Dismissal and Work Suspension yearly CRUD stores consolidated, and Early Dismissal aligned with shared table toolbar/action components
+- [x] Temporary Branch Assignment aligned with shared status/year/search toolbar and table action-button components
+- [x] Training Bond and Certificate stores consolidated onto a shared employee training-record service
+- [x] Training and Event evaluation dashboard pages consolidated onto a shared campaign-dashboard composable
+- [x] Skip Level and Staff to Supervisor dashboard pages consolidated onto a shared assessment-dashboard composable
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress

@@ -1,5 +1,6 @@
 <script setup>
-import { truncateData } from "src/hooks/dataManipulation";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import TableTruncatedCell from "src/components/tables/TableTruncatedCell.vue";
 import ChipStatus from "./ChipStatus.vue";
 
 defineProps({
@@ -10,6 +11,16 @@ defineProps({
 });
 
 const emit = defineEmits(["cancel", "edit", "print"]);
+
+const getRowActions = () => [
+  { key: "edit", icon: "edit", tooltip: "Edit" },
+  { key: "cancel", icon: "cancel", tooltip: "Cancel" },
+  { key: "print", icon: "print", tooltip: "Print" },
+];
+
+const handleAction = (action, row) => {
+  emit(action, row.UniqueId);
+};
 </script>
 
 <template>
@@ -23,37 +34,21 @@ const emit = defineEmits(["cancel", "edit", "print"]);
     no-data-label="No Records Available."
   >
     <template #body-cell-description="props">
-      <q-td :props="props">
-        {{
-          props.row.description
-            ? truncateData(props.row.description, 60)
-            : "No Indicated Description"
-        }}
-        <q-tooltip
-          v-if="props.row.description"
-          content-class="bg-grey-9 text-white"
-          :offset="[5, 5]"
-        >
-          {{ props.row.description }}
-        </q-tooltip>
-      </q-td>
+      <TableTruncatedCell
+        :cell-props="props"
+        :text="props.row.description"
+        :max-length="60"
+        fallback="No Indicated Description"
+      />
     </template>
 
     <template #body-cell-suspensionDates="props">
-      <q-td :props="props">
-        {{
-          props.row.suspensionDates
-            ? truncateData(props.row.suspensionDates, 35)
-            : "No Suspension Dates"
-        }}
-        <q-tooltip
-          v-if="props.row.suspensionDates"
-          content-class="bg-grey-9 text-white"
-          :offset="[5, 5]"
-        >
-          {{ props.row.suspensionDates }}
-        </q-tooltip>
-      </q-td>
+      <TableTruncatedCell
+        :cell-props="props"
+        :text="props.row.suspensionDates"
+        :max-length="35"
+        fallback="No Suspension Dates"
+      />
     </template>
 
     <template #body-cell-cancel="props">
@@ -64,42 +59,10 @@ const emit = defineEmits(["cancel", "edit", "print"]);
 
     <template #body-cell-action="props">
       <q-td>
-        <q-btn
-          dense
-          round
-          flat
-          icon="edit"
-          align="center"
-          @click="emit('edit', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Edit
-          </q-tooltip>
-        </q-btn>
-        <q-btn
-          dense
-          round
-          flat
-          icon="cancel"
-          align="center"
-          @click="emit('cancel', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Cancel
-          </q-tooltip>
-        </q-btn>
-        <q-btn
-          dense
-          round
-          flat
-          icon="print"
-          align="center"
-          @click="emit('print', props.row.UniqueId)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Print
-          </q-tooltip>
-        </q-btn>
+        <TableActionButtons
+          :actions="getRowActions(props.row)"
+          @action="handleAction($event, props.row)"
+        />
       </q-td>
     </template>
   </q-table>

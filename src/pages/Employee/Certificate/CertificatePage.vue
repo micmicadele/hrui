@@ -10,6 +10,8 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import { copyText } from "src/hooks/dataManipulation";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import CertificateTableToolbar from "./components/CertificateTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -40,6 +42,24 @@ const printCertificate = async (dt) => {
     notifyError(error, "Printing failed, please try again!");
   }
   loading.value = false;
+};
+
+const getRowActions = (row) => [
+  {
+    key: "print",
+    icon: "print",
+    disable: row.status != 1,
+    tooltip: "Print Certificate",
+  },
+];
+
+const handleTableAction = (action, row) => {
+  if (action === "print") {
+    printCertificate({
+      id: row.event_id,
+      empid: row.empid,
+    });
+  }
 };
 
 watch(
@@ -82,52 +102,14 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Posted" />
-        </q-tabs>
-
-        <q-space />
-
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <CertificateTableToolbar
+          :filter="filter"
+          :tab="tab"
+          :year="year"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @update:year="year = $event"
+        />
       </template>
 
       <template v-slot:body-cell-type_of_event="props">
@@ -163,24 +145,10 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.status != 1"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="
-              printCertificate({
-                id: props.row.event_id,
-                empid: props.row.empid,
-              })
-            "
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print Certificate
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

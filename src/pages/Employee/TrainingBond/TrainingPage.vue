@@ -10,6 +10,8 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import TrainingBondActionCell from "./components/TrainingBondActionCell.vue";
+import TrainingBondTableToolbar from "./components/TrainingBondTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -49,7 +51,6 @@ const deleteBond = async () => {
 
 const printBond = async () => {
   loading.value = true;
-  console.log(print_form.value);
   try {
     const response = await trainingBondStore.printBond(
       row_id.value,
@@ -131,115 +132,25 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          class="q-pr-md"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Bond
-          </q-tooltip>
-        </q-btn>
-
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
-        <q-input
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <TrainingBondTableToolbar
+          :filter="filter"
+          :year="year"
+          :is-hr="is_hr"
+          @add="link.add_page()"
+          @update:filter="filter = $event"
+          @update:year="year = $event"
+        />
       </template>
 
       <template v-slot:body-cell-action="props">
-        <q-td v-if="is_hr == 1">
-          <q-btn-dropdown class="q-ml-lg" outline color="black" icon="print">
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="confirmAction(props.row.uid, 'print contract to')"
-              >
-                <q-item-section avatar>
-                  <q-avatar icon="print" color="black" text-color="white" />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>Print Contract</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-list>
-
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="confirmAction(props.row.uid, 'print notice to')"
-              >
-                <q-item-section avatar>
-                  <q-avatar icon="print" color="black" text-color="white" />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>Print Notice</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-
-          <q-btn
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="confirmAction(props.row.uid, 'edit')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirmAction(props.row.uid, 'remove')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Delete
-            </q-tooltip>
-          </q-btn>
-        </q-td>
+        <TrainingBondActionCell
+          :row="props.row"
+          :is-hr="is_hr"
+          @edit="confirmAction($event, 'edit')"
+          @print-contract="confirmAction($event, 'print contract to')"
+          @print-notice="confirmAction($event, 'print notice to')"
+          @remove="confirmAction($event, 'remove')"
+        />
       </template>
     </q-table>
   </PageWrapper>

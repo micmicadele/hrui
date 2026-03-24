@@ -8,6 +8,8 @@ import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useEarlyDismissalStore } from "src/stores/Tasks/EarlyDismissal/early-dismissal";
 import ChipStatus from "./components/ChipStatus.vue";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import EarlyDismissalTableToolbar from "./components/EarlyDismissalTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -69,6 +71,24 @@ const dialog = reactive({
   label: "",
 });
 
+const getRowActions = (row) => [
+  {
+    key: "delete",
+    icon: "delete",
+    tooltip: row.posted == 0 ? "Delete" : "Already Posted",
+  },
+  {
+    key: "edit",
+    icon: "edit",
+    disable: row.posted == 1,
+    tooltip: row.posted == 0 ? "Edit" : "Already Posted",
+  },
+];
+
+const handleTableAction = (action, row) => {
+  confirmAction(row.recordno, action);
+};
+
 const confirmAction = (id, type) => {
   dialog.show = true;
   row_id.value = id;
@@ -106,42 +126,11 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          class="q-pr-md"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Early Dismissal Order
-          </q-tooltip>
-        </q-btn>
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 2, value: +year - 2 },
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-            { label: +year + 2, value: +year + 2 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
+        <EarlyDismissalTableToolbar
+          :year="year"
+          @add="link.add_page()"
+          @update:year="year = $event"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -152,33 +141,10 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <!-- delete -->
-          <q-btn
-            dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirmAction(props.row.recordno, 'delete')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{ props.row.posted == 0 ? "Delete" : "Already Posted" }}
-            </q-tooltip>
-          </q-btn>
-          <!-- edit -->
-          <q-btn
-            :disable="props.row.posted == 1"
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="confirmAction(props.row.recordno, 'edit')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{ props.row.posted == 0 ? "Edit" : "Already Posted" }}
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

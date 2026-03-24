@@ -11,13 +11,13 @@ const { dialog } = toRefs(props);
 const $q = useQuasar();
 
 const validate = () => {
-  for (let key in dialog.value.data) {
-    if (dialog.value.data[key] == "") {
-      return false;
-    }
+  const { Employee, date_from, date_to } = dialog.value.data || {};
+
+  if (dialog.value.requireEmployee && !Employee) {
+    return false;
   }
 
-  return true;
+  return Boolean(date_from && date_to);
 };
 
 const confirmAction = () => {
@@ -47,7 +47,7 @@ const confirmAction = () => {
           <EmployeeSelectorAll
             :data="dialog.data"
             :css="'col-12'"
-            :customLabel="'Employee'"
+            :customLabel="dialog.employeeLabel || 'Employee'"
           />
 
           <q-input
