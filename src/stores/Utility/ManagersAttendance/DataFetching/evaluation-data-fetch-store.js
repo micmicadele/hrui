@@ -1,27 +1,17 @@
 import { defineStore } from "pinia";
-import { fetchEmployeeInformation } from "src/services/utility/employeeLookupService";
-import { fetchReferenceData } from "src/services/utility/referenceDataService";
+import {
+  fetchAttendanceEmployeeInformation,
+  fetchManagersAttendanceOptions,
+} from "src/services/utility/attendanceDataService";
 
-const storeName = "evaluation-data-fetching-store";
+const storeName = "managers-attendance-data-store";
 
-export const useEvalDataFetch = defineStore(storeName, () => {
+export const useManagersAttendanceDataStore = defineStore(storeName, () => {
   // Employee Info
   const getEmployeeInformation = async (EmpID) =>
-    fetchEmployeeInformation(EmpID);
+    fetchAttendanceEmployeeInformation(EmpID);
 
-  const getAllManagers = async () => {
-    const managers = await fetchReferenceData("managers");
-
-    if (managers.length > 0) {
-      const result = managers.map((ee) => ({
-        value: ee.EmpID,
-        label: (ee.wname ?? ee.Wname ?? "").trim(),
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getAllManagers = async () => fetchManagersAttendanceOptions();
 
   return {
     getAllManagers,

@@ -6,7 +6,7 @@ Refactor the existing Quasar UI codebase into a cleaner, more maintainable struc
 Use this guide as the working instruction set for the refactor.
 
 ## Progress Tracker
-Updated: 2026-03-24
+Updated: 2026-03-25
 
 Checked items below are work that has already been completed in the codebase.
 Unchecked items are still active and not yet complete repo-wide.
@@ -59,6 +59,8 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Dashboard quick actions aligned to direct employee filing entry points and HR monitoring shortcuts
 - [x] Non Reporting, Records, and Awards & Recognition employee stores moved behind shared employee service modules
 - [x] Department, Division, Job Class, Paying Company, Position, Time Schedule, Trainors, and Logs Encoder stores consolidated onto a shared library CRUD service
+- [x] Utility attendance evaluator, managers attendance/logs, and yearly attendance stores consolidated behind shared attendance services, with duplicate store ids normalized in that cluster
+- [x] Managers Logs Encoding page split into page shell, feature sections, and page composable, with shared editable date-time table cell extraction
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress

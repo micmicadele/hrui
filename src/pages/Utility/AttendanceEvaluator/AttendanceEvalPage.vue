@@ -17,7 +17,7 @@ import { fetchData, fetchAllPendings, fetchDTR } from "./functions/fetching";
 import { SessionStorage, useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
+import { useAttendanceEvaluatorExtractionStore } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import EditingOfLogs from "src/components/AttendanceEvaluator/EditingOfLogs.vue";
 import UnextractedEmployees from "src/components/AttendanceEvaluator/UnextractedEmployees.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
@@ -37,7 +37,7 @@ const {
 ///
 
 ///
-const extractStore = useExtractDtrFetch();
+const extractStore = useAttendanceEvaluatorExtractionStore();
 
 const editLogs = ref(false);
 const $q = useQuasar();

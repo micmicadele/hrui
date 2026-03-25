@@ -7,7 +7,7 @@ import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store.js";
+import { useAttendanceEvaluatorDataStore } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store.js";
 import ShowTimeID from "./components/ShowTimeID.vue";
 
 const rows = ref([]);
@@ -17,7 +17,7 @@ const router = useRouter();
 const loading = ref(true);
 const isLoading = ref(false);
 const filter = ref("");
-const evaluatorStore = useEvalDataFetch();
+const evaluatorStore = useAttendanceEvaluatorDataStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const row_val = ref();
 const empid = router.currentRoute.value.params.empid;

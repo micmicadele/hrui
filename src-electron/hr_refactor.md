@@ -6,7 +6,7 @@ Refactor the existing Quasar UI codebase into a cleaner, more maintainable struc
 Use this guide as the working instruction set for the refactor.
 
 ## Progress Tracker
-Updated: 2026-03-23
+Updated: 2026-03-25
 
 Checked items below are work that has already been completed in the codebase.
 Unchecked items are still active and not yet complete repo-wide.
@@ -31,6 +31,8 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Time Schedule weekday fields extracted into a reusable form component
 - [x] Staff Scheduling form split into filter and editable schedule table components
 - [x] Disciplinary Action form split into violation section and history table components
+- [x] Utility attendance evaluator, managers attendance/logs, and yearly attendance stores consolidated behind shared attendance services, with duplicate store ids normalized in that cluster
+- [x] Managers Logs Encoding page split into page shell, feature sections, and page composable, with shared editable date-time table cell extraction
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress

@@ -1,31 +1,19 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
-import { requestPrintBlob } from "src/services/print/printService";
+import {
+  extractManagersAttendanceDtr,
+  printManagersAttendanceSheet,
+} from "src/services/utility/attendanceWorkflowService";
 
-const storeName = "extraction-dtr-fetching-store";
+const storeName = "managers-attendance-extraction-store";
 
-export const useExtractDtrFetch = defineStore(storeName, () => {
-  const extractDtr = async (formData) => {
-    const response = await api.post(
-      `/api/utility/managers-attendance/calculate`,
-      formData
-    );
-    const { data } = response;
-
-    if (data.raw.length > 0) {
-      const result = data.raw.map((dt) => ({
-        ...dt,
-        pml: dt.pl + dt.ml,
-      }));
-
-      return { rows: result, summary: data.summary };
-    }
-    return { rows: [], summary: [] };
-  };
+export const useManagersAttendanceExtractionStore = defineStore(storeName, () => {
+  const extractDtr = async (formData) => extractManagersAttendanceDtr(formData);
 
   const printAttendance = async (formData) => {
-    return requestPrintBlob({
-      url: `/api/utility/print/generate-managers-attendance/${formData.EmpID}/${formData.month}/${formData.year}`,
+    return printManagersAttendanceSheet({
+      empId: formData.EmpID,
+      month: formData.month,
+      year: formData.year,
     });
   };
 

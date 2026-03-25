@@ -143,6 +143,24 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     return [];
   };
 
+  const getForApprovalsHRStaff = async (EmpID) => {
+    const response = await api.get(
+      `/api/employee/suspension-entry/for-approval-staff/${EmpID}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((dt, index) => ({
+        no: index + 1,
+        ...dt,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   const approveSuspension = async (formData) => {
     const response = await api.patch(
       `/api/employee/suspension-entry/approve`,
@@ -150,7 +168,13 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     );
     return response;
   };
-
+  const markAsRead = async (formData) => {
+    const response = await api.patch(
+      `/api/employee/suspension-entry/mark-as-read`,
+      formData
+    );
+    return response;
+  };
   return {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
@@ -163,5 +187,7 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     getRenderedSuspensions,
     getForApprovals,
     approveSuspension,
+    getForApprovalsHRStaff,
+    markAsRead,
   };
 });
