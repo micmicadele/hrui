@@ -23,11 +23,11 @@ const color = (value) => {
     return "green";
   }
 
-  if (progress >= 0.4 && progress <= 0.6) {
+  if (progress >= 0.4 && progress <= 0.69) {
     return "orange";
   }
 
-  if (progress >= 0.0 && progress <= 0.3) {
+  if (progress >= 0.0 && progress <= 0.39) {
     return "red";
   }
 
@@ -47,7 +47,10 @@ const color = (value) => {
         <div class="text-weight-medium">{{ item.value }}</div>
       </div>
 
-      <q-linear-progress :value="item.progress" :color="color(item.color ?? item.progress)" />
+      <q-linear-progress
+        :value="item.progress"
+        :color="color(item.color ?? item.progress)"
+      />
 
       <div v-if="index < items.length - 1" class="q-mt-md" />
     </template>

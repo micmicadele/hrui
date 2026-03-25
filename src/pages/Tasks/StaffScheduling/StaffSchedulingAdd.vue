@@ -20,6 +20,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 const initialValue = {
   Employees: [],
   Branches: "",
+  PayFreq: "",
   period_from: "",
   period_to: "",
   staff: [],

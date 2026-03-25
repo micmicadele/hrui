@@ -9,6 +9,7 @@ const emit = defineEmits([
   "update:employeeIds",
   "update:periodFrom",
   "update:periodTo",
+  "update:payfreq",
 ]);
 
 const emitFilter = (val, update, abort, type) => {
@@ -23,6 +24,7 @@ const props = defineProps({
   isLoading: Boolean,
   minDate: String,
   periodFrom: String,
+  payfreq: String,
   periodTo: String,
   staffCount: Number,
   submitting: Boolean,
@@ -47,6 +49,11 @@ const periodToModel = computed({
   get: () => props.periodTo ?? "",
   set: (value) => emit("update:periodTo", value),
 });
+
+const payfreqModel = computed({
+  get: () => props.payfreq ?? "",
+  set: (value) => emit("update:payfreq", value),
+});
 </script>
 
 <template>
@@ -59,7 +66,7 @@ const periodToModel = computed({
         fill-input
         use-input
         hide-selected
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-md"
         :options="branches.val"
         label="Select Branch"
         option-label="brloc"
@@ -67,7 +74,9 @@ const periodToModel = computed({
         emit-value
         map-options
         v-model="branchModel"
-        @filter="(val, update, abort) => emitFilter(val, update, abort, 'branch')"
+        @filter="
+          (val, update, abort) => emitFilter(val, update, abort, 'branch')
+        "
       >
         <template v-if="branchModel" #append>
           <q-icon
@@ -77,17 +86,36 @@ const periodToModel = computed({
           />
         </template>
       </q-select>
-
+      <q-select
+        outlined
+        class="col-xs-12 col-md-3 q-pa-md"
+        :options="[
+          { label: 'Monthly', value: 'Monthly' },
+          { label: 'Semi-Monthly', value: 'Semi-Monthly' },
+        ]"
+        label="Select Pay Frequency"
+        option-label="label"
+        option-value="value"
+        emit-value
+        map-options
+        v-model="payfreqModel"
+      >
+      </q-select>
       <q-input
         outlined
+        readonly
         mask="date"
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-md"
         label="Period From"
         v-model="periodFromModel"
       >
         <template #append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-popup-proxy
+              cover
+              transition-show="scale"
+              transition-hide="scale"
+            >
               <q-date
                 v-model="periodFromModel"
                 :options="(date) => date >= minDate"
@@ -102,15 +130,20 @@ const periodToModel = computed({
       </q-input>
 
       <q-input
+        readonly
         outlined
         mask="date"
-        class="col-xs-12 col-md-4 q-pa-md"
+        class="col-xs-12 col-md-3 q-pa-md"
         label="Period To"
         v-model="periodToModel"
       >
         <template #append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-popup-proxy
+              cover
+              transition-show="scale"
+              transition-hide="scale"
+            >
               <q-date
                 v-model="periodToModel"
                 :options="(date) => date >= minDate"

@@ -49,10 +49,11 @@ const getBranches = async () => {
   return;
 };
 
-const getDetails = async (Branch) => {
+const getDetails = async (Branch, PayFreq) => {
   is_loading.value = true;
   const formData = {
     Branches: Branch,
+    PayFreq: PayFreq,
   };
 
   const response = await staffSchedStore.fetchBranchEmployees(formData);
@@ -230,7 +231,7 @@ const validateTime = (value) => {
 };
 
 watch(
-  () => data.value.Branches,
+  () => [data.value.Branches, data.value.PayFreq],
   async (newVal, oldVal) => {
     if (newVal != "" && newVal != oldVal) {
       if (!isFirstRun.value) {
@@ -242,7 +243,7 @@ watch(
 
       employee.opt = [];
       employee.val = [];
-      await getDetails(newVal);
+      await getDetails(data.value.Branches, data.value.PayFreq);
     }
   }
 );
@@ -260,6 +261,7 @@ onMounted(async () => {
       :employee-options="employee.val"
       :is-loading="is_loading"
       :min-date="minDate"
+      :payfreq="data.PayFreq"
       :period-from="data.period_from"
       :period-to="data.period_to"
       :staff-count="data.staff.length"
@@ -268,6 +270,7 @@ onMounted(async () => {
       @update:employee-ids="data.Employees = $event"
       @update:period-from="data.period_from = $event"
       @update:period-to="data.period_to = $event"
+      @update:payfreq="data.PayFreq = $event"
       @filter="
         ({ val, update, abort, type }) => filterFn(val, update, abort, type)
       "

@@ -68,7 +68,7 @@ export const view_sched_cols = [
     label: "In 1",
     align: "left",
     field: "in1",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "-"}`,
     sortable: true,
   },
 
@@ -78,7 +78,7 @@ export const view_sched_cols = [
     label: "Out 1",
     align: "left",
     field: "out1",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "-"}`,
     sortable: true,
   },
   {
@@ -87,7 +87,7 @@ export const view_sched_cols = [
     label: "In 2",
     align: "left",
     field: "in2",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "-"}`,
     sortable: true,
   },
 
@@ -97,7 +97,7 @@ export const view_sched_cols = [
     label: "Out 2",
     align: "left",
     field: "out2",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? val : "-"}`,
     sortable: true,
   },
   {
