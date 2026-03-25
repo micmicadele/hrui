@@ -1,54 +1,30 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "position-profiling-store";
+const positionService = createLibraryCrudService({
+  resourcePath: "position",
+});
 
 export const usePositionStore = defineStore(storeName, () => {
-  const savePositions = async (formData) => {
-    const response = await api.post(`/api/libraries/position`, formData);
-    return response;
-  };
+  const savePositions = (formData) => positionService.save(formData);
 
-  const getAllPositions = async () => {
-    const response = await api.get(`/api/libraries/position`);
-    const { data } = response;
+  const getAllPositions = () => positionService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((pos, index) => ({
-        no: index + 1,
-        ...pos,
-      }));
+  const updatePosition = (formData, id) =>
+    positionService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
-
-  const updatePosition = async (formData, id) => {
-    const response = await api.patch(`api/libraries/position/${id}`, formData);
-    return response;
-  };
-
-  const getPosition = async (id) => {
-    const response = await api.get(`/api/libraries/position/${id}`);
-    return response;
-  };
+  const getPosition = (id) => positionService.fetchOne(id);
 
   const printPositionDetails = async (position_id) => {
-    const response = await api.get(
-      `/api/tasks/employee-evaluation/print-job-description/${position_id}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/employee-evaluation/print-job-description/${position_id}`,
+    });
   };
 
-  const uploadExcelFile = async (formData) => {
-    const response = await api.post(
-      `/api/libraries/position/upload-positions`,
-      formData
-    );
-    return response;
-  };
+  const uploadExcelFile = (formData) =>
+    positionService.postToPath(`/api/libraries/position/upload-positions`, formData);
 
   return {
     printPositionDetails,

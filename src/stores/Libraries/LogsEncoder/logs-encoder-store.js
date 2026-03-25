@@ -1,46 +1,23 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "logs-encoder-profiling-store";
+const logsEncoderService = createLibraryCrudService({
+  resourcePath: "logs-encoder",
+});
 
 export const useLogsEncoderStore = defineStore(storeName, () => {
-  const saveLogsEncoder = async (formData) => {
-    const response = await api.post(`/api/libraries/logs-encoder`, formData);
-    return response;
-  };
+  const saveLogsEncoder = (formData) => logsEncoderService.save(formData);
 
-  const getAllLogsEncoder = async () => {
-    const response = await api.get(`/api/libraries/logs-encoder`);
-    const { data } = response;
+  const getAllLogsEncoder = () => logsEncoderService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((LogsEncoder, index) => ({
-        no: index + 1,
-        ...LogsEncoder,
-      }));
+  const updateLogsEncoder = (formData, id) =>
+    logsEncoderService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
+  const getLogsEncoder = (id) => logsEncoderService.fetchOne(id);
 
-  const updateLogsEncoder = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/logs-encoder/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getLogsEncoder = async (id) => {
-    const response = await api.get(`/api/libraries/logs-encoder/${id}`);
-    return response;
-  };
-
-  const deleteLogsEncoder = async (id) => {
-    const response = await api.delete(`/api/libraries/logs-encoder/${id}`);
-    return response;
-  };
+  const deleteLogsEncoder = (id) => logsEncoderService.remove(id);
 
   const fetchManagers = async (id, is_hr) => {
     const response = await api.get(

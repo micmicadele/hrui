@@ -21,6 +21,7 @@ const staff_sched_id = router.currentRoute.value.params.id;
 const initialValue = {
   Employees: [],
   Branches: "",
+  PayFreq: "",
   period_from: "",
   period_to: "",
   staff: [],
@@ -53,6 +54,7 @@ const fetchData = async () => {
     data.Branches = response.data.division;
     data.period_from = response.data.period_from;
     data.period_to = response.data.period_to;
+    data.PayFreq = response.data.payfreq;
 
     response.data.body.forEach((item) => {
       staff = [...staff, { ...item }]; // Reassign to trigger reactivity

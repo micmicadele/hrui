@@ -19,7 +19,8 @@ const initialValue = {
   CalDesc: "",
   is_editing: false,
   CalDate: "",
-  Branch: "",
+  Branches: [],
+  NonEgBranch: "",
   UserID: emp_id,
 };
 
@@ -71,6 +72,11 @@ const storeData = async () => {
   }
 
   try {
+    if (formData.NonEgBranch != "") {
+      formData.Branches = [formData.NonEgBranch];
+    }
+    delete formData.NonEgBranch;
+
     const response = await holidayStore.saveHoliday(formData);
 
     $q.notify({

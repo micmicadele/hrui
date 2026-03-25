@@ -1,0 +1,122 @@
+/* eslint-disable vue/no-mutating-props */
+<script setup>
+import moment from "moment";
+import { toRef } from "vue";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
+import BranchSelector from "src/components/Selectors/BranchSelector.vue";
+
+const props = defineProps({
+  currentDate: {
+    type: String,
+    required: true,
+  },
+  data: {
+    type: Object,
+    required: true,
+  },
+  isHr: {
+    type: [String, Number],
+    required: true,
+  },
+});
+
+defineEmits(["submit"]);
+
+const form = toRef(props, "data");
+</script>
+
+<template>
+  <div class="q-gutter-sm" v-if="isHr == 1">
+    <q-radio v-model="form.type" val="emp" label="Per Employee" />
+    <q-radio v-model="form.type" val="division" label="Per Division" />
+  </div>
+  <div class="row">
+    <EmployeeSelectorAll
+      v-if="form.type == 'emp' && isHr == 1"
+      :data="form"
+      :css="'col-12'"
+      :customLabel="'Employee'"
+    />
+    <div class="col-12 row" v-if="form.type == 'division'">
+      <BranchSelector
+        :isRange="false"
+        :data="form"
+        :css="'col-xs-12 col-md-6 q-pa-md'"
+      />
+      <q-select
+        outlined
+        class="col-xs-12 col-md-6 q-pa-md"
+        :options="[
+          { label: 'Monthly', value: 'Monthly' },
+          { label: 'Semi-Monthly', value: 'Semi-Monthly' },
+        ]"
+        label="Pay Frequency"
+        v-model="form.pay_freq"
+        option-label="label"
+        option-value="value"
+        emit-value
+        map-options
+      />
+    </div>
+
+    <q-input
+      outlined
+      label="From"
+      class="col-xs-12 col-md-6 q-pa-md"
+      v-model="form.start_period"
+      mask="date"
+    >
+      <template v-slot:append>
+        <q-icon name="event" class="cursor-pointer">
+          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-date
+              v-model="form.start_period"
+              :options="(date) => date <= currentDate"
+            >
+              <div class="row items-center justify-end">
+                <q-btn v-close-popup label="Close" color="primary" flat />
+              </div>
+            </q-date>
+          </q-popup-proxy>
+        </q-icon>
+      </template>
+    </q-input>
+
+    <q-input
+      outlined
+      label="To"
+      class="col-xs-12 col-md-6 q-pa-md"
+      v-model="form.end_period"
+      mask="date"
+    >
+      <template v-slot:append>
+        <q-icon name="event" class="cursor-pointer">
+          <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-date
+              v-model="form.end_period"
+              :options="
+                (date) => {
+                  const maxDate = moment(form.start_period)
+                    .add(30, 'days')
+                    .format('YYYY/MM/DD');
+                  return (
+                    date >= form.start_period &&
+                    date <= maxDate &&
+                    date <= currentDate
+                  );
+                }
+              "
+            >
+              <div class="row items-center justify-end">
+                <q-btn v-close-popup label="Close" color="primary" flat />
+              </div>
+            </q-date>
+          </q-popup-proxy>
+        </q-icon>
+      </template>
+    </q-input>
+  </div>
+  <div class="text-right q-mt-sm q-mr-sm">
+    <q-btn color="primary" icon="print" label="Print" @click="$emit('submit')" />
+  </div>
+</template>

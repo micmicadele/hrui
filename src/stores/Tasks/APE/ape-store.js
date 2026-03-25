@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 import { classTypes } from "src/pages/Tasks/APE/constants/options";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "ape-store";
 
@@ -177,10 +178,9 @@ export const useAPEStore = defineStore(storeName, () => {
   };
 
   const printNoticeForAPE = async (formData) => {
-    const response = await api.get(
-      `/api/tasks/annual-physical-exam/print-notice/${formData.EmpID}/${formData.year}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/annual-physical-exam/print-notice/${formData.EmpID}/${formData.year}`,
+    });
   };
 
   return {

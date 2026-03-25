@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  makeDateReadableBasic,
+  newTimeForMonitoring,
+} from "src/hooks/dateTimeFormatter";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "contractuals-profiling-store";
 
@@ -36,7 +41,44 @@ export const useContractualsStore = defineStore(storeName, () => {
     return response;
   };
 
+  const extractTimeLogs = async (formData) => {
+    if (formData.reporttype == "print") {
+      return requestPrintBlob({
+        method: "post",
+        url: `/api/libraries/contractuals/extract-logs`,
+        data: formData,
+      });
+    } else {
+      const response = await api.post(
+        `/api/libraries/contractuals/extract-logs`,
+        formData
+      );
+
+      const { head, logs } = response.data;
+
+      if (logs?.length > 0) {
+        const result = logs.map((dt, index) => ({
+          employeeid: head?.empid,
+          name: head?.fullname,
+          ...(head?.type === "sec"
+            ? dt
+            : {
+                date: makeDateReadableBasic(dt.trdate),
+                in1: dt.in1 ? newTimeForMonitoring(dt.in1) : "-- : --",
+                out1: dt.out1 ? newTimeForMonitoring(dt.out1) : "-- : --",
+                in2: dt.in2 ? newTimeForMonitoring(dt.in2) : "-- : --",
+                out2: dt.out2 ? newTimeForMonitoring(dt.out2) : "-- : --",
+              }),
+        }));
+
+        return result;
+      }
+      return [];
+    }
+  };
+
   return {
+    extractTimeLogs,
     getAllContractuals,
     tagAsInactive,
     saveData,

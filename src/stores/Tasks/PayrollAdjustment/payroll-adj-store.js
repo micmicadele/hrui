@@ -75,7 +75,7 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
   };
 
   const updateAdjustment = async (formData, adjid) => {
-    const response = await api.post(
+    const response = await api.patch(
       `/api/tasks/payroll-adjustment/update-request/${adjid}`,
       formData
     );

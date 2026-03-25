@@ -13,6 +13,9 @@ import ContributionStatusDialog from "src/components/CustomDialogs/ContributionS
 import QRDialog from "src/components/CustomDialogs/QRDialog.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 import ExtractionOfInfo from "./components/ExtractionOfInfo.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import InfoSheetTableToolbar from "./components/InfoSheetTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -25,6 +28,8 @@ const tab = ref("Active");
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const row_val = ref(null);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const dump_val = ref([]);
 
@@ -55,21 +60,9 @@ const printPR = async () => {
 
   try {
     const response = await InfoSheetStore.printPersonnelRecord(row_val.value);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `Personnel_Record_${row_val.value}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, `Personnel_Record_${row_val.value}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -121,10 +114,7 @@ const fetchContriDetails = async () => {
       contri_dialog.details.sect = data.sect;
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -145,19 +135,13 @@ const updateContriStatus = async () => {
       row_val.value
     );
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     contri_dialog.show = false;
     contri_dialog.details.eSSSstat = "";
     contri_dialog.details.sect = "";
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -179,10 +163,7 @@ const displayContactCard = async () => {
     qr_dialog.show = true;
   } catch (error) {
     console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -193,15 +174,9 @@ const resetPassword = async () => {
   try {
     const response = await InfoSheetStore.resetUserPassword(row_val.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };
@@ -265,10 +240,7 @@ const uploadExcel = async () => {
   formData.append("UserID", emp_id);
 
   if (excel_upload_dialog.data.file == null) {
-    $q.notify({
-      type: "negative",
-      message: `Please upload a file!`,
-    });
+    notifyError(null, "Please upload a file!");
     loading.value = false;
     return;
   }
@@ -278,19 +250,13 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-    $q.notify({
-      type: "positive",
-      message: `${
-        response?.data?.message || "Excel file uploaded successfully"
-      }`,
-    });
+    notifySuccess(
+      response?.data?.message || "Excel file uploaded successfully"
+    );
 
     excel_upload_dialog.data.file = null;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An error occurred"}`,
-    });
+    notifyError(error, "An error occurred");
   }
 
   loading.value = false;
@@ -360,126 +326,18 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-group push>
-          <!-- new actions -->
-          <q-btn
-            v-if="is_hr == 1"
-            dense
-            icon="archive"
-            label="Extract Info"
-            color="green"
-            class="q-px-md"
-            @click="extract_info_dialog.show = true"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Extract Employee Information
-            </q-tooltip>
-          </q-btn>
-          <!-- actions -->
-          <q-btn-dropdown
-            v-if="is_hr == 1"
-            split
-            color="primary"
-            push
-            no-caps
-            icon="add"
-            label="New Employee"
-            @click="confirmItemClick('new')"
-          >
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="confirmItemClick('records')"
-              >
-                <q-item-section avatar>
-                  <q-avatar
-                    icon="upload_file"
-                    color="primary"
-                    text-color="white"
-                  />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>Employee Records </q-item-label>
-                  <q-item-label caption>Upload Excel</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-icon name="info" color="green" />
-                </q-item-section>
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="confirmItemClick('awards')"
-              >
-                <q-item-section avatar>
-                  <q-avatar
-                    icon="upload_file"
-                    color="primary"
-                    text-color="white"
-                  />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>Employee Awards and Recognitions </q-item-label>
-                  <q-item-label caption>Upload Excel</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-icon name="info" color="green" />
-                </q-item-section>
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="confirmItemClick('class')"
-              >
-                <q-item-section avatar>
-                  <q-avatar
-                    icon="upload_file"
-                    color="primary"
-                    text-color="white"
-                  />
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>Employee Class </q-item-label>
-                  <q-item-label caption>Upload Excel</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-icon name="info" color="green" />
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-        </q-btn-group>
-
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Inactive"
-            label="Inactive"
-          />
-        </q-tabs>
-        <q-space />
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <InfoSheetTableToolbar
+          :filter="filter"
+          :is-hr="is_hr"
+          :tab="tab"
+          @new="confirmItemClick('new')"
+          @open-extract="extract_info_dialog.show = true"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @upload-awards="confirmItemClick('awards')"
+          @upload-class="confirmItemClick('class')"
+          @upload-records="confirmItemClick('records')"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">

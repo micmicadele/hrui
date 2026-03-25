@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "disciplinary-action-store";
 
@@ -41,11 +42,9 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const printDA = async (id, UserID) => {
-    const response = await api.get(
-      `api/employee/disciplinary-action/print/${id}/${UserID}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `api/employee/disciplinary-action/print/${id}/${UserID}`,
+    });
   };
 
   const fetchAllDA = async (UserID) => {
@@ -75,14 +74,29 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     return response;
   };
 
-  const extractSummaryOfDA = async (formData) => {
-    const response = await api.get(
-      `/api/employee/disciplinary-action/details/summary/${formData.Employee}/${
-        formData.date_from
-      }/${formData.date_to}/${0}`
+  const extractFilings = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/extract-filings`,
+      formData
     );
 
     return response;
+  };
+
+  const printExtractedDA = async (formData) => {
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/employee/disciplinary-action/print`,
+      data: formData,
+    });
+  };
+
+  const extractSummaryOfDA = async (formData) => {
+    const employeeId = formData.Employee ?? 0;
+
+    return requestPrintBlob({
+      url: `/api/employee/disciplinary-action/details/summary/${employeeId}/${formData.date_from}/${formData.date_to}/${0}`,
+    });
   };
 
   const fetchViolationTypes = async () => {
@@ -147,5 +161,7 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     fetchAllDA,
     saveDA,
     fetchDAFromID,
+    printExtractedDA,
+    extractFilings,
   };
 });

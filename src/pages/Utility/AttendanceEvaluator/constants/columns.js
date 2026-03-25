@@ -160,6 +160,15 @@ export const columns = [
     sortable: false,
   },
   {
+    name: "mcl",
+    required: true,
+    label: "MCL",
+    align: "left",
+    field: "mcl",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
     name: "el",
     required: true,
     label: "EL",

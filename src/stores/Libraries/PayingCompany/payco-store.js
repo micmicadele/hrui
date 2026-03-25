@@ -1,41 +1,20 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "payco-profiling-store";
+const payingCompanyService = createLibraryCrudService({
+  resourcePath: "paying-company",
+});
 
 export const usePayCoStore = defineStore(storeName, () => {
-  const savePayCo = async (formData) => {
-    const response = await api.post(`/api/libraries/paying-company`, formData);
-    return response;
-  };
+  const savePayCo = (formData) => payingCompanyService.save(formData);
 
-  const getAllPayCo = async () => {
-    const response = await api.get(`/api/libraries/paying-company`);
-    const { data } = response;
+  const getAllPayCo = () => payingCompanyService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((payco, index) => ({
-        no: index + 1,
-        ...payco,
-      }));
+  const updatePayCo = (formData, id) =>
+    payingCompanyService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
-
-  const updatePayCo = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/paying-company/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getPayCo = async (id) => {
-    const response = await api.get(`/api/libraries/paying-company/${id}`);
-    return response;
-  };
+  const getPayCo = (id) => payingCompanyService.fetchOne(id);
 
   return {
     savePayCo,

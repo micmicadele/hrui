@@ -1,20 +1,24 @@
 import moment from "moment";
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import {
+  fetchAllEmployees,
+  fetchBranchEmployees,
+  fetchEmployeeInformation,
+} from "src/services/utility/employeeLookupService";
+import {
+  fetchBranches,
+  fetchTimeSchedules,
+} from "src/services/utility/referenceDataService";
 
 const storeName = "evaluation-data-fetching-store";
 
 export const useEvalDataFetch = defineStore(storeName, () => {
   const getAllBranches = async () => {
-    const employee_id = sessionStorage.getItem("hr_emp_id");
+    const branches = await fetchBranches();
 
-    const response = await api.get(
-      `/api/utility/libraries/branches/${employee_id}/all`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((br) => ({
+    if (branches.length > 0) {
+      const result = branches.map((br) => ({
         value: br.brloc.trim(),
         label: br.brloc.trim(),
       }));
@@ -25,11 +29,10 @@ export const useEvalDataFetch = defineStore(storeName, () => {
   };
 
   const getAllTimeIds = async () => {
-    const response = await api.get(`/api/utility/libraries/time-schedules`);
-    const { data } = response;
+    const timeSchedules = await fetchTimeSchedules();
 
-    if (data.length > 0) {
-      const result = data.map((tid) => ({
+    if (timeSchedules.length > 0) {
+      const result = timeSchedules.map((tid) => ({
         value: tid.timeid,
         label: tid.timeid + " - " + tid.description,
       }));
@@ -40,22 +43,14 @@ export const useEvalDataFetch = defineStore(storeName, () => {
   };
 
   // Employee Info
-  const getEmployeeInformation = async (EmpID) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-employee-information/${EmpID}`
-    );
-
-    return response;
-  };
+  const getEmployeeInformation = async (EmpID) =>
+    fetchEmployeeInformation(EmpID);
 
   const getAllEmployees = async (eRem) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-all-employees/${eRem}`
-    );
-    const { data } = response;
+    const employees = await fetchAllEmployees(eRem);
 
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
+    if (employees.length > 0) {
+      const result = employees.map((ee) => ({
         value: ee.EmpID,
         label: ee.Wname.trim(),
       }));
@@ -66,13 +61,15 @@ export const useEvalDataFetch = defineStore(storeName, () => {
   };
 
   const getBranchEmployees = async (eRem, Div, Freq, EmpID) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}/${EmpID}`
-    );
-    const { data } = response;
+    const employees = await fetchBranchEmployees({
+      eRem,
+      division: Div,
+      frequency: Freq,
+      empId: EmpID,
+    });
 
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
+    if (employees.length > 0) {
+      const result = employees.map((ee) => ({
         value: ee.EmpID,
         label: ee.Wname.trim(),
       }));

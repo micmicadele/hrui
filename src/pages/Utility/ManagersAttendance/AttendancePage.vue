@@ -1,4 +1,3 @@
-;
 <script setup>
 import { shortenDate, newDateTime } from "src/hooks/dateTimeFormatter";
 import { formatDate } from "src/hooks/convertDateToDay";
@@ -12,7 +11,10 @@ import { useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { useExtractDtrFetch } from "src/stores/Utility/ManagersAttendance/Extraction/extraction-dtr-store";
-import CardContainer from "src/components/CardContainer.vue";
+import ManagersAttendanceFilters from "./components/ManagersAttendanceFilters.vue";
+import ManagersAttendanceSummary from "./components/ManagersAttendanceSummary.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const { info, fetchEmployees } = fetchData();
 const { employee_info, fetchEmployeeDetails } = fetchEEData();
@@ -36,6 +38,8 @@ const summary = ref([]);
 const isLoading = ref(false);
 const hide = ref(true);
 const empImg = ref(placeholder);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 function toHoursAndMinutes(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
@@ -125,10 +129,7 @@ const mainClick = async () => {
         });
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
     rows.value = [];
   }
 
@@ -157,12 +158,12 @@ const print = async () => {
     year: eeData.selectedYear,
   };
 
-  const response = await extractStore.printAttendance(formData);
-
-  const { responseURL } = response?.request;
-
-  // forms
-  window.open(responseURL, "w1", "status=1,toolbar=1,menubar=1");
+  try {
+    const response = await extractStore.printAttendance(formData);
+    openBlobUrl(response, "w1");
+  } catch (error) {
+    notifyError(error);
+  }
 
   isLoading.value = false;
 };
@@ -258,80 +259,17 @@ onMounted(async () => {
         <q-card>
           <q-card-section>
             <div class="row justify-center">
-              <div class="row col-xs-12">
-                <q-select
-                  dense
-                  outlined
-                  class="col-xs-12 col-lg q-ma-sm"
-                  :options="months"
-                  label="Select Month"
-                  v-model="eeData.selectedMonth"
-                  map-options
-                  option-label="label"
-                  option-value="value"
-                />
-                <q-select
-                  dense
-                  outlined
-                  class="col-xs-12 col-lg q-ma-sm"
-                  :options="[
-                    {
-                      label: +eeData.selectedYear - 1,
-                      value: +eeData.selectedYear - 1,
-                    },
-                    {
-                      label: +eeData.selectedYear,
-                      value: +eeData.selectedYear,
-                    },
-                    {
-                      label: +eeData.selectedYear + 1,
-                      value: +eeData.selectedYear + 1,
-                    },
-                  ]"
-                  label="Year"
-                  v-model="eeData.selectedYear"
-                  option-label="label"
-                  option-value="value"
-                  emit-value
-                  map-options
-                />
-
-                <q-select
-                  :readonly="info.employee_state"
-                  use-input
-                  label="Select Employee"
-                  dense
-                  outlined
-                  class="col-xs-12 col-lg q-ma-sm"
-                  :options="eeData.employee"
-                  hide-selected
-                  fill-input
-                  v-model="eeData.selectedEmployee"
-                  @filter="
-                    (val, update, abort) =>
-                      filterFn(val, update, abort, 'employees')
-                  "
-                  option-label="label"
-                  option-value="value"
-                  emit-value
-                  map-options
-                >
-                  <template v-slot:no-option>
-                    <q-item>
-                      <q-item-section class="text-black">
-                        No results
-                      </q-item-section>
-                    </q-item>
-                  </template>
-                </q-select>
-
-                <q-btn
-                  class="col-xs-12 col-lg-2 q-ma-sm"
-                  color="primary"
-                  label="Extract"
-                  @click="mainClick"
-                />
-              </div>
+              <ManagersAttendanceFilters
+                :data="eeData"
+                :employee-options="eeData.employee"
+                :employee-readonly="info.employee_state"
+                :months="months"
+                @extract="mainClick"
+                @filter-employees="
+                  (val, update, abort) =>
+                    filterFn(val, update, abort, 'employees')
+                "
+              />
             </div>
 
             <div class="row">
@@ -584,67 +522,10 @@ onMounted(async () => {
         </q-tr>
       </template>
     </q-table>
-    <CardContainer v-if="rows.length > 0">
-      <div class="q-pa-md" align="center">
-        <span class="text-h6">SUMMARY</span>
-      </div>
-      <div class="row q-pa-md">
-        <table
-          class="col"
-          style="border: 1px solid black; border-collapse: collapse"
-        >
-          <tr>
-            <th>Required Working Hours</th>
-            <th>Actual Hours Worked</th>
-            <th>Excess Hours Worked</th>
-            <th>Working Hours Lost</th>
-          </tr>
-          <tr align="center">
-            <td>{{ toHoursAndMinutes(summary["required_rendered_hours"]) }}</td>
-            <td>{{ toHoursAndMinutes(summary["total_rendered_hours"]) }}</td>
-            <td>
-              {{ toHoursAndMinutes(summary["excess_hours"]) ?? "-" }}
-            </td>
-            <td>
-              {{ toHoursAndMinutes(summary["lost_hours"]) ?? "-" }}
-            </td>
-          </tr>
-        </table>
-      </div>
-      <div class="row q-pa-md">
-        <table
-          class="col"
-          style="border: 1px solid black; border-collapse: collapse"
-        >
-          <tr>
-            <th>Days Worked</th>
-            <th>AWOP</th>
-            <th>OB</th>
-            <th>WFH</th>
-            <th>EL</th>
-            <th>SL</th>
-            <th>VL</th>
-            <th>PML</th>
-            <th>BL</th>
-
-            <th>HOL</th>
-            <th>RD</th>
-          </tr>
-          <tr align="center">
-            <td>{{ summary["total_days_of_month"] }}</td>
-            <td>{{ summary["awop"] }}</td>
-            <td>{{ summary["ob"] }}</td>
-            <td>{{ summary["wfh"] }}</td>
-            <td>{{ summary["el"] }}</td>
-            <td>{{ summary["sl"] }}</td>
-            <td>{{ summary["vl"] }}</td>
-            <td>{{ summary["pl"] + summary["ml"] }}</td>
-            <td>{{ summary["bl"] }}</td>
-            <td>{{ summary["hol"] }}</td>
-            <td>{{ summary["rd"] }}</td>
-          </tr>
-        </table>
-      </div>
-    </CardContainer>
+    <ManagersAttendanceSummary
+      v-if="rows.length > 0"
+      :summary="summary"
+      :format-minutes="toHoursAndMinutes"
+    />
   </PageWrapper>
 </template>

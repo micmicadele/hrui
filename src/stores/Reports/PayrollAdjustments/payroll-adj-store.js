@@ -1,16 +1,15 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "payroll-adjustment-store";
 
 export const usePayrollAdjStore = defineStore(storeName, () => {
   const extractDetails = async (formData) => {
-    const response = await api.post(
-      `/api/reports/payroll-adjustment/extract`,
-      formData
-    );
-
-    return response;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/reports/payroll-adjustment/extract`,
+      data: formData,
+    });
   };
   return { extractDetails };
 });

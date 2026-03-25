@@ -7,6 +7,8 @@ import { onMounted, ref, reactive } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const data = reactive({
   main: [],
@@ -16,6 +18,8 @@ const data = reactive({
 const $q = useQuasar();
 const wairStore = useWAIRStore();
 const link = redirect();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const utils = reactive({
   filter: "",
@@ -29,10 +33,7 @@ const getDetails = async () => {
     const response = await wairStore.getAllData(utils.year);
     data.main = data.dup = response;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "Error fetching WAIR details."}`,
-    });
+    notifyError(error, "Error fetching WAIR details.");
   }
   utils.loading = false;
   return;
@@ -43,16 +44,9 @@ const deleteWAIR = async (id) => {
 
   try {
     const response = await wairStore.deleteWAIR(id);
-
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message || "WAIR deleted successfully"}`,
-    });
+    notifySuccess(response?.data?.message || "WAIR deleted successfully");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "Error deleting WAIR"}`,
-    });
+    notifyError(error, "Error deleting WAIR");
   }
 
   utils.loading = false;
@@ -65,10 +59,7 @@ const printWAIR = async (id) => {
   try {
     // printing from
     const form_res = await wairStore.printWAIR(id, "form");
-
-    window.open(form_res.request.responseURL,
-      "wair_form_#_" + id,
-      "status=1,toolbar=1,menubar=1");
+    openBlobUrl(form_res, "wair_form_#_" + id);
 
     // check employees count
     const emp_count = await wairStore.fetching("wair-body", id);
@@ -77,16 +68,10 @@ const printWAIR = async (id) => {
     if (emp_count.data.count > 1) {
       // printing employees
       const emp_res = await wairStore.printWAIR(id, "employees");
-
-      window.open(emp_res.request.responseURL,
-        "wair_employees_#_" + id,
-        "status=1,toolbar=1,menubar=1");
+      openBlobUrl(emp_res, "wair_employees_#_" + id);
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "Error printing WAIR"}`,
-    });
+    notifyError(error, "Error printing WAIR");
   }
 
   utils.loading = false;

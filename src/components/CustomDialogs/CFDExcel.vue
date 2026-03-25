@@ -3,6 +3,8 @@ import { SessionStorage, useQuasar } from "quasar";
 import CardContainer from "../CardContainer.vue";
 import { reactive, toRefs } from "vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const props = defineProps({
   dialog: Object,
@@ -12,6 +14,8 @@ const { dialog } = toRefs(props);
 const $q = useQuasar();
 const cfdStore = useCFDStore();
 const EmpID = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const params = reactive({
   type: "",
@@ -36,21 +40,10 @@ const extractData = async () => {
 
   try {
     const response = await cfdStore.printExtractedData(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      $q.notify({
-        type: "positive",
-        message: `Data has been extracted, please wait...`,
-      });
-      window.open(responseURL, params.type, "status=1,toolbar=1,menubar=1");
-    }
-  } catch (e) {
-    $q.notify({
-      type: "negative",
-      message: `${e.response.data.message}`,
-    });
+    notifySuccess("Data has been extracted, please wait...");
+    openBlobUrl(response, params.type);
+  } catch (error) {
+    notifyError(error);
   }
 };
 

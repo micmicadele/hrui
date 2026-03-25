@@ -6,10 +6,14 @@ import DeptForm from "./form-extensions/DeptForm.vue";
 import { reactive, ref, watch } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useWarStore } from "src/stores/Reports/WAR/war-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const loading = ref(false);
 const warStore = useWarStore();
 const $q = useQuasar();
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const initialValue = {
   type: "",
@@ -79,23 +83,10 @@ const extractData = async () => {
   }
   try {
     const response = await warStore.printReports(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      $q.notify({
-        type: "positive",
-        message: `Data has been extracted, please wait...`,
-      });
-
-      window.open(responseURL, formData.type, "status=1,toolbar=1,menubar=1");
-    }
+    notifySuccess("Data has been extracted, please wait...");
+    openBlobUrl(response, formData.type);
   } catch (error) {
-    console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
 };

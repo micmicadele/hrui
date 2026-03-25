@@ -1,0 +1,45 @@
+export const columns = [
+  {
+    name: "EmpID",
+    required: true,
+    label: "Employee ID",
+    align: "left",
+    field: "EmpID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "fullname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "fullname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "last_log",
+    required: true,
+    label: "Last Recorded Log",
+    align: "left",
+    field: "last_log",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "days_absent",
+    required: true,
+    label: "Days gone.",
+    align: "left",
+    field: "days_absent",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

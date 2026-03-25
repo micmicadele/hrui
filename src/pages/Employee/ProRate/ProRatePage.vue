@@ -6,12 +6,13 @@ import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useProRateStore } from "src/stores/Employee/ProRate/pro-rate-store";
-import { printPopUp } from "src/hooks/printUtility";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const $q = useQuasar();
 const link = redirect();
+const { openBlobUrl } = usePrintBlob();
 const utility = reactive({
   loading: false,
   filter: "",
@@ -98,7 +99,7 @@ const print = async (id) => {
     utility.loading = true;
     const response = await printReport({ uid: id }, "report");
 
-    printPopUp("ProRate Report #" + id, response);
+    openBlobUrl(response, "ProRate Report #" + id);
   } catch (error) {
     $q.notify({
       type: "negative",

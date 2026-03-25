@@ -12,6 +12,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { redirect } from "src/pages/Reports/LoanLedger/constants/route-names";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const InitialValues = {
   Employee: "",
@@ -25,6 +27,7 @@ const loanStore = useLoanLedgerStore();
 const rows = ref([]);
 const EmpID = SessionStorage.getItem("auth-store");
 const row_id = ref(null);
+const { openBlobUrl } = usePrintBlob();
 
 const ledger = reactive(InitialValues);
 const show = reactive({
@@ -118,13 +121,9 @@ const printDetails = async (row) => {
   try {
     const response = await loanStore.print(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
+    openBlobUrl(
+      response,
       "loan-ledger" + formData.empid + "-" + formData.id,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
@@ -184,20 +183,7 @@ const printDetails = async (row) => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Loans</h5>
-          <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" title="Loans" />
         </template>
         <template v-slot:body-cell-Done="props">
           <q-td :props="props">

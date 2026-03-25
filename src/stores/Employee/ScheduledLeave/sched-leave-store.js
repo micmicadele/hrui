@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "leave-scheduling-store";
 
@@ -69,10 +70,9 @@ export const useScheduledLeaveStore = defineStore(storeName, () => {
   };
 
   const printScheduledLeave = async (EmpID, year) => {
-    const response = await api.get(
-      `/api/employee/scheduled-leave/print/${EmpID}/${year}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/employee/scheduled-leave/print/${EmpID}/${year}`,
+    });
   };
 
   const deleteScheduledLeave = async (id) => {

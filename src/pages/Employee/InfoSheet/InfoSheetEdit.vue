@@ -152,47 +152,47 @@ const storeData = async () => {
     return;
   }
 
-  if (
-    checkTypeOf(details.hregion) == "" ||
-    checkTypeOf(details.pregion) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Region is required.`,
-    });
+  // if (
+  //   checkTypeOf(details.hregion) == "" ||
+  //   checkTypeOf(details.pregion) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Region is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (
-    checkTypeOf(details.hprovince) == "" ||
-    checkTypeOf(details.pprovince) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Province is required.`,
-    });
+  // if (
+  //   checkTypeOf(details.hprovince) == "" ||
+  //   checkTypeOf(details.pprovince) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Province is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
-    $q.notify({
-      type: "negative",
-      message: `City is required.`,
-    });
+  // if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `City is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
-    $q.notify({
-      type: "negative",
-      message: `Barangay is required.`,
-    });
+  // if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Barangay is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
   const formData = {
     ...details,
@@ -298,11 +298,23 @@ onMounted(() => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <InfoSheetForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
+    <InfoSheetForm
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

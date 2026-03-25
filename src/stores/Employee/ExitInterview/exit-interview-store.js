@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "exit-interview-store";
 
@@ -56,17 +57,22 @@ export const useExitInterviewStore = defineStore(storeName, () => {
       url = "print-blank";
     }
 
-    const response = await api.get(
-      `/api/employee/exit-interview/${url}/${headid}/${empid}`
-    );
-    return response;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/employee/exit-interview/${url}`,
+      data: {
+        headid,
+        empid,
+      },
+    });
   };
 
-  const generateSummaryReport = async (start_date, end_data) => {
-    const response = await api.get(
-      `api/employee/exit-interview/print-summary-report/${start_date}/${end_data}`
-    );
-    return response;
+  const generateSummaryReport = async (start_date, end_date) => {
+    return requestPrintBlob({
+      method: "post",
+      url: `api/employee/exit-interview/print-summary-report`,
+      data: { start_date, end_date },
+    });
   };
 
   return {

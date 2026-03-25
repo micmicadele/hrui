@@ -8,6 +8,8 @@ import { redirect } from "./constants/route-names";
 import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendance/dtr-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -20,6 +22,8 @@ const tab = ref("");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
 const isSubmitting = ref(false);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const printDTR = async () => {
   isSubmitting.value = true;
@@ -32,16 +36,12 @@ const printDTR = async () => {
     pay_freq: selectedRow.value.pay_freq,
   };
 
-  const response = await attendanceStore.printAttendanceSummary(formData);
-
-  const { responseURL } = response?.request;
-
-  // forms
-  window.open(
-    responseURL,
-    `${formData.pay_freq}_attendance_report`,
-    "status=1,toolbar=1,menubar=1"
-  );
+  try {
+    const response = await attendanceStore.printAttendanceSummary(formData);
+    openBlobUrl(response, `${formData.pay_freq}_attendance_report`);
+  } catch (error) {
+    notifyError(error);
+  }
   isSubmitting.value = false;
 };
 

@@ -16,6 +16,8 @@ import ForPool from "./components/ForPool.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 import CardContainer from "src/components/CardContainer.vue";
 import GraphComponent from "./components/GraphComponent.vue"
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 
 const rows = ref([]);
@@ -30,6 +32,8 @@ const is_hr = SessionStorage.getItem("is_hr");
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 
 
@@ -60,18 +64,9 @@ const printMRF = async () => {
   isLoading.value = true;
   try {
     const response = await mrfStore.printMRF(row_id.value);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(responseURL, "mrf", "status=1,toolbar=1,menubar=1");
-    }
+    openBlobUrl(response, "mrf");
   } catch (error) {
-    console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -128,18 +123,12 @@ const approveMRF = async () => {
   try {
     const response = await mrfStore.approveMRF(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   isLoading.value = false;
@@ -150,18 +139,12 @@ const tagMRFasInactive = async () => {
   try {
     const response = await mrfStore.tagMRFasInactive(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isLoading.value = false;
 };

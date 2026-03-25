@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "staff-scheduling-store";
 
@@ -85,10 +86,9 @@ export const useStaffSchedStore = defineStore(storeName, () => {
   };
 
   const printSchedule = async (id, empid) => {
-    const response = await api.get(
-      `/api/tasks/staff-scheduling/print-schedule/${id}/${empid}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/staff-scheduling/print-schedule/${id}/${empid}`,
+    });
   };
 
   const fetchBranch = async (empid, is_hr) => {
@@ -98,7 +98,16 @@ export const useStaffSchedStore = defineStore(storeName, () => {
     return response;
   };
 
+  const deleteSched = async (headuid, empid) => {
+    const response = await api.post(`/api/tasks/staff-scheduling/delete`, {
+      headuid: headuid,
+      empid: empid,
+    });
+    return response;
+  };
+
   return {
+    deleteSched,
     printSchedule,
     saveStaffSched,
     getAllStaffSched,

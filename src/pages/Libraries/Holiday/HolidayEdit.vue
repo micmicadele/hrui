@@ -23,7 +23,8 @@ const initialValue = {
   CalDesc: "",
   CalDate: "",
   is_editing: true,
-  Branch: "",
+  Branches: [],
+  NonEgBranch: "",
   UserID: emp_id,
 };
 
@@ -47,7 +48,7 @@ const getDetails = async () => {
 
     details.HolType = HolType;
     details.CalDesc = CalDesc;
-    details.Branch = Branch;
+    details.Branches = [Branch];
     details.CalDate = moment(CalDate).format("YYYY-MM-DD");
   }
 
@@ -92,7 +93,11 @@ const storeData = async () => {
   }
 
   try {
+    if (formData.NonEgBranch != "") {
+      formData.Branches = [formData.NonEgBranch];
+    }
     delete formData.is_editing;
+    delete formData.NonEgBranch;
 
     const response = await holidayStore.updateHoliday(formData, holiday_id);
 

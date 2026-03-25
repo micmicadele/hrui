@@ -11,6 +11,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useHealthDecStore } from "src/stores/Reports/HealthDec/healthdec-store";
 import moment from "moment";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const now = moment();
 const fetching = ref(false);
@@ -18,6 +20,8 @@ const filter = ref("");
 const $q = useQuasar();
 const healthDeclarationStore = useHealthDecStore();
 const rows = ref([]);
+const row_val = ref(null);
+const { openBlobUrl } = usePrintBlob();
 
 const InitialValues = {
   dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
@@ -61,15 +65,53 @@ const extract = async () => {
   return;
 };
 
+const printDetails = async () => {
+  fetching.value = true;
+
+  const formData = { uid: row_val.value };
+
+  try {
+    const response = await healthDeclarationStore.printHealthDec(formData);
+
+    if (response) {
+      openBlobUrl(
+        response,
+        `health_declaration_form_${formData.uid}`,
+      );
+    }
+  } catch (error) {
+    console.log(error);
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}.`,
+    });
+  }
+  fetching.value = false;
+};
+
 const showDialog = (row_data, act_type = "extract") => {
   show.show = true;
+  row_val.value = row_data;
 
   if (act_type == "extract") {
     show.action = extract;
 
     show.title = "Extract data?";
+  } else if (act_type == "print") {
+    show.action = printDetails;
+
+    show.title = "Print health declaration form?";
   }
 };
+
+watch(
+  () => formData.type,
+  (newVal, oldVal) => {
+    if (newVal != oldVal) {
+      rows.value = [];
+    }
+  }
+);
 </script>
 
 <template>
@@ -106,7 +148,7 @@ const showDialog = (row_data, act_type = "extract") => {
 
         <!-- Company -->
         <div class="col-xs-12 col-md-4">
-          <BranchSelector :data="formData" />
+          <BranchSelector :data="formData" :css="'q-pa-md'" />
         </div>
         <div class="col-xs-12 col-md-4">
           <q-select
@@ -161,26 +203,36 @@ const showDialog = (row_data, act_type = "extract") => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" />
         </template>
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
             <ChipStatus :status="+props.row.status" />
           </q-td>
-        </template> </q-table
-    ></CardContainer>
+        </template>
+        <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              :disable="formData.type == 'nodec'"
+              dense
+              round
+              flat
+              icon="print"
+              align="center"
+              @click="
+                () => {
+                  showDialog(props.row.uid, 'print');
+                }
+              "
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "PRINT HEALTH DECLARATION FORM" }}
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+      </q-table>
+    </CardContainer>
   </PageWrapper>
   <LoadingComponent :isSubmitting="fetching" />
   <FormDialog :dialog="show" />

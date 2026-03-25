@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "payslip";
 
@@ -16,9 +17,9 @@ export const usePayslipStore = defineStore(storeName, () => {
         break;
     }
 
-    const response = await api.get(route);
-
-    return response;
+    return requestPrintBlob({
+      url: route,
+    });
   };
 
   const getPayrollCutoffs = async (formData) => {

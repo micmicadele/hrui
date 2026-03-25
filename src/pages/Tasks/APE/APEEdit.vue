@@ -9,6 +9,8 @@ import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import moment from "moment";
+import { useApeNoticePrinting } from "src/composables/useApeNoticePrinting";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -47,6 +49,8 @@ const apeStore = useAPEStore();
 const pageLoaded = ref(false);
 const isSubmitting = ref(false);
 const $q = useQuasar();
+const { printNotice } = useApeNoticePrinting();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   id.value = router.currentRoute.value.params.id;
@@ -115,35 +119,21 @@ const update = async () => {
   try {
     const response = await apeStore.updateAPE(formData, details.id);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     if (details.deadlineMedical != "") {
-      //
-      const print = await apeStore.printNoticeForAPE({
-        EmpID: formData.empId,
-        year: formData.year,
-      });
-
-      const { responseURL } = print?.request;
-
-      if (responseURL && details.status != 1) {
-        window.open(
-          responseURL,
-          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
-          "status=1,toolbar=1,menubar=1"
-        );
+      if (details.status != 1) {
+        await printNotice({
+          empId: formData.empId,
+          year: formData.year,
+          errorMessage: "Failed to generate notice.",
+        });
       }
-    }
+      }
 
     link.dashboard_page();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   isSubmitting.value = false;
@@ -168,7 +158,7 @@ const update = async () => {
       :data="details"
       :action="update"
       :dialog="dialog"
-      :isSubmitting="isSubmitting"
+      :submitting="isSubmitting"
     />
     <LoadingComponent :isSubmitting="!pageLoaded" />
   </PageWrapper>

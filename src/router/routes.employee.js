@@ -523,5 +523,21 @@ export const employees = {
       },
       component: () => import("pages/Employee/ProRate/ProRateEdit.vue"),
     },
+    //pro rate
+    {
+      path: "/employee/non-reporting",
+      name: "hr-route-employee-non-reporting-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        linkLabel: "Non Reporting",
+        icon: "groups",
+        title: "Non Reporting Employees",
+        MenuCode: "201400",
+      },
+      component: () =>
+        import("pages/Employee/NonReporting/NonReportingPage.vue"),
+    },
   ],
 };

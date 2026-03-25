@@ -12,6 +12,8 @@ import { useApplicantStore } from "src/stores/Tasks/ApplicantMonitoring/applican
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const router = useRouter();
 const rows = ref([]);
@@ -28,6 +30,8 @@ const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await applicantStore.getAllApplicants(mrfID);
@@ -40,21 +44,9 @@ const printApplicant = async () => {
   isLoading.value = true;
   try {
     const response = await applicantStore.printApplicant(row_id.value);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "applicant-info",
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, "applicant-info");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -67,15 +59,9 @@ const deleteApplicant = async () => {
     rows.value = await getDetails();
     dump_val.value = await rows.value;
 
-    $q.notify({
-      type: "positive",
-      message: response.data.message,
-    });
+    notifySuccess(response.data.message);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };

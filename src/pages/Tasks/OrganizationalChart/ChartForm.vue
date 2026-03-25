@@ -237,7 +237,7 @@ onMounted(async () => {
         <BranchSelector
           :data="data"
           :isRange="false"
-          :css="'col-xs-12 col-md-6'"
+          :css="'col-xs-12 col-md-6 q-pa-md'"
         />
         <DepartmentSelector
           :data="data"

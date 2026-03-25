@@ -10,6 +10,10 @@ import { useStaffToSupStore } from "src/stores/Tasks/StaffToSup/staff-to-sup-sto
 import { useRouter } from "vue-router";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import StaffToSupEvaluatorToolbar from "./StaffToSupEvaluatorToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,6 +28,8 @@ const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   return await staffToSupStore.getEvaluators(headid);
@@ -34,15 +40,9 @@ const printAssessment = async () => {
 
   try {
     const response = await staffToSupStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(responseURL, "w2", "status=1,toolbar=1,menubar=1");
+    openBlobUrl(response, "w2");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `Failed to print, please try again.`,
-    });
+    notifyError(error, "Failed to print, please try again.");
   }
   isLoading.value = false;
 };
@@ -52,21 +52,13 @@ const postAssessment = async () => {
 
   try {
     const response = await staffToSupStore.postSingleAssessment(row_id.value);
-
-    // forms
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
     console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `Failed to post, please try again.`,
-    });
+    notifyError(error, "Failed to post, please try again.");
   }
   isLoading.value = false;
 };
@@ -96,6 +88,26 @@ const confirmAction = (id, type) => {
       dialog.action = postAssessment;
       break;
   }
+};
+
+const getRowActions = (row) => [
+  {
+    key: "print",
+    icon: "print",
+    disable: row.posted == 0,
+    tooltip:
+      row.posted == 0 ? "Assessment not yet posted" : "Print Assessment",
+  },
+  {
+    key: "post",
+    icon: "publish",
+    tooltip: "Post Assessment",
+    show: row.posted == 0,
+  },
+];
+
+const handleTableAction = (action, row) => {
+  confirmAction(row.id, action);
 };
 
 watch(
@@ -139,19 +151,10 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-space />
-
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <StaffToSupEvaluatorToolbar
+          :filter="filter"
+          @update:filter="filter = $event"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -161,36 +164,10 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.posted == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.id, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.posted == 0
-                  ? "Assessment not yet posted"
-                  : "Print Assessment"
-              }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="props.row.posted == 0"
-            dense
-            round
-            flat
-            icon="publish"
-            align="center"
-            @click="confirmAction(props.row.id, 'post')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Post Assessment
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

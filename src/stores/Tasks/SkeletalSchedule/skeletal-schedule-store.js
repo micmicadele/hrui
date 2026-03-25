@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "skeletal-schedule-store";
 export const useSkeletalScheduleStore = defineStore(storeName, () => {
@@ -36,11 +37,9 @@ export const useSkeletalScheduleStore = defineStore(storeName, () => {
   };
 
   const printSchedule = async (headuid) => {
-    const response = await api.get(
-      `/api/tasks/skeletal-schedule/print-schedule/${headuid}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/skeletal-schedule/print-schedule/${headuid}`,
+    });
   };
   return { getSkeletalSched, getFormDetails, saveDetails, printSchedule };
 });

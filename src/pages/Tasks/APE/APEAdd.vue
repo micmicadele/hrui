@@ -6,12 +6,16 @@ import { reactive, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import APEForm from "./APEForm.vue";
 import { useAPEStore } from "../../../stores/Tasks/APE/ape-store";
+import { useApeNoticePrinting } from "src/composables/useApeNoticePrinting";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const link = redirect();
 const apeStore = useAPEStore();
 const isSubmitting = ref(false);
 const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const { printNotice } = useApeNoticePrinting();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const initialValue = {
   empId: "",
@@ -73,35 +77,19 @@ const storeData = async () => {
   try {
     const response = await apeStore.saveAPE(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     if (data.deadlineMedical != "") {
-      //
-      const print = await apeStore.printNoticeForAPE({
-        EmpID: formData.empId,
+      await printNotice({
+        empId: formData.empId,
         year: formData.year,
+        errorMessage: "Failed to generate notice.",
       });
-
-      const { responseURL } = print?.request;
-
-      if (responseURL) {
-        window.open(
-          responseURL,
-          `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
-          "status=1,toolbar=1,menubar=1"
-        );
-      }
     }
 
     clearForm();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isSubmitting.value = false;
 };
@@ -124,7 +112,7 @@ const storeData = async () => {
       :data="data"
       :action="storeData"
       :dialog="dialog"
-      :isSubmitting="isSubmitting"
+      :submitting="isSubmitting"
     />
   </PageWrapper>
 </template>

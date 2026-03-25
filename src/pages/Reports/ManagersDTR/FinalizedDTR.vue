@@ -12,6 +12,9 @@ import EmployeeSelectorManager from "src/components/Selectors/EmployeeSelectorMa
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 import PayPeriodDialog from "src/components/CustomDialogs/PayPeriodDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const InitialValues = {
   Employee: "",
@@ -25,21 +28,19 @@ const finalizedDtrStore = useManagersDTRStore();
 const rows = ref([]);
 const row_data = ref(null);
 const data = reactive(InitialValues);
+const { openBlobUrl } = usePrintBlob();
+const {
+  dateDialog: date_dialog,
+  hasDateRange,
+  openDateRangeDialog,
+  resetDateRangeDialog,
+} = useDateRangeDialog();
 
 const show = reactive({
   show: false,
   action: null,
   icon: "archive",
   title: "",
-});
-
-const date_dialog = reactive({
-  show: false,
-  action: null,
-  icon: "archive",
-  title: "",
-  data: { start_date: "", end_date: "" },
-  state: false,
 });
 
 const pay_dialog = reactive({
@@ -133,9 +134,10 @@ const showDialog = (action, type, row) => {
     show.action = action;
     show.title = "Print all finalized DTR for this Employee?";
   } else if (type == "range") {
-    date_dialog.show = true;
-    date_dialog.action = action;
-    date_dialog.title = "Extract DTR for this Employee?";
+    openDateRangeDialog({
+      action,
+      title: "Extract DTR for this Employee?",
+    });
   }
 };
 
@@ -162,13 +164,9 @@ const printDetails = async () => {
   try {
     const response = await finalizedDtrStore.print(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
+    openBlobUrl(
+      response,
       `finalized_managers_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
@@ -189,13 +187,9 @@ const printAll = async () => {
   try {
     const response = await finalizedDtrStore.printAll(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
+    openBlobUrl(
+      response,
       `finalized_managers_dtr_for_${formData.empid}`,
-      "status=1,toolbar=1,menubar=1"
     );
   } catch (error) {
     $q.notify({
@@ -210,7 +204,7 @@ const printRange = async () => {
   fetching.value = true;
   date_dialog.state = true;
 
-  if (date_dialog.data.start_date == "" || date_dialog.data.end_date == "") {
+  if (!hasDateRange()) {
     $q.notify({
       type: "negative",
       message: `Please indicate date period.`,
@@ -228,18 +222,12 @@ const printRange = async () => {
   try {
     const response = await finalizedDtrStore.printRange(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
+    openBlobUrl(
+      response,
       `finalized_managers_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`,
-      "status=1,toolbar=1,menubar=1"
     );
 
-    date_dialog.show = false;
-    date_dialog.data.start_date = "";
-    date_dialog.data.end_date = "";
+    resetDateRangeDialog();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -335,18 +323,7 @@ const printRange = async () => {
             </q-list>
           </q-btn-dropdown>
 
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" />
         </template>
 
         <template v-slot:body-cell-action="props">

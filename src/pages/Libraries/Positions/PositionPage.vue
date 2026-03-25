@@ -2,11 +2,13 @@
 import { usePositionStore } from "../../../stores/Libraries/Positions/position-store";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { onMounted, ref, reactive, watch } from "vue";
+import { onMounted, ref, reactive } from "vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { SessionStorage, useQuasar } from "quasar";
 import { columns } from "./constants/columns";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -15,6 +17,8 @@ const filter = ref("");
 const positionStore = usePositionStore();
 const link = redirect();
 const emp_id = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await positionStore.getAllPositions();
@@ -54,18 +58,11 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message || "Excel file uploaded successfully"
-        }`,
-    });
+    notifySuccess(response?.data?.message || "Excel file uploaded successfully");
 
     excel_upload_dialog.data.file = null;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An error occurred"}`,
-    });
+    notifyError(error, "An error occurred");
   }
 
   loading.value = false;
@@ -76,29 +73,9 @@ const printPositionDetails = async (position_id) => {
   loading.value = true;
   try {
     const response = await positionStore.printPositionDetails(position_id);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      const win = window.open(
-        responseURL,
-        `job_description_${position_id}`,
-        "width=800,height=600"
-      );
-      if (win) {
-        win.focus();
-      } else {
-        $q.notify({
-          type: "negative",
-          message: "Print-out failed to open, Please allow popups.",
-        });
-      }
-    }
+    openBlobUrl(response, `job_description_${position_id}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: "Error printing position details.",
-    });
+    notifyError(error, "Error printing position details.");
   }
 
   loading.value = false;

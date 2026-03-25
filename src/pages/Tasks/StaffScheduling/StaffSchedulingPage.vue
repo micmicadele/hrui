@@ -9,6 +9,8 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import { columns } from "./constants/columns";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const $q = useQuasar();
 const link = redirect();
@@ -19,6 +21,8 @@ const row_val = ref();
 const staffSchedStore = useStaffSchedStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const rows = reactive({
   val: [],
@@ -44,24 +48,26 @@ const printSchedule = async () => {
   loading.value = true;
   try {
     const response = await staffSchedStore.printSchedule(row_val.value, emp_id);
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `staff_schedule_id_${row_val.value}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, `staff_schedule_id_${row_val.value}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${
-        error?.response?.data?.message || "Failed to print schedule."
-      } `,
-    });
+    notifyError(error, "Failed to print schedule.");
   }
 
+  loading.value = false;
+  return;
+};
+
+const deleteSched = async () => {
+  loading.value = true;
+  try {
+    const response = await staffSchedStore.deleteSched(row_val.value, emp_id);
+
+    notifySuccess(response?.data?.message);
+  } catch (error) {
+    notifyError(error, "Failed to remove schedule.");
+  }
+
+  rows.dump = rows.val = await getDetails();
   loading.value = false;
   return;
 };
@@ -95,6 +101,11 @@ const confirmAction = (row, type) => {
       dialog.title = "Print this schedule?";
       dialog.icon = "print";
       dialog.action = printSchedule;
+      break;
+    case "delete":
+      dialog.title = "Delete this schedule?";
+      dialog.icon = "delete";
+      dialog.action = deleteSched;
       break;
   }
 
@@ -198,6 +209,19 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.schedule_id, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
             </q-tooltip>
           </q-btn>
         </q-td>
