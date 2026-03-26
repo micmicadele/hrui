@@ -49,6 +49,8 @@ const getDetails = async () => {
         .filter((item) => item.category === 1 || item.category === 2)
         .map((item) => ({ ...item, qType: item.category }));
 
+      console.log(data.body);
+
       data.body.forEach((main) => {
         all.forEach((sub) => {
           if (sub.category == 3 && sub.categoryReference == main.id) {
@@ -58,10 +60,12 @@ const getDetails = async () => {
         });
       });
 
+      console.log("wtf 2", data.body);
+
       let result = data.body;
 
       Object.assign(details.body, result);
-      console.log(details.body);
+      console.log("final", details.body);
     }
   } catch (e) {
     $q.notify({ type: "negative", message: `${e.response.data.message}` });
