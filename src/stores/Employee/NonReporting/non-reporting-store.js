@@ -4,8 +4,16 @@ import { employeeMonitoringService } from "src/services/employee/employeeMonitor
 const storeName = "non-reporting-store";
 
 export const useNonReportingStore = defineStore(storeName, () => {
-  const fetchDashboard = (formData) =>
-    employeeMonitoringService.fetchNonReportingDashboard(formData);
+  const fetchDashboard = () =>
+    employeeMonitoringService.fetchNonReportingDashboard();
 
-  return { fetchDashboard };
+  const extractNonReporting = (formData) =>
+    employeeMonitoringService.extractNonReporting(formData);
+
+  const saveData = (formData) =>
+    employeeMonitoringService.submitNonReporting(formData);
+
+  const printMemo = (uid) => employeeMonitoringService.printMemorandum(uid);
+
+  return { fetchDashboard, extractNonReporting, saveData, printMemo };
 });
