@@ -14,7 +14,7 @@ import PayPeriodDialog from "src/components/CustomDialogs/PayPeriodDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
 import { usePrintBlob } from "src/composables/usePrintBlob";
-import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
+import FinalizedDtrCutoffTable from "src/components/reports/FinalizedDtrCutoffTable.vue";
 
 const InitialValues = {
   Employee: "",
@@ -79,11 +79,9 @@ const generateExcel = async () => {
   try {
     const response = await finalizedDtrStore.fetchExcelData(formData);
 
-    const { data } = response;
-
-    if (data) {
+    if (response) {
       exportDataToCSV(
-        data,
+        response,
         `Summary_Report_Manager's_Attendance_${pay_dialog.data.start_period}_${pay_dialog.data.end_period}`
       );
     }
@@ -267,83 +265,17 @@ const printRange = async () => {
     </CardContainer>
 
     <CardContainer v-if="rows.length > 0">
-      <q-table
-        flat
-        bordered
-        dense
+      <FinalizedDtrCutoffTable
         :rows="rows"
         :columns="columns"
-        row-key="id"
         :filter="filter"
         :loading="fetching"
-        :rows-per-page-options="[10, 20]"
-        no-data-label="No Records available."
-      >
-        <template v-slot:top>
-          <h5>Payroll Cutoffs</h5>
-          <q-space />
-          <q-btn-dropdown
-            class="q-mr-md"
-            split
-            color="primary"
-            push
-            glossy
-            no-caps
-            icon="print"
-            label="Print"
-          >
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printAll, 'all', null)"
-              >
-                <q-item-section>
-                  <q-item-label>All Finalized DTR</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print all finalized DTR</q-tooltip
-                >
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printRange, 'range', null)"
-              >
-                <q-item-section>
-                  <q-item-label>Finalized DTR by date</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print finalized DTR by date</q-tooltip
-                >
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-
-          <TableSearchToolbar v-model="filter" />
-        </template>
-
-        <template v-slot:body-cell-action="props">
-          <q-td>
-            <q-btn
-              dense
-              round
-              flat
-              icon="print"
-              align="center"
-              @click="showDialog(printDetails, 'print', props.row)"
-            >
-              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "PRINT DTR" }}
-              </q-tooltip>
-            </q-btn>
-          </q-td>
-        </template></q-table
-      ></CardContainer
-    >
+        @update:filter="filter = $event"
+        @print-all="showDialog(printAll, 'all', null)"
+        @print-range="showDialog(printRange, 'range', null)"
+        @print-row="showDialog(printDetails, 'print', $event)"
+      />
+    </CardContainer>
     <DatePeriodDialog :dialog="date_dialog" />
     <PayPeriodDialog :dialog="pay_dialog" />
     <FormDialog :dialog="show" />

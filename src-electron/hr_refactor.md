@@ -33,6 +33,7 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Disciplinary Action form split into violation section and history table components
 - [x] Utility attendance evaluator, managers attendance/logs, and yearly attendance stores consolidated behind shared attendance services, with duplicate store ids normalized in that cluster
 - [x] Managers Logs Encoding page split into page shell, feature sections, and page composable, with shared editable date-time table cell extraction
+- [x] Finalized employee and manager DTR report pages now share one cutoff table component, and their stores moved behind a shared finalized DTR report service
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
 
 ### Still in progress
