@@ -19,7 +19,10 @@ defineProps({
       <span class="text-h6">SUMMARY</span>
     </div>
     <div class="row q-pa-md">
-      <table class="col" style="border: 1px solid black; border-collapse: collapse">
+      <table
+        class="col"
+        style="border: 1px solid black; border-collapse: collapse"
+      >
         <tr>
           <th>Required Working Hours</th>
           <th>Actual Hours Worked</th>
@@ -35,7 +38,10 @@ defineProps({
       </table>
     </div>
     <div class="row q-pa-md">
-      <table class="col" style="border: 1px solid black; border-collapse: collapse">
+      <table
+        class="col"
+        style="border: 1px solid black; border-collapse: collapse"
+      >
         <tr>
           <th>Days Worked</th>
           <th>AWOP</th>

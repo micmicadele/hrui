@@ -115,6 +115,7 @@ const mainClick = async () => {
     if (extractedDtr.rows.length > 0) {
       rows.value = extractedDtr.rows;
       summary.value = extractedDtr.summary;
+
       cols.value[0].label = eeData.selectedMonth.short;
 
       await fetchEmployeeDetails(eeData.selectedEmployee);

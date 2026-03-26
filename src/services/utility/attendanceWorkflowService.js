@@ -61,7 +61,7 @@ export const extractManagersAttendanceDtr = async (formData) => {
 
   return {
     rows: addPmlField(data?.raw),
-    summary: toArray(data?.summary),
+    summary: data?.summary,
   };
 };
 
@@ -85,13 +85,18 @@ export const finalizeYearlyAttendanceSummary = (formData) =>
   apiClient.post(`/api/utility/dtr/finalizeYearlySummary`, formData);
 
 export const fetchYearlyAttendanceDetails = async (year) => {
-  const { data } = await apiClient.get(`/api/utility/dtr/yearlySummary/${year}`);
+  const { data } = await apiClient.get(
+    `/api/utility/dtr/yearlySummary/${year}`
+  );
 
   return addRowNumbers(toArray(data));
 };
 
 export const generateYearlyAttendanceExcelData = async (formData) => {
-  const { data } = await apiClient.post(`/api/utility/dtr/generateExcel`, formData);
+  const { data } = await apiClient.post(
+    `/api/utility/dtr/generateExcel`,
+    formData
+  );
 
   return {
     branch: stripYearlySummaryFields(data?.branch),
