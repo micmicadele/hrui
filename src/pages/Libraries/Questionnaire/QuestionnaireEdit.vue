@@ -43,29 +43,23 @@ const getDetails = async () => {
     if (data) {
       Object.assign(details.head, data.head);
 
-      let all = data.body;
+      const all = data.body;
 
-      data.body = data.body
-        .filter((item) => item.category === 1 || item.category === 2)
-        .map((item) => ({ ...item, qType: item.category }));
+      const result = all
+        .filter(
+          (item) => Number(item.category) === 1 || Number(item.category) === 2
+        )
+        .map((item) => ({
+          ...item,
+          qType: Number(item.category),
+          sub_questions: all.filter(
+            (sub) =>
+              Number(sub.category) === 3 &&
+              Number(sub.categoryReference) === Number(item.id)
+          ),
+        }));
 
-      console.log(data.body);
-
-      data.body.forEach((main) => {
-        all.forEach((sub) => {
-          if (sub.category == 3 && sub.categoryReference == main.id) {
-            main.sub_questions = main.sub_questions || [];
-            main.sub_questions.push(sub);
-          }
-        });
-      });
-
-      console.log("wtf 2", data.body);
-
-      let result = data.body;
-
-      Object.assign(details.body, result);
-      console.log("final", details.body);
+      details.body = result;
     }
   } catch (e) {
     $q.notify({ type: "negative", message: `${e.response.data.message}` });
