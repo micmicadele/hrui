@@ -1,3 +1,5 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
   {
     name: "EmpID",
@@ -9,11 +11,11 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "fullname",
+    name: "Wname",
     required: true,
     label: "Name",
     align: "left",
-    field: "fullname",
+    field: "Wname",
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -23,7 +25,7 @@ export const columns = [
     label: "From",
     align: "left",
     field: "periodFrom",
-    format: (val) => `${val}`,
+    format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
   {
@@ -32,7 +34,7 @@ export const columns = [
     label: "To",
     align: "left",
     field: "periodTo",
-    format: (val) => `${val}`,
+    format: (val) => `${makeDateReadable(val)}`,
     sortable: true,
   },
   {

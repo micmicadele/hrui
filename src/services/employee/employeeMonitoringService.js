@@ -23,6 +23,15 @@ export const employeeMonitoringService = {
     return response;
   },
 
+  cancelMemorandum: async (uid) => {
+    const response = await api.post(
+      `/api/employee/non-reporting/cancel-notice`,
+      { uid: uid }
+    );
+
+    return response;
+  },
+
   printMemorandum: async (uid) => {
     return requestPrintBlob({
       method: "post",

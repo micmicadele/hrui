@@ -22,7 +22,7 @@ const data = reactive({
   rows: [],
 });
 
-const { fetchDashboard, printMemo } = useNonReportingStore();
+const { fetchDashboard, printMemo, cancelMemo } = useNonReportingStore();
 const { openBlobUrl } = usePrintBlob();
 
 const fetchData = async () => {
@@ -54,6 +54,28 @@ const printMemorandum = async (row) => {
   return;
 };
 
+const cancelNotice = async (row) => {
+  params.loading = true;
+  try {
+    const response = await cancelMemo(row);
+
+    $q.notify({
+      type: "positive",
+      message: `${response?.data?.message || "Data has been cancelled."}`,
+    });
+
+    await fetchData();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: "Failed to print, please try again.",
+    });
+  }
+
+  params.loading = false;
+  return;
+};
+
 const confirmAction = (row, type) => {
   $q.dialog({
     dark: false,
@@ -66,6 +88,9 @@ const confirmAction = (row, type) => {
       switch (type) {
         case "print":
           printMemorandum(row);
+          break;
+        case "cancel":
+          cancelNotice(row);
           break;
       }
     })
@@ -122,7 +147,7 @@ onMounted(async () => {
       <template v-slot:body-cell-status="props">
         <q-td>
           <q-btn
-            :disable="props.row.status != 2"
+            :disable="props.row.status != 1"
             flat
             dense
             color="primary"
