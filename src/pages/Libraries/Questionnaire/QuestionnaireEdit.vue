@@ -43,8 +43,6 @@ const getDetails = async () => {
     if (data) {
       Object.assign(details.head, data.head);
 
-      console.log(data.body);
-
       let all = data.body;
 
       data.body = data.body
@@ -63,6 +61,7 @@ const getDetails = async () => {
       let result = data.body;
 
       Object.assign(details.body, result);
+      console.log(details.body);
     }
   } catch (e) {
     $q.notify({ type: "negative", message: `${e.response.data.message}` });
