@@ -63,7 +63,7 @@ const getDetails = async () => {
         : Object.values(data.question);
 
       let main = all
-        .filter((item) => item.category === 1 || item.category === 2)
+        .filter((item) => item.category == 1 || item.category == 2)
         .map((item) => ({ ...item, qType: item.category }));
 
       details.question = main;
