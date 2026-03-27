@@ -77,7 +77,7 @@ const formatLogs = (row) => {
 <template>
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent>
-    <q-card style="width: 1200px; max-width: 90vw">
+    <q-card style="width: 1280; max-width: 90vw">
       <q-card-section class="row items-center">
         <q-avatar :icon="dialog.icon" color="primary" text-color="white" />
         <span class="q-ml-md">{{ dialog.title }}</span>

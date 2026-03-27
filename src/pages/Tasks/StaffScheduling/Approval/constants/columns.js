@@ -63,6 +63,15 @@ export const view_sched_cols = [
     sortable: true,
   },
   {
+    name: "Positn",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "Positn",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "Monday",
     required: true,
     label: "Monday",
