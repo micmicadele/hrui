@@ -95,7 +95,7 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
     const employeeId = formData.Employee ?? 0;
 
     return requestPrintBlob({
-      url: `/api/employee/disciplinary-action/details/summary/${employeeId}/${formData.date_from}/${formData.date_to}/${0}`,
+      url: `/api/employee/disciplinary-action/details/summary/${employeeId}/${0}`,
     });
   };
 
