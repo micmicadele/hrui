@@ -1,50 +1,18 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { api } from "src/boot/axios";
-import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+import { employeeStatusService } from "src/services/employee/employeeAdminService";
 
 const storeName = "employee";
 
 export const useEmployeeStatusStore = defineStore(storeName, () => {
-  const getEmployees = async (year, month) => {
-    const response = await api.get(`api/employee/status/${month}/${year}`);
+  const getEmployees = (year, month) =>
+    employeeStatusService.fetchEmployees(year, month);
 
-    const { data } = response;
+  const getEmployeeStatus = (id) => employeeStatusService.fetchDetails(id);
 
-    if (data.length > 0) {
-      const result = data.map((data, index) => ({
-        no: ++index,
-        ...data,
-        encoded_by: `${data?.encoder ? data?.encoder : ""} - ${
-          data?.dateEncoded ? makeDateReadableBasic(data?.dateEncoded) : ""
-        }`,
-      }));
+  const saveEmployeeStatus = (formData) => employeeStatusService.save(formData);
 
-      return result;
-    }
-
-    return [];
-  };
-
-  const getEmployeeStatus = async (id) => {
-    const response = await api.get(
-      `api/employee/status/show/status/details/${id}`
-    );
-
-    return response;
-  };
-
-  const saveEmployeeStatus = async (formData) => {
-    const response = await api.post(`api/employee/status/save`, formData);
-
-    return response;
-  };
-
-  const cancelEncodedStatus = async (id) => {
-    const response = await api.patch(`api/employee/status/cancel/${id}`);
-
-    return response;
-  };
+  const cancelEncodedStatus = (id) => employeeStatusService.cancel(id);
 
   return {
     getEmployees,

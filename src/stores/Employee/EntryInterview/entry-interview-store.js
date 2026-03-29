@@ -1,65 +1,26 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { entryInterviewService } from "src/services/employee/interviewService";
 
 const storeName = "entry-interview-store";
 
 export const useEntryInterviewStore = defineStore(storeName, () => {
-  const saveEntryInterview = async (formData) => {
-    const response = await api.post(
-      `/api/employee/entry-interview/save`,
-      formData
-    );
-    return response;
-  };
+  const saveEntryInterview = (formData) => entryInterviewService.save(formData);
 
-  const printEntryInterviewDetails = async (id) => {
-    const response = await api.get(`/api/employee/entry-interview/print/${id}`);
-    return response;
-  };
+  const printEntryInterviewDetails = (id) => entryInterviewService.print(id);
 
-  const getAllEntryInterview = async () => {
-    const response = await api.get(`/api/employee/entry-interview`);
-    const { data } = response;
+  const getAllEntryInterview = () => entryInterviewService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((EI, index) => ({
-        no: index + 1,
+  const getAssessmentDetails = (headid, empid) =>
+    entryInterviewService.fetchDetails(headid, empid);
 
-        ...EI,
-      }));
+  const updateAssessment = (formData, id) =>
+    entryInterviewService.updateAssessment(formData, id);
 
-      return result;
-    }
-    return [];
-  };
-  const getAssessmentDetails = async (headid, empid) => {
-    const response = await api.get(
-      `/api/employee/entry-interview/show/${headid}/${empid}`
-    );
-    return response;
-  };
-  const updateAssessment = async (formData, id) => {
-    const response = await api.patch(
-      `api/employee/entry-interview/update/${id}`,
-      formData
-    );
-    return response;
-  };
+  const setInterview = (formData, id) =>
+    entryInterviewService.setInterview(formData, id);
 
-  const setInterview = async (formData, id) => {
-    const response = await api.patch(
-      `api/employee/entry-interview/setInterview/${id}`,
-      formData
-    );
-    return response;
-  };
+  const tagAsDone = (headid, id) => entryInterviewService.tagAsDone(headid, id);
 
-  const tagAsDone = async (headid, id) => {
-    const response = await api.get(
-      `api/employee/entry-interview/tagInterviewAsFinished/${headid}/${id}`
-    );
-    return response;
-  };
   return {
     saveEntryInterview,
     getAllEntryInterview,

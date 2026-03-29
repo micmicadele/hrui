@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { requestPrintBlob } from "src/services/print/printService";
+import { fetchUtilityLibraryData } from "src/services/utility/referenceDataService";
 
 const storeName = "disciplinary-action-store";
 
@@ -100,9 +101,7 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const fetchViolationTypes = async () => {
-    const response = await api.get(`/api/utility/libraries/da-violations`);
-
-    const { data } = response;
+    const data = await fetchUtilityLibraryData("da-violations");
 
     if (data?.length > 0) {
       const result = data.map((types, index) => ({
@@ -117,9 +116,7 @@ export const useDisciplinaryActionStore = defineStore(storeName, () => {
   };
 
   const fetchPenalties = async () => {
-    const response = await api.get(`/api/utility/libraries/da-penalties`);
-
-    const { data } = response;
+    const data = await fetchUtilityLibraryData("da-penalties");
 
     if (data?.length > 0) {
       const result = data.map((penalties, index) => ({

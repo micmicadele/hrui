@@ -6,7 +6,7 @@ Refactor the existing Quasar UI codebase into a cleaner, more maintainable struc
 Use this guide as the working instruction set for the refactor.
 
 ## Progress Tracker
-Updated: 2026-03-25
+Updated: 2026-03-29
 
 Checked items below are work that has already been completed in the codebase.
 Unchecked items are still active and not yet complete repo-wide.
@@ -63,6 +63,13 @@ Unchecked items are still active and not yet complete repo-wide.
 - [x] Managers Logs Encoding page split into page shell, feature sections, and page composable, with shared editable date-time table cell extraction
 - [x] Finalized employee and manager DTR report pages now share one cutoff table component, and their stores moved behind a shared finalized DTR report service
 - [x] Runtime Vue script usage standardized to JavaScript instead of TypeScript
+- [x] Utility library lookup requests for Utility, InfoSheet, Payroll Adjustment, and Disciplinary Action stores consolidated behind shared reference-data service helpers
+- [x] Questionnaire, Holiday, SSS, and ILO library stores consolidated onto the shared library CRUD service with custom-path helpers for remaining special cases
+- [x] Contractual list and extraction flows consolidated behind a shared contractual service and duplicate contractual list wrappers removed
+- [x] Entry and Exit Interview stores consolidated behind a shared employee interview service while preserving legacy entry print data flow and blob-based exit printing
+- [x] COE, Temporary Branch Assignment, and Employee Status stores consolidated behind a shared employee admin service
+- [x] Scheduled Leave and Suspension Entry stores consolidated behind a shared employee workflow service
+- [x] Salary Entry and Pro Rate stores consolidated behind a shared employee compensation service
 
 ### Still in progress
 - [ ] Extract all high-priority reusable components listed in this guide

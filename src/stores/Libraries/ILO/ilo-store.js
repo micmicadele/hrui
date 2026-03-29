@@ -1,47 +1,22 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "ilo-accident-type-profiling-store";
+const accidentTypeService = createLibraryCrudService({
+  resourcePath: "accident-type",
+});
 
 export const useAccidentTypeStore = defineStore(storeName, () => {
-  const saveAccidentType = async (formData) => {
-    const response = await api.post(`/api/libraries/accident-type`, formData);
-    return response;
-  };
+  const saveAccidentType = (formData) => accidentTypeService.save(formData);
 
-  const getAllAccidentType = async () => {
-    const response = await api.get(`/api/libraries/accident-type`);
-    const { data } = response;
+  const getAllAccidentType = () => accidentTypeService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((AccidentType, index) => ({
-        no: index + 1,
-        ...AccidentType,
-      }));
+  const updateAccidentType = (formData, id) =>
+    accidentTypeService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
+  const getAccidentType = (id) => accidentTypeService.fetchOne(id);
 
-  const updateAccidentType = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/accident-type/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getAccidentType = async (id) => {
-    const response = await api.get(`/api/libraries/accident-type/${id}`);
-    return response;
-  };
-
-  const deleteAccidentType = async (id) => {
-    const response = await api.delete(`/api/libraries/accident-type/${id}`);
-
-    return response;
-  };
+  const deleteAccidentType = (id) => accidentTypeService.remove(id);
 
   return {
     deleteAccidentType,

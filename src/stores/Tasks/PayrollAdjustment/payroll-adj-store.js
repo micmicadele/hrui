@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { fetchUtilityLibraryData } from "src/services/utility/referenceDataService";
 
 const storeName = "payroll-adj-store";
 
@@ -38,33 +39,11 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getAdjustmentTypes = async () => {
-    const response = await api.get(`/api/utility/libraries/adjustment-types`);
-    const { data } = response;
+  const getAdjustmentTypes = async () =>
+    fetchUtilityLibraryData("adjustment-types");
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getOvertimeTypes = async () => {
-    const response = await api.get(`/api/utility/libraries/overtime-types`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getOvertimeTypes = async () =>
+    fetchUtilityLibraryData("overtime-types");
 
   const saveAdjustment = async (formData) => {
     const response = await api.post(

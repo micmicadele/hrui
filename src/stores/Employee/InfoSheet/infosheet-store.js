@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { requestPrintBlob } from "src/services/print/printService";
-import { fetchBranches } from "src/services/utility/referenceDataService";
+import { fetchLibraryItems } from "src/services/utility/referenceDataService";
 
 const storeName = "infosheet-store";
 
@@ -57,24 +57,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getLibraries = async (type) => {
-    let data = [];
-
-    if (type !== "branches") {
-      const response = await api.get(`/api/utility/libraries/${type}`);
-      data = response.data;
-    } else {
-      data = await fetchBranches();
-    }
-
-    if (data.length > 0) {
-      const result = data.map((lib) => ({
-        ...lib,
-      }));
-      return result;
-    }
-    return [];
-  };
+  const getLibraries = async (type) => fetchLibraryItems(type);
 
   const saveImage = async (formData) => {
     const response = await api.post(
@@ -174,20 +157,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   };
 
   //for extraction of info
-  const getExtractColumns = async () => {
-    const response = await api.get(`/api/utility/libraries/extract-columns`);
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        ...dt,
-      }));
-      return result;
-    }
-
-    return [];
-  };
+  const getExtractColumns = async () => fetchLibraryItems("extract-columns");
 
   const extractInfosheet = async (formData) => {
     if (formData.type == "print") {

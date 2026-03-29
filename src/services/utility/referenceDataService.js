@@ -9,6 +9,16 @@ const REFERENCE_ENDPOINTS = {
   positions: "/api/utility/libraries/positions",
   "paying-company": "/api/utility/libraries/paying-company",
   trainors: "/api/utility/libraries/trainors",
+  "distinct-report-types": "/api/utility/libraries/distinct-report-types",
+  "questionnaire-list": "/api/utility/libraries/questionnaire-list",
+  "employees-active": "/api/utility/libraries/employees/Active",
+  "employees-all": "/api/utility/libraries/employees/all",
+  supervisors: "/api/utility/libraries/supervisors",
+  "adjustment-types": "/api/utility/libraries/adjustment-types",
+  "overtime-types": "/api/utility/libraries/overtime-types",
+  "da-violations": "/api/utility/libraries/da-violations",
+  "da-penalties": "/api/utility/libraries/da-penalties",
+  "extract-columns": "/api/utility/libraries/extract-columns",
 };
 
 const getHrEmployeeId = () => sessionStorage.getItem("hr_emp_id");
@@ -23,6 +33,8 @@ export const fetchReferenceData = async (type) => {
   const { data } = await apiClient.get(endpoint);
   return toArray(data);
 };
+
+export const fetchUtilityLibraryData = (type) => fetchReferenceData(type);
 
 export const fetchBranches = async ({
   employeeId = getHrEmployeeId(),
@@ -47,3 +59,40 @@ export const fetchLoanSubTypes = async (type) => {
 
   return toArray(data);
 };
+
+export const fetchLibraryItems = async (type, options = {}) => {
+  switch (type) {
+    case "branches":
+      return fetchBranches(options);
+    case "time-schedules":
+      return fetchTimeSchedules();
+    default:
+      return fetchUtilityLibraryData(type);
+  }
+};
+
+export const fetchAttendanceCutoffs = async () => {
+  const { data } = await apiClient.get(`/api/utility/attendance/cutoffs`);
+  return toArray(data);
+};
+
+export const fetchBranchEmployees = async (formData) => {
+  const { data } = await apiClient.post(
+    `/api/utility/libraries/branch/employees`,
+    formData
+  );
+
+  return toArray(data);
+};
+
+export const fetchStaffByLevels = async ({ levelIds, employeeIds }) => {
+  const { data } = await apiClient.post(`/api/utility/libraries/staff`, {
+    LevelID: levelIds,
+    EmpID: employeeIds,
+  });
+
+  return toArray(data);
+};
+
+export const fetchJobDescription = (id) =>
+  apiClient.get(`/api/utility/libraries/jd/${id}`);

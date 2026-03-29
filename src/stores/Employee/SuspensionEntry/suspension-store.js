@@ -1,180 +1,45 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { suspensionEntryService } from "src/services/employee/employeeWorkflowService";
 
 const storeName = "suspension-entry-store";
 
 export const useSuspensionEntryStore = defineStore(storeName, () => {
-  const getEmployeesWithViolations = async () => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/employees-with-violations`
-    );
-    const { data } = response;
+  const getEmployeesWithViolations = () =>
+    suspensionEntryService.fetchEmployeesWithViolations();
 
-    if (data.length > 0) {
-      const result = data.map((EE, index) => ({
-        no: index + 1,
-        ...EE,
-      }));
-      return result;
-    }
-    return [];
-  };
+  const getSuspensionsForApproval = (EmpID, is_hr) =>
+    suspensionEntryService.fetchDashboard(EmpID, is_hr);
 
-  const getSuspensionsForApproval = async (EmpID, is_hr) => {
-    let apiRoute = `/api/employee/suspension-entry/non-hr/${EmpID}`;
+  const getViolationsWithSuspensions = (EmpID) =>
+    suspensionEntryService.fetchEmployeeSuspensions(EmpID);
 
-    switch (true) {
-      case is_hr == 1 || is_hr == "1":
-        apiRoute = "/api/employee/suspension-entry/";
-        break;
-      default:
-        apiRoute = `/api/employee/suspension-entry/non-hr/${EmpID}`;
-        break;
-    }
+  const saveSuspensions = (formData) => suspensionEntryService.save(formData);
 
-    const response = await api.get(apiRoute);
-    const { data } = response;
+  const getSuspensionDetails = (headuid) =>
+    suspensionEntryService.fetchDetails(headuid);
 
-    if (data.length > 0) {
-      const result = data.map((EE, index) => ({
-        no: index + 1,
-        ...EE,
-      }));
-      return result;
-    }
-    return [];
-  };
+  const deleteSuspension = (formData) =>
+    suspensionEntryService.deleteSuspensionDate(formData);
 
-  const getViolationsWithSuspensions = async (EmpID) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/fetch-suspensions/${EmpID}`
-    );
-    const { data } = response;
+  const tagSuspension = (id) => suspensionEntryService.tag(id);
 
-    if (data.length > 0) {
-      const result = data.map((EE, index) => ({
-        ...EE,
-      }));
-      return result;
-    }
-    return [];
-  };
+  const getUnrenderedSuspensions = (formData) =>
+    suspensionEntryService.fetchUnrendered(formData);
 
-  const saveSuspensions = async (formData) => {
-    const response = await api.post(
-      `/api/employee/suspension-entry/save-suspensions`,
-      formData
-    );
-    return response;
-  };
+  const getRenderedSuspensions = (id) =>
+    suspensionEntryService.fetchRendered(id);
 
-  const getSuspensionDetails = async (headuid) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/details/${headuid}`
-    );
-    return response;
-  };
+  const getForApprovals = (EmpID) =>
+    suspensionEntryService.fetchForApproval(EmpID);
 
-  const deleteSuspension = async (formData) => {
-    const response = await api.post(
-      `/api/employee/suspension-entry/remove-suspension-date`,
-      formData
-    );
-    return response;
-  };
+  const getForApprovalsHRStaff = (EmpID) =>
+    suspensionEntryService.fetchForApprovalHrStaff(EmpID);
 
-  const tagSuspension = async (id) => {
-    const response = await api.post(
-      `/api/employee/suspension-entry/tag-suspension/${id}`
-    );
+  const approveSuspension = (formData) =>
+    suspensionEntryService.approve(formData);
 
-    return response;
-  };
+  const markAsRead = (formData) => suspensionEntryService.markAsRead(formData);
 
-  const getUnrenderedSuspensions = async (formData) => {
-    const response = await api.post(
-      `/api/employee/suspension-entry/extract-unrendered-suspensions`,
-      formData
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        ...dt,
-      }));
-      return result;
-    }
-    return [];
-  };
-
-  const getRenderedSuspensions = async (id) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/extract-rendered-suspensions/${id}`
-    );
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getForApprovals = async (EmpID) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/for-approval/${EmpID}`
-    );
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getForApprovalsHRStaff = async (EmpID) => {
-    const response = await api.get(
-      `/api/employee/suspension-entry/for-approval-staff/${EmpID}`
-    );
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const approveSuspension = async (formData) => {
-    const response = await api.patch(
-      `/api/employee/suspension-entry/approve`,
-      formData
-    );
-    return response;
-  };
-  const markAsRead = async (formData) => {
-    const response = await api.patch(
-      `/api/employee/suspension-entry/mark-as-read`,
-      formData
-    );
-    return response;
-  };
   return {
     getEmployeesWithViolations,
     getViolationsWithSuspensions,
