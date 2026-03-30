@@ -169,6 +169,7 @@ const dialog = reactive({
     "Remaining Sick Leave : 'remaining_sl'",
     "Remaining Vacation Leave : 'remaining_vl'",
   ],
+  callType: "preview",
   type: "leave credits",
   action: uploadExcel,
   data: { file: null, year: filterDialog.data.year },

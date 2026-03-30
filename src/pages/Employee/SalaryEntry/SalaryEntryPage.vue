@@ -106,8 +106,9 @@ const uploadExcel = async () => {
     );
     $q.notify({
       type: "positive",
-      message: `${response?.data?.message || "Excel file uploaded successfully"
-        }`,
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
     });
 
     excel_upload_dialog.data.file = null;
@@ -127,6 +128,7 @@ const excel_upload_dialog = reactive({
   show: false,
   header: ["Employee ID : 'empid'", "Basic Salary : 'salary'"],
   type: "salary",
+  callType: "preview",
   action: uploadExcel,
   data: { file: null },
   icon: "upload_file",
@@ -141,14 +143,33 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn color="primary" icon="upload" label="Upload Excel File" @click="() => (excel_upload_dialog.show = true)">
+        <q-btn
+          color="primary"
+          icon="upload"
+          label="Upload Excel File"
+          @click="() => (excel_upload_dialog.show = true)"
+        >
         </q-btn>
         <q-space />
 
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Executives" />
           <q-tab :ripple="{ color: 'primary' }" name="2" label="Managers" />
@@ -157,7 +178,14 @@ onMounted(async () => {
         </q-tabs>
 
         <q-space />
-        <q-input class="q-pl-md" borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -172,12 +200,26 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="visibility" align="center" @click="showDialog(props.row)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="visibility"
+            align="center"
+            @click="showDialog(props.row)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Salary Details
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon="edit" align="center" @click="link.edit_page(props.row.EmpID)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.EmpID)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit Salary
             </q-tooltip>

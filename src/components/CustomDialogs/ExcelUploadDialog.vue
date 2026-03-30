@@ -47,6 +47,8 @@ const extractFile = async () => {
         type: "positive",
         message: "The data has been successfully uploaded.",
       });
+
+      dialog.value.callType = "preview";
     }
 
     data.rows = response.data;
@@ -155,7 +157,12 @@ watch(
               flat
               :label="dialog.label"
               color="primary"
-              @click="dialog.action"
+              @click="
+                () => {
+                  dialog.callType = 'save';
+                  dialog.action;
+                }
+              "
               v-close-popup
               ><q-tooltip v-if="dialog.data.file != null"
                 >No File Uploaded yet.</q-tooltip
