@@ -527,16 +527,17 @@ const updateDateAndTime = async () => {
     selectedRow.value = null;
     selectedType.value = "";
     editLogs.value = false;
-    // const extractedDtr = await fetchDTR(
-    //   selectedEmployee.value,
-    //   selectedMonth.value.value,
-    //   selectedYear.value
-    // );
 
-    // if (extractedDtr.rows.length > 0) {
-    //   rows.value = extractedDtr.rows;
-    //   is_finalized.value = extractedDtr.is_finalized;
-    // }
+    const extractedDtr = await fetchDTR(
+      selectedEmployee.value,
+      selectedMonth.value.value,
+      selectedYear.value
+    );
+
+    if (extractedDtr.rows.length > 0) {
+      rows.value = extractedDtr.rows;
+      is_finalized.value = extractedDtr.is_finalized;
+    }
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -681,7 +682,9 @@ const showConfirm = (modalType, data) => {
       :edit-type="editType"
       @show-confirm="({ type, row }) => showConfirm(type, row)"
       @get-range="getRange"
-      @filter-timeid="({ val, update, abort, type }) => filterFn(val, update, abort, type)"
+      @filter-timeid="
+        ({ val, update, abort, type }) => filterFn(val, update, abort, type)
+      "
       @finalize-dtr="finalizeDTR"
       @save-remarks="saveOrUpdateRemarks(updateRemarks)"
       @update-timeid-range="updateTimeID({ empid: selectedEmployee }, 'Range')"
@@ -714,7 +717,9 @@ const showConfirm = (modalType, data) => {
       @reset-params="onChangeParams"
       @change-branch="onChangeOfBranch"
       @change-employee="onChangeOfEmployee"
-      @filter-options="({ val, update, abort, type }) => filterFn(val, update, abort, type)"
+      @filter-options="
+        ({ val, update, abort, type }) => filterFn(val, update, abort, type)
+      "
       @main-click="mainClick"
       @sub-click="subClick"
     />
@@ -725,7 +730,9 @@ const showConfirm = (modalType, data) => {
       :time-id-options="info.timeid"
       @print="print"
       @update:current-time-id="currentTimeID = $event"
-      @filter-timeid="({ val, update, abort, type }) => filterFn(val, update, abort, type)"
+      @filter-timeid="
+        ({ val, update, abort, type }) => filterFn(val, update, abort, type)
+      "
       @select-row-action="({ row, type }) => selectRowAction(row, type)"
       @show-data="({ type, data }) => showData(type, data)"
       @show-confirm="({ type, row }) => showConfirm(type, row)"
