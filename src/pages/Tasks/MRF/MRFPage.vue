@@ -207,6 +207,7 @@ const uploadExcel = async () => {
 
   formData.append("file", excel_upload_dialog.data.file);
   formData.append("UserID", emp_id);
+  formData.append("action", excel_upload_dialog.callType);
 
   if (excel_upload_dialog.data.file == null) {
     $q.notify({
@@ -242,10 +243,9 @@ const uploadExcel = async () => {
   return;
 };
 
-const excel_upload_dialog = reactive({
-  show: false,
-  header: [
-    "MRF ID : 'rsno'",
+const headers = {
+  mrf: [
+    "MRF # : 'rsno'",
     "Branch Code : 'brcode'",
     "Request Date : 'rsdate'",
     "Department : 'department'",
@@ -254,13 +254,34 @@ const excel_upload_dialog = reactive({
     "Nature : 'nature'",
     "No. of Personnel : 'noofpersonnel'",
   ],
+  applicants: [
+    "MRF # : 'rsno'",
+    "First Name: firstname",
+    "Middle Name (Optional): middlename",
+    "Last Name: lastname",
+    "Employement Status (Probationary etc): status",
+    "Applicant Source: source",
+  ],
+};
+
+const excel_upload_dialog = reactive({
+  show: false,
+  header: [],
   type: "mrf",
   action: uploadExcel,
   data: { file: null },
+  callType: "preview",
   icon: "upload_file",
   title: "Upload excel file!",
   label: "Upload",
 });
+
+const openExcelUploadDialog = (type) => {
+  excel_upload_dialog.header = headers[type];
+  excel_upload_dialog.type = type;
+  excel_upload_dialog.show = true;
+  return;
+};
 
 onMounted(async () => {
   rows.value = await getDetails();
@@ -301,13 +322,27 @@ onMounted(async () => {
               v-if="is_hr == 1"
               clickable
               v-close-popup
-              @click="() => (excel_upload_dialog.show = true)"
+              @click="openExcelUploadDialog('mrf')"
             >
               <q-item-section avatar>
                 <q-avatar icon="upload" color="primary" text-color="white" />
               </q-item-section>
               <q-item-section>
-                <q-item-label>Upload Excel</q-item-label>
+                <q-item-label>Upload MRF (Excel)</q-item-label>
+              </q-item-section>
+            </q-item>
+
+            <q-item
+              v-if="is_hr == 1"
+              clickable
+              v-close-popup
+              @click="openExcelUploadDialog('applicants')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="upload" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Upload Applicants (Excel)</q-item-label>
               </q-item-section>
             </q-item>
           </q-list>
