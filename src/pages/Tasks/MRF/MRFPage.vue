@@ -256,11 +256,11 @@ const headers = {
   ],
   applicants: [
     "MRF # : 'rsno'",
-    "First Name: firstname",
-    "Middle Name (Optional): middlename",
-    "Last Name: lastname",
-    "Employement Status (Probationary etc): status",
-    "Applicant Source: source",
+    "First Name: 'firstname'",
+    "Middle Name (Optional): 'middlename'",
+    "Last Name: 'lastname'",
+    "Employement Status (Probationary etc): 'status'",
+    "Applicant Source: 'source'",
   ],
 };
 
