@@ -20,6 +20,7 @@ const formData = inject("exitInterviewFormData");
 
 const isEnglish = computed(() => props.language === "ENGLISH");
 const reasonOptions = computed(() => (isEnglish.value ? ENGLISH : TAGALOG));
+
 const standardChoices = computed(() =>
   isEnglish.value ? ENG_CHOICES : TAG_CHOICES
 );
@@ -33,7 +34,9 @@ const answerPlaceholder = computed(() =>
   isEnglish.value ? "Answer here." : "Ilagay ang sagot dito."
 );
 
-const textareaQuestionIds = [3, 4, 5, 6, 10, 15, 16, 18, 23, 29, 33, 34, 38, 39];
+const textareaQuestionIds = [
+  3, 4, 5, 6, 10, 15, 16, 18, 23, 29, 33, 34, 38, 39,
+];
 
 const radioQuestionConfigs = [
   { id: 7, model: "radio7", options: "standard" },
@@ -54,13 +57,48 @@ const radioQuestionConfigs = [
 
 const radioWithTextareaConfigs = [
   { id: 9, radioModel: "radio9", textModel: "question9", options: "training" },
-  { id: 20, radioModel: "radio20", textModel: "question20", options: "standard" },
-  { id: 22, radioModel: "radio22", textModel: "question22", options: "standard" },
-  { id: 24, radioModel: "radio24", textModel: "question24", options: "standard" },
-  { id: 32, radioModel: "radio32", textModel: "question32", options: "standard" },
-  { id: 35, radioModel: "radio35", textModel: "question35", options: "standard" },
-  { id: 36, radioModel: "radio36", textModel: "question36", options: "standard" },
-  { id: 37, radioModel: "radio37", textModel: "question37", options: "standard" },
+  {
+    id: 20,
+    radioModel: "radio20",
+    textModel: "question20",
+    options: "standard",
+  },
+  {
+    id: 22,
+    radioModel: "radio22",
+    textModel: "question22",
+    options: "standard",
+  },
+  {
+    id: 24,
+    radioModel: "radio24",
+    textModel: "question24",
+    options: "standard",
+  },
+  {
+    id: 32,
+    radioModel: "radio32",
+    textModel: "question32",
+    options: "standard",
+  },
+  {
+    id: 35,
+    radioModel: "radio35",
+    textModel: "question35",
+    options: "standard",
+  },
+  {
+    id: 36,
+    radioModel: "radio36",
+    textModel: "question36",
+    options: "standard",
+  },
+  {
+    id: 37,
+    radioModel: "radio37",
+    textModel: "question37",
+    options: "standard",
+  },
 ];
 
 const supervisorRatings = computed(() => [
@@ -112,9 +150,7 @@ const supervisorRatings = computed(() => [
         ],
   },
   {
-    label: isEnglish.value
-      ? "Concern for Workers:"
-      : "Malasakit sa Empleyado",
+    label: isEnglish.value ? "Concern for Workers:" : "Malasakit sa Empleyado",
     model: "worker25",
     options: isEnglish.value
       ? [
@@ -144,7 +180,9 @@ const supervisorRatings = computed(() => [
         ],
   },
   {
-    label: isEnglish.value ? "Supervisory Skills:" : "Kakayahan sa Pangangasiwa:",
+    label: isEnglish.value
+      ? "Supervisory Skills:"
+      : "Kakayahan sa Pangangasiwa:",
     model: "super25",
     options: isEnglish.value
       ? [
@@ -159,7 +197,9 @@ const supervisorRatings = computed(() => [
         ],
   },
   {
-    label: isEnglish.value ? "Administration Skills:" : "Kakayahan sa Pamamahala:",
+    label: isEnglish.value
+      ? "Administration Skills:"
+      : "Kakayahan sa Pamamahala:",
     model: "admin25",
     options: isEnglish.value
       ? [
@@ -201,7 +241,7 @@ const resolveOptions = (type) => {
         color="primary"
         inline
       />
-      <q-input
+      <!-- <q-input
         v-if="formData.check1 == 8"
         class="q-pt-sm col-3 q-pa-sm text-italic"
         v-model="formData.question1"
@@ -214,7 +254,7 @@ const resolveOptions = (type) => {
         type="text"
         minlength="10"
         maxlength="255"
-      />
+      /> -->
     </div>
 
     <div class="col-12 q-pt-md">

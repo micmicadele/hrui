@@ -78,6 +78,18 @@ const createOptions = (string) => {
       </div>
 
       <div class="form-guidelines q-pa-md">
+        <!-- RATING 1–5 -->
+        <div class="form-group">
+          <label>Rating (1–5)</label>
+          <small>
+            • 1 = Needs Improvement<br />
+            • 2 = Below Average<br />
+            • 3 = Average<br />
+            • 4 = Above Average<br />
+            • 5 = Excellent
+          </small>
+        </div>
+
         <!-- TEXT INPUT -->
         <div class="form-group">
           <label>Text Input</label>
@@ -85,37 +97,6 @@ const createOptions = (string) => {
             • Enter your answer clearly<br />
             • Keep it short and relevant<br />
             • Do not leave blank (if required)
-          </small>
-        </div>
-
-        <!-- YES / NO RADIO -->
-        <div class="form-group">
-          <label>Yes / No</label>
-          <small>
-            • Select one option only<br />
-            • Choose the answer that best applies
-          </small>
-        </div>
-
-        <!-- RATING 1–3 -->
-        <div class="form-group">
-          <label>Rating (1–3)</label>
-          <small>
-            • 1 = Low / Poor<br />
-            • 2 = Average<br />
-            • 3 = High / Good
-          </small>
-        </div>
-
-        <!-- RATING 1–5 -->
-        <div class="form-group">
-          <label>Rating (1–5)</label>
-          <small>
-            • 1 = Very Poor<br />
-            • 2 = Poor<br />
-            • 3 = Neutral<br />
-            • 4 = Good<br />
-            • 5 = Excellent
           </small>
         </div>
       </div>
