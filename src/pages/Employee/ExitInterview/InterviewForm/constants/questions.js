@@ -341,60 +341,70 @@ export const ENGLISH = [
     label: "Deceased",
     value: "13",
   },
+
+  {
+    label: "Others",
+    value: "14",
+  },
 ];
 
 export const TAGALOG = [
   {
-    label: "Karera/Trabaho",
+    label: "Career",
     value: "1",
   },
   {
-    label: "Sahod",
+    label: "Salary",
     value: "2",
   },
   {
-    label: "Pamunuan/Pamamahala",
+    label: "Management",
     value: "3",
   },
   {
-    label: "Kalusugan",
+    label: "Health",
     value: "4",
   },
   {
-    label: "Usaping Pampamilya",
+    label: "Family Matters",
     value: "5",
   },
   {
-    label: "Karagdagang Pag-aaral",
+    label: "Further Studies",
     value: "6",
   },
   {
-    label: "Paglipat/Migrasyon/Pagtatrabaho sa ibang Bansa",
+    label: "Relocation/Migration/Work Abroad",
     value: "7",
   },
   {
-    label: "Pagreretiro",
+    label: "Retirement",
     value: "8",
   },
   {
-    label: "Pagtatapos ng Kontrata",
+    label: "End Of Contract",
     value: "9",
   },
   {
-    label: "Positibo sa Drug Test",
+    label: "Drug Test Positive",
     value: "10",
   },
   {
-    label: "Hindi pumasok ng Walang paalam (AWOL)",
+    label: "AWOL",
     value: "11",
   },
   {
-    label: "Tinanggal sa Trabaho",
+    label: "Terminated",
     value: "12",
   },
   {
-    label: "Pumanaw",
+    label: "Deceased",
     value: "13",
+  },
+
+  {
+    label: "Others",
+    value: "14",
   },
 ];
 

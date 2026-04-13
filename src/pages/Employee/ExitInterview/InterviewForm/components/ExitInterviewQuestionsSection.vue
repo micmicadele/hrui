@@ -241,8 +241,8 @@ const resolveOptions = (type) => {
         color="primary"
         inline
       />
-      <!-- <q-input
-        v-if="formData.check1 == 8"
+      <q-input
+        v-if="formData.check1 == 14"
         class="q-pt-sm col-3 q-pa-sm text-italic"
         v-model="formData.question1"
         :placeholder="
@@ -254,7 +254,7 @@ const resolveOptions = (type) => {
         type="text"
         minlength="10"
         maxlength="255"
-      /> -->
+      />
     </div>
 
     <div class="col-12 q-pt-md">
