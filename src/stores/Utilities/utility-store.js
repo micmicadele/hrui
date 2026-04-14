@@ -112,13 +112,15 @@ export const useUtilityStore = defineStore(storeName, () => {
       case "applicants":
         url += `/tasks/mrf/extract-application-excel`;
         break;
-      // TODO: uncomment when needed
-      // case "employee-information":
-      //   url += `/employee/information-sheet/extract-excel-file`;
-      //   break;
-      // case "position-information":
-      //   url += `/libraries/position/extract-excel-file`;
-      //   break;
+      case "employee awards and recognition":
+        url += `/employee/awards-and-recognition/upload-excel-file`;
+        break;
+      case "employee records":
+        url += `/employee/records/upload-excel-file`;
+        break;
+      case "job classification":
+        url += `/employee/information-sheet/job-classification/upload-excel-file`;
+        break;
       default:
         throw new Error("Invalid type: no matching case found");
     }

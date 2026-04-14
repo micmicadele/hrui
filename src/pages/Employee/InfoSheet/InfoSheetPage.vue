@@ -229,6 +229,7 @@ const excel_upload_dialog = reactive({
   data: { file: null },
   icon: "upload_file",
   title: "",
+
   label: "Upload",
 });
 
