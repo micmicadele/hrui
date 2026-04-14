@@ -240,6 +240,7 @@ const uploadExcel = async () => {
 
   formData.append("file", excel_upload_dialog.data.file);
   formData.append("UserID", emp_id);
+  formData.append("action", "save");
 
   if (excel_upload_dialog.data.file == null) {
     notifyError(null, "Please upload a file!");
@@ -248,15 +249,12 @@ const uploadExcel = async () => {
   }
 
   try {
-    const response = await InfoSheetStore.uploadExcelFile(
-      formData,
-      excel_upload_dialog.type
-    );
-    notifySuccess(
-      response?.data?.message || "Excel file uploaded successfully"
-    );
+    await InfoSheetStore.uploadExcelFile(formData, excel_upload_dialog.type);
+
+    notifySuccess("Excel file uploaded successfully");
 
     excel_upload_dialog.data.file = null;
+    excel_upload_dialog.data.callType = "preview";
   } catch (error) {
     notifyError(error, "An error occurred");
   }
