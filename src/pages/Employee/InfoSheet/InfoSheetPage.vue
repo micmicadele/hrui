@@ -229,7 +229,6 @@ const excel_upload_dialog = reactive({
   data: { file: null },
   icon: "upload_file",
   title: "",
-
   label: "Upload",
 });
 
@@ -255,6 +254,7 @@ const uploadExcel = async () => {
 
     excel_upload_dialog.data.file = null;
     excel_upload_dialog.data.callType = "preview";
+    excel_upload_dialog.show = false;
   } catch (error) {
     notifyError(error, "An error occurred");
   }
