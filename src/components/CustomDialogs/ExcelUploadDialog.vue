@@ -42,6 +42,9 @@ const extractFile = async () => {
       dialog.value.type
     );
 
+    console.log(response);
+    console.log(formData);
+
     if (dialog.value?.callType == "save") {
       $q.notify({
         type: "positive",
@@ -160,11 +163,10 @@ watch(
               @click="
                 () => {
                   dialog.callType = 'save';
-                  dialog.action;
+                  dialog.action();
                 }
               "
-              v-close-popup
-              ><q-tooltip v-if="dialog.data.file != null"
+              ><q-tooltip v-if="dialog.data.file == null"
                 >No File Uploaded yet.</q-tooltip
               ></q-btn
             >
