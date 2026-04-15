@@ -545,10 +545,21 @@ export const employees = {
       meta: {
         requiresAuth: false,
         show: false,
-        title: "Non Reporting Employees",
+        title: "New Non Reporting Employee",
       },
       component: () =>
         import("pages/Employee/NonReporting/NonReportingAdd.vue"),
+    },
+    {
+      path: "/employee/non-reporting/:id",
+      name: "hr-route-employee-non-reporting-edit",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Edit Filed Non Reporting Employee",
+      },
+      component: () =>
+        import("pages/Employee/NonReporting/NonReportingEdit.vue"),
     },
   ],
 };

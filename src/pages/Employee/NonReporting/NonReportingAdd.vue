@@ -4,22 +4,25 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import NonReportingForm from "./NonReportingForm.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useNonReportingStore } from "src/stores/Employee/NonReporting/non-reporting-store";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import { useRouter } from "vue-router";
 
 const link = redirect();
 const { saveData } = useNonReportingStore();
 const { notifyError, notifySuccess } = useAsyncAction();
+const userID = SessionStorage.getItem("auth-store");
 
 const isSubmitting = ref(false);
 
 const initialValue = {
+  uid: null,
   empid: "",
   periodFrom: "",
   periodTo: "",
   remarks: "",
-  requested_by: "",
+  requested_by: userID,
   last_log: "",
   days_absent: "",
   approved_by: "",

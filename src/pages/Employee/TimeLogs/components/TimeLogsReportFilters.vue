@@ -117,6 +117,11 @@ const form = toRef(props, "data");
     </q-input>
   </div>
   <div class="text-right q-mt-sm q-mr-sm">
-    <q-btn color="primary" icon="print" label="Print" @click="$emit('submit')" />
+    <q-btn
+      color="primary"
+      icon="print"
+      label="Print"
+      @click="$emit('submit')"
+    />
   </div>
 </template>

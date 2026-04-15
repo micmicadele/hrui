@@ -56,11 +56,11 @@ export const columns = [
 
 export const extracted_employees = [
   {
-    name: "EmpID",
+    name: "empid",
     required: true,
     label: "Employee ID",
     align: "left",
-    field: "EmpID",
+    field: "empid",
     format: (val) => `${val}`,
     sortable: true,
   },

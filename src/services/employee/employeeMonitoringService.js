@@ -23,6 +23,15 @@ export const employeeMonitoringService = {
     return response;
   },
 
+  fetchData: async (formData) => {
+    const response = await api.post(
+      `/api/employee/non-reporting/fetch-details`,
+      formData
+    );
+
+    return response;
+  },
+
   cancelMemorandum: async (uid) => {
     const response = await api.post(
       `/api/employee/non-reporting/cancel-notice`,

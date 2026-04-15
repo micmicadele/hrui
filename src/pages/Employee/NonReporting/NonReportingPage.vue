@@ -92,6 +92,9 @@ const confirmAction = (row, type) => {
         case "cancel":
           cancelNotice(row);
           break;
+        case "edit":
+          link.edit_page(row);
+          break;
       }
     })
     .onCancel(() => {
@@ -146,6 +149,14 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td>
+          <q-btn
+            :disable="props.row.status != 0"
+            flat
+            dense
+            color="black"
+            icon="edit"
+            @click="confirmAction(props.row.uid, 'edit')"
+          />
           <q-btn
             :disable="props.row.status != 1"
             flat

@@ -10,6 +10,7 @@ import { useTimeLogsStore } from "src/stores/Employee/TimeLogs/logs-store";
 import { getDate } from "./hooks/date_manip";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import TimeLogsReportFilters from "./components/TimeLogsReportFilters.vue";
+import moment from "moment";
 
 const isLoading = ref(false);
 const $q = useQuasar();
@@ -25,8 +26,8 @@ const InitialValues = {
   Branches: "",
   UserID: EmpID,
   pay_freq: "Monthly",
-  start_period: getDate(curr_year, "min"),
-  end_period: getDate(curr_year, "max"),
+  start_period: moment().format("YYYY/MM/01"),
+  end_period: moment().endOf("month").format("YYYY/MM/DD"),
   type: "emp",
 };
 
@@ -112,7 +113,7 @@ const printDetails = async () => {
 
     openBlobUrl(
       response,
-      `dtr_${formData.type}_${formData.EmpID}_${formData.start_period}_${formData.end_period}`,
+      `dtr_${formData.type}_${formData.EmpID}_${formData.start_period}_${formData.end_period}`
     );
   } catch (error) {
     console.log(error);

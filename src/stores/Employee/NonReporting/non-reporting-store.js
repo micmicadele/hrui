@@ -17,11 +17,14 @@ export const useNonReportingStore = defineStore(storeName, () => {
 
   const cancelMemo = (uid) => employeeMonitoringService.cancelMemorandum(uid);
 
+  const fetchData = (formData) => employeeMonitoringService.fetchData(formData);
+
   return {
     fetchDashboard,
     extractNonReporting,
     saveData,
     printMemo,
     cancelMemo,
+    fetchData,
   };
 });
