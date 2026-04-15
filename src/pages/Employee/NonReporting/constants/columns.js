@@ -1,4 +1,60 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
 export const columns = [
+  {
+    name: "EmpID",
+    required: true,
+    label: "Employee ID",
+    align: "left",
+    field: "EmpID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "periodFrom",
+    required: true,
+    label: "From",
+    align: "left",
+    field: "periodFrom",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "periodTo",
+    required: true,
+    label: "To",
+    align: "left",
+    field: "periodTo",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const extracted_employees = [
   {
     name: "EmpID",
     required: true,

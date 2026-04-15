@@ -290,71 +290,121 @@ export const questions = {
 
 export const ENGLISH = [
   {
-    label: "Health Reason/s",
+    label: "Career",
     value: "1",
   },
   {
-    label: "Another Job/s",
+    label: "Salary",
     value: "2",
   },
   {
-    label: "Retirement",
+    label: "Management",
     value: "3",
   },
   {
-    label: "Lack of promotion",
+    label: "Health",
     value: "4",
   },
   {
-    label: "Further Studies",
+    label: "Family Matters",
     value: "5",
   },
   {
-    label: "Transportation difficulties",
+    label: "Further Studies",
     value: "6",
   },
   {
-    label: "Dissatisfied with pay",
+    label: "Relocation/Migration/Work Abroad",
     value: "7",
   },
   {
-    label: "Others: please specify",
+    label: "Retirement",
     value: "8",
+  },
+  {
+    label: "End Of Contract",
+    value: "9",
+  },
+  {
+    label: "Drug Test Positive",
+    value: "10",
+  },
+  {
+    label: "AWOL",
+    value: "11",
+  },
+  {
+    label: "Terminated",
+    value: "12",
+  },
+  {
+    label: "Deceased",
+    value: "13",
+  },
+
+  {
+    label: "Others",
+    value: "14",
   },
 ];
 
 export const TAGALOG = [
   {
-    label: "Kalusugan",
+    label: "Career",
     value: "1",
   },
   {
-    label: "Bagong Trabaho",
+    label: "Salary",
     value: "2",
   },
   {
-    label: "Pagreretiro",
+    label: "Management",
     value: "3",
   },
   {
-    label: "Kawalan ng promosyon",
+    label: "Health",
     value: "4",
   },
   {
-    label: "Pag-aaral",
+    label: "Family Matters",
     value: "5",
   },
   {
-    label: "Transportasyon",
+    label: "Further Studies",
     value: "6",
   },
   {
-    label: "Hindi sapat na sahod",
+    label: "Relocation/Migration/Work Abroad",
     value: "7",
   },
   {
-    label: "Iba pa.",
+    label: "Retirement",
     value: "8",
+  },
+  {
+    label: "End Of Contract",
+    value: "9",
+  },
+  {
+    label: "Drug Test Positive",
+    value: "10",
+  },
+  {
+    label: "AWOL",
+    value: "11",
+  },
+  {
+    label: "Terminated",
+    value: "12",
+  },
+  {
+    label: "Deceased",
+    value: "13",
+  },
+
+  {
+    label: "Others",
+    value: "14",
   },
 ];
 

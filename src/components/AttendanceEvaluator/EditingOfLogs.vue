@@ -2,7 +2,7 @@
 import { toRefs, ref, onMounted, reactive } from "vue";
 
 import { SessionStorage, useQuasar } from "quasar";
-import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
+import { useAttendanceEvaluatorExtractionStore } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import loadingGif from "src/assets/snail_loading.gif";
 import moment from "moment";
 import { useNotify } from "src/pages/Others/QrCode/components/useNotify";
@@ -15,7 +15,7 @@ const props = defineProps({
 });
 
 const { data, rows } = toRefs(props);
-const evaluatorStore = useExtractDtrFetch();
+const evaluatorStore = useAttendanceEvaluatorExtractionStore();
 const $q = useQuasar();
 const userLoggedIn = SessionStorage.getItem("auth-store");
 const disabled = ref(false);

@@ -121,8 +121,19 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
-  const uploadExcelFile = async (formData) => {
-    const response = await api.post(`/api/tasks/mrf/extract-excel`, formData);
+  const uploadExcelFile = async (formData, type) => {
+    let url = "mrf/extract-excel";
+
+    switch (type) {
+      case "applicants":
+        url = "mrf/extract-application-excel";
+        break;
+      default:
+        url = "mrf/extract-excel";
+        break;
+    }
+
+    const response = await api.post(`/api/tasks/${url}`, formData);
     return response;
   };
 

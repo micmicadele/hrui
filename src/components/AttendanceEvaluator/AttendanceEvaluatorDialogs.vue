@@ -108,11 +108,22 @@ const remarksValueModel = computed({
           Editing of Log for {{ makeDateReadable(selectedRow?.trdate) }}
         </div>
         <div class="col-12 q-pa-md">
-          <q-input outline :label="'Date and Time'" v-model="editingOfDateTimeModel">
+          <q-input
+            outline
+            :label="'Date and Time'"
+            v-model="editingOfDateTimeModel"
+          >
             <template #prepend>
               <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                  <q-date v-model="editingOfDateTimeModel" mask="YYYY-MM-DD HH:mm">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date
+                    v-model="editingOfDateTimeModel"
+                    mask="YYYY-MM-DD HH:mm"
+                  >
                     <div class="row items-center justify-end">
                       <q-btn v-close-popup label="Close" color="primary" flat />
                     </div>
@@ -123,8 +134,15 @@ const remarksValueModel = computed({
 
             <template #append>
               <q-icon name="access_time" class="cursor-pointer">
-                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                  <q-time v-model="editingOfDateTimeModel" mask="YYYY-MM-DD HH:mm">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-time
+                    v-model="editingOfDateTimeModel"
+                    mask="YYYY-MM-DD HH:mm"
+                  >
                     <div class="row items-center justify-end">
                       <q-btn v-close-popup label="Close" color="primary" flat />
                     </div>
@@ -204,7 +222,11 @@ const remarksValueModel = computed({
           >
             <template #append>
               <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-popup-proxy
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
                   <q-date
                     v-model="timeIdRangeModel"
                     @update:model-value="emit('get-range')"
@@ -228,7 +250,10 @@ const remarksValueModel = computed({
             hide-selected
             fill-input
             v-model="currentTimeIdModel"
-            @filter="(val, update, abort) => emit('filter-timeid', { val, update, abort, type: 'timeid' })"
+            @filter="
+              (val, update, abort) =>
+                emit('filter-timeid', { val, update, abort, type: 'timeid' })
+            "
             option-label="label"
             option-value="value"
             emit-value
@@ -259,8 +284,18 @@ const remarksValueModel = computed({
           {{ selectedBranch }} for {{ selectedMonth?.label }}?
         </div>
         <div align="right">
-          <q-btn flat label="Cancel" color="red" @click="pendingModel = false" />
-          <q-btn flat label="Finalize" color="primary" @click="emit('finalize-dtr')" />
+          <q-btn
+            flat
+            label="Cancel"
+            color="red"
+            @click="pendingModel = false"
+          />
+          <q-btn
+            flat
+            label="Finalize"
+            color="primary"
+            @click="emit('finalize-dtr')"
+          />
         </div>
       </q-card-section>
     </q-card>
@@ -328,7 +363,11 @@ const remarksValueModel = computed({
         <span class="q-ml-sm">
           Are you sure you want to update all time ID in range of
           {{
-            "(" + shortenDate(timeIdRange?.from) + ") To (" + shortenDate(timeIdRange?.to) + ")"
+            "(" +
+            shortenDate(timeIdRange?.from) +
+            ") To (" +
+            shortenDate(timeIdRange?.to) +
+            ")"
           }}
           ?.
         </span>
@@ -349,7 +388,9 @@ const remarksValueModel = computed({
     <q-card v-if="editType == 'TimeLogs'">
       <q-card-section class="row items-center">
         <q-avatar icon="help" color="primary" text-color="white" />
-        <span class="q-ml-sm">Are you sure you want to update time logs ?.</span>
+        <span class="q-ml-sm"
+          >Are you sure you want to update time logs ?.</span
+        >
       </q-card-section>
 
       <q-card-actions align="right">

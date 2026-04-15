@@ -56,10 +56,7 @@ const printDA = async () => {
       details.row_id,
       details.UserID
     );
-    openBlobUrl(
-      response,
-      "disciplinary_action_report_id#_" + details.row_id
-    );
+    openBlobUrl(response, "disciplinary_action_report_id#_" + details.row_id);
 
     //
   } catch (error) {
@@ -104,6 +101,7 @@ const extractSummaryOfDA = async () => {
   const formData = {
     ...summaryDialog.data,
   };
+
   const employeeId = formData.Employee ?? 0;
 
   try {
@@ -126,7 +124,7 @@ const extractSummaryOfDA = async () => {
 
 const summaryDialog = reactive({
   show: false,
-  data: { Employee: null, date_from: "", date_to: "" },
+  data: { Employee: null },
   employeeLabel: "Employee (Optional)",
   requireEmployee: false,
   action: extractSummaryOfDA,
@@ -146,12 +144,8 @@ const openSummaryDialog = ({ title, requireEmployee = false }) => {
   summaryDialog.show = true;
   summaryDialog.title = title;
   summaryDialog.requireEmployee = requireEmployee;
-  summaryDialog.employeeLabel = requireEmployee
-    ? "Employee"
-    : "Employee (Optional)";
+  summaryDialog.employeeLabel = "Employee";
   summaryDialog.data.Employee = null;
-  summaryDialog.data.date_from = "";
-  summaryDialog.data.date_to = "";
 };
 
 const confirmAction = (id, type) => {
@@ -234,7 +228,9 @@ onMounted(async () => {
           :year="details.year"
           @add="link.add_page()"
           @open-extraction="extractionDialog.show = true"
-          @open-per-employee-summary="confirmAction(null, 'per_employee_summary')"
+          @open-per-employee-summary="
+            confirmAction(null, 'per_employee_summary')
+          "
           @open-summary-report="confirmAction(null, 'summary_report')"
           @update:filter="filter = $event"
           @update:tab="tab = $event"

@@ -1,112 +1,44 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { fetchAllContractuals } from "src/services/library/contractualService";
 import {
+  fetchAttendanceCutoffs,
+  fetchBranchEmployees,
   fetchBranches,
+  fetchJobDescription,
   fetchReferenceData,
+  fetchStaffByLevels,
+  fetchUtilityLibraryData,
 } from "src/services/utility/referenceDataService";
-import { addRowNumbers } from "src/utils/listTransformers";
+import { addRowNumbers, mapItems } from "src/utils/listTransformers";
 
 const storeName = "utility-store";
 
 export const useUtilityStore = defineStore(storeName, () => {
-  const getDistinctReportTypes = async () => {
-    const response = await api.get(
-      `/api/utility/libraries/distinct-report-types`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((types, index) => ({
-        no: index + 1,
-        ...types,
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getDistinctReportTypes = async () =>
+    addRowNumbers(await fetchUtilityLibraryData("distinct-report-types"));
   const getAllBranches = async (type) => {
     const branches = await fetchBranches({ scope: type });
     return addRowNumbers(branches);
   };
-  const getAllQuestionnaire = async () => {
-    const response = await api.get(`/api/utility/libraries/questionnaire-list`);
-    const { data } = response;
+  const getAllQuestionnaire = async () =>
+    addRowNumbers(await fetchUtilityLibraryData("questionnaire-list"));
 
-    if (data.length > 0) {
-      const result = data.map((data, index) => ({
-        no: index + 1,
-        ...data,
-      }));
+  const getCutoffs = async () => addRowNumbers(await fetchAttendanceCutoffs());
 
-      return result;
-    }
-    return [];
-  };
-
-  const getCutoffs = async () => {
-    const response = await api.get(`/api/utility/attendance/cutoffs`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((cutoffs, index) => ({
-        no: index + 1,
-        ...cutoffs,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getActiveEmployees = async () => {
-    const response = await api.get(`/api/utility/libraries/employees/Active`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee, index) => ({
-        no: index + 1,
-        ...ee,
+  const getActiveEmployees = async () =>
+    mapItems(
+      addRowNumbers(await fetchUtilityLibraryData("employees-active")),
+      (employee) => ({
+        ...employee,
         exclude_bond: false,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getAllEmployees = async () => {
-    const response = await api.get(`/api/utility/libraries/employees/all`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
-        ...ee,
-      }));
-
-      return result;
-    }
-
-    return [];
-  };
-
-  const getEmployeeBranch = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/branch/employees`,
-      formData
+      })
     );
-    const { data } = response;
 
-    if (data.length > 0) {
-      const result = data.map((ee, index) => ({
-        no: index + 1,
-        ...ee,
-      }));
+  const getAllEmployees = async () => fetchUtilityLibraryData("employees-all");
 
-      return result;
-    }
-    return [];
-  };
+  const getEmployeeBranch = async (formData) =>
+    addRowNumbers(await fetchBranchEmployees(formData));
 
   const getDepartments = async () => {
     const departments = await fetchReferenceData("departments");
@@ -123,10 +55,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     return addRowNumbers(positions);
   };
 
-  const getJobDescription = async (id) => {
-    const response = await api.get(`/api/utility/libraries/jd/${id}`);
-    return response;
-  };
+  const getJobDescription = (id) => fetchJobDescription(id);
 
   const getPayingCompany = async () => {
     return fetchReferenceData("paying-company");
@@ -142,60 +71,24 @@ export const useUtilityStore = defineStore(storeName, () => {
     return addRowNumbers(managers);
   };
 
-  const getSupervisors = async (empid) => {
-    const formData = {
-      LevelID: [3],
-      EmpID: [empid],
-    };
+  const getSupervisors = async (empid) =>
+    addRowNumbers(
+      await fetchStaffByLevels({
+        levelIds: [3],
+        employeeIds: [empid],
+      })
+    );
 
-    const response = await api.post(`/api/utility/libraries/staff`, formData);
-    const { data } = response;
+  const getSupervisoryEmployees = async () =>
+    addRowNumbers(await fetchUtilityLibraryData("supervisors"));
 
-    if (data.length > 0) {
-      const result = data.map((visor, index) => ({
-        no: index + 1,
-        ...visor,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getSupervisoryEmployees = async (empid) => {
-    const response = await api.get(`/api/utility/libraries/supervisors`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((visor, index) => ({
-        no: index + 1,
-        ...visor,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getStaff = async (managers) => {
-    const formData = {
-      LevelID: [3, 4],
-      EmpID: managers,
-    };
-
-    const response = await api.post(`/api/utility/libraries/staff`, formData);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((staff, index) => ({
-        no: index + 1,
-        ...staff,
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getStaff = async (managers) =>
+    addRowNumbers(
+      await fetchStaffByLevels({
+        levelIds: [3, 4],
+        employeeIds: managers,
+      })
+    );
 
   const saveImageUrl = async (formData) => {
     const response = await api.post(
@@ -219,13 +112,15 @@ export const useUtilityStore = defineStore(storeName, () => {
       case "applicants":
         url += `/tasks/mrf/extract-application-excel`;
         break;
-      // TODO: uncomment when needed
-      // case "employee-information":
-      //   url += `/employee/information-sheet/extract-excel-file`;
-      //   break;
-      // case "position-information":
-      //   url += `/libraries/position/extract-excel-file`;
-      //   break;
+      case "employee awards and recognition":
+        url += `/employee/awards-and-recognition/upload-excel-file`;
+        break;
+      case "employee records":
+        url += `/employee/records/upload-excel-file`;
+        break;
+      case "job classification":
+        url += `/employee/information-sheet/job-classification/upload-excel-file`;
+        break;
       default:
         throw new Error("Invalid type: no matching case found");
     }
@@ -235,19 +130,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getContractuals = async () => {
-    const response = await api.get(`/api/libraries/contractuals`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((staff, index) => ({
-        ...staff,
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getContractuals = async () => fetchAllContractuals();
   return {
     extractExcelFile,
     getContractuals,

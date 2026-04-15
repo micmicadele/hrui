@@ -21,8 +21,8 @@ const options = reactive({
 
 /* ================= FILTERS ================= */
 const filters = reactive({
-  dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
-  dateTo: now.clone().endOf("month").format("YYYY-MM-DD"),
+  dateFrom: now.clone().startOf("month").format("YYYY-01-01"),
+  dateTo: now.clone().endOf("month").format("YYYY-12-31"),
   department: null,
   company: null,
   branch: null,
@@ -113,8 +113,8 @@ const fetchData = async (type, param = "") => {
 
 /* ================= RESET ================= */
 const resetFilters = () => {
-  filters.dateFrom = now.clone().startOf("month").format("YYYY-MM-DD");
-  filters.dateTo = now.clone().endOf("month").format("YYYY-MM-DD");
+  filters.dateFrom = now.clone().startOf("month").format("YYYY-01-01");
+  filters.dateTo = now.clone().endOf("month").format("YYYY-12-31");
   filters.department = null;
   filters.branch = null;
   filters.company = null;

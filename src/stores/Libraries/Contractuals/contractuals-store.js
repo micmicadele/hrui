@@ -1,81 +1,24 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
 import {
-  makeDateReadableBasic,
-  newTimeForMonitoring,
-} from "src/hooks/dateTimeFormatter";
-import { requestPrintBlob } from "src/services/print/printService";
+  extractContractualTimeLogs,
+  fetchAllContractuals,
+  fetchContractual,
+  saveContractual,
+  tagContractualAsInactive,
+} from "src/services/library/contractualService";
 
 const storeName = "contractuals-profiling-store";
 
 export const useContractualsStore = defineStore(storeName, () => {
-  const getAllContractuals = async () => {
-    const response = await api.get("/api/libraries/contractuals");
-    const { data } = response;
+  const getAllContractuals = () => fetchAllContractuals();
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
+  const saveData = (formData) => saveContractual(formData);
 
-      return result;
-    }
-    return [];
-  };
+  const getData = (id) => fetchContractual(id);
 
-  const saveData = async (formData) => {
-    const response = await api.post(`/api/libraries/contractuals`, formData);
-    return response;
-  };
+  const tagAsInactive = (id) => tagContractualAsInactive(id);
 
-  const getData = async (id) => {
-    const response = await api.get(`/api/libraries/contractuals/${id}`);
-    return response;
-  };
-
-  const tagAsInactive = async (id) => {
-    const response = await api.patch(
-      `/api/libraries/contractuals/change-status/${id}`
-    );
-    return response;
-  };
-
-  const extractTimeLogs = async (formData) => {
-    if (formData.reporttype == "print") {
-      return requestPrintBlob({
-        method: "post",
-        url: `/api/libraries/contractuals/extract-logs`,
-        data: formData,
-      });
-    } else {
-      const response = await api.post(
-        `/api/libraries/contractuals/extract-logs`,
-        formData
-      );
-
-      const { head, logs } = response.data;
-
-      if (logs?.length > 0) {
-        const result = logs.map((dt, index) => ({
-          employeeid: head?.empid,
-          name: head?.fullname,
-          ...(head?.type === "sec"
-            ? dt
-            : {
-                date: makeDateReadableBasic(dt.trdate),
-                in1: dt.in1 ? newTimeForMonitoring(dt.in1) : "-- : --",
-                out1: dt.out1 ? newTimeForMonitoring(dt.out1) : "-- : --",
-                in2: dt.in2 ? newTimeForMonitoring(dt.in2) : "-- : --",
-                out2: dt.out2 ? newTimeForMonitoring(dt.out2) : "-- : --",
-              }),
-        }));
-
-        return result;
-      }
-      return [];
-    }
-  };
+  const extractTimeLogs = (formData) => extractContractualTimeLogs(formData);
 
   return {
     extractTimeLogs,

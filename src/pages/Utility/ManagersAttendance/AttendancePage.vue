@@ -10,7 +10,7 @@ import { fetchData, fetchEEData, fetchDTR } from "./functions/fetching";
 import { useQuasar } from "quasar";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
-import { useExtractDtrFetch } from "src/stores/Utility/ManagersAttendance/Extraction/extraction-dtr-store";
+import { useManagersAttendanceExtractionStore } from "src/stores/Utility/ManagersAttendance/Extraction/extraction-dtr-store";
 import ManagersAttendanceFilters from "./components/ManagersAttendanceFilters.vue";
 import ManagersAttendanceSummary from "./components/ManagersAttendanceSummary.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
@@ -19,7 +19,7 @@ import { useAsyncAction } from "src/composables/useAsyncAction";
 const { info, fetchEmployees } = fetchData();
 const { employee_info, fetchEmployeeDetails } = fetchEEData();
 
-const extractStore = useExtractDtrFetch();
+const extractStore = useManagersAttendanceExtractionStore();
 
 const $q = useQuasar();
 const eeData = reactive({
@@ -115,6 +115,7 @@ const mainClick = async () => {
     if (extractedDtr.rows.length > 0) {
       rows.value = extractedDtr.rows;
       summary.value = extractedDtr.summary;
+
       cols.value[0].label = eeData.selectedMonth.short;
 
       await fetchEmployeeDetails(eeData.selectedEmployee);

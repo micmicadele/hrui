@@ -93,5 +93,17 @@ export const others = {
       component: () =>
         import("pages/Tasks/MRF/TechAssessment/PendingRequests.vue"),
     },
+
+    {
+      path: "/others/new-suspensions/:type/:empid",
+      name: "hr-route-new-suspensions-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Filed Suspension for Approval",
+      },
+      component: () =>
+        import("pages/Others/SuspensionEntryApproval/ForApprovals.vue"),
+    },
   ],
 };

@@ -29,6 +29,7 @@ const excel_upload_dialog = reactive({
   show: false,
   header: [],
   type: "",
+  callType: "preview",
   action: null,
   data: { file: null },
   icon: "upload_file",
@@ -58,7 +59,9 @@ const uploadExcel = async () => {
       formData,
       excel_upload_dialog.type
     );
-    notifySuccess(response?.data?.message || "Excel file uploaded successfully");
+    notifySuccess(
+      response?.data?.message || "Excel file uploaded successfully"
+    );
 
     excel_upload_dialog.data.file = null;
   } catch (error) {
@@ -121,15 +124,34 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn-dropdown split color="primary" push no-caps icon="add" label="New Position"
-          @click="confirmItemClick('new')">
+        <q-btn-dropdown
+          split
+          color="primary"
+          push
+          no-caps
+          icon="add"
+          label="New Position"
+          @click="confirmItemClick('new')"
+        >
           <q-list>
             <q-item clickable v-close-popup @click="confirmItemClick('upload')">
               <q-item-section avatar>
-                <q-avatar icon="upload_file" color="primary" text-color="white" />
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>Positions </q-item-label>
@@ -137,9 +159,17 @@ onMounted(async () => {
               </q-item-section>
               <q-item-section side>
                 <q-icon name="info" color="green" />
-              </q-item-section> </q-item></q-list></q-btn-dropdown>
+              </q-item-section> </q-item></q-list
+        ></q-btn-dropdown>
         <q-space />
-        <q-input class="q-pl-md" borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -147,12 +177,26 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="edit" align="center" @click="confirmItemClick('edit', props.row)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="confirmItemClick('edit', props.row)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
           </q-btn>
-          <q-btn dense round flat icon="print" align="center" @click="confirmItemClick('print', props.row)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmItemClick('print', props.row)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Job Description
             </q-tooltip>

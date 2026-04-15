@@ -36,7 +36,7 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
-  rows.value = await advancesStore.getAdvances(ledger.Employee);
+  rows.value = await advancesStore.getAdvances(ledger.Employee, EmpID);
 
   if (rows.value.length == 0) {
     $q.notify({
@@ -80,7 +80,7 @@ const printDetails = async (row) => {
 
     openBlobUrl(
       response,
-      "advances-ledger" + formData.empid + "-" + formData.id,
+      "advances-ledger" + formData.empid + "-" + formData.id
     );
   } catch (error) {
     $q.notify({

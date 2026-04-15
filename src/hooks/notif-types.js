@@ -12,6 +12,7 @@ export const type = {
   13: "Refinalization Requests for Approval",
   14: "Requests for corporate email!",
   15: "MRF: Requests for technical assessment!",
+  16: "Suspension(s) for Approval",
 };
 
 export const features = {

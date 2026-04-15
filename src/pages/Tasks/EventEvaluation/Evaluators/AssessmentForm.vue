@@ -73,7 +73,32 @@ const createOptions = (string) => {
             remain anonymous.</span
           >
         </div>
+      </div>
 
+      <div class="form-guidelines q-pa-md">
+        <!-- RATING 1–5 -->
+        <div class="form-group">
+          <label>Rating (1–5)</label>
+          <small>
+            • 1 = Needs Improvement<br />
+            • 2 = Below Average<br />
+            • 3 = Average<br />
+            • 4 = Above Average<br />
+            • 5 = Excellent
+          </small>
+        </div>
+
+        <!-- TEXT INPUT -->
+        <div class="form-group">
+          <label>Text Input</label>
+          <small>
+            • Enter your answer clearly<br />
+            • Keep it short and relevant<br />
+            • Do not leave blank (if required)
+          </small>
+        </div>
+      </div>
+      <div class="row">
         <!-- ASSESSMENT -->
         <div class="q-px-md q-pt-sm col-12">
           <div class="row justify-center">
@@ -225,5 +250,55 @@ const createOptions = (string) => {
 
 .div-border {
   border: 1px solid;
+}
+
+.form-guidelines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.form-group {
+  padding: 14px 16px;
+  border: 1px solid #dcdcdc;
+  border-radius: 10px;
+  background: #fafafa;
+  box-sizing: border-box;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.form-group small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #555;
+}
+
+@media (max-width: 600px) {
+  .form-guidelines {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-group {
+    padding: 12px 14px;
+  }
+
+  .form-group label {
+    font-size: 14px;
+  }
+
+  .form-group small {
+    font-size: 12px;
+    line-height: 1.5;
+  }
 }
 </style>

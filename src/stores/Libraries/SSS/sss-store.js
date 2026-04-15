@@ -1,28 +1,15 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "sss-profiling-store";
+const sssService = createLibraryCrudService({
+  resourcePath: "sss",
+});
 
 export const useSSSStore = defineStore(storeName, () => {
-  const getAllSSS = async (type) => {
-    const response = await api.get(`/api/libraries/sss/${type}`);
-    const { data } = response;
+  const getAllSSS = (type) => sssService.fetchListFromPath(`/api/libraries/sss/${type}`);
 
-    if (data.length > 0) {
-      const result = data.map((sss, index) => ({
-        no: index + 1,
-        ...sss,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const updateSSS = async (formData) => {
-    const response = await api.post(`api/libraries/sss`, formData);
-    return response;
-  };
+  const updateSSS = (formData) => sssService.save(formData);
 
   return {
     getAllSSS,

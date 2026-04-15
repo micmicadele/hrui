@@ -25,6 +25,17 @@ export const createLibraryCrudService = ({
     return [];
   },
 
+  fetchListFromPath: async (path) => {
+    const response = await api.get(path);
+    const { data } = response;
+
+    if (data?.length > 0) {
+      return mapRows(data);
+    }
+
+    return [];
+  },
+
   update: (formData, id) =>
     api.patch(`api/libraries/${resourcePath}/${id}`, formData),
 
@@ -32,5 +43,9 @@ export const createLibraryCrudService = ({
 
   fetchOne: (id) => api.get(`/api/libraries/${resourcePath}/${id}`),
 
+  fetchOneFromPath: (path) => api.get(path),
+
   remove: (id) => api.delete(`/api/libraries/${resourcePath}/${id}`),
+
+  removeFromPath: (path) => api.delete(path),
 });

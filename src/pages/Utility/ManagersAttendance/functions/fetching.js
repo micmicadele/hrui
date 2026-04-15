@@ -1,11 +1,9 @@
-import { SessionStorage } from "quasar";
-import { useEvalDataFetch } from "src/stores/Utility/ManagersAttendance/DataFetching/evaluation-data-fetch-store";
-import { useExtractDtrFetch } from "src/stores/Utility/ManagersAttendance/Extraction/extraction-dtr-store";
-import { reactive, onMounted } from "vue";
+import { useManagersAttendanceDataStore } from "src/stores/Utility/ManagersAttendance/DataFetching/evaluation-data-fetch-store";
+import { useManagersAttendanceExtractionStore } from "src/stores/Utility/ManagersAttendance/Extraction/extraction-dtr-store";
+import { reactive } from "vue";
 
-const utilityStore = useEvalDataFetch();
-const extractStore = useExtractDtrFetch();
-const currentLoggedUser = SessionStorage.getItem("auth-store");
+const utilityStore = useManagersAttendanceDataStore();
+const extractStore = useManagersAttendanceExtractionStore();
 
 export const fetchData = () => {
   const data = {
@@ -62,7 +60,7 @@ export const fetchEEData = () => {
   };
 };
 
-export const fetchDTR = async (EmpID, month, year) => {
-  const response = await extractStore.extractDtr(EmpID, month, year);
+export const fetchDTR = async (formData) => {
+  const response = await extractStore.extractDtr(formData);
   return response;
 };

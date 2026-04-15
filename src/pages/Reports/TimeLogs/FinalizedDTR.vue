@@ -14,7 +14,7 @@ import BranchSelector from "src/components/Selectors/BranchSelector.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
 import { usePrintBlob } from "src/composables/usePrintBlob";
-import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
+import FinalizedDtrCutoffTable from "src/components/reports/FinalizedDtrCutoffTable.vue";
 
 const InitialValues = {
   Employee: "",
@@ -296,115 +296,22 @@ watch(
     </CardContainer>
 
     <CardContainer v-if="rows.length > 0">
-      <q-table
-        flat
-        bordered
-        dense
+      <FinalizedDtrCutoffTable
         :rows="rows"
         :columns="columns"
-        row-key="id"
         :filter="filter"
         :loading="fetching"
-        :rows-per-page-options="[10, 20]"
-        no-data-label="No Records available."
-      >
-        <template v-slot:top>
-          <h5>Payroll Cutoffs</h5>
-          <q-space />
-          <q-btn-dropdown
-            class="q-mr-md"
-            split
-            color="primary"
-            push
-            glossy
-            no-caps
-            icon="print"
-            label="Print"
-          >
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printAll, 'all', null)"
-              >
-                <q-item-section>
-                  <q-item-label>All Finalized DTR</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print all finalized DTR</q-tooltip
-                >
-              </q-item>
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printAll, 'excel-all', null)"
-              >
-                <q-item-section>
-                  <q-item-label>Generate Excel for Finalized DTR</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Generate all finalized DTR</q-tooltip
-                >
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printRange, 'range', null)"
-              >
-                <q-item-section>
-                  <q-item-label>Finalized DTR by date</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print finalized DTR by date</q-tooltip
-                >
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printRange, 'excel-range', null)"
-              >
-                <q-item-section>
-                  <q-item-label
-                    >Generate Excel Finalized DTR by date</q-item-label
-                  >
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Generate finalized DTR by date</q-tooltip
-                >
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-
-          <TableSearchToolbar
-            v-model="filter"
-            appearance="outlined"
-            input-class="col-xs-12 col-md-2 q-mr-md"
-          />
-        </template>
-
-        <template v-slot:body-cell-action="props">
-          <q-td>
-            <q-btn
-              dense
-              round
-              flat
-              icon="print"
-              align="center"
-              @click="showDialog(printDetails, 'print', props.row)"
-            >
-              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "PRINT DTR" }}
-              </q-tooltip>
-            </q-btn>
-          </q-td>
-        </template></q-table
-      >
+        search-appearance="outlined"
+        search-input-class="col-xs-12 col-md-2 q-mr-md"
+        show-excel-all
+        show-excel-range
+        @update:filter="filter = $event"
+        @print-all="showDialog(printAll, 'all', null)"
+        @excel-all="showDialog(printAll, 'excel-all', null)"
+        @print-range="showDialog(printRange, 'range', null)"
+        @excel-range="showDialog(printRange, 'excel-range', null)"
+        @print-row="showDialog(printDetails, 'print', $event)"
+      />
     </CardContainer>
     <DatePeriodDialog :dialog="date_dialog" />
     <FormDialog :dialog="show" />

@@ -375,6 +375,7 @@ onMounted(async () => {
                             :readonly="props.row.type == 'text'"
                             :options="[
                               { label: 'Yes/No', value: 'Yes,No' },
+                              { label: 'Rating (1 to 3)', value: '3,2,1' },
                               { label: 'Rating (1 to 5)', value: '5,4,3,2,1' },
                             ]"
                             label="Options"
@@ -458,6 +459,7 @@ onMounted(async () => {
                     :readonly="props.row.type == 'text'"
                     :options="[
                       { label: 'Yes/No', value: 'Yes,No' },
+                      { label: 'Rating (1 to 3)', value: '3,2,1' },
                       { label: 'Rating (1 to 5)', value: '5,4,3,2,1' },
                     ]"
                     label="Options"
