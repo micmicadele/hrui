@@ -7,7 +7,6 @@ import NonReportingForm from "./NonReportingForm.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useNonReportingStore } from "src/stores/Employee/NonReporting/non-reporting-store";
 import { useAsyncAction } from "src/composables/useAsyncAction";
-import { useRouter } from "vue-router";
 
 const link = redirect();
 const { saveData } = useNonReportingStore();

@@ -7,6 +7,8 @@ import NonReportingForm from "./NonReportingForm.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useNonReportingStore } from "src/stores/Employee/NonReporting/non-reporting-store";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import { useRouter } from "vue-router";
+import { getDaysBetween } from "src/hooks/dataManipulation";
 
 const link = redirect();
 const router = useRouter();
@@ -15,8 +17,10 @@ const { saveData, fetchData } = useNonReportingStore();
 const { notifyError, notifySuccess } = useAsyncAction();
 
 const userID = SessionStorage.getItem("auth-store");
-const uid = router.currentRoute.value.params.uid;
+const uid = router.currentRoute.value.params.id;
+
 const isSubmitting = ref(false);
+
 const initialValue = {
   uid: uid,
   empid: "",
@@ -41,11 +45,19 @@ const dialog = reactive({
 });
 
 const storeData = async () => {
-  isSubmitting.value = true;
+  if (getDaysBetween(data.periodFrom, data.periodTo) != data.days_absent) {
+    notifyError(
+      "",
+      "The notice period does not match the number of days the employee was absent."
+    );
+    return;
+  }
+
   const formData = {
     ...data,
   };
 
+  isSubmitting.value = true;
   try {
     const response = await saveData(formData);
 
@@ -54,9 +66,8 @@ const storeData = async () => {
     link.dashboard_page();
   } catch (error) {
     notifyError(
-      `${
-        error.response.data.message || "Something went wrong, please try again."
-      }`
+      error?.response?.data?.message,
+      `${"Something went wrong, please try again."}`
     );
   }
   isSubmitting.value = false;
@@ -65,6 +76,9 @@ const storeData = async () => {
 
 const fetchDetails = async () => {
   isSubmitting.value = true;
+  const formData = {
+    ...data,
+  };
 
   try {
     const response = await fetchData(formData);
@@ -72,12 +86,14 @@ const fetchDetails = async () => {
     notifySuccess(response?.data?.message);
 
     if (response) {
-      Object.assign(formData, response?.data);
+      Object.assign(data, response?.data);
     }
   } catch (error) {
     notifyError(
+      error?.response?.data?.message,
       `${
-        error.response.data.message || "Something went wrong, please try again."
+        error?.response?.data?.message ||
+        "Something went wrong, please try again."
       }`
     );
   }

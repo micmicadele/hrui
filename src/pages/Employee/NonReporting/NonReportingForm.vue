@@ -10,6 +10,7 @@ import { isObject } from "chart.js/helpers";
 import { useManagersAttendanceDataStore } from "src/stores/Utility/ManagersAttendance/DataFetching/evaluation-data-fetch-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { getDaysBetween } from "src/hooks/dataManipulation";
+import moment from "moment";
 
 const props = defineProps({
   formData: Object,
@@ -61,7 +62,7 @@ const fetchData = async () => {
   params.loading = true;
   try {
     const response = await extractNonReporting({ UserID: currUser });
-    console.log(response);
+
     data.rows = response;
   } catch (error) {
     data.rows = [];
@@ -70,6 +71,22 @@ const fetchData = async () => {
   params.loading = false;
   return;
 };
+
+watch(
+  () => [formData.value.periodFrom, formData.value.periodTo],
+  async () => {
+    if (!formData.value.periodFrom || !formData.value.periodTo) return;
+
+    if (formData.value.periodFrom == formData.value.periodTo) {
+      util.inputDate = periodFrom;
+      return;
+    }
+
+    util.inputDate = `${formData.value.periodFrom ?? ""} to ${
+      formData.value.periodTo ?? ""
+    }`;
+  }
+);
 
 const updateInputValue = (e) => {
   if (isObject(e)) {
@@ -249,6 +266,7 @@ onMounted(async () => {
     </CardContainer>
 
     <q-table
+      v-if="!formData.uid"
       :dense="$q.screen.lt.md"
       :rows="data.rows"
       :columns="extracted_employees"

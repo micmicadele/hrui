@@ -16,7 +16,6 @@ export const copyText = (text) => {
 };
 
 export const getDaysBetween = (date1, date2) => {
-  console.log(date1, date2);
   if (!date1 || !date2) {
     return 0;
   }
