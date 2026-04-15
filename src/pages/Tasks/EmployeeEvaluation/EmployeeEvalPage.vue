@@ -7,11 +7,13 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const $q = useQuasar();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
 const { notifyError, notifySuccess } = useAsyncAction();
+const { openBlobUrl } = usePrintBlob();
 
 const loading = ref(true);
 const filter = ref("");
@@ -100,6 +102,57 @@ const deleteEvaluation = async (id) => {
     await getDetails();
   } catch (error) {
     notifyError(error, "An Error Occurred");
+  }
+  loading.value = false;
+};
+
+const getEvaluationId = (row) => row?.id || row?.HeadID || row?.headid;
+
+const printEvaluation = async (row) => {
+  const evaluation_id = getEvaluationId(row);
+
+  if (!evaluation_id) {
+    $q.notify({
+      type: "negative",
+      message: `Please choose valid evaluation ID!`,
+    });
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.printEvaluation(
+      evaluation_id
+    );
+    openBlobUrl(response, `individual_printing_result_${evaluation_id}`);
+  } catch (error) {
+    notifyError(error, "Printing has failed!");
+  }
+  loading.value = false;
+};
+
+const getPositionId = (row) =>
+  row?.position_id || row?.PosID || row?.positionId || row?.pos_id;
+
+const printJobDescription = async (row) => {
+  const position_id = getPositionId(row);
+
+  if (!position_id) {
+    $q.notify({
+      type: "negative",
+      message: `No job description found for this employee.`,
+    });
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.printJobDescription(
+      position_id
+    );
+    openBlobUrl(response, `job_description_${position_id}`);
+  } catch (error) {
+    notifyError(error, "Error printing job description.");
   }
   loading.value = false;
 };
@@ -260,11 +313,23 @@ const confirm_action = (id, type) => {
             flat
             icon="print"
             align="center"
-            @click="confirm_action(props.row.id, 'print')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Evaluation
             </q-tooltip>
+            <q-menu auto-close>
+              <q-list dense style="min-width: 180px">
+                <q-item clickable @click="printEvaluation(props.row)">
+                  <q-item-section>Evaluation Form</q-item-section>
+                </q-item>
+                <q-item
+                  clickable
+                  @click="printJobDescription(props.row)"
+                >
+                  <q-item-section>Job Description</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
           </q-btn>
           <q-btn
             :disable="props.row.status != 0"
