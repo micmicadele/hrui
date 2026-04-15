@@ -4,10 +4,14 @@ import { useQuasar } from "quasar";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import PageTitle from "src/components/PageTitle.vue";
+import PageWrapper from "src/components/PageWrapper.vue";
 
 const $q = useQuasar();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const loading = ref(true);
 const filter = ref("");
@@ -86,6 +90,49 @@ watch(
 watch(() => filter.value, applyTabFilters);
 
 onMounted(getDetails);
+
+const deleteEvaluation = async (id) => {
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.deleteEvaluation(id);
+    notifySuccess(response.data.message);
+
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "An Error Occurred");
+  }
+  loading.value = false;
+};
+
+const confirm_action = (id, type) => {
+  if (id == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose valid evaluation ID!`,
+    });
+    return;
+  }
+
+  $q.dialog({
+    title: "Confirm",
+    message: `Would you like to ${type} this evaluation?`,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(() => {
+      switch (type) {
+        case "print":
+          break;
+        case "delete":
+          deleteEvaluation(id);
+          break;
+      }
+    })
+    .onCancel(() => {
+      //
+    });
+  //return
+};
 </script>
 
 <template>
@@ -208,7 +255,19 @@ onMounted(getDetails);
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirm_action(props.row.id, 'print')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Evaluation
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            :disable="props.row.status != 0"
             dense
             round
             flat
@@ -220,29 +279,16 @@ onMounted(getDetails);
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="props.row.status == 0"
+            :disable="props.row.status != 0"
             dense
             round
             flat
             icon="delete"
             align="center"
-            @click="confirm_action(props.row.id, 'delete')"
+            @click="confirm_action(props.row.HeadID, 'delete')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Evaluation
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="props.row.status == 0"
-            dense
-            round
-            flat
-            icon="cancel"
-            align="center"
-            @click="confirm_action(props.row.id, 'cancel')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Cancel
             </q-tooltip>
           </q-btn>
         </q-td>

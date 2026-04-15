@@ -21,5 +21,14 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return [];
   };
 
-  return { getEvaluation };
+  const deleteEvaluation = async (headid) => {
+    const response = await api.post(
+      `api/tasks/evaluation-monitoring/delete-evaluation`,
+      { HeadID: headid }
+    );
+
+    return response;
+  };
+
+  return { getEvaluation, deleteEvaluation };
 });
