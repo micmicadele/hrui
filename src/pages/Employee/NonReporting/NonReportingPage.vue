@@ -8,6 +8,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 import { columns } from "./constants/columns";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { redirect } from "./constants/route-names";
+import ChipStatus from "./components/ChipStatus.vue";
 
 const $q = useQuasar();
 const userID = SessionStorage.getItem("auth-store");
@@ -148,6 +149,9 @@ onMounted(async () => {
       </template>
 
       <template v-slot:body-cell-status="props">
+        <q-td> <ChipStatus :status="+props.row.status" /> </q-td
+      ></template>
+      <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
             :disable="props.row.status != 0"
