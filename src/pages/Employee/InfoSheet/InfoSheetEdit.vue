@@ -260,6 +260,7 @@ const storeData = async () => {
 
     link.dashboard_page();
   } catch (error) {
+    console.log(error);
     if (error?.response?.data?.override == 0) {
       //ask if they want to override then re submit with override = 1
       $q.dialog({

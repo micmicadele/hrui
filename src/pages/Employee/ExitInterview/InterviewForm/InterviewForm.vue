@@ -42,13 +42,13 @@ const showDialog = (stat) => {
           :loading="submitting"
           class="q-mr-lg"
         />
-        <q-btn
+        <!-- <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
           @click="showDialog(false)"
           :loading="submitting"
-        />
+        /> -->
       </div>
     </CardContainer>
 

@@ -30,6 +30,7 @@ defineEmits([
   <TableSearchToolbar
     :model-value="filter"
     input-class=""
+    appearance="outlined"
     @update:model-value="$emit('update:filter', $event)"
   >
     <template #actions>
@@ -69,6 +70,7 @@ defineEmits([
       <q-space />
 
       <TableYearFilter
+        appearance="outlined"
         :model-value="year"
         label="Filter by Year"
         append-icon="filter_alt"

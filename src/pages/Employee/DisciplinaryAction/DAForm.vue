@@ -95,10 +95,7 @@ const printDA = async () => {
   utils.loading = true;
   try {
     const response = await daStore.printDA(row_val.value, UserID);
-    openBlobUrl(
-      response,
-      "disciplinary_action_report_id#_" + row_val.value
-    );
+    openBlobUrl(response, "disciplinary_action_report_id#_" + row_val.value);
     row_val.value = null;
     //
   } catch (error) {

@@ -72,6 +72,7 @@ const updateValue = (value) => {
 
 <template>
   <q-select
+    outlined
     :model-value="modelValue"
     dense
     :class="className"

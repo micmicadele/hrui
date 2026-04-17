@@ -54,7 +54,7 @@ const printAssessment = async () => {
     if (response) {
       openBlobUrl(
         response,
-        "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value,
+        "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value
       );
     }
   } catch (error) {
@@ -262,8 +262,7 @@ const getRowActions = (row) => [
     key: "print",
     icon: "print",
     disable: row.done == 0,
-    tooltip:
-      row.done == 0 ? "Exit Interview not yet posted" : "Print Answers",
+    tooltip: row.done == 0 ? "Exit Interview not yet posted" : "Print Answers",
   },
   {
     key: "manual",
@@ -275,8 +274,7 @@ const getRowActions = (row) => [
     key: "zoom",
     icon: "schedule",
     tooltip: "Set Meeting Date",
-    show:
-      row.done == 1 && (row.final == 0 || row.final == null),
+    show: row.done == 1 && (row.final == 0 || row.final == null),
   },
   {
     key: "tagging",

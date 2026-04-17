@@ -53,7 +53,7 @@ const handleAction = (action, row) => {
 
     <template #body-cell-cancel="props">
       <q-td :props="props">
-        <ChipStatus :status="props.row.cancel" />
+        <ChipStatus :status="+props.row.cancel" />
       </q-td>
     </template>
 

@@ -214,22 +214,49 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn dense flat icon="add" label="New" color="primary" @click="link.add_page()">
+        <q-btn
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="link.add_page()"
+        >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             New Request
           </q-tooltip>
         </q-btn>
         <q-space />
-        <q-tabs v-model="tab" narrow-indicator dense align="justify" class="text-secondary">
+        <q-tabs
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Answered" />
         </q-tabs>
         <q-space />
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          outlined
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -238,15 +265,26 @@ onMounted(async () => {
 
       <template v-slot:body-cell-zoom_link="props">
         <q-td :props="props">
-          <q-btn v-if="props.row.zoom_link" dense round flat icon="content_copy" align="center"
-            @click="copyText(props.row.zoom_link)">
+          <q-btn
+            v-if="props.row.zoom_link"
+            dense
+            round
+            flat
+            icon="content_copy"
+            align="center"
+            @click="copyText(props.row.zoom_link)"
+          >
           </q-btn>
           {{
             props.row.zoom_link
               ? truncateData(props.row.zoom_link, 24)
               : "Not Indicated"
           }}
-          <q-tooltip v-if="props.row.zoom_link" content-class="bg-grey-9 text-white" :offset="[5, 5]">
+          <q-tooltip
+            v-if="props.row.zoom_link"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
             {{ props.row.zoom_link }}
           </q-tooltip>
         </q-td>
@@ -260,8 +298,15 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn :disable="props.row.status == 0 ? true : false" dense round flat icon="print" align="center"
-            @click="confirmPrinting(props.row.id)">
+          <q-btn
+            :disable="props.row.status == 0 ? true : false"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmPrinting(props.row.id)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
                 props.row.status == 0
@@ -270,24 +315,46 @@ onMounted(async () => {
               }}
             </q-tooltip>
           </q-btn>
-          <q-btn v-if="props.row.status == 0" dense round flat icon="edit_note" align="center"
-            @click="link.set_manual_interview(props.row.id, props.row.empId)">
+          <q-btn
+            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="edit_note"
+            align="center"
+            @click="link.set_manual_interview(props.row.id, props.row.empId)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Manual Entry Interview
             </q-tooltip>
           </q-btn>
           <!-- SET ZOOM -->
-          <q-btn v-if="props.row.status == 1" dense round flat icon="schedule" align="center"
-            @click="confirm_zoom(props.row.id, props.row.empId)">
+          <q-btn
+            v-if="props.row.status == 1"
+            dense
+            round
+            flat
+            icon="schedule"
+            align="center"
+            @click="confirm_zoom(props.row.id, props.row.empId)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Set Meeting Date
             </q-tooltip>
           </q-btn>
-          <q-btn v-if="
-            props.row.status == 1 &&
-            (props.row.interview_status == 1 ||
-              props.row.interview_status == 2)
-          " dense round flat icon="done" align="center" @click="confirm_tagging(props.row.id, props.row.empId)">
+          <q-btn
+            v-if="
+              props.row.status == 1 &&
+              (props.row.interview_status == 1 ||
+                props.row.interview_status == 2)
+            "
+            dense
+            round
+            flat
+            icon="done"
+            align="center"
+            @click="confirm_tagging(props.row.id, props.row.empId)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Tag as Done
             </q-tooltip>

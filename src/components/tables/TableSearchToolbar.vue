@@ -21,7 +21,8 @@ const props = defineProps({
   appearance: {
     type: String,
     default: "borderless",
-    validator: (value) => ["borderless", "outlined", "filled", "standout"].includes(value),
+    validator: (value) =>
+      ["borderless", "outlined", "filled", "standout"].includes(value),
   },
 });
 
@@ -43,7 +44,7 @@ const updateValue = (value) => {
   <div class="row items-center full-width">
     <h5 v-if="title" class="q-my-none">{{ title }}</h5>
     <slot name="actions" />
-    <q-space />
+
     <q-input
       :model-value="modelValue"
       dense

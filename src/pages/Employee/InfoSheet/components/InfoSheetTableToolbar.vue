@@ -30,6 +30,7 @@ defineEmits([
 <template>
   <TableSearchToolbar
     :model-value="filter"
+    appearance="outlined"
     @update:model-value="$emit('update:filter', $event)"
   >
     <template v-slot:actions>
@@ -60,7 +61,11 @@ defineEmits([
           <q-list>
             <q-item clickable v-close-popup @click="$emit('upload-records')">
               <q-item-section avatar>
-                <q-avatar icon="upload_file" color="primary" text-color="white" />
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>Employee Records </q-item-label>
@@ -73,7 +78,11 @@ defineEmits([
 
             <q-item clickable v-close-popup @click="$emit('upload-awards')">
               <q-item-section avatar>
-                <q-avatar icon="upload_file" color="primary" text-color="white" />
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>Employee Awards and Recognitions </q-item-label>
@@ -86,7 +95,11 @@ defineEmits([
 
             <q-item clickable v-close-popup @click="$emit('upload-class')">
               <q-item-section avatar>
-                <q-avatar icon="upload_file" color="primary" text-color="white" />
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>Employee Class </q-item-label>
@@ -110,8 +123,13 @@ defineEmits([
         @update:model-value="$emit('update:tab', $event)"
       >
         <q-tab :ripple="{ color: 'primary' }" name="Active" label="Active" />
-        <q-tab :ripple="{ color: 'primary' }" name="Inactive" label="Inactive" />
+        <q-tab
+          :ripple="{ color: 'primary' }"
+          name="Inactive"
+          label="Inactive"
+        />
       </q-tabs>
+      <q-space />
     </template>
   </TableSearchToolbar>
 </template>
