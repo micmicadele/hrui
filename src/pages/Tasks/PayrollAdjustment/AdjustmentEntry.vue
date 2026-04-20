@@ -56,7 +56,9 @@ const storeData = async () => {
 
   const formData = {
     ...details,
-    amt: details.computed_amt + details.excess_amt,
+    amt: (
+      parseFloat(details.computed_amt) + parseFloat(details.excess_amt)
+    ).toFixed(4),
     min: details.type == "min" ? details.particular : 0,
     day: details.type == "day" ? details.particular : 0,
   };
@@ -71,6 +73,7 @@ const storeData = async () => {
 
     link.dashboard_page();
   } catch (error) {
+    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,

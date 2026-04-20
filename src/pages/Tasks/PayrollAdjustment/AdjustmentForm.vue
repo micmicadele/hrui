@@ -137,7 +137,7 @@ const totalAmount = computed(() => {
     //indicate if deduction or not
     let multiplier = data.value.is_deduction == true ? -1 : 1;
 
-    const total = data.value.amt * multiplier;
+    const total = (computed + excess) * multiplier;
     return total.toFixed(2);
   };
 

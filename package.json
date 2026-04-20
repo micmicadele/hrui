@@ -2,7 +2,7 @@
   "name": "hr-ui",
   "version": "0.0.1",
   "description": "HR System for Eternal Gardens Memorial Park",
-  "productName": "Human Resources",
+  "productName": "PeopleHub",
   "author": "DenmarkLouie <locknloadeddenmark@gmail.com>",
   "private": true,
   "scripts": {

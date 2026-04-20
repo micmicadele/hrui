@@ -241,9 +241,7 @@ onMounted(async () => {
               :val="1"
               label="Full Access"
               color="red"
-              ><q-tooltip
-                >Full Human Resources Access and Control</q-tooltip
-              ></q-radio
+              ><q-tooltip>Full System Access and Control</q-tooltip></q-radio
             >
           </fieldset>
         </div>
