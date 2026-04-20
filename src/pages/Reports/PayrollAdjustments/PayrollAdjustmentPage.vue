@@ -69,14 +69,14 @@ const extract = async () => {
   if (nonHOpopup != "") {
     openBlobUrl(
       nonHOpopup,
-      `${formData.type}-Branch-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
+      `${formData.type}-Branch-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`
     );
   }
 
   if (HOpopup != "") {
     openBlobUrl(
       HOpopup,
-      `${formData.type}-HeadOffice-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`,
+      `${formData.type}-HeadOffice-payroll_adjustments_${formData.month}/${formData.year}_${formData.payfreq}`
     );
   }
 
