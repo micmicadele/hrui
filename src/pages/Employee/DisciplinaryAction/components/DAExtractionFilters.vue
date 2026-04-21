@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from "vue";
-import { daExtractionOptions, daPayFrequencyOptions } from "../constants/extraction-options";
+import {
+  daExtractionOptions,
+  daPayFrequencyOptions,
+} from "../constants/extraction-options";
 
 const props = defineProps({
   dateFrom: String,
@@ -51,7 +54,11 @@ const payFreqModel = computed({
       >
         <template #append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-popup-proxy
+              cover
+              transition-show="scale"
+              transition-hide="scale"
+            >
               <q-date v-model="dateFromModel" mask="YYYY-MM-DD">
                 <div class="row items-center justify-end">
                   <q-btn v-close-popup label="Close" color="primary" flat />
@@ -71,7 +78,11 @@ const payFreqModel = computed({
       >
         <template #append>
           <q-icon name="event" class="cursor-pointer">
-            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+            <q-popup-proxy
+              cover
+              transition-show="scale"
+              transition-hide="scale"
+            >
               <q-date v-model="dateToModel" mask="YYYY-MM-DD">
                 <div class="row items-center justify-end">
                   <q-btn v-close-popup label="Close" color="primary" flat />

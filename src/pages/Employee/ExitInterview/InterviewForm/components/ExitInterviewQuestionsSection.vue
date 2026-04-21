@@ -101,6 +101,25 @@ const radioWithTextareaConfigs = [
   },
 ];
 
+const orderedQuestionSections = computed(() =>
+  [
+    ...textareaQuestionIds.map((id) => ({
+      id,
+      kind: "textarea",
+      textModel: `question${id}`,
+    })),
+    ...radioQuestionConfigs.map((question) => ({
+      ...question,
+      kind: "radio",
+    })),
+    ...radioWithTextareaConfigs.map((question) => ({
+      ...question,
+      kind: "radio-text",
+    })),
+    { id: 25, kind: "supervisor" },
+  ].sort((left, right) => left.id - right.id)
+);
+
 const supervisorRatings = computed(() => [
   {
     label: isEnglish.value ? "Job Knowledge:" : "Kaalaman sa Trabaho",
@@ -300,58 +319,16 @@ const resolveOptions = (type) => {
     </div>
 
     <div
-      v-for="questionId in textareaQuestionIds"
-      :key="`textarea-${questionId}`"
-      class="col-12 q-pt-md"
-    >
-      <span class="text-weight-bold" style="font-size: medium">
-        {{ questions[language][questionId].question }}
-      </span>
-      <q-input
-        class="q-pt-sm col-12 text-italic"
-        v-model="formData[`question${questionId}`]"
-        :placeholder="answerPlaceholder"
-        outlined
-        type="textarea"
-        maxlength="255"
-      />
-    </div>
-
-    <div
-      v-for="question in radioQuestionConfigs"
-      :key="`radio-${question.id}`"
+      v-for="question in orderedQuestionSections"
+      :key="`question-${question.id}`"
       class="col-12 q-pt-md"
     >
       <span class="text-weight-bold" style="font-size: medium">
         {{ questions[language][question.id].question }}
       </span>
-      <q-option-group
-        class="q-pt-md text-weight-bold"
-        style="font-size: large"
-        v-model="formData[question.model]"
-        :options="resolveOptions(question.options)"
-        color="primary"
-        inline
-      />
-    </div>
 
-    <div
-      v-for="question in radioWithTextareaConfigs"
-      :key="`radio-text-${question.id}`"
-      class="col-12 q-pt-md"
-    >
-      <span class="text-weight-bold" style="font-size: medium">
-        {{ questions[language][question.id].question }}
-      </span>
-      <q-option-group
-        class="q-pt-md text-weight-bold"
-        style="font-size: large"
-        v-model="formData[question.radioModel]"
-        :options="resolveOptions(question.options)"
-        color="primary"
-        inline
-      />
       <q-input
+        v-if="question.kind === 'textarea'"
         class="q-pt-sm col-12 text-italic"
         v-model="formData[question.textModel]"
         :placeholder="answerPlaceholder"
@@ -359,53 +336,86 @@ const resolveOptions = (type) => {
         type="textarea"
         maxlength="255"
       />
-    </div>
 
-    <div class="col-12 q-pt-md">
-      <span class="text-weight-bold" style="font-size: medium">
-        {{ questions[language][25].question }}
-      </span>
       <q-option-group
+        v-else-if="question.kind === 'radio'"
         class="q-pt-md text-weight-bold"
         style="font-size: large"
-        v-model="formData.radio25"
-        :options="standardChoices"
+        v-model="formData[question.model]"
+        :options="resolveOptions(question.options)"
+        type="radio"
+        :name="question.model"
         color="primary"
         inline
       />
-      <div class="q-pa-sm text-weight-bold">
-        {{
-          language == "ENGLISH"
-            ? "How would you rate your immediate supervisor/officer in terms of the following:"
-            : "Paano mo susukatin ang iyong superior tungkol sa mga sumusunod:"
-        }}
-      </div>
-      <div
-        v-for="rating in supervisorRatings"
-        :key="rating.model"
-        class="q-pa-sm rounded-borders q-gutter-md flex justify-start"
-      >
-        <div class="q-pa-sm text-weight-bold">{{ rating.label }}</div>
+
+      <template v-else-if="question.kind === 'radio-text'">
         <q-option-group
-          name="accepted_genres"
-          v-model="formData[rating.model]"
-          :options="rating.options"
+          class="q-pt-md text-weight-bold"
+          style="font-size: large"
+          v-model="formData[question.radioModel]"
+          :options="resolveOptions(question.options)"
+          type="radio"
+          :name="question.radioModel"
           color="primary"
           inline
         />
-      </div>
-      <q-input
-        class="q-pt-sm col-12"
-        v-model="formData.question25"
-        :placeholder="
-          language == 'ENGLISH'
-            ? 'Other impressions, if any.'
-            : 'Ilagay ang sagot dito.'
-        "
-        outlined
-        type="text"
-        maxlength="255"
-      />
+        <q-input
+          class="q-pt-sm col-12 text-italic"
+          v-model="formData[question.textModel]"
+          :placeholder="answerPlaceholder"
+          outlined
+          type="textarea"
+          maxlength="255"
+        />
+      </template>
+
+      <template v-else-if="question.kind === 'supervisor'">
+        <q-option-group
+          class="q-pt-md text-weight-bold"
+          style="font-size: large"
+          v-model="formData.radio25"
+          :options="standardChoices"
+          type="radio"
+          name="radio25"
+          color="primary"
+          inline
+        />
+        <div class="q-pa-sm text-weight-bold">
+          {{
+            language == "ENGLISH"
+              ? "How would you rate your immediate supervisor/officer in terms of the following:"
+              : "Paano mo susukatin ang iyong superior tungkol sa mga sumusunod:"
+          }}
+        </div>
+        <div
+          v-for="rating in supervisorRatings"
+          :key="rating.model"
+          class="q-pa-sm rounded-borders q-gutter-md flex justify-start"
+        >
+          <div class="q-pa-sm text-weight-bold">{{ rating.label }}</div>
+          <q-option-group
+            v-model="formData[rating.model]"
+            :options="rating.options"
+            type="radio"
+            :name="rating.model"
+            color="primary"
+            inline
+          />
+        </div>
+        <q-input
+          class="q-pt-sm col-12"
+          v-model="formData.question25"
+          :placeholder="
+            language == 'ENGLISH'
+              ? 'Other impressions, if any.'
+              : 'Ilagay ang sagot dito.'
+          "
+          outlined
+          type="text"
+          maxlength="255"
+        />
+      </template>
     </div>
   </div>
 </template>

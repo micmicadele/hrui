@@ -5,11 +5,11 @@ export const daExtractionOptions = [
   },
   {
     label: "SICK LEAVE",
-    value: { type: "LV", type_meaning: "SL", query_mode: 1, category: "LATE" },
+    value: { type: "LV", type_meaning: "SL", query_mode: 2, category: "LATE" },
   },
   {
     label: "EMERGENCY LEAVE",
-    value: { type: "LV", type_meaning: "EL", query_mode: 1, category: "LATE" },
+    value: { type: "LV", type_meaning: "EL", query_mode: 2, category: "LATE" },
   },
   {
     label: "OVERTIME",

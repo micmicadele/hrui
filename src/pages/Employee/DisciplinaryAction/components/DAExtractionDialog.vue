@@ -75,7 +75,7 @@ const printFinalizedDTR = async (row_details) => {
 
     openBlobUrl(
       response,
-      `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`,
+      `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`
     );
   } catch (error) {
     $q.notify({
@@ -211,7 +211,7 @@ const printExtractedData = async () => {
 
     openBlobUrl(
       response,
-      `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`,
+      `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`
     );
   } catch (error) {
     $q.notify({

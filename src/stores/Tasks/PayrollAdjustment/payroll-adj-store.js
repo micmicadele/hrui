@@ -13,7 +13,7 @@ const checkIfMinDay = (min, day) => {
     return " day(s)";
   }
 
-  return 0;
+  return "";
 };
 
 export const usePayrollAdjustmentStore = defineStore(storeName, () => {
@@ -31,7 +31,11 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((dt, index) => ({
         ...dt,
-        minday: dt.min + dt.day + checkIfMinDay(dt.min, dt.day),
+        minday: `${
+          parseFloat(dt.min) + parseFloat(dt.day) > 0
+            ? parseFloat(dt.min) + parseFloat(dt.day)
+            : "-"
+        } ${checkIfMinDay(dt.min, dt.day)}`,
       }));
 
       return result;
