@@ -10,6 +10,21 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getOvertimeCutoffs = async () => {
+    const response = await api.get(`/api/utility/dtr/overtime-cutoff`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((cutoffs) => ({
+        label: `${cutoffs?.month} - ${cutoffs?.year}`,
+        value: { pmonth: cutoffs?.month, pyear: cutoffs?.year },
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   const getCutoffs = async (year) => {
     const response = await api.get(`/api/utility/dtr/cutoff/${year}`);
     const { data } = response;
@@ -23,6 +38,14 @@ export const useAttendanceStore = defineStore(storeName, () => {
       return result;
     }
     return [];
+  };
+
+  const generateOvertimeSummary = async (formData) => {
+    const response = await api.post(
+      `/api/utility/dtr/get-overtime-summary`,
+      formData
+    );
+    return response;
   };
 
   const printAttendanceSummary = async (formData) => {
@@ -82,5 +105,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
     requestForRefinalization,
     approveRefinalization,
     getForApproval,
+    getOvertimeCutoffs,
+    generateOvertimeSummary,
   };
 });

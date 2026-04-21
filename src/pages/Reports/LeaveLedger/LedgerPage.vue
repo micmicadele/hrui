@@ -226,42 +226,23 @@ const fetchDateDetails = async (row) => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          dense
-          flat
-          icon="cached"
-          label="Extract Data"
-          color="primary"
-          @click="link.extract_page()"
-        />
-        <q-space />
-        <q-tabs
-          v-if="is_hr == 1"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Monthly"
-            label="Monthly"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Semi-Monthly"
-            label="Semi-Monthly"
-          />
-        </q-tabs>
-        <q-space />
         <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
-          <q-list>
+          <q-list
+            ><q-item clickable v-close-popup>
+              <q-item-section>
+                <q-btn
+                  dense
+                  icon="cached"
+                  label="Extract Data"
+                  color="primary"
+                  @click="link.extract_page()"
+                />
+              </q-item-section>
+            </q-item>
             <q-item clickable v-close-popup>
               <q-item-section>
                 <q-btn
+                  icon="download"
                   class="bg-primary text-white"
                   flat
                   align="center"
@@ -279,6 +260,7 @@ const fetchDateDetails = async (row) => {
             ><q-item clickable v-close-popup>
               <q-item-section>
                 <q-btn
+                  icon="upload"
                   class="bg-primary text-white"
                   flat
                   align="center"
@@ -302,7 +284,31 @@ const fetchDateDetails = async (row) => {
         </q-btn-dropdown>
 
         <q-space />
+        <q-tabs
+          v-if="is_hr == 1"
+          v-model="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Monthly"
+            label="Monthly"
+          />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Semi-Monthly"
+            label="Semi-Monthly"
+          />
+        </q-tabs>
+        <q-space />
         <q-btn
+          dense
+          color="primary"
+          label="Filter"
           flat
           class="q-pa-md"
           icon="filter_alt"
@@ -312,7 +318,7 @@ const fetchDateDetails = async (row) => {
         <q-input
           v-if="is_hr == 1"
           class="q-pl-md"
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"
