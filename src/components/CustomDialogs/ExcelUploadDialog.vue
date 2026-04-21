@@ -42,9 +42,6 @@ const extractFile = async () => {
       dialog.value.type
     );
 
-    console.log(response);
-    console.log(formData);
-
     if (dialog.value?.callType == "save") {
       $q.notify({
         type: "positive",

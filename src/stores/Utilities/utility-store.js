@@ -121,6 +121,9 @@ export const useUtilityStore = defineStore(storeName, () => {
       case "job classification":
         url += `/employee/information-sheet/job-classification/upload-excel-file`;
         break;
+      case "leave credits":
+        url += `/reports/leave-ledger/upload-audited-and-finalized-leave-report`;
+        break;
       default:
         throw new Error("Invalid type: no matching case found");
     }

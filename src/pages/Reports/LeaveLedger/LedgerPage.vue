@@ -117,41 +117,32 @@ const generateExcel = async () => {
     return;
   }
 };
-
 const uploadExcel = async () => {
   loading.value = true;
 
   const formData = new FormData();
 
-  formData.append("file", dialog.data.file);
+  formData.append("file", excel_upload_dialog.data.file);
   formData.append("UserID", emp_id);
+  formData.append("action", "save");
   formData.append("year", dialog.data.year);
 
   if (dialog.data.file == null) {
-    $q.notify({
-      type: "negative",
-      message: `Please upload a file!`,
-    });
+    notifyError(null, "Please upload a file!");
     loading.value = false;
     return;
   }
 
   try {
-    const response = await useLedgerStore.uploadExcelFile(formData);
+    await useLedgerStore.uploadExcelFile(formData, dialog.data.callType);
 
-    $q.notify({
-      type: "positive",
-      message: `${
-        response?.data?.message || "Excel file uploaded successfully"
-      }`,
-    });
+    notifySuccess("Excel file uploaded successfully");
 
     dialog.data.file = null;
+    dialog.data.callType = "preview";
+    dialog.show = false;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An error occurred"}`,
-    });
+    notifyError(error, "An error occurred");
   }
 
   loading.value = false;
