@@ -13,6 +13,7 @@ import LedgerDetailsDialog from "src/components/CustomDialogs/LedgerDetailsDialo
 import { paymonth } from "./constants/utils";
 import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import CardContainer from "src/components/CardContainer.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -201,131 +202,154 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="EmpID"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
-          <q-list
-            ><q-item clickable v-close-popup>
-              <q-item-section>
-                <q-btn
-                  dense
-                  icon="cached"
-                  label="Extract Data"
-                  color="primary"
-                  @click="link.extract_page()"
-                />
-              </q-item-section>
-            </q-item>
-            <q-item clickable v-close-popup>
-              <q-item-section>
-                <q-btn
-                  icon="download"
-                  class="bg-primary text-white"
-                  flat
-                  align="center"
-                  @click="generateExcel"
-                >
-                  Generate Excel
-                  <q-tooltip
-                    content-class="bg-grey-9 text-white"
-                    :offset="[5, 5]"
+    <CardContainer>
+      <q-table
+        flat
+        :dense="$q.screen.lt.md"
+        :rows="rows"
+        :columns="columns"
+        row-key="EmpID"
+        :filter="filter"
+        :loading="loading"
+        :rows-per-page-options="[10, 20]"
+        no-data-label="No Records Available."
+      >
+        <template v-slot:top>
+          <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
+            <q-list>
+              <q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    dense
+                    icon="cached"
+                    label="Extract Data"
+                    color="primary"
+                    @click="link.extract_page()"
+                  />
+                </q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    icon="download"
+                    class="bg-primary text-white"
+                    flat
+                    align="center"
+                    @click="generateExcel"
                   >
                     Generate Excel
-                  </q-tooltip>
-                </q-btn>
-              </q-item-section> </q-item
-            ><q-item clickable v-close-popup>
-              <q-item-section>
-                <q-btn
-                  icon="upload"
-                  class="bg-primary text-white"
-                  flat
-                  align="center"
-                  @click="
-                    () => {
-                      dialog.show = true;
-                    }
-                  "
-                >
-                  Upload Excel
-                  <q-tooltip
-                    content-class="bg-grey-9 text-white"
-                    :offset="[5, 5]"
+                    <q-tooltip
+                      content-class="bg-grey-9 text-white"
+                      :offset="[5, 5]"
+                    >
+                      Generate Excel
+                    </q-tooltip>
+                  </q-btn>
+                </q-item-section> </q-item
+              ><q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    icon="upload"
+                    class="bg-primary text-white"
+                    flat
+                    align="center"
+                    @click="
+                      () => {
+                        dialog.show = true;
+                      }
+                    "
                   >
                     Upload Excel
-                  </q-tooltip>
-                </q-btn>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
+                    <q-tooltip
+                      content-class="bg-grey-9 text-white"
+                      :offset="[5, 5]"
+                    >
+                      Upload Excel
+                    </q-tooltip>
+                  </q-btn>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
 
-        <q-space />
-        <q-tabs
-          v-if="is_hr == 1"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Monthly"
-            label="Monthly"
+          <q-space />
+          <q-tabs
+            v-if="is_hr == 1"
+            v-model="tab"
+            narrow-indicator
+            dense
+            align="justify"
+            class="text-secondary"
+          >
+            <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+            <q-tab
+              :ripple="{ color: 'primary' }"
+              name="Monthly"
+              label="Monthly"
+            />
+            <q-tab
+              :ripple="{ color: 'primary' }"
+              name="Semi-Monthly"
+              label="Semi-Monthly"
+            />
+          </q-tabs>
+          <q-space />
+          <q-btn
+            dense
+            color="primary"
+            label="Filter"
+            flat
+            class="q-pa-md"
+            icon="filter_alt"
+            @click="filterDialog.show = true"
           />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Semi-Monthly"
-            label="Semi-Monthly"
-          />
-        </q-tabs>
-        <q-space />
-        <q-btn
-          dense
-          color="primary"
-          label="Filter"
-          flat
-          class="q-pa-md"
-          icon="filter_alt"
-          @click="filterDialog.show = true"
-        />
 
-        <q-input
-          v-if="is_hr == 1"
-          class="q-pl-md"
-          outlined
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-      <template v-slot:header="props">
-        <q-tr :props="props">
-          <q-th auto-width />
-          <q-th v-for="col in props.cols" :key="col.name" :props="props">
-            {{ col.label }}
-          </q-th>
-        </q-tr>
-      </template>
+          <q-input
+            v-if="is_hr == 1"
+            class="q-pl-md"
+            outlined
+            dense
+            debounce="300"
+            v-model="filter"
+            placeholder="Search"
+          >
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+        </template>
 
-      <template v-slot:body="props">
-        <q-tr :props="props">
+        <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              dense
+              round
+              flat
+              icon="edit"
+              align="center"
+              @click="console.log(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "Edit Leave" }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              dense
+              round
+              flat
+              icon="visibility"
+              align="center"
+              @click="console.log(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "View Details" }}
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+
+        <!-- <template v-slot:body="props"> -->
+        <!-- <q-tr :props="props">
           <q-td auto-width>
             <q-btn
               size="sm"
@@ -343,8 +367,8 @@ onMounted(async () => {
           <q-td v-for="col in props.cols" :key="col.name" :props="props">
             {{ col.value }}
           </q-td>
-        </q-tr>
-        <q-tr v-show="props.expand" :props="props">
+        </q-tr> -->
+        <!-- <q-tr v-show="props.expand" :props="props">
           <q-td colspan="100%">
             <div class="text-left">
               <q-table
@@ -376,9 +400,10 @@ onMounted(async () => {
               </q-table>
             </div>
           </q-td>
-        </q-tr>
-      </template>
-    </q-table>
+        </q-tr> -->
+        <!-- </template> -->
+      </q-table>
+    </CardContainer>
     <LoadingComponent :isSubmitting="loading" />
     <LedgerDetailsDialog :dialog="ledgerDetailsDialog" />
     <LeaveLedgerFilter :dialog="filterDialog" />
