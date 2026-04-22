@@ -12,6 +12,7 @@ import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vu
 import LedgerDetailsDialog from "src/components/CustomDialogs/LedgerDetailsDialog.vue";
 import { paymonth } from "./constants/utils";
 import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -21,6 +22,7 @@ const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
+const { notifyError, notifySuccess } = useAsyncAction();
 const tab = ref("");
 const year = ref(new Date().getFullYear());
 
@@ -67,18 +69,6 @@ const filterDialog = reactive({
   label: "Filter",
 });
 
-// for year filter
-watch(
-  () => filterDialog.data.year,
-  async (newVal, oldVal) => {
-    if (newVal != "") {
-      rows.value = [];
-      tab.value = "";
-      await getDetails();
-    }
-  }
-);
-
 const generateExcel = async () => {
   if (rows.value.length > 0) {
     let row_val = rows.value;
@@ -117,12 +107,13 @@ const generateExcel = async () => {
     return;
   }
 };
+
 const uploadExcel = async () => {
   loading.value = true;
 
   const formData = new FormData();
 
-  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("file", dialog.data.file);
   formData.append("UserID", emp_id);
   formData.append("action", "save");
   formData.append("year", dialog.data.year);
@@ -202,6 +193,10 @@ const fetchDateDetails = async (row) => {
 
   return;
 };
+
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>

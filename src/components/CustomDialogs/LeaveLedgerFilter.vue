@@ -39,12 +39,11 @@ onMounted(async () => {
   <!--Confirmation Dialog-->
   <q-dialog v-model="dialog.show" persistent>
     <CardContainer>
-      <div class="row">
-        <q-card-section class="row items-center">
-          <q-avatar :icon="dialog.icon" text-color="black" />
-          <span class="q-ml-sm">{{ dialog.title }}</span>
-        </q-card-section>
-
+      <q-card-section class="row items-center">
+        <q-avatar :icon="dialog.icon" text-color="black" />
+        <span class="q-ml-sm">{{ dialog.title }}</span>
+      </q-card-section>
+      <q-card-section class="row items-center">
         <q-select
           outlined
           fill-input
@@ -80,12 +79,14 @@ onMounted(async () => {
           </template>
         </q-select>
         <!-- Year -->
+      </q-card-section>
 
-        <q-card-actions>
+      <q-card-actions align="right">
+        <div>
           <q-btn
             dense
             flat
-            label="No"
+            label="Cancel"
             color="red"
             v-close-popup
             @click="() => (dialog.show = !dialog.show)"
@@ -98,8 +99,8 @@ onMounted(async () => {
             @click="dialog.action"
             v-close-popup
           />
-        </q-card-actions>
-      </div>
+        </div>
+      </q-card-actions>
     </CardContainer>
   </q-dialog>
 </template>

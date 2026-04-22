@@ -50,78 +50,86 @@ const filterModel = computed({
 <template>
   <q-table
     flat
-    bordered
     dense
     :rows="rows"
     :columns="columns"
     row-key="id"
     :filter="filterModel"
     :loading="loading"
+    :title="title"
     :rows-per-page-options="[10, 20]"
     no-data-label="No Records available."
   >
     <template #top>
-      <h5>{{ title }}</h5>
-      <q-space />
-
-      <q-btn-dropdown
-        class="q-mr-md"
-        split
-        color="primary"
-        push
-        glossy
-        no-caps
-        icon="print"
-        label="Print"
-      >
-        <q-list>
-          <q-item clickable v-close-popup @click="emit('print-all')">
-            <q-item-section>
-              <q-item-label>All Finalized DTR</q-item-label>
-            </q-item-section>
-            <q-tooltip class="bg-primary">Print all finalized DTR</q-tooltip>
-          </q-item>
-
-          <q-item
-            v-if="showExcelAll"
-            clickable
-            v-close-popup
-            @click="emit('excel-all')"
-          >
-            <q-item-section>
-              <q-item-label>Generate Excel for Finalized DTR</q-item-label>
-            </q-item-section>
-            <q-tooltip class="bg-primary">Generate all finalized DTR</q-tooltip>
-          </q-item>
-
-          <q-item clickable v-close-popup @click="emit('print-range')">
-            <q-item-section>
-              <q-item-label>Finalized DTR by date</q-item-label>
-            </q-item-section>
-            <q-tooltip class="bg-primary">Print finalized DTR by date</q-tooltip>
-          </q-item>
-
-          <q-item
-            v-if="showExcelRange"
-            clickable
-            v-close-popup
-            @click="emit('excel-range')"
-          >
-            <q-item-section>
-              <q-item-label>Generate Excel Finalized DTR by date</q-item-label>
-            </q-item-section>
-            <q-tooltip class="bg-primary"
-              >Generate finalized DTR by date</q-tooltip
-            >
-          </q-item>
-        </q-list>
-      </q-btn-dropdown>
-
       <TableSearchToolbar
         v-model="filterModel"
         :appearance="searchAppearance"
         :input-class="searchInputClass"
-      />
+      >
+        <template #actions>
+          <q-btn-dropdown
+            class="q-mr-md"
+            split
+            color="primary"
+            push
+            glossy
+            no-caps
+            icon="print"
+            label="Print"
+          >
+            <q-list>
+              <q-item clickable v-close-popup @click="emit('print-all')">
+                <q-item-section>
+                  <q-item-label>All Finalized DTR</q-item-label>
+                </q-item-section>
+                <q-tooltip class="bg-primary"
+                  >Print all finalized DTR</q-tooltip
+                >
+              </q-item>
+
+              <q-item
+                v-if="showExcelAll"
+                clickable
+                v-close-popup
+                @click="emit('excel-all')"
+              >
+                <q-item-section>
+                  <q-item-label>Generate Excel for Finalized DTR</q-item-label>
+                </q-item-section>
+                <q-tooltip class="bg-primary"
+                  >Generate all finalized DTR</q-tooltip
+                >
+              </q-item>
+
+              <q-item clickable v-close-popup @click="emit('print-range')">
+                <q-item-section>
+                  <q-item-label>Finalized DTR by date</q-item-label>
+                </q-item-section>
+                <q-tooltip class="bg-primary"
+                  >Print finalized DTR by date</q-tooltip
+                >
+              </q-item>
+
+              <q-item
+                v-if="showExcelRange"
+                clickable
+                v-close-popup
+                @click="emit('excel-range')"
+              >
+                <q-item-section>
+                  <q-item-label
+                    >Generate Excel Finalized DTR by date</q-item-label
+                  >
+                </q-item-section>
+                <q-tooltip class="bg-primary"
+                  >Generate finalized DTR by date</q-tooltip
+                >
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+          <q-space />
+        </template>
+      </TableSearchToolbar>
     </template>
 
     <template #body-cell-action="props">

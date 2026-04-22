@@ -105,5 +105,17 @@ export const others = {
       component: () =>
         import("pages/Others/SuspensionEntryApproval/ForApprovals.vue"),
     },
+
+    {
+      path: "/others/leave-edit-requests-approval/:type/:empid",
+      name: "hr-route-leave-edit-requests-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Leave Edit Requests for Approval",
+      },
+      component: () =>
+        import("pages/Others/LeaveEditApproval/PendingApprovals.vue"),
+    },
   ],
 };

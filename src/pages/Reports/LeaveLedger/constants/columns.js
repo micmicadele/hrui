@@ -2,15 +2,15 @@ import { fixDecimal } from "src/hooks/peso-formatter";
 import { paymonth } from "./utils";
 
 export const columns = [
-  {
-    name: "EmpID",
-    required: true,
-    label: "Employee ID",
-    align: "left",
-    field: "EmpID",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
+  // {
+  //   name: "EmpID",
+  //   required: true,
+  //   label: "Employee ID",
+  //   align: "left",
+  //   field: "EmpID",
+  //   format: (val) => `${val}`,
+  //   sortable: true,
+  // },
   {
     name: "wname",
     required: true,

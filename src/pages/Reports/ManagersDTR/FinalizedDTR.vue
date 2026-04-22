@@ -164,7 +164,7 @@ const printDetails = async () => {
 
     openBlobUrl(
       response,
-      `finalized_managers_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
+      `finalized_managers_dtr_for_${formData.empid}_${formData.month}_${formData.year}`
     );
   } catch (error) {
     $q.notify({
@@ -185,10 +185,7 @@ const printAll = async () => {
   try {
     const response = await finalizedDtrStore.printAll(formData);
 
-    openBlobUrl(
-      response,
-      `finalized_managers_dtr_for_${formData.empid}`,
-    );
+    openBlobUrl(response, `finalized_managers_dtr_for_${formData.empid}`);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -222,7 +219,7 @@ const printRange = async () => {
 
     openBlobUrl(
       response,
-      `finalized_managers_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`,
+      `finalized_managers_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`
     );
 
     resetDateRangeDialog();
@@ -270,6 +267,7 @@ const printRange = async () => {
         :columns="columns"
         :filter="filter"
         :loading="fetching"
+        :search-appearance="'outlined'"
         @update:filter="filter = $event"
         @print-all="showDialog(printAll, 'all', null)"
         @print-range="showDialog(printRange, 'range', null)"

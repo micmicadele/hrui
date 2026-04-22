@@ -55,10 +55,18 @@ defineEmits(["add", "update:filter", "update:tab", "update:branchCode"]);
   <TableSearchToolbar
     :model-value="filter"
     input-class=""
+    appearance="outlined"
     @update:model-value="$emit('update:filter', $event)"
   >
     <template #actions>
-      <q-btn dense flat icon="add" :label="addLabel" color="primary" @click="$emit('add')">
+      <q-btn
+        dense
+        flat
+        icon="add"
+        :label="addLabel"
+        color="primary"
+        @click="$emit('add')"
+      >
         <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
           {{ addTooltip }}
         </q-tooltip>
