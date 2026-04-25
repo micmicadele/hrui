@@ -123,8 +123,17 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
     return response;
   };
 
+  const saveEditRequest = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/edit-leave-credits`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getFiledLeave,
+    saveEditRequest,
     getAllLeave,
     editLeave,
     uploadExcelFile,

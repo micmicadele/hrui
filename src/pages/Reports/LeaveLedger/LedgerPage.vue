@@ -2,112 +2,105 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns, expandedColumn, usedLeaveCol } from "./constants/columns";
+import { computed, onMounted, reactive } from "vue";
+import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
-import DialogWrapper from "src/components/DialogWrapper.vue";
-import LoadingComponent from "src/components/LoadingComponent.vue";
+import DialogWrapper from "src/components/CustomDialogs/DialogWrapper.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
 import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import CardContainer from "src/components/CardContainer.vue";
+import { formatAdjustments, toLeaveNumber } from "src/hooks/dataManipulation";
 
 const $q = useQuasar();
-const loading = ref(false);
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
 const { notifyError, notifySuccess } = useAsyncAction();
+const currentYear = new Date().getFullYear();
 
 const util = reactive({
-  data: { row: [], dump: [] },
+  data: { dump: [] },
   loading: false,
   filter: "",
   tab: "",
-  year: new Date().getFullYear(),
 });
 
-watch(
-  () => util.tab,
-  (newVal, oldVal) => {
-    util.data.row = util.data.dump;
-    if (newVal != "") {
-      util.data.row = util.data.row.filter((row) => row.PayFreq == newVal);
-    }
+const tableRows = computed(() => {
+  if (util.tab === "") {
+    return util.data.dump;
   }
-);
+
+  return util.data.dump.filter((row) => row.PayFreq == util.tab);
+});
 
 const getDetails = async () => {
   util.loading = true;
-  let response = [];
 
-  if (+is_hr == 0) {
-    response = await useLedgerStore.getEmployeeLeave(
-      emp_id,
-      filterDialog.data.year
-    );
-  } else if (+is_hr == 1) {
-    const formData = {
-      year: filterDialog.data.year,
-      division: filterDialog.data.division,
-    };
-    response = await useLedgerStore.getAllLeave(formData);
+  try {
+    if (+is_hr == 0) {
+      util.data.dump = await useLedgerStore.getEmployeeLeave(
+        emp_id,
+        filterDialog.data.year
+      );
+      return;
+    }
+
+    if (+is_hr == 1) {
+      util.data.dump = await useLedgerStore.getAllLeave({
+        year: filterDialog.data.year,
+        division: filterDialog.data.division,
+      });
+    }
+  } finally {
+    util.loading = false;
   }
-
-  util.data.dump = util.data.row = response;
-  util.loading = false;
-  return;
 };
 
 const filterDialog = reactive({
   show: false,
   action: getDetails,
-  data: { division: "", year: new Date().getFullYear() },
+  data: { division: "", year: currentYear },
   icon: "filter_alt",
   title: "Filter Data",
   label: "Filter",
 });
 
 const generateExcel = async () => {
-  if (util.data.row.length > 0) {
-    let row_val = util.data.row;
-    let data_for_csv = row_val.map((element) => {
-      let concatenatedAdj = "";
-      if (element.adj && element.adj.length > 0) {
-        concatenatedAdj = element.adj
-          .map((adj, index) => {
-            return `${adj.total} - ${adj.adjid == 6 ? "VL" : "SL"} ${
-              adj.descript
-            } - (${adj.date})${index < element.adj.length - 1 ? " |" : ""}`;
-          })
-          .join(" ");
-      }
-
-      // Return a new object with modified `adj` or preserve other properties as is
-      return {
-        ...element,
-        adj: concatenatedAdj,
-      };
-    });
-
-    // Export the updated rows to CSV
-    exportDataToCSV(data_for_csv, "LEAVE-CREDITS-OF-EMPLOYEES");
-
-    $q.notify({
-      type: "positive",
-      message: `Downloading excel file please wait...`,
-    });
-    return;
-  } else {
+  if (tableRows.value.length === 0) {
     $q.notify({
       type: "negative",
       message: `No Leave data for the selected year!`,
     });
+
     return;
   }
+
+  const dataForCsv = tableRows.value.map((element) => ({
+    ...element,
+    adj: formatAdjustments(element.adj),
+  }));
+
+  exportDataToCSV(dataForCsv, "LEAVE-CREDITS-OF-EMPLOYEES");
+
+  $q.notify({
+    type: "positive",
+    message: `Downloading excel file please wait...`,
+  });
+};
+
+const resetUploadDialog = () => {
+  dialog.data.file = null;
+  dialog.callType = "preview";
+  dialog.show = false;
+};
+
+const openUploadDialog = () => {
+  dialog.data.year = filterDialog.data.year;
+  dialog.show = true;
 };
 
 const uploadExcel = async () => {
@@ -127,19 +120,15 @@ const uploadExcel = async () => {
   }
 
   try {
-    await useLedgerStore.uploadExcelFile(formData, dialog.data.callType);
+    await useLedgerStore.uploadExcelFile(formData, dialog.callType);
 
     notifySuccess("Excel file uploaded successfully");
-
-    dialog.data.file = null;
-    dialog.data.callType = "preview";
-    dialog.show = false;
+    resetUploadDialog();
   } catch (error) {
     notifyError(error, "An error occurred");
+  } finally {
+    util.loading = false;
   }
-
-  util.loading = false;
-  return;
 };
 
 const dialog = reactive({
@@ -156,11 +145,25 @@ const dialog = reactive({
   callType: "preview",
   type: "leave credits",
   action: uploadExcel,
-  data: { file: null, year: filterDialog.data.year },
+  data: { file: null, year: currentYear },
   icon: "upload_file",
   title: "Upload Leave Credits",
   label: "Upload",
 });
+
+const resetLeaveEditDialog = () => {
+  leaveEditingDialog.main.empid = "";
+  leaveEditingDialog.main.name = "";
+  leaveEditingDialog.data.vlearned = 0;
+  leaveEditingDialog.data.slearned = 0;
+  leaveEditingDialog.data.slused = 0;
+  leaveEditingDialog.data.vlused = 0;
+  leaveEditingDialog.data.comments = "";
+};
+
+function saveEditRequest() {
+  return submitLeaveEditRequest();
+}
 
 const leaveEditingDialog = reactive({
   show: false,
@@ -168,26 +171,68 @@ const leaveEditingDialog = reactive({
     name: "",
     empid: "",
   },
-  data: { old: {}, new: {} },
+  data: {
+    vlearned: 0,
+    slearned: 0,
+    slused: 0,
+    vlused: 0,
+    comments: "",
+  },
+  action: saveEditRequest,
   title: "Running Leave Balances",
   icon: "info",
+  label: "Edit",
 });
 
-const requestLeaveEdit = async () => {
-  const formData = {
-    UserID: emp_id,
-  };
+const leaveBalances = computed(() => ({
+  vlbalance:
+    toLeaveNumber(leaveEditingDialog.data.vlearned) -
+    toLeaveNumber(leaveEditingDialog.data.vlused),
+  slbalance:
+    toLeaveNumber(leaveEditingDialog.data.slearned) -
+    toLeaveNumber(leaveEditingDialog.data.slused),
+}));
+
+const buildLeaveEditPayload = () => ({
+  empid: leaveEditingDialog.main.empid,
+  slbalance: leaveBalances.value.slbalance,
+  vlbalance: leaveBalances.value.vlbalance,
+  vlearned: toLeaveNumber(leaveEditingDialog.data.vlearned),
+  slearned: toLeaveNumber(leaveEditingDialog.data.slearned),
+  slused: toLeaveNumber(leaveEditingDialog.data.slused),
+  vlused: toLeaveNumber(leaveEditingDialog.data.vlused),
+  comments: leaveEditingDialog.data.comments?.trim() ?? "",
+  requested_by: emp_id,
+  UserID: emp_id,
+});
+
+const openLeaveEditDialog = (props) => {
+  leaveEditingDialog.show = true;
+  leaveEditingDialog.main.empid = props.EmpID;
+  leaveEditingDialog.main.name = props.wname;
+  leaveEditingDialog.data.slused = props.Used_SL;
+  leaveEditingDialog.data.vlused = props.Used_VL;
+  leaveEditingDialog.data.slearned = props.Earned_SL;
+  leaveEditingDialog.data.vlearned = props.Earned_VL;
+  leaveEditingDialog.data.comments = props.comments ?? props.Remarks ?? "";
+};
+
+const submitLeaveEditRequest = async () => {
+  util.loading = true;
+  const formData = buildLeaveEditPayload();
 
   try {
-    util.loading = true;
+    await useLedgerStore.saveEditRequest(formData);
 
-    notifySuccess("Excel file uploaded successfully");
+    notifySuccess("Leave Edit request has been sent for approval!");
+    leaveEditingDialog.show = false;
+    resetLeaveEditDialog();
+    await getDetails();
   } catch (error) {
     notifyError(error, "An error occurred");
+  } finally {
+    util.loading = false;
   }
-
-  util.loading = false;
-  return;
 };
 
 onMounted(async () => {
@@ -201,7 +246,7 @@ onMounted(async () => {
       <q-table
         flat
         :dense="$q.screen.lt.md"
-        :rows="util.data.row"
+        :rows="tableRows"
         :columns="columns"
         row-key="EmpID"
         :filter="util.filter"
@@ -248,11 +293,7 @@ onMounted(async () => {
                     class="bg-primary text-white"
                     flat
                     align="center"
-                    @click="
-                      () => {
-                        dialog.show = true;
-                      }
-                    "
+                    @click="openUploadDialog"
                   >
                     Upload Excel
                     <q-tooltip
@@ -322,7 +363,7 @@ onMounted(async () => {
               flat
               icon="edit"
               align="center"
-              @click="console.log(props.row)"
+              @click="openLeaveEditDialog(props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "Edit Leave" }}
@@ -344,8 +385,82 @@ onMounted(async () => {
         </template>
       </q-table>
     </CardContainer>
-    <DialogWrapper :dialog="leaveEditingDialog" />
-    <LoadingComponent :isSubmitting="loading" />
+    <DialogWrapper :dialog="leaveEditingDialog">
+      <div class="row">
+        <q-input
+          outlined
+          class="col-12 q-pa-md"
+          type="text"
+          label="Name"
+          v-model="leaveEditingDialog.main.name"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Earned VL"
+          v-model="leaveEditingDialog.data.vlearned"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Used VL"
+          v-model="leaveEditingDialog.data.vlused"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Remaining VL"
+          :model-value="leaveBalances.vlbalance"
+          step="0.5"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Earned SL"
+          v-model="leaveEditingDialog.data.slearned"
+          step="0.5"
+        />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Used SL"
+          v-model="leaveEditingDialog.data.slused"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Remaining SL"
+          :model-value="leaveBalances.slbalance"
+          step="0.5"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-12 q-pa-md"
+          type="textarea"
+          label="Remarks"
+          v-model="leaveEditingDialog.data.comments"
+        />
+      </div>
+    </DialogWrapper>
     <LeaveLedgerFilter :dialog="filterDialog" />
     <ExcelUploadDialog :dialog="dialog" />
   </PageWrapper>

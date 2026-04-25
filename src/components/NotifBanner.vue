@@ -80,7 +80,7 @@ const route_directory = {
   14: "hr-route-request-email-dashboard",
   15: "hr-route-request-assessment-dashboard",
   16: "hr-route-new-suspensions-dashboard",
-  17: "hr-route-update-leave-credits-approval-dashboard",
+  17: "hr-route-leave-edit-requests-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
