@@ -6,10 +6,10 @@ export const typesOptions = [
   { label: "Official Business Lunch", value: "OBL" },
   { label: "Change Rest Day", value: "CRD" },
   { label: "Work From Home", value: "WFH" },
-  {
-    label: "Late Arrival Consideration",
-    value: "LTCONSIDERATION",
-  },
+  // {
+  //   label: "Late Arrival Consideration",
+  //   value: "LTCONSIDERATION",
+  // },
 ];
 
 export const checkTypeVal = (type) => {

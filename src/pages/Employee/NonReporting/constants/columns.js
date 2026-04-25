@@ -38,6 +38,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "type",
+    required: true,
+    label: "Filing Status",
+    align: "left",
+    field: "type",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "status",
     required: true,
     label: "Status",

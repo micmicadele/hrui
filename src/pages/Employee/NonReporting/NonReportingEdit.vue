@@ -26,6 +26,7 @@ const initialValue = {
   empid: "",
   periodFrom: "",
   periodTo: "",
+  type: null,
   remarks: "",
   requested_by: userID,
   last_log: "",

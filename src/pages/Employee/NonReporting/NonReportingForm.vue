@@ -186,7 +186,7 @@ onMounted(async () => {
       <div class="row">
         <q-input
           readonly
-          class="col-xs-12 col-md-4 q-pa-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           outlined
           label="Non Reporting Period"
           v-model="util.inputDate"
@@ -214,7 +214,7 @@ onMounted(async () => {
         </q-input>
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-pa-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           type="text"
           label="Date Last Reported"
           v-model="formData.last_log"
@@ -237,11 +237,27 @@ onMounted(async () => {
         ></q-input>
         <q-input
           outlined
-          class="col-xs-12 col-md-4 q-pa-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           type="number"
           step="0.5"
           label="Days Gone"
           v-model="formData.days_absent"
+        />
+        <q-select
+          outlined
+          class="col-xs-12 col-md-3 q-pa-md"
+          :options="[
+            { label: 'No Contact Yet', value: 0 },
+            { label: 'Contacted - No Response', value: 1 },
+            { label: 'Leave in Progress (For Filing)', value: 2 },
+            { label: 'AWOL Candidate', value: 3 },
+          ]"
+          label="Filing Status"
+          v-model="formData.type"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
         />
       </div>
       <div class="row">

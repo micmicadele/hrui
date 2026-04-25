@@ -7,40 +7,41 @@ import { columns, expandedColumn, usedLeaveCol } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import DialogWrapper from "src/components/DialogWrapper.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
-import LedgerDetailsDialog from "src/components/CustomDialogs/LedgerDetailsDialog.vue";
-import { paymonth } from "./constants/utils";
 import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import CardContainer from "src/components/CardContainer.vue";
 
-const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(false);
-const filter = ref("");
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
 const { notifyError, notifySuccess } = useAsyncAction();
-const tab = ref("");
-const year = ref(new Date().getFullYear());
 
-const dump_val = ref([]);
+const util = reactive({
+  data: { row: [], dump: [] },
+  loading: false,
+  filter: "",
+  tab: "",
+  year: new Date().getFullYear(),
+});
 
 watch(
-  () => tab.value,
+  () => util.tab,
   (newVal, oldVal) => {
-    rows.value = dump_val.value;
+    util.data.row = util.data.dump;
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.PayFreq == newVal);
+      util.data.row = util.data.row.filter((row) => row.PayFreq == newVal);
     }
   }
 );
 
 const getDetails = async () => {
-  loading.value = true;
+  util.loading = true;
   let response = [];
 
   if (+is_hr == 0) {
@@ -56,8 +57,8 @@ const getDetails = async () => {
     response = await useLedgerStore.getAllLeave(formData);
   }
 
-  dump_val.value = rows.value = response;
-  loading.value = false;
+  util.data.dump = util.data.row = response;
+  util.loading = false;
   return;
 };
 
@@ -71,8 +72,8 @@ const filterDialog = reactive({
 });
 
 const generateExcel = async () => {
-  if (rows.value.length > 0) {
-    let row_val = rows.value;
+  if (util.data.row.length > 0) {
+    let row_val = util.data.row;
     let data_for_csv = row_val.map((element) => {
       let concatenatedAdj = "";
       if (element.adj && element.adj.length > 0) {
@@ -110,7 +111,7 @@ const generateExcel = async () => {
 };
 
 const uploadExcel = async () => {
-  loading.value = true;
+  util.loading = true;
 
   const formData = new FormData();
 
@@ -121,7 +122,7 @@ const uploadExcel = async () => {
 
   if (dialog.data.file == null) {
     notifyError(null, "Please upload a file!");
-    loading.value = false;
+    util.loading = false;
     return;
   }
 
@@ -137,7 +138,7 @@ const uploadExcel = async () => {
     notifyError(error, "An error occurred");
   }
 
-  loading.value = false;
+  util.loading = false;
   return;
 };
 
@@ -161,37 +162,31 @@ const dialog = reactive({
   label: "Upload",
 });
 
-const ledgerDetailsDialog = reactive({
+const leaveEditingDialog = reactive({
   show: false,
-  data: {},
-  type: "",
-  title: "Leave Ledger Details",
+  main: {
+    name: "",
+    empid: "",
+  },
+  data: { old: {}, new: {} },
+  title: "Running Leave Balances",
   icon: "info",
 });
 
-const fetchDateDetails = async (row) => {
-  $q.dialog({
-    title: "Leave Ledger Details",
-    message: `Are you sure you want to view the details for the month of ${paymonth(
-      row.val
-    )}?`,
-    cancel: true,
-    persistent: true,
-  }).onOk(async () => {
-    loading.value = true;
+const requestLeaveEdit = async () => {
+  const formData = {
+    UserID: emp_id,
+  };
 
-    const response = await useLedgerStore.getFiledLeave({
-      EmpID: row.empid,
-      month: row.val,
-      year: filterDialog.data.year,
-    });
+  try {
+    util.loading = true;
 
-    ledgerDetailsDialog.data = response;
-    ledgerDetailsDialog.type = paymonth(row.val);
-    ledgerDetailsDialog.show = true;
-    loading.value = false;
-  });
+    notifySuccess("Excel file uploaded successfully");
+  } catch (error) {
+    notifyError(error, "An error occurred");
+  }
 
+  util.loading = false;
   return;
 };
 
@@ -206,11 +201,11 @@ onMounted(async () => {
       <q-table
         flat
         :dense="$q.screen.lt.md"
-        :rows="rows"
+        :rows="util.data.row"
         :columns="columns"
         row-key="EmpID"
-        :filter="filter"
-        :loading="loading"
+        :filter="util.filter"
+        :loading="util.loading"
         :rows-per-page-options="[10, 20]"
         no-data-label="No Records Available."
       >
@@ -275,7 +270,7 @@ onMounted(async () => {
           <q-space />
           <q-tabs
             v-if="is_hr == 1"
-            v-model="tab"
+            v-model="util.tab"
             narrow-indicator
             dense
             align="justify"
@@ -310,7 +305,7 @@ onMounted(async () => {
             outlined
             dense
             debounce="300"
-            v-model="filter"
+            v-model="util.filter"
             placeholder="Search"
           >
             <template v-slot:append>
@@ -347,65 +342,10 @@ onMounted(async () => {
             </q-btn>
           </q-td>
         </template>
-
-        <!-- <template v-slot:body="props"> -->
-        <!-- <q-tr :props="props">
-          <q-td auto-width>
-            <q-btn
-              size="sm"
-              color="primary"
-              round
-              dense
-              @click="
-                () => {
-                  props.expand = !props.expand;
-                }
-              "
-              :icon="props.expand ? 'remove' : 'add'"
-            />
-          </q-td>
-          <q-td v-for="col in props.cols" :key="col.name" :props="props">
-            {{ col.value }}
-          </q-td>
-        </q-tr> -->
-        <!-- <q-tr v-show="props.expand" :props="props">
-          <q-td colspan="100%">
-            <div class="text-left">
-              <q-table
-                class="q-mt-sm"
-                title="Used Leave"
-                :dense="$q.screen.lt.md"
-                :rows="props.row.used_leave ? props.row.used_leave : []"
-                :columns="usedLeaveCol"
-                row-key="month_order"
-                :hide-pagination="true"
-                :rows-per-page-options="[0]"
-                no-data-label="No Records Available."
-              >
-                <template v-slot:body-cell-action="props">
-                  <q-td auto-width>
-                    <q-btn
-                      color="black"
-                      round
-                      flat
-                      icon="visibility"
-                      @click="
-                        () => {
-                          fetchDateDetails(props.row);
-                        }
-                      "
-                    />
-                  </q-td>
-                </template>
-              </q-table>
-            </div>
-          </q-td>
-        </q-tr> -->
-        <!-- </template> -->
       </q-table>
     </CardContainer>
+    <DialogWrapper :dialog="leaveEditingDialog" />
     <LoadingComponent :isSubmitting="loading" />
-    <LedgerDetailsDialog :dialog="ledgerDetailsDialog" />
     <LeaveLedgerFilter :dialog="filterDialog" />
     <ExcelUploadDialog :dialog="dialog" />
   </PageWrapper>

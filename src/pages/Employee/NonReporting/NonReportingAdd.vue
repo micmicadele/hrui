@@ -21,6 +21,7 @@ const initialValue = {
   periodFrom: "",
   periodTo: "",
   remarks: "",
+  type: null,
   requested_by: userID,
   last_log: "",
   days_absent: "",

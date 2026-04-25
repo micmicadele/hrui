@@ -9,6 +9,7 @@ import { columns } from "./constants/columns";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
+import ChipStatusType from "./components/ChipStatusType.vue";
 
 const $q = useQuasar();
 const userID = SessionStorage.getItem("auth-store");
@@ -150,6 +151,9 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td> <ChipStatus :status="+props.row.status" /> </q-td
+      ></template>
+      <template v-slot:body-cell-type="props">
+        <q-td> <ChipStatusType :status="+props.row.type" /> </q-td
       ></template>
       <template v-slot:body-cell-action="props">
         <q-td>
