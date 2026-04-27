@@ -749,5 +749,31 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/TimeLogsExtraction/TLExtractionPage.vue"),
     },
+
+    //Late Arrival Consideration
+    {
+      path: "/tasks/late-arrival-consideration",
+      name: "hr-route-late-arrival-consideration-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Late Arrival",
+        icon: "assignment_ind",
+        title: "Late Arrival Consideration",
+        MenuCode: "602200",
+      },
+      component: () => import("pages/Tasks/LateArrival/LateArrivalPage.vue"),
+    },
+    {
+      path: "/tasks/late-arrival-consideration/add",
+      name: "hr-route-late-arrival-consideration-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Late Arrival Consideration",
+      },
+      component: () => import("pages/Tasks/LateArrival/LateArrivalAdd.vue"),
+    },
   ],
 };

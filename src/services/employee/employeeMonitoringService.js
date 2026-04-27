@@ -8,6 +8,14 @@ export const employeeMonitoringService = {
     return response.data ?? [];
   },
 
+  fetchForApproval: async (empid) => {
+    const response = await api.get(
+      `/api/employee/non-reporting/for-approval/${empid}`
+    );
+
+    return response.data ?? [];
+  },
+
   extractNonReporting: async () => {
     const response = await api.post(`/api/employee/non-reporting/extract`);
 
@@ -38,6 +46,14 @@ export const employeeMonitoringService = {
       { uid: uid }
     );
 
+    return response;
+  },
+
+  approveFilings: async (formData) => {
+    const response = await api.post(
+      `/api/employee/non-reporting/approve`,
+      formData
+    );
     return response;
   },
 

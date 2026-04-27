@@ -81,6 +81,7 @@ const route_directory = {
   15: "hr-route-request-assessment-dashboard",
   16: "hr-route-new-suspensions-dashboard",
   17: "hr-route-leave-edit-requests-approval-dashboard",
+  18: "hr-route-non-reporting-employee-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
@@ -93,7 +94,8 @@ const handleRedirect = (type) => {
     type == 14 ||
     type == 15 ||
     type == 16 ||
-    type == 17
+    type == 17 ||
+    type == 18
   ) {
     router.push({
       name: route_directory[type],

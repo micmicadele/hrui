@@ -14,6 +14,7 @@ export const type = {
   15: "MRF: Requests for technical assessment!",
   16: "Suspension(s) for Approval",
   17: "Leave Credit(s) Update for Approval",
+  18: "Non Reporting Employee for Approval",
 };
 
 export const features = {

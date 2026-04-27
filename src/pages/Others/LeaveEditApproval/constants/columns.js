@@ -1,53 +1,40 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
-
 export const columns = [
   {
-    name: "no",
+    name: "RecordNo",
     required: true,
     label: "#",
     align: "left",
-    field: "no",
+    field: "RecordNo",
     format: (val) => `${val}`,
     sortable: true,
   },
   {
-    name: "name",
+    name: "Wname",
     required: true,
     label: "Name",
     align: "left",
-    field: "name",
+    field: "Wname",
     format: (val) => `${val}`,
     sortable: true,
   },
   {
-    name: "Reason",
+    name: "comments",
     required: true,
     label: "Reason",
     align: "left",
-    field: "Reason",
+    field: "comments",
     format: (val) => `${val}`,
     sortable: true,
   },
 
   {
-    name: "dates",
+    name: "details",
     required: true,
-    label: "Dates",
+    label: "Details",
     align: "left",
-    field: "susDates",
-    format: (val) => `${val}`,
-    sortable: true,
+    field: "details",
   },
 
-  {
-    name: "totalDaysFiled",
-    required: true,
-    label: "Total Days",
-    align: "left",
-    field: "totalDaysFiled",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
   {
     name: "action",
     required: true,

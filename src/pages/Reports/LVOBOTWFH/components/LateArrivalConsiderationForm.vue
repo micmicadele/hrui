@@ -10,7 +10,8 @@ const { data } = toRefs(props);
 
 <template>
   <p class="text-subtitle2">
-    Late Arrival Consideration - (Waiver from Disciplinary Action)
+    Late Arrival Consideration - (Waiver from Disciplinary Action and Late
+    Deduction)
   </p>
   <div class="row">
     <q-input

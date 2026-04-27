@@ -19,6 +19,12 @@ export const useNonReportingStore = defineStore(storeName, () => {
 
   const fetchData = (formData) => employeeMonitoringService.fetchData(formData);
 
+  const fetchForApproval = (empid) =>
+    employeeMonitoringService.fetchForApproval(empid);
+
+  const approveFilings = (formData) =>
+    employeeMonitoringService.approveFilings(formData);
+
   return {
     fetchDashboard,
     extractNonReporting,
@@ -26,5 +32,7 @@ export const useNonReportingStore = defineStore(storeName, () => {
     printMemo,
     cancelMemo,
     fetchData,
+    fetchForApproval,
+    approveFilings,
   };
 });

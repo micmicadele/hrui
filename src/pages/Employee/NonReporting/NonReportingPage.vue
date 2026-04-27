@@ -127,8 +127,6 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
-          flat
-          dense
           color="primary"
           icon="add"
           label="Extract"

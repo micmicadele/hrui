@@ -117,5 +117,16 @@ export const others = {
       component: () =>
         import("pages/Others/LeaveEditApproval/PendingApprovals.vue"),
     },
+    {
+      path: "/others/non-reporting-employee-approval/:type/:empid",
+      name: "hr-route-non-reporting-employee-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Non Reporting Employees for Approval",
+      },
+      component: () =>
+        import("pages/Others/NonReportingApproval/PendingApprovals.vue"),
+    },
   ],
 };

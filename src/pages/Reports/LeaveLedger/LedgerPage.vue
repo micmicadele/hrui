@@ -13,6 +13,7 @@ import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vu
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import CardContainer from "src/components/CardContainer.vue";
 import { formatAdjustments, toLeaveNumber } from "src/hooks/dataManipulation";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const $q = useQuasar();
 const link = redirect();
@@ -358,6 +359,7 @@ onMounted(async () => {
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
+              v-if="is_hr == 1"
               dense
               round
               flat
@@ -372,6 +374,7 @@ onMounted(async () => {
             <q-btn
               dense
               round
+              disable
               flat
               icon="visibility"
               align="center"
@@ -463,5 +466,6 @@ onMounted(async () => {
     </DialogWrapper>
     <LeaveLedgerFilter :dialog="filterDialog" />
     <ExcelUploadDialog :dialog="dialog" />
+    <LoadingComponent :isSubmitting="util.loading" />
   </PageWrapper>
 </template>
