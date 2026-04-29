@@ -4,10 +4,16 @@ import { useQuasar } from "quasar";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import PageTitle from "src/components/PageTitle.vue";
+import PageWrapper from "src/components/PageWrapper.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const $q = useQuasar();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
+const { notifyError, notifySuccess } = useAsyncAction();
+const { openBlobUrl } = usePrintBlob();
 
 const loading = ref(true);
 const filter = ref("");
@@ -86,6 +92,100 @@ watch(
 watch(() => filter.value, applyTabFilters);
 
 onMounted(getDetails);
+
+const deleteEvaluation = async (id) => {
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.deleteEvaluation(id);
+    notifySuccess(response.data.message);
+
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "An Error Occurred");
+  }
+  loading.value = false;
+};
+
+const getEvaluationId = (row) => row?.id || row?.HeadID || row?.headid;
+
+const printEvaluation = async (row) => {
+  const evaluation_id = getEvaluationId(row);
+
+  if (!evaluation_id) {
+    $q.notify({
+      type: "negative",
+      message: `Please choose valid evaluation ID!`,
+    });
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.printEvaluation(
+      evaluation_id
+    );
+    openBlobUrl(response, `individual_printing_result_${evaluation_id}`);
+  } catch (error) {
+    notifyError(error, "Printing has failed!");
+  }
+  loading.value = false;
+};
+
+const getPositionId = (row) =>
+  row?.position_id || row?.PosID || row?.positionId || row?.pos_id;
+
+const printJobDescription = async (row) => {
+  const position_id = getPositionId(row);
+
+  if (!position_id) {
+    $q.notify({
+      type: "negative",
+      message: `No job description found for this employee.`,
+    });
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const response = await evaluationMonitoringStore.printJobDescription(
+      position_id
+    );
+    openBlobUrl(response, `job_description_${position_id}`);
+  } catch (error) {
+    notifyError(error, "Error printing job description.");
+  }
+  loading.value = false;
+};
+
+const confirm_action = (id, type) => {
+  if (id == "") {
+    $q.notify({
+      type: "negative",
+      message: `Please choose valid evaluation ID!`,
+    });
+    return;
+  }
+
+  $q.dialog({
+    title: "Confirm",
+    message: `Would you like to ${type} this evaluation?`,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(() => {
+      switch (type) {
+        case "print":
+          break;
+        case "delete":
+          deleteEvaluation(id);
+          break;
+      }
+    })
+    .onCancel(() => {
+      //
+    });
+  //return
+};
 </script>
 
 <template>
@@ -208,7 +308,31 @@ onMounted(getDetails);
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="props.row.status == 0"
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Evaluation
+            </q-tooltip>
+            <q-menu auto-close>
+              <q-list dense style="min-width: 180px">
+                <q-item clickable @click="printEvaluation(props.row)">
+                  <q-item-section>Evaluation Form</q-item-section>
+                </q-item>
+                <q-item
+                  clickable
+                  @click="printJobDescription(props.row)"
+                >
+                  <q-item-section>Job Description</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+          <q-btn
+            :disable="props.row.status != 0"
             dense
             round
             flat
@@ -220,29 +344,16 @@ onMounted(getDetails);
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="props.row.status == 0"
+            :disable="props.row.status != 0"
             dense
             round
             flat
             icon="delete"
             align="center"
-            @click="confirm_action(props.row.id, 'delete')"
+            @click="confirm_action(props.row.HeadID, 'delete')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Delete Evaluation
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="props.row.status == 0"
-            dense
-            round
-            flat
-            icon="cancel"
-            align="center"
-            @click="confirm_action(props.row.id, 'cancel')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Cancel
             </q-tooltip>
           </q-btn>
         </q-td>
