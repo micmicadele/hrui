@@ -112,10 +112,7 @@ const printEvaluation = async (row) => {
   const evaluation_id = getEvaluationId(row);
 
   if (!evaluation_id) {
-    $q.notify({
-      type: "negative",
-      message: `Please choose valid evaluation ID!`,
-    });
+    notifyError(null, "Please choose valid evaluation ID!");
     return;
   }
 
@@ -138,10 +135,7 @@ const printJobDescription = async (row) => {
   const position_id = getPositionId(row);
 
   if (!position_id) {
-    $q.notify({
-      type: "negative",
-      message: `No job description found for this employee.`,
-    });
+    notifyError(null, `No job description found for this employee.`);
     return;
   }
 
@@ -159,10 +153,7 @@ const printJobDescription = async (row) => {
 
 const confirm_action = (id, type) => {
   if (id == "") {
-    $q.notify({
-      type: "negative",
-      message: `Please choose valid evaluation ID!`,
-    });
+    notifyError(null, `Please choose valid evaluation ID!`);
     return;
   }
 
@@ -307,31 +298,22 @@ const confirm_action = (id, type) => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-          >
+          <q-btn dense round flat icon="print" align="center">
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Evaluation
             </q-tooltip>
             <q-menu auto-close>
               <q-list dense style="min-width: 180px">
-                <q-item clickable @click="printEvaluation(props.row)">
+                <!-- <q-item clickable @click="printEvaluation(props.row)">
                   <q-item-section>Evaluation Form</q-item-section>
-                </q-item>
-                <q-item
-                  clickable
-                  @click="printJobDescription(props.row)"
-                >
+                </q-item> -->
+                <q-item clickable @click="printJobDescription(props.row)">
                   <q-item-section>Job Description</q-item-section>
                 </q-item>
               </q-list>
             </q-menu>
           </q-btn>
-          <q-btn
+          <!-- <q-btn
             :disable="props.row.status != 0"
             dense
             round
@@ -342,7 +324,7 @@ const confirm_action = (id, type) => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Evaluation
             </q-tooltip>
-          </q-btn>
+          </q-btn> -->
           <q-btn
             :disable="props.row.status != 0"
             dense
