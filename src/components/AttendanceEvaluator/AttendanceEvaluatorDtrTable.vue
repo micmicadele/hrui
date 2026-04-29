@@ -60,7 +60,9 @@ const handleTimeIdFilter = (val, update, abort) => {
         <q-td
           key="trdate"
           :props="props"
-          @click="emit('select-row-action', { row: props.row, type: 'Remarks' })"
+          @click="
+            emit('select-row-action', { row: props.row, type: 'Remarks' })
+          "
         >
           <div class="row">
             <div class="col-4 q-mx-sm">
@@ -77,26 +79,55 @@ const handleTimeIdFilter = (val, update, abort) => {
           </div>
         </q-td>
 
-        <q-td :props="props" key="in" @click="emit('select-row-action', { row: props.row, type: 'in1' })">
+        <q-td
+          :props="props"
+          key="in"
+          @click="emit('select-row-action', { row: props.row, type: 'in1' })"
+        >
           {{ props.row?.in1 ? newDateTime(props.row.in1) : "--:--" }}
         </q-td>
-        <q-td key="out" :props="props" @click="emit('select-row-action', { row: props.row, type: 'out1' })">
+        <q-td
+          key="out"
+          :props="props"
+          @click="emit('select-row-action', { row: props.row, type: 'out1' })"
+        >
           {{ props.row?.out1 ? newDateTime(props.row.out1) : "--:--" }}
         </q-td>
-        <q-td key="in2" :props="props" @click="emit('select-row-action', { row: props.row, type: 'in2' })">
+        <q-td
+          key="in2"
+          :props="props"
+          @click="emit('select-row-action', { row: props.row, type: 'in2' })"
+        >
           {{ props.row?.in2 ? newDateTime(props.row.in2) : "--:--" }}
         </q-td>
-        <q-td key="out2" :props="props" @click="emit('select-row-action', { row: props.row, type: 'out2' })">
+        <q-td
+          key="out2"
+          :props="props"
+          @click="emit('select-row-action', { row: props.row, type: 'out2' })"
+        >
           {{ props.row?.out2 ? newDateTime(props.row.out2) : "--:--" }}
         </q-td>
 
-        <q-td key="late" :props="props" :class="props.row?.late ? 'text-red' : 'text-black'">
+        <q-td
+          key="late"
+          :props="props"
+          :class="props.row?.late ? 'text-red' : 'text-black'"
+        >
           {{ props.row?.late ? props.row.late + "m" : "-" }}
         </q-td>
-        <q-td key="ut" :props="props" :class="props.row?.ut ? 'text-red' : 'text-black'">
+        <q-td
+          key="ut"
+          :props="props"
+          :class="props.row?.ut ? 'text-red' : 'text-black'"
+        >
           {{ props.row?.ut ? props.row.ut + "m" : "-" }}
         </q-td>
-        <q-td key="absent" :props="props" class="text-weight-bolder" :class="props.row?.absent ? 'text-red' : 'text-black'">
+        <q-td
+          key="absent"
+          :props="props"
+          class="text-weight-bolder"
+          :class="props.row?.absent ? 'text-red' : 'text-black'"
+        >
           {{ props.row?.absent ? props.row.absent + "d" : "-" }}
         </q-td>
         <q-td>{{ props.row?.sus ? props.row.sus + "d" : "-" }}</q-td>
@@ -121,8 +152,12 @@ const handleTimeIdFilter = (val, update, abort) => {
         </q-td>
         <q-td v-else>{{ props.row?.ot ? props.row.ot + "m" : "-" }}</q-td>
 
-        <q-td key="otcode" :props="props">{{ props.row?.otcode ? props.row.otcode : "-" }}</q-td>
-        <q-td key="nd" :props="props">{{ props.row?.nd ? props.row.nd + "m" : "-" }}</q-td>
+        <q-td key="otcode" :props="props">{{
+          props.row?.otcode ? props.row.otcode : "-"
+        }}</q-td>
+        <q-td key="nd" :props="props">{{
+          props.row?.nd ? props.row.nd + "m" : "-"
+        }}</q-td>
 
         <q-td
           v-if="props.row.sl != 0"
@@ -160,9 +195,35 @@ const handleTimeIdFilter = (val, update, abort) => {
         </q-td>
         <q-td v-else>{{ props.row?.vl ? props.row.vl + "d" : "-" }}</q-td>
 
-        <q-td key="bl" :props="props">{{ props.row?.bl ? props.row.bl + "d" : "-" }}</q-td>
-        <q-td key="pml" :props="props">{{ props.row?.pml ? props.row.pml + "d" : "-" }}</q-td>
-        <q-td key="mcl" :props="props">{{ props.row?.mcl ? props.row.mcl + "d" : "-" }}</q-td>
+        <q-td
+          v-if="props.row.bl != 0"
+          key="bl"
+          :props="props"
+          @click="emit('show-data', { type: 'BL', data: props.row.blInfo })"
+        >
+          {{ props.row?.bl ? props.row.bl + "d" : "-" }}
+        </q-td>
+        <q-td v-else>{{ props.row?.bl ? props.row.bl + "d" : "-" }}</q-td>
+
+        <q-td
+          v-if="props.row.pml != 0"
+          key="pml"
+          :props="props"
+          @click="emit('show-data', { type: 'PML', data: props.row.pmlInfo })"
+        >
+          {{ props.row?.pml ? props.row.pml + "d" : "-" }}
+        </q-td>
+        <q-td v-else>{{ props.row?.pml ? props.row.pml + "d" : "-" }}</q-td>
+
+        <q-td
+          v-if="props.row.mcl != 0"
+          key="mcl"
+          :props="props"
+          @click="emit('show-data', { type: 'MCL', data: props.row.mclInfo })"
+        >
+          {{ props.row?.mcl ? props.row.mcl + "d" : "-" }}
+        </q-td>
+        <q-td v-else>{{ props.row?.mcl ? props.row.mcl + "d" : "-" }}</q-td>
 
         <q-td
           v-if="props.row.el != 0"
@@ -217,7 +278,9 @@ const handleTimeIdFilter = (val, update, abort) => {
             >
               <template #no-option>
                 <q-item>
-                  <q-item-section class="text-black"> No results </q-item-section>
+                  <q-item-section class="text-black">
+                    No results
+                  </q-item-section>
                 </q-item>
               </template>
             </q-select>
@@ -225,7 +288,9 @@ const handleTimeIdFilter = (val, update, abort) => {
               flat
               label="Change"
               color="primary"
-              @click="emit('show-confirm', { type: 'TimeIdIndi', row: props.row })"
+              @click="
+                emit('show-confirm', { type: 'TimeIdIndi', row: props.row })
+              "
             />
             <q-btn label="Cancel" color="primary" flat v-close-popup />
           </q-popup-edit>

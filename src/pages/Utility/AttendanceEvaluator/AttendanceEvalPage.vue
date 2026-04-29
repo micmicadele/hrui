@@ -474,6 +474,18 @@ const showData = (columnSelected, tbData) => {
     fileColumns.value = leaveColumns;
     leaveData.value = tbData;
   }
+
+  if (columnSelected == "PML") {
+    colSel.value = "Paternity/Maternity Leave";
+    fileColumns.value = leaveColumns;
+    leaveData.value = tbData;
+  }
+
+  if (columnSelected == "MCL") {
+    colSel.value = "Magna Carta Leave";
+    fileColumns.value = leaveColumns;
+    leaveData.value = tbData;
+  }
   if (columnSelected == "BL") {
     colSel.value = "Bereavement Leave";
     leaveData.value = tbData;

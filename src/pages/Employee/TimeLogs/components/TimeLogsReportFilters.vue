@@ -62,6 +62,7 @@ const form = toRef(props, "data");
     <q-input
       outlined
       label="From"
+      readonly
       class="col-xs-12 col-md-6 q-pa-md"
       v-model="form.start_period"
       mask="date"
@@ -85,6 +86,7 @@ const form = toRef(props, "data");
     <q-input
       outlined
       label="To"
+      readonly
       class="col-xs-12 col-md-6 q-pa-md"
       v-model="form.end_period"
       mask="date"

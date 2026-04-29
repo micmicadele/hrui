@@ -75,6 +75,7 @@ watch(
         { type: 'Bereavement Leave', val: 'BL' },
         { type: 'Paternity Leave', val: 'PL' },
         { type: 'Maternity Leave', val: 'ML' },
+        { type: 'Magna Carta Leave', val: 'MCL' },
       ]"
       label="Select Leave Type"
       v-model="data[data.type].LeaveType"
