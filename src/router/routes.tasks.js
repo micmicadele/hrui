@@ -474,7 +474,7 @@ export const tasks = {
       component: () => import("pages/Tasks/SkeletalSchedule/SkeletalPage.vue"),
     },
     {
-      path: "/tasks/skeletal-schedule/add",
+      path: "/tasks/skeletal-schedule/add/:brcode",
       name: "hr-route-skeletal-schedule-add",
       meta: {
         requiresAuth: true,
