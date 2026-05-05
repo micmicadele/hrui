@@ -561,7 +561,8 @@ onMounted(async () => {
                       : "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
                 : lvobotwfh.Type === "LV" ||
-                  lvobotwfh.Type === "LTCONSIDERATION"
+                  lvobotwfh.Type === "LTCONSIDERATION" ||
+                  lvobotwfh.Type === "WFH"
                 ? newDateForMonitoring(props.row.first_date) +
                   " | " +
                   newDateForMonitoring(props.row.second_date)

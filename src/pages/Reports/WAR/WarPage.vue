@@ -6,7 +6,6 @@ import WarExtraction from "./components/WarExtraction.vue";
 <template>
   <PageWrapper>
     <PageTitle />
-
     <WarExtraction />
   </PageWrapper>
 </template>

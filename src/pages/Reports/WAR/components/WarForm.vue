@@ -5,7 +5,7 @@ import AssessmentForm from "src/pages/Tasks/9BoxTool/Evaluators/AssessmentForm.v
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { onMounted, reactive, ref, watch } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useWarStore } from "src/stores/Reports/WAR/war-store";
@@ -16,6 +16,7 @@ const isSubmitting = ref(false);
 const router = useRouter();
 const empid = router.currentRoute.value.params.empid;
 const $q = useQuasar();
+const userID = SessionStorage.getItem("hr_emp_id");
 const curr_date = moment().format("YYYY/MM/DD");
 
 const initialValue = {
@@ -23,6 +24,7 @@ const initialValue = {
   EmpID: empid,
   accomplishment: "",
   tr_date: moment().format("YYYY-MM-DD"),
+  UserID: userID,
 };
 
 const pushToHome = () => {

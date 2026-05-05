@@ -10,16 +10,18 @@ export const useWarStore = defineStore(storeName, () => {
 
     switch (true) {
       case formData.type == "individual":
-        route = `individual/${formData.date_from}/${formData.date_to}/${formData.Employee}`;
+        route = `individual`;
         break;
 
       case formData.type == "department":
-        route = `department/${formData.date_from}/${formData.date_to}/${formData.Department}/${formData.Branches}`;
+        route = `department`;
         break;
     }
 
     return requestPrintBlob({
-      url: `/api/reports/weekly-accomp-report/print/${route}/${formData.UserID}`,
+      method: "post",
+      url: `/api/reports/weekly-accomp-report/print/${route}`,
+      data: formData,
     });
   };
 
