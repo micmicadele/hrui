@@ -231,6 +231,7 @@ onMounted(async () => {
           :rows="formDetails.employee_list"
           :columns="skeletal_form_employees"
           row-key="EmpID"
+          :filter="filter"
           :rows-per-page-options="[0]"
           no-data-label="No Records Available."
         >
