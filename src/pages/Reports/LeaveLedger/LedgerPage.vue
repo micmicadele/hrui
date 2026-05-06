@@ -15,6 +15,8 @@ import CardContainer from "src/components/CardContainer.vue";
 import { formatAdjustments, toLeaveNumber } from "src/hooks/dataManipulation";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
+const to2dp = (val) => Math.round((Number(val) || 0) * 100) / 100;
+
 const $q = useQuasar();
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
@@ -186,12 +188,14 @@ const leaveEditingDialog = reactive({
 });
 
 const leaveBalances = computed(() => ({
-  vlbalance:
+  vlbalance: to2dp(
     toLeaveNumber(leaveEditingDialog.data.vlearned) -
-    toLeaveNumber(leaveEditingDialog.data.vlused),
-  slbalance:
+      toLeaveNumber(leaveEditingDialog.data.vlused)
+  ),
+  slbalance: to2dp(
     toLeaveNumber(leaveEditingDialog.data.slearned) -
-    toLeaveNumber(leaveEditingDialog.data.slused),
+      toLeaveNumber(leaveEditingDialog.data.slused)
+  ),
 }));
 
 const buildLeaveEditPayload = () => ({
@@ -211,11 +215,13 @@ const openLeaveEditDialog = (props) => {
   leaveEditingDialog.show = true;
   leaveEditingDialog.main.empid = props.EmpID;
   leaveEditingDialog.main.name = props.wname;
-  leaveEditingDialog.data.slused = props.Used_SL;
-  leaveEditingDialog.data.vlused = props.Used_VL;
-  leaveEditingDialog.data.slearned = props.Earned_SL;
-  leaveEditingDialog.data.vlearned = props.Earned_VL;
-  leaveEditingDialog.data.comments = props.comments ?? props.Remarks ?? "";
+
+  leaveEditingDialog.data.slused = to2dp(props.Used_SL);
+  leaveEditingDialog.data.vlused = to2dp(props.Used_VL);
+  leaveEditingDialog.data.slearned = to2dp(props.Earned_SL);
+  leaveEditingDialog.data.vlearned = to2dp(props.Earned_VL);
+
+  leaveEditingDialog.data.comments = props.remarks ?? "";
 };
 
 const submitLeaveEditRequest = async () => {
@@ -225,7 +231,7 @@ const submitLeaveEditRequest = async () => {
   try {
     await useLedgerStore.saveEditRequest(formData);
 
-    notifySuccess("Leave Edit request has been sent for approval!");
+    notifySuccess("Leave credit modification has been sent for approval!");
     leaveEditingDialog.show = false;
     resetLeaveEditDialog();
     await getDetails();

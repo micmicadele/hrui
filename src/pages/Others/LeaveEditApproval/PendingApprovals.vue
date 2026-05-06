@@ -114,7 +114,7 @@ const confirmAction = (val) => {
     "Are you sure you want to " +
     val.action +
     (itemCount > 1 ? " these" : " this") +
-    "  leave edit request" +
+    "  leave credit modification" +
     (itemCount > 1 ? "s?" : "?");
   row_val.value = val;
 };
@@ -244,7 +244,7 @@ onMounted(async () => {
     <q-dialog v-model="detailsDialog" @hide="closeDetailsDialog">
       <q-card style="width: 720px; max-width: 95vw">
         <q-card-section class="row items-center q-pb-sm">
-          <div class="text-h6">Leave Edit Details</div>
+          <div class="text-h6">Leave Credit Details</div>
           <q-space />
           <q-btn flat round dense icon="close" @click="closeDetailsDialog" />
         </q-card-section>
@@ -320,15 +320,16 @@ onMounted(async () => {
         <q-separator />
 
         <q-card-actions align="right" class="q-pa-md">
-          <q-btn flat label="Close" @click="closeDetailsDialog" />
           <q-btn
             color="negative"
             label="Disapprove"
+            icon="thumb_down"
             @click="handleDetailsAction('disapprove')"
           />
           <q-btn
             color="primary"
             label="Approve"
+            icon="thumb_up"
             @click="handleDetailsAction('approve')"
           />
         </q-card-actions>

@@ -20,7 +20,7 @@ export const columns = [
   {
     name: "comments",
     required: true,
-    label: "Reason",
+    label: "Remarks",
     align: "left",
     field: "comments",
     format: (val) => `${val}`,

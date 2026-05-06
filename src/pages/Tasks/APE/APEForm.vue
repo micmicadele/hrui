@@ -133,7 +133,7 @@ onMounted(async () => {
         <q-select
           v-if="data.action == 'save'"
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           :options="util_data.branches_opt"
           label="Select Division"
           v-model="division"
@@ -155,8 +155,8 @@ onMounted(async () => {
           use-input
           label="Select Employee"
           outlined
-          v-bind:class="data.action == 'save' ? 'col-md-6' : 'col-md-12'"
-          class="col-xs-12 q-py-md q-px-md"
+          v-bind:class="data.action == 'save' ? 'col-md-3' : 'col-md-6'"
+          class="col-xs-12 q-pa-md"
           :options="util_data.employees_opt"
           hide-selected
           fill-input
@@ -179,11 +179,13 @@ onMounted(async () => {
 
         <q-select
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           :options="[
+            { label: +data.year - 2, value: +data.year - 2 },
             { label: +data.year - 1, value: +data.year - 1 },
             { label: +data.year, value: +data.year },
             { label: +data.year + 1, value: +data.year + 1 },
+            { label: +data.year + 2, value: +data.year + 2 },
           ]"
           label="APE Year"
           v-model="data.year"
@@ -195,9 +197,10 @@ onMounted(async () => {
         <q-input
           outlined
           label="APE Date"
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-3 q-pa-md"
           v-model="data.dateApe"
           mask="date"
+          readonly
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -215,10 +218,39 @@ onMounted(async () => {
             </q-icon>
           </template>
         </q-input>
-
+        <q-input
+          outlined
+          label="Notice Date"
+          class="col-xs-12 col-md-6 q-pa-md"
+          v-model="data.deadlineMedical"
+          mask="date"
+          readonly
+          ><template v-slot:label>
+            <span>Notice Date</span>
+            <span class="text-red">
+              (Please indicate the date of notice for the follow-up checkup
+              deadline.)</span
+            >
+          </template>
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.deadlineMedical" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
         <q-select
           outlined
-          class="col-12 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           :options="medicalAssessment"
           label="Medical Assessment"
           v-model="data.medical"
@@ -230,14 +262,14 @@ onMounted(async () => {
         <q-input
           type="textarea"
           outlined
-          class="col-12 q-py-md q-px-md q-pb-md"
+          class="col-12 q-pa-md q-pb-md"
           label="Clinical Assessment"
           v-model="data.clinical"
         />
         <q-input
           type="textarea"
           outlined
-          class="red-label col-12 q-py-md q-px-md q-pb-md"
+          class="red-label col-12 q-pa-md q-pb-md"
           label="Clinical Recommendations ( Use `|` (Pipe/Vertical Bar) to separate recommendations )"
           v-model="data.clinicalRecommendations"
         >
@@ -252,9 +284,10 @@ onMounted(async () => {
         <q-input
           outlined
           label="Follow up Date"
-          class="col-12 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           v-model="data.dateFollowUp"
           mask="date"
+          readonly
         >
           <template v-slot:append>
             <q-icon name="event" class="cursor-pointer">
@@ -274,7 +307,7 @@ onMounted(async () => {
         </q-input>
         <q-select
           outlined
-          class="col-12 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-pa-md"
           :options="medicalAssessment"
           label="Follow-up Medical Assessment"
           v-model="data.followUpMedical"
@@ -286,14 +319,14 @@ onMounted(async () => {
         <q-input
           type="textarea"
           outlined
-          class="col-12 q-py-md q-px-md q-pb-md"
+          class="col-12 q-pa-md q-pb-md"
           label="Follow-up Clinical Assessment"
           v-model="data.followUpClinical"
         />
         <q-input
           type="textarea"
           outlined
-          class="col-12 q-py-md q-px-md q-pb-md"
+          class="col-12 q-pa-md q-pb-md"
           label="Follow-up Clinical Recommendations ( Use `|` (Pipe/Vertical Bar) to separate recommendations )"
           v-model="data.followUpRecommendations"
         >
@@ -302,30 +335,6 @@ onMounted(async () => {
             <span class="text-red">
               ( Use `|` (Pipe/Vertical Bar) to separate recommendations )</span
             >
-          </template>
-        </q-input>
-
-        <q-input
-          outlined
-          label="Notice Date"
-          class="col-12 q-py-md q-px-md"
-          v-model="data.deadlineMedical"
-          mask="date"
-        >
-          <template v-slot:append>
-            <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy
-                cover
-                transition-show="scale"
-                transition-hide="scale"
-              >
-                <q-date v-model="data.deadlineMedical" mask="YYYY-MM-DD">
-                  <div class="row items-center justify-end">
-                    <q-btn v-close-popup label="Close" color="primary" flat />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-            </q-icon>
           </template>
         </q-input>
       </div>
