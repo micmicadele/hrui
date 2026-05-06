@@ -1,3 +1,4 @@
+import { ref } from "vue";
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { requestPrintBlob } from "src/services/print/printService";
@@ -5,6 +6,10 @@ import { requestPrintBlob } from "src/services/print/printService";
 const storeName = "employee-monitoring-store";
 
 export const useEvaluationMonitoringStore = defineStore(storeName, () => {
+  const selectedEmployee = ref(null);
+  const selectedHistory = ref([]);
+  const isHistoryExpanded = ref(false);
+
   const getEvaluation = async (year) => {
     const response = await api.get(`api/tasks/evaluation-monitoring/${year}`);
 
@@ -31,6 +36,25 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getEmployeeEvaluationHistory = async (empid) => {
+    const response = await api.get(
+      `api/tasks/evaluation-monitoring/employee-history/${empid}`
+    );
+
+    selectedHistory.value = response.data?.data || response.data || [];
+
+    return selectedHistory.value;
+  };
+
+  const openHistoryPanel = (employee) => {
+    selectedEmployee.value = employee;
+    isHistoryExpanded.value = true;
+  };
+
+  const toggleHistoryPanel = () => {
+    isHistoryExpanded.value = !isHistoryExpanded.value;
+  };
+
   const printEvaluation = async (id) =>
     requestPrintBlob({
       url: `/api/tasks/evaluation-monitoring/print-evaluation-form/${id}`,
@@ -44,8 +68,14 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     });
 
   return {
+    selectedEmployee,
+    selectedHistory,
+    isHistoryExpanded,
     getEvaluation,
     deleteEvaluation,
+    getEmployeeEvaluationHistory,
+    openHistoryPanel,
+    toggleHistoryPanel,
     printEvaluation,
     printJobDescription,
   };

@@ -8,6 +8,7 @@ import { useAsyncAction } from "src/composables/useAsyncAction";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import EvaluationHistoryDrawer from "./components/EvaluationHistoryDrawer.vue";
 
 const $q = useQuasar();
 
@@ -17,6 +18,8 @@ const { openBlobUrl } = usePrintBlob();
 
 const loading = ref(true);
 const filter = ref("");
+const historyDrawerOpen = ref(false);
+const historyEmployee = ref(null);
 
 const details = reactive({
   year: new Date().getFullYear(),
@@ -108,6 +111,9 @@ const deleteEvaluation = async (id) => {
 
 const getEvaluationId = (row) => row?.id || row?.HeadID || row?.headid;
 
+const getHistoryRowKey = (row) =>
+  getEvaluationId(row) || row?.EmpID || row?.EmployeeEmpID || row?.no;
+
 const printEvaluation = async (row) => {
   const evaluation_id = getEvaluationId(row);
 
@@ -177,169 +183,253 @@ const confirm_action = (id, type) => {
     });
   //return
 };
+
+const openHistory = (row) => {
+  const currentKey = getHistoryRowKey(historyEmployee.value);
+  const nextKey = getHistoryRowKey(row);
+
+  historyEmployee.value = row;
+  historyDrawerOpen.value =
+    currentKey === nextKey ? !historyDrawerOpen.value : true;
+};
+
+const isHistoryRowOpen = (row) =>
+  historyDrawerOpen.value &&
+  getHistoryRowKey(historyEmployee.value) === getHistoryRowKey(row);
 </script>
 
 <template>
   <PageWrapper>
     <PageTitle />
 
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows_from_api.main_values"
-      :columns="columns"
-      row-key="id"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-space />
+    <div class="history-workspace">
+      <q-table
+        :dense="$q.screen.lt.md"
+        :rows="rows_from_api.main_values"
+        :columns="columns"
+        row-key="id"
+        :filter="filter"
+        :loading="loading"
+        :rows-per-page-options="[10, 20]"
+        no-data-label="No Records Available."
+      >
+        <template v-slot:top>
+          <div class="row q-gutter-sm q-pa-sm">
+            <q-btn
+              color="primary"
+              push
+              no-caps
+              icon="add"
+              label="New"
+              :to="{ name: 'hr-route-evaluation-monitoring-recopy' }"
+            />
+          </div>
 
-        <div class="q-pa-sm" style="max-width: 900px">
-          <!-- Main Tabs -->
-          <q-tabs
-            v-model="tabState.main"
-            dense
-            align="center"
-            class="text-primary justify-center"
-            indicator-color="primary"
-            narrow-indicator
-          >
-            <q-tab name="all" label="All" />
-            <q-tab name="pending" label="Pending" />
-            <q-tab name="done" label="Done" />
-            <q-tab name="cancel" label="Cancelled" />
-            <q-tab name="unrated" label="Unrated" />
-          </q-tabs>
+          <q-space />
 
-          <!-- Secondary Tabs -->
-          <div
-            class="flex flex-center"
-            style="min-height: 40px; margin-top: 8px; transition: opacity 0.3s"
-          >
+          <div class="q-pa-sm" style="max-width: 900px">
+            <!-- Main Tabs -->
             <q-tabs
-              v-model="tabState.secondary"
+              v-model="tabState.main"
               dense
               align="center"
-              class="text-primary"
+              class="text-primary justify-center"
               indicator-color="primary"
               narrow-indicator
-              :style="{
-                opacity: ['pending', 'done', 'cancel'].includes(tabState.main)
-                  ? 1
-                  : 0,
-                pointerEvents: ['pending', 'done', 'cancel'].includes(
-                  tabState.main
-                )
-                  ? 'auto'
-                  : 'none',
-                position: 'absolute',
-              }"
             >
-              <template v-if="['pending', 'done'].includes(tabState.main)">
-                <q-tab name="3rd Month" label="3rd Month" />
-                <q-tab name="5th Month" label="5th Month" />
-                <q-tab name="Promotion" label="Promotion" />
-                <q-tab name="Semi Annual" label="Semi Annual" />
-                <q-tab name="Annual" label="Annual" />
-                <q-tab name="Contractual" label="Contractual" />
-              </template>
-
-              <template v-else-if="tabState.main === 'cancel'">
-                <q-tab name="3rd Month" label="3rd Month" />
-                <q-tab name="5th Month" label="5th Month" />
-                <q-tab name="Promotion" label="Promotion" />
-                <q-tab name="Semi Annual" label="Semi Annual" />
-              </template>
+              <q-tab name="all" label="All" />
+              <q-tab name="pending" label="Pending" />
+              <q-tab name="done" label="Done" />
+              <q-tab name="cancel" label="Cancelled" />
+              <q-tab name="unrated" label="Unrated" />
             </q-tabs>
+
+            <!-- Secondary Tabs -->
+            <div
+              class="flex flex-center"
+              style="
+                min-height: 40px;
+                margin-top: 8px;
+                transition: opacity 0.3s;
+              "
+            >
+              <q-tabs
+                v-model="tabState.secondary"
+                dense
+                align="center"
+                class="text-primary"
+                indicator-color="primary"
+                narrow-indicator
+                :style="{
+                  opacity: ['pending', 'done', 'cancel'].includes(tabState.main)
+                    ? 1
+                    : 0,
+                  pointerEvents: ['pending', 'done', 'cancel'].includes(
+                    tabState.main
+                  )
+                    ? 'auto'
+                    : 'none',
+                  position: 'absolute',
+                }"
+              >
+                <template v-if="['pending', 'done'].includes(tabState.main)">
+                  <q-tab name="3rd Month" label="3rd Month" />
+                  <q-tab name="5th Month" label="5th Month" />
+                  <q-tab name="Promotion" label="Promotion" />
+                  <q-tab name="Semi Annual" label="Semi Annual" />
+                  <q-tab name="Annual" label="Annual" />
+                  <q-tab name="Contractual" label="Contractual" />
+                </template>
+
+                <template v-else-if="tabState.main === 'cancel'">
+                  <q-tab name="3rd Month" label="3rd Month" />
+                  <q-tab name="5th Month" label="5th Month" />
+                  <q-tab name="Promotion" label="Promotion" />
+                  <q-tab name="Semi Annual" label="Semi Annual" />
+                </template>
+              </q-tabs>
+            </div>
           </div>
-        </div>
 
-        <q-space />
+          <q-space />
 
-        <!-- Filter controls -->
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-2 q-pa-sm"
-          :options="[
-            details.year - 2,
-            details.year - 1,
-            details.year,
-            details.year + 1,
-            details.year + 2,
-          ]"
-          label="Year"
-          v-model="details.year"
-          emit-value
-          map-options
-        />
-
-        <q-input
-          class="col-xs-12 col-md-2 q-pa-sm"
-          outlined
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-
-      <!-- Status chip slot -->
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <ChipStatus :status="+props.row.status" />
-        </q-td>
-      </template>
-      <template v-slot:body-cell-action="props">
-        <q-td>
-          <q-btn dense round flat icon="print" align="center">
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print Evaluation
-            </q-tooltip>
-            <q-menu auto-close>
-              <q-list dense style="min-width: 180px">
-                <q-item clickable @click="printEvaluation(props.row)">
-                  <q-item-section>Evaluation Form</q-item-section>
-                </q-item>
-                <q-item clickable @click="printJobDescription(props.row)">
-                  <q-item-section>Job Description</q-item-section>
-                </q-item>
-              </q-list>
-            </q-menu>
-          </q-btn>
-          <q-btn
-            :disable="props.row.status != 0"
+          <!-- Filter controls -->
+          <q-select
+            outlined
             dense
-            round
-            flat
-            icon="visibility"
-            align="center"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              View Evaluation
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :disable="props.row.status != 0"
+            class="col-xs-12 col-md-2 q-pa-sm"
+            :options="[
+              details.year - 2,
+              details.year - 1,
+              details.year,
+              details.year + 1,
+              details.year + 2,
+            ]"
+            label="Year"
+            v-model="details.year"
+            emit-value
+            map-options
+          />
+
+          <q-input
+            class="col-xs-12 col-md-2 q-pa-sm"
+            outlined
             dense
-            round
-            flat
-            icon="delete"
-            align="center"
-            @click="confirm_action(props.row.HeadID, 'delete')"
+            debounce="300"
+            v-model="filter"
+            placeholder="Search"
           >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Delete Evaluation
-            </q-tooltip>
-          </q-btn>
-        </q-td>
-      </template>
-    </q-table>
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+        </template>
+
+        <template v-slot:body="props">
+          <q-tr :props="props">
+            <q-td v-for="col in props.cols" :key="col.name" :props="props">
+              <template v-if="col.name === 'status'">
+                <ChipStatus :status="+props.row.status" />
+              </template>
+
+              <template v-else-if="col.name === 'action'">
+                <q-btn dense round flat icon="print" align="center">
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Print Evaluation
+                  </q-tooltip>
+                  <q-menu auto-close>
+                    <q-list dense style="min-width: 180px">
+                      <q-item clickable @click="printEvaluation(props.row)">
+                        <q-item-section>Evaluation Form</q-item-section>
+                      </q-item>
+                      <q-item clickable @click="printJobDescription(props.row)">
+                        <q-item-section>Job Description</q-item-section>
+                      </q-item>
+                    </q-list>
+                  </q-menu>
+                </q-btn>
+                <q-btn
+                  :disable="props.row.status != 0"
+                  dense
+                  round
+                  flat
+                  icon="visibility"
+                  align="center"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    View Evaluation
+                  </q-tooltip>
+                </q-btn>
+                <q-btn
+                  :disable="props.row.status != 0"
+                  dense
+                  round
+                  flat
+                  icon="delete"
+                  align="center"
+                  @click="confirm_action(props.row.HeadID, 'delete')"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Delete Evaluation
+                  </q-tooltip>
+                </q-btn>
+                <q-btn
+                  dense
+                  round
+                  flat
+                  :color="isHistoryRowOpen(props.row) ? 'primary' : undefined"
+                  icon="history"
+                  align="center"
+                  @click="openHistory(props.row)"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    History
+                  </q-tooltip>
+                </q-btn>
+              </template>
+
+              <template v-else>
+                {{ col.value }}
+              </template>
+            </q-td>
+          </q-tr>
+
+          <q-tr
+            v-show="isHistoryRowOpen(props.row)"
+            class="history-expanded-row"
+          >
+            <q-td :colspan="props.cols.length">
+              <EvaluationHistoryDrawer
+                v-model="historyDrawerOpen"
+                :employee="props.row"
+              />
+            </q-td>
+          </q-tr>
+        </template>
+      </q-table>
+    </div>
   </PageWrapper>
 </template>
+
+<style scoped>
+.history-workspace {
+  min-width: 0;
+}
+
+.history-expanded-row :deep(td) {
+  background: #f8fafc;
+  padding: 10px 12px;
+}
+</style>
