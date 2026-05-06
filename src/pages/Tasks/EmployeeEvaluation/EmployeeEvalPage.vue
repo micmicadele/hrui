@@ -304,16 +304,16 @@ const confirm_action = (id, type) => {
             </q-tooltip>
             <q-menu auto-close>
               <q-list dense style="min-width: 180px">
-                <!-- <q-item clickable @click="printEvaluation(props.row)">
+                <q-item clickable @click="printEvaluation(props.row)">
                   <q-item-section>Evaluation Form</q-item-section>
-                </q-item> -->
+                </q-item>
                 <q-item clickable @click="printJobDescription(props.row)">
                   <q-item-section>Job Description</q-item-section>
                 </q-item>
               </q-list>
             </q-menu>
           </q-btn>
-          <!-- <q-btn
+          <q-btn
             :disable="props.row.status != 0"
             dense
             round
@@ -324,7 +324,7 @@ const confirm_action = (id, type) => {
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               View Evaluation
             </q-tooltip>
-          </q-btn> -->
+          </q-btn>
           <q-btn
             :disable="props.row.status != 0"
             dense
