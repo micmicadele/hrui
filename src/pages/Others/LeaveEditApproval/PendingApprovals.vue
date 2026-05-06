@@ -265,6 +265,12 @@ onMounted(async () => {
                 {{ selectedItem?.empid || "-" }}
               </div>
             </div>
+            <div class="col-12">
+              <div class="text-caption text-grey-7">Remarks</div>
+              <div class="text-body1">
+                {{ selectedItem?.comments || "-" }}
+              </div>
+            </div>
           </div>
         </q-card-section>
 
