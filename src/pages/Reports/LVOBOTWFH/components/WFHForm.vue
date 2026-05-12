@@ -1,6 +1,7 @@
 <script setup>
 import moment from "moment";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { useQuasar } from "quasar";
 import { onMounted, ref, toRefs, watch } from "vue";
 
 const props = defineProps({
