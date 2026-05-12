@@ -45,7 +45,8 @@ watch(
     <q-input
       outlined
       label="Scheduled Rest Day"
-      class="col-xs-12 col-md-4 q-pa-md"
+      readonly
+      class="col-xs-12 col-md-6 q-pa-md"
       v-model="data[data.type].Date1"
       mask="date"
       :rules="['date']"
@@ -66,7 +67,8 @@ watch(
     <q-input
       outlined
       label="New Rest Day"
-      class="col-xs-12 col-md-4 q-pa-md"
+      readonly
+      class="col-xs-12 col-md-6 q-pa-md"
       v-model="data[data.type].Date2"
       mask="date"
       :rules="['date']"
@@ -82,13 +84,6 @@ watch(
           </q-popup-proxy>
         </q-icon>
       </template>
-    </q-input>
-    <q-input
-      outlined
-      label="No of Days"
-      class="col-xs-12 col-md-4 q-pa-md"
-      v-model="data[data.type].numdays"
-    >
     </q-input>
   </div>
   <div class="row">
