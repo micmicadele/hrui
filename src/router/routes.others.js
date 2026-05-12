@@ -127,5 +127,17 @@ export const others = {
       component: () =>
         import("pages/Others/NonReportingApproval/PendingApprovals.vue"),
     },
+
+    //for filing
+    {
+      path: "/others/hr-filing-requests/:empid",
+      name: "hr-route-hr-filing-requests-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "HR Filing Requests",
+      },
+      component: () => import("pages/Others/LVOBOTWFH/MonitoringPage.vue"),
+    },
   ],
 };
