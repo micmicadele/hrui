@@ -97,7 +97,6 @@ watch(
                 <q-date
                   flat
                   v-model="data[data.type].StartTime"
-                  :options="(date) => dateLimiter(date, 'start')"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time
@@ -131,7 +130,6 @@ watch(
                 <q-date
                   flat
                   v-model="data[data.type].EndTime"
-                  :options="(date) => dateLimiter(date, 'start')"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time
