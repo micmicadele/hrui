@@ -9,6 +9,7 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
+const $q = useQuasar();
 const message = ref("");
 
 const dateLimiter = (date, type) => {
@@ -43,6 +44,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -55,6 +60,8 @@ watch(
   ],
   ([newValStart, newValEnd]) => {
     if (newValStart) {
+      message.value = "";
+
       data.value[data.value.type].trdate = data.value[data.value.type].OtDate =
         moment(newValStart).format("YYYY/MM/DD");
 

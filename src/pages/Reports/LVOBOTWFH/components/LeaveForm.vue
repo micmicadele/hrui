@@ -10,6 +10,7 @@ const props = defineProps({
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const message = ref("");
+const $q = useQuasar();
 
 const checkIfForDA = async () => {
   const formData = {
@@ -23,6 +24,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -45,6 +50,8 @@ watch(
         moment(newValStart).format("YYYY/MM/DD");
 
       if (newValType) {
+        message.value = "";
+
         checkIfForDA();
       }
       return;

@@ -1,4 +1,5 @@
 <script setup>
+import { useQuasar } from "quasar";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { ref, toRefs, watch } from "vue";
 
@@ -9,6 +10,7 @@ const props = defineProps({
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const message = ref("");
+const $q = useQuasar();
 
 const checkIfForDA = async () => {
   const formData = {
@@ -22,6 +24,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -31,6 +37,7 @@ watch(
   () => [data.value[data.value.type].Date2],
   ([newValStart]) => {
     if (newValStart) {
+      message.value = "";
       checkIfForDA();
       return;
     }

@@ -8,6 +8,7 @@ const props = defineProps({
 });
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
+const $q = useQuasar();
 const message = ref("");
 
 const checkIfForDA = async () => {
@@ -22,6 +23,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -34,6 +39,7 @@ watch(
   ],
   ([newValStart, newValEnd]) => {
     if (newValStart && newValEnd) {
+      message.value = "";
       checkIfForDA();
 
       data.value[data.value.type].wfhDate = newValStart;
