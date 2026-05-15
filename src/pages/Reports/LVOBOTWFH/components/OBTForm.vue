@@ -180,13 +180,20 @@ onMounted(() => {
         </q-icon>
       </template>
     </q-input>
+
     <q-input
-      v-model="data[data.type].EstNoDays"
+      outlined
       label="Estimated No. of Days"
+      class="col-xs-12 col-md-6 q-pa-md"
+      v-model.number="data[data.type].EstNoDays"
+      min="0"
       type="number"
       step="0.5"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
+      @update:model-value="
+        (val) => {
+          if (val < 0) data[data.type].EstNoDays = 0;
+        }
+      "
     />
 
     <q-input

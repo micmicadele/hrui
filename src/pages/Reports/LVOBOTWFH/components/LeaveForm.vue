@@ -137,9 +137,16 @@ watch(
       outlined
       label="No of Days"
       class="col-xs-12 col-md-3 q-pa-md"
-      v-model="data[data.type].NoOfDays"
-    >
-    </q-input>
+      v-model.number="data[data.type].NoOfDays"
+      min="0"
+      type="number"
+      step="0.5"
+      @update:model-value="
+        (val) => {
+          if (val < 0) data[data.type].NoOfDays = 0;
+        }
+      "
+    />
   </div>
   <div class="row">
     <q-input
