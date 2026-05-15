@@ -122,6 +122,11 @@ const extract = async () => {
 
     if (responseData?.length <= 0) {
       data.rows = [];
+
+      $q.notify({
+        type: "negative",
+        message: `"No data found."}`,
+      });
     } else {
       const result = responseData.map((details, index) => ({
         ...details,
