@@ -137,7 +137,7 @@ const totalAmount = computed(() => {
     data.value.excess_amt = excess.toFixed(4) * multiplier;
     data.value.amt = (computed + excess).toFixed(4) * multiplier;
 
-    const total = computed + excess;
+    const total = (computed + excess) * multiplier;
 
     return total.toFixed(2);
   };
