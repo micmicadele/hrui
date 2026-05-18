@@ -130,14 +130,15 @@ const totalAmount = computed(() => {
       computed = data.value.computed_amt;
     }
 
-    data.value.computed_amt = computed.toFixed(4);
-    data.value.excess_amt = excess.toFixed(4);
-    data.value.amt = (computed + excess).toFixed(4);
-
     //indicate if deduction or not
     let multiplier = data.value.is_deduction == true ? -1 : 1;
 
-    const total = (computed + excess) * multiplier;
+    data.value.computed_amt = computed.toFixed(4) * multiplier;
+    data.value.excess_amt = excess.toFixed(4) * multiplier;
+    data.value.amt = (computed + excess).toFixed(4) * multiplier;
+
+    const total = computed + excess;
+
     return total.toFixed(2);
   };
 
