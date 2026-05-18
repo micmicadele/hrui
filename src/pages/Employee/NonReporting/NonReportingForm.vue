@@ -250,7 +250,7 @@ onMounted(async () => {
             { label: 'No Contact Yet', value: 0 },
             { label: 'Contacted - No Response', value: 1 },
             { label: 'Leave in Progress (For Filing)', value: 2 },
-            { label: 'AWOL Candidate', value: 3 },
+            // { label: 'AWOL Candidate', value: 3 },
           ]"
           label="Filing Status"
           v-model="formData.type"
