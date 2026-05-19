@@ -23,7 +23,10 @@ const allBranchOptions = ref([]);
 const branchOptions = ref([]);
 const allDepartmentOptions = ref([]);
 const departmentOptions = ref([]);
+const allEvaluatorOptions = ref([]);
 const evaluatorOptions = ref([]);
+const allFinalEvaluatorOptions = ref([]);
+const finalEvaluatorOptions = ref([]);
 const batchEmployees = ref([]);
 const selectedBatchEmployees = ref([]);
 const newPeriodFromPopup = ref(null);
@@ -193,9 +196,17 @@ const loadOptions = async () => {
   loadingOptions.value = true;
 
   try {
-    const [employeeResponse, branchResponse, departmentResponse] =
+    const [
+      employeeResponse,
+      evaluatorResponse,
+      finalEvaluatorResponse,
+      branchResponse,
+      departmentResponse,
+    ] =
       await Promise.allSettled([
         api.get("/api/utility/libraries/employees/Active"),
+        api.get("/api/utility/libraries/evaluators"),
+        api.get("/api/utility/libraries/final-evaluators"),
         api.get("/api/utility/libraries/branches/0/all"),
         api.get("/api/utility/libraries/departments"),
       ]);
@@ -209,7 +220,16 @@ const loadOptions = async () => {
       employees.value = toArray(fallbackEmployees.data);
     }
     employeeOptions.value = buildEmployeeOptions(employees.value);
-    evaluatorOptions.value = buildEmployeeOptions(employees.value);
+    allEvaluatorOptions.value =
+      evaluatorResponse.status === "fulfilled"
+        ? buildEmployeeOptions(toArray(evaluatorResponse.value.data))
+        : buildEmployeeOptions(employees.value);
+    evaluatorOptions.value = [...allEvaluatorOptions.value];
+    allFinalEvaluatorOptions.value =
+      finalEvaluatorResponse.status === "fulfilled"
+        ? buildEmployeeOptions(toArray(finalEvaluatorResponse.value.data))
+        : allEvaluatorOptions.value;
+    finalEvaluatorOptions.value = [...allFinalEvaluatorOptions.value];
 
     allBranchOptions.value =
       branchResponse.status === "fulfilled"
@@ -269,6 +289,25 @@ const filterDepartments = (value, update) => {
     );
   });
 };
+
+const filterEvaluatorOptions = (source, target) => (value, update) => {
+  update(() => {
+    const needle = value.toLowerCase();
+    target.value = source.value.filter((option) =>
+      String(normalizeOption(option)).toLowerCase().includes(needle)
+    );
+  });
+};
+
+const filterEvaluators = filterEvaluatorOptions(
+  allEvaluatorOptions,
+  evaluatorOptions
+);
+
+const filterFinalEvaluators = filterEvaluatorOptions(
+  allFinalEvaluatorOptions,
+  finalEvaluatorOptions
+);
 
 const loadBatchEmployees = async () => {
   if (
@@ -464,6 +503,57 @@ const resetProgress = () => {
   progress.currentEmployee = "";
 };
 
+const resetEmployeeForm = () => {
+  Object.assign(perEmployee, {
+    employee: null,
+    evaluationType: null,
+    periodFrom: null,
+    periodTo: null,
+    effectivityDate: null,
+    postDate: null,
+    firstEvaluator: null,
+    secondEvaluator: null,
+    finalEvaluator: null,
+  });
+};
+
+const resetBatchForm = () => {
+  Object.assign(perBatch, {
+    branch: null,
+    department: null,
+    evaluationType: null,
+    sourceFrom: null,
+    sourceTo: null,
+  });
+
+  Object.assign(common, {
+    evaluationType: null,
+    periodFrom: null,
+    periodTo: null,
+    effectivityDate: null,
+    postDate: null,
+    firstEvaluator: null,
+    secondEvaluator: null,
+    finalEvaluator: null,
+  });
+
+  batchEmployees.value = [];
+  selectedBatchEmployees.value = [];
+};
+
+const resetCompletedForm = () => {
+  if (activeTab.value === "employee") {
+    resetEmployeeForm();
+  } else {
+    resetBatchForm();
+  }
+
+  employeeOptions.value = buildEmployeeOptions(employees.value);
+  evaluatorOptions.value = [...allEvaluatorOptions.value];
+  finalEvaluatorOptions.value = [...allFinalEvaluatorOptions.value];
+  resetProgress();
+};
+
 const submit = () => {
   if (!validate()) {
     return;
@@ -508,6 +598,7 @@ const processRecopy = async () => {
       type: "positive",
       message: submitAction.value.successMessage,
     });
+    resetCompletedForm();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -714,9 +805,13 @@ onMounted(() => {
                   :options="evaluatorOptions"
                   outlined
                   dense
+                  use-input
+                  fill-input
+                  hide-selected
                   emit-value
                   map-options
                   label="First Evaluator"
+                  @filter="filterEvaluators"
                 />
               </div>
               <div class="col-12 col-md-4">
@@ -725,20 +820,28 @@ onMounted(() => {
                   :options="evaluatorOptions"
                   outlined
                   dense
+                  use-input
+                  fill-input
+                  hide-selected
                   emit-value
                   map-options
                   label="Second Evaluator"
+                  @filter="filterEvaluators"
                 />
               </div>
               <div class="col-12 col-md-4">
                 <q-select
                   v-model="perEmployee.finalEvaluator"
-                  :options="evaluatorOptions"
+                  :options="finalEvaluatorOptions"
                   outlined
                   dense
+                  use-input
+                  fill-input
+                  hide-selected
                   emit-value
                   map-options
                   label="Final Evaluator"
+                  @filter="filterFinalEvaluators"
                 />
               </div>
             </div>
@@ -1021,9 +1124,13 @@ onMounted(() => {
               :options="evaluatorOptions"
               outlined
               dense
+              use-input
+              fill-input
+              hide-selected
               emit-value
               map-options
               label="First Evaluator"
+              @filter="filterEvaluators"
             />
           </div>
           <div class="col-12 col-md-4">
@@ -1032,20 +1139,28 @@ onMounted(() => {
               :options="evaluatorOptions"
               outlined
               dense
+              use-input
+              fill-input
+              hide-selected
               emit-value
               map-options
               label="Second Evaluator"
+              @filter="filterEvaluators"
             />
           </div>
           <div class="col-12 col-md-4">
             <q-select
               v-model="common.finalEvaluator"
-              :options="evaluatorOptions"
+              :options="finalEvaluatorOptions"
               outlined
               dense
+              use-input
+              fill-input
+              hide-selected
               emit-value
               map-options
               label="Final Evaluator"
+              @filter="filterFinalEvaluators"
             />
           </div>
         </div>
