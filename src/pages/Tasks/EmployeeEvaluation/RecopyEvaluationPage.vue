@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import { api } from "src/boot/axios";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -19,6 +20,11 @@ const loadingBatchEmployees = ref(false);
 const processing = ref(false);
 const employees = ref([]);
 const employeeOptions = ref([]);
+const loadingJobDescription = ref(false);
+const jobDescriptionHierarchy = ref([]);
+const jobDescriptionError = ref("");
+const newEvaluationBlocked = ref(false);
+const newEvaluationBlockMessage = ref("");
 const allBranchOptions = ref([]);
 const branchOptions = ref([]);
 const allDepartmentOptions = ref([]);
@@ -39,6 +45,7 @@ const newEffectivityPopup = ref(null);
 const newPostDatePopup = ref(null);
 const recopyEffectivityPopup = ref(null);
 const recopyPostDatePopup = ref(null);
+let jobDescriptionRequestId = 0;
 
 const perEmployee = reactive({
   employee: null,
@@ -102,6 +109,40 @@ const monthNames = [
   "December",
 ];
 
+const defaultEvaluationAttributeGroups = [
+  {
+    code: 2,
+    title: "Work Attribute",
+    attributes: [
+      "Ability to assume the position of co-department employee in their absence.",
+      "Ability to maintain harmony & harness team effort in the department.",
+      "Judgement: Ability to make a decision or form an opinion objectively.",
+      "Ability to handle time management and to work under pressure.",
+      "Resourcefulness and reliability as a worker.",
+      "Efficiency in extending assistance to co-employees.",
+      "Readiness and willingness to perform other duties as need arises or as required by superiors.",
+      "Clarity in communicating ideas both in oral and written.",
+      "Punctuality and regularity in reporting for work.",
+    ],
+  },
+  {
+    code: 3,
+    title: "Professional Attribute",
+    attributes: [
+      "Trustworthy: Can keep confidential information/matters to self.",
+      "Integrity: Honest, morally upright.",
+      "Cooperation: Ability to work harmoniously with others towards the achievement of goals.",
+      "Willingly and easily fits into the group.",
+      "Exemplifies desirable values and attitude. Patient and tolerant of others' shortcomings.",
+      "Dignified and refined in her manner of dressing as well as bearing.",
+      "Shows respect to Superiors and authority.",
+      "Renders extra service to the company beyond that of normal duties.",
+      "Display good customer relations.",
+      "Efficiency in getting different views, opinions, concerns from others. Encourages free and open communication (suggestions, comments, criticisms).",
+    ],
+  },
+];
+
 const batchColumns = [
   {
     name: "name",
@@ -126,6 +167,105 @@ const toArray = (payload) => {
 
   return payload?.data || payload?.rows || payload?.items || [];
 };
+
+const getJobDescriptionOrder = (row) =>
+  Number(row?.order ?? row?.Order ?? row?.orderno ?? row?.OrderNo ?? 0);
+
+const getJobDescriptionHead = (row) =>
+  Number(row?.head ?? row?.Head ?? row?.parent_id ?? row?.parentId ?? 0);
+
+const getJobDescriptionType = (row) =>
+  Number(row?.type ?? row?.Type ?? row?.row_type ?? 0);
+
+const getJobDescriptionText = (row) =>
+  row?.desc ||
+  row?.Desc ||
+  row?.description ||
+  row?.Description ||
+  row?.attribute ||
+  row?.Attribute ||
+  "";
+
+const hasJobDescriptionHierarchyFields = (row) =>
+  row?.type !== undefined ||
+  row?.Type !== undefined ||
+  row?.head !== undefined ||
+  row?.Head !== undefined;
+
+const sortJobDescriptionRows = (rows) =>
+  [...rows].sort(
+    (first, second) =>
+      getJobDescriptionOrder(first) - getJobDescriptionOrder(second) ||
+      Number(first?.id || first?.ID || 0) - Number(second?.id || second?.ID || 0)
+  );
+
+const buildJobDescriptionHierarchy = (rows) => {
+  const parents = sortJobDescriptionRows(
+    rows.filter(
+      (row) => getJobDescriptionType(row) === 1 || getJobDescriptionHead(row) === 0
+    )
+  );
+  const children = rows.filter(
+    (row) => getJobDescriptionType(row) === 2 && getJobDescriptionHead(row) !== 0
+  );
+
+  return parents.map((parent) => ({
+    ...parent,
+    children: sortJobDescriptionRows(
+      children.filter(
+        (child) => getJobDescriptionHead(child) === Number(parent.id || parent.ID)
+      )
+    ),
+  }));
+};
+
+const normalizeJobDescriptionPayload = (payload) => {
+  const rows = Array.isArray(payload)
+    ? payload
+    : payload?.data || payload?.hierarchy || payload?.rows || [];
+
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+
+  if (rows.length && !rows.some(hasJobDescriptionHierarchyFields)) {
+    return [
+      {
+        id: "job-responsibilities",
+        head: 0,
+        type: 1,
+        order: 1,
+        desc: "Job Responsibilities",
+        children: rows.map((row, index) => ({
+          ...row,
+          id: row?.id || row?.ID || `job-responsibility-${index + 1}`,
+          head: "job-responsibilities",
+          type: 2,
+          order: row?.order || row?.Order || index + 1,
+          desc: getJobDescriptionText(row),
+        })),
+      },
+    ];
+  }
+
+  const hasNestedRows = rows.some((row) => Array.isArray(row?.children));
+
+  if (hasNestedRows) {
+    return sortJobDescriptionRows(rows).map((parent) => ({
+      ...parent,
+      children: sortJobDescriptionRows(parent.children || []),
+    }));
+  }
+
+  return buildJobDescriptionHierarchy(rows);
+};
+
+const sortedJobDescriptionHierarchy = computed(() =>
+  sortJobDescriptionRows(jobDescriptionHierarchy.value).map((parent) => ({
+    ...parent,
+    children: sortJobDescriptionRows(parent.children || []),
+  }))
+);
 
 const getEmployeeId = (employee) =>
   employee?.EmpID ||
@@ -309,6 +449,118 @@ const filterFinalEvaluators = filterEvaluatorOptions(
   finalEvaluatorOptions
 );
 
+const resetJobDescriptionState = () => {
+  jobDescriptionRequestId += 1;
+  loadingJobDescription.value = false;
+  jobDescriptionHierarchy.value = [];
+  jobDescriptionError.value = "";
+  newEvaluationBlocked.value = false;
+  newEvaluationBlockMessage.value = "";
+};
+
+const setExistingEvaluationBlock = (message) => {
+  newEvaluationBlocked.value = true;
+  newEvaluationBlockMessage.value =
+    message ||
+    "This employee already has an evaluation for the same position. Please use Recopy Evaluation instead.";
+  jobDescriptionHierarchy.value = [];
+  jobDescriptionError.value = "";
+};
+
+const promptEncodeJobDescription = (message) => {
+  $q.dialog({
+    title: "Job Description",
+    message:
+      message ||
+      "No job description found for this position. Do you want to encode it now?",
+    ok: {
+      label: "Yes",
+      color: "primary",
+      noCaps: true,
+    },
+    cancel: {
+      label: "No",
+      flat: true,
+      noCaps: true,
+    },
+    persistent: true,
+  }).onOk(() => {
+    router.push({ name: "hr-route-position-dashboard" });
+  });
+};
+
+const loadJobDescriptionHierarchy = async (selectedOption) => {
+  const requestId = jobDescriptionRequestId + 1;
+  resetJobDescriptionState();
+
+  const empid = getEmployeeId(selectedOption?.employee || selectedOption);
+
+  if (!empid) {
+    return;
+  }
+
+  loadingJobDescription.value = true;
+
+  try {
+    let response;
+
+    try {
+      response = await api.get(`/api/evaluation/job-description/${empid}`);
+    } catch (error) {
+      if (error?.response?.status !== 404) {
+        throw error;
+      }
+
+      response = await api.get(
+        `/api/tasks/organizational-chart/show-job-description/${empid}`
+      );
+    }
+
+    const payload = response.data;
+
+    if (requestId !== jobDescriptionRequestId) {
+      return;
+    }
+
+    if (payload?.has_existing_evaluation || payload?.existingEvaluation) {
+      setExistingEvaluationBlock(payload?.message);
+      return;
+    }
+
+    jobDescriptionHierarchy.value = normalizeJobDescriptionPayload(
+      payload?.jd || payload
+    );
+
+    if (!jobDescriptionHierarchy.value.length) {
+      jobDescriptionError.value =
+        payload?.message ||
+        "No job description found for this employee's current position.";
+
+      if (payload?.should_encode_job_description) {
+        promptEncodeJobDescription(payload?.message);
+      }
+    }
+  } catch (error) {
+    if (requestId !== jobDescriptionRequestId) {
+      return;
+    }
+
+    if (error?.response?.status === 409) {
+      setExistingEvaluationBlock(error?.response?.data?.message);
+      return;
+    }
+
+    jobDescriptionHierarchy.value = [];
+    jobDescriptionError.value =
+      error?.response?.data?.message ||
+      "Unable to load the job description.";
+  } finally {
+    if (requestId === jobDescriptionRequestId) {
+      loadingJobDescription.value = false;
+    }
+  }
+};
+
 const loadBatchEmployees = async () => {
   if (
     !perBatch.branch ||
@@ -378,6 +630,15 @@ watch(activeTab, (tab) => {
   }
 });
 
+watch(
+  () => perEmployee.employee,
+  (employee) => {
+    if (activeTab.value === "employee") {
+      loadJobDescriptionHierarchy(employee);
+    }
+  }
+);
+
 const missingCommonFields = () => {
   const missing = [];
 
@@ -401,7 +662,34 @@ const validate = () => {
   const missing = missingCommonFields();
 
   if (activeTab.value === "employee") {
+    if (newEvaluationBlocked.value) {
+      $q.notify({
+        type: "warning",
+        message: newEvaluationBlockMessage.value,
+      });
+
+      return false;
+    }
+
     if (!perEmployee.employee) missing.push("Employee");
+    if (loadingJobDescription.value) missing.push("Job Description loading");
+    if (
+      perEmployee.employee &&
+      !loadingJobDescription.value &&
+      !jobDescriptionHierarchy.value.length
+    ) {
+      $q.notify({
+        type: "warning",
+        message:
+          jobDescriptionError.value ||
+          "Please encode a job description before saving this evaluation.",
+      });
+
+      promptEncodeJobDescription(jobDescriptionError.value);
+
+      return false;
+    }
+
     if (!perEmployee.evaluationType) missing.push("Evaluation Type");
     if (!perEmployee.periodFrom) missing.push("Period Cover From");
     if (!perEmployee.periodTo) missing.push("Period Cover To");
@@ -484,6 +772,29 @@ const buildPayload = (employee) => ({
   third: Number(common.finalEvaluator || 0),
 });
 
+const buildDefaultEvaluationBody = (employee) => {
+  const empid = Number(getEmployeeId(employee));
+
+  return defaultEvaluationAttributeGroups.flatMap((group) =>
+    group.attributes.map((attribute, index) => ({
+      empid,
+      head: `${empid}${group.code}`,
+      code: group.code,
+      sub: 0,
+      attribute,
+      type: perEmployee.evaluationType,
+      punctual: 0,
+      accuracy: 0,
+      startperiod: perEmployee.periodFrom,
+      endperiod: perEmployee.periodTo,
+      evaluatorremarks: " ",
+      headuid: Number(perEmployee.firstEvaluator || 0),
+      ordinal: index + 1,
+      group: group.title,
+    }))
+  );
+};
+
 const buildNewEvaluationPayload = (employee) => ({
   empid: Number(getEmployeeId(employee)),
   etype: perEmployee.evaluationType,
@@ -494,6 +805,7 @@ const buildNewEvaluationPayload = (employee) => ({
   first: Number(perEmployee.firstEvaluator || 0),
   second: Number(perEmployee.secondEvaluator || 0),
   third: Number(perEmployee.finalEvaluator || 0),
+  evaluatorbody: buildDefaultEvaluationBody(employee),
 });
 
 const resetProgress = () => {
@@ -515,6 +827,8 @@ const resetEmployeeForm = () => {
     secondEvaluator: null,
     finalEvaluator: null,
   });
+
+  resetJobDescriptionState();
 };
 
 const resetBatchForm = () => {
@@ -567,6 +881,14 @@ const submit = () => {
   }).onOk(processRecopy);
 };
 
+const getApiErrorMessage = (error) =>
+  error?.response?.data?.message ||
+  error?.response?.data?.error ||
+  error?.message ||
+  (activeTab.value === "employee"
+    ? "Unable to save new evaluation."
+    : "Unable to complete evaluation recopy.");
+
 const processRecopy = async () => {
   const rows = selectedEmployees.value;
 
@@ -602,7 +924,7 @@ const processRecopy = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: "Unable to complete evaluation recopy.",
+      message: getApiErrorMessage(error),
     });
   } finally {
     processing.value = false;
@@ -658,9 +980,77 @@ onMounted(() => {
                   hide-selected
                   outlined
                   dense
-                  label="Employee"
+                  label="Employee Name"
                   @filter="filterEmployees"
                 />
+              </div>
+              <div v-if="perEmployee.employee" class="col-12">
+                <div class="jd-hierarchy">
+                  <div class="row items-center q-mb-sm">
+                    <div class="text-subtitle2">Job Description</div>
+                    <q-space />
+                    <q-spinner v-if="loadingJobDescription" color="primary" size="20px" />
+                  </div>
+
+                  <q-banner
+                    v-if="newEvaluationBlocked"
+                    dense
+                    rounded
+                    class="bg-orange-1 text-orange-10 q-mb-sm"
+                  >
+                    {{ newEvaluationBlockMessage }}
+                  </q-banner>
+
+                  <q-banner
+                    v-else-if="jobDescriptionError && !loadingJobDescription"
+                    dense
+                    rounded
+                    class="bg-grey-2 text-grey-8 q-mb-sm"
+                  >
+                    {{ jobDescriptionError }}
+                  </q-banner>
+
+                  <q-markup-table
+                    v-else
+                    flat
+                    dense
+                    class="jd-hierarchy-table"
+                  >
+                    <tbody>
+                      <template
+                        v-for="(parent, parentIndex) in sortedJobDescriptionHierarchy"
+                        :key="parent.id || parent.ID"
+                      >
+                        <tr class="jd-parent-row">
+                          <td colspan="2">
+                            <div class="jd-parent-text">
+                              {{
+                                getJobDescriptionOrder(parent) ||
+                                parentIndex + 1
+                              }}.
+                              {{ getJobDescriptionText(parent) }}
+                            </div>
+                          </td>
+                        </tr>
+                        <tr
+                          v-for="child in parent.children || []"
+                          :key="child.id || child.ID"
+                          class="jd-child-row"
+                        >
+                          <td class="jd-child-number"></td>
+                          <td class="jd-child-description">
+                            <div class="jd-child-text">
+                              {{ getJobDescriptionText(child) }}
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </q-markup-table>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="text-subtitle2 q-mt-sm">Evaluation Setup</div>
               </div>
               <div class="col-12 col-md-4">
                 <q-select
@@ -1189,11 +1579,15 @@ onMounted(() => {
           :label="submitAction.label"
           no-caps
           :loading="processing"
-          :disable="processing"
+          :disable="
+            processing || (activeTab === 'employee' && newEvaluationBlocked)
+          "
           @click="submit"
         />
       </q-card-actions>
     </q-card>
+
+    <LoadingComponent :isSubmitting="processing" />
   </PageWrapper>
 </template>
 
@@ -1206,5 +1600,67 @@ onMounted(() => {
 .recopy-tabs {
   border: 1px solid #e8edf3;
   border-radius: 8px;
+}
+
+.jd-hierarchy {
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.jd-hierarchy-table {
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.jd-hierarchy-table :deep(table) {
+  border-collapse: collapse;
+}
+
+.jd-hierarchy-table :deep(td) {
+  border: 0;
+}
+
+.jd-hierarchy-table :deep(tbody tr:hover td) {
+  background: inherit;
+}
+
+.jd-parent-row td,
+.jd-child-row td {
+  padding: 3px 8px;
+}
+
+.jd-parent-row td {
+  background: #f5f6f8;
+}
+
+.jd-parent-row:first-child td {
+  border-top: 0;
+}
+
+.jd-parent-text {
+  color: #1f2937;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.jd-child-number {
+  background: #ffffff;
+  vertical-align: middle;
+  width: 46px;
+}
+
+.jd-child-description {
+  background: #ffffff;
+  vertical-align: top;
+}
+
+.jd-child-text {
+  color: #111827;
+  font-weight: 400;
+  line-height: 1.25;
+  min-height: 18px;
+  text-align: left;
 }
 </style>

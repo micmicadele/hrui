@@ -67,6 +67,12 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
       data: { position_id },
     });
 
+  const getEvaluationForm = async (headId) =>
+    api.get(`/api/tasks/evaluation-monitoring/form/${headId}`);
+
+  const saveEvaluationForm = async (headId, formData) =>
+    api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, formData);
+
   return {
     selectedEmployee,
     selectedHistory,
@@ -78,5 +84,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     toggleHistoryPanel,
     printEvaluation,
     printJobDescription,
+    getEvaluationForm,
+    saveEvaluationForm,
   };
 });

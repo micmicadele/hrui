@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, watch, onMounted } from "vue";
 import { useQuasar } from "quasar";
+import { useRouter } from "vue-router";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
@@ -11,6 +12,7 @@ import { usePrintBlob } from "src/composables/usePrintBlob";
 import EvaluationHistoryDrawer from "./components/EvaluationHistoryDrawer.vue";
 
 const $q = useQuasar();
+const router = useRouter();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
 const { notifyError, notifySuccess } = useAsyncAction();
@@ -196,6 +198,20 @@ const openHistory = (row) => {
 const isHistoryRowOpen = (row) =>
   historyDrawerOpen.value &&
   getHistoryRowKey(historyEmployee.value) === getHistoryRowKey(row);
+
+const viewEvaluation = (row) => {
+  const evaluationId = getEvaluationId(row);
+
+  if (!evaluationId) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  router.push({
+    name: "hr-route-evaluation-monitoring-form",
+    params: { id: evaluationId },
+  });
+};
 </script>
 
 <template>
@@ -352,12 +368,12 @@ const isHistoryRowOpen = (row) =>
                   </q-menu>
                 </q-btn>
                 <q-btn
-                  :disable="props.row.status != 0"
                   dense
                   round
                   flat
                   icon="visibility"
                   align="center"
+                  @click="viewEvaluation(props.row)"
                 >
                   <q-tooltip
                     content-class="bg-grey-9 text-white"
