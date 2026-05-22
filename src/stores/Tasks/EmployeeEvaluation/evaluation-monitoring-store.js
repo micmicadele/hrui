@@ -73,6 +73,9 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const saveEvaluationForm = async (headId, formData) =>
     api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, formData);
 
+  const autosaveEvaluationForm = async (headId, formData) =>
+    api.post(`/api/tasks/evaluation-monitoring/form/${headId}/autosave`, formData);
+
   return {
     selectedEmployee,
     selectedHistory,
@@ -86,5 +89,6 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     printJobDescription,
     getEvaluationForm,
     saveEvaluationForm,
+    autosaveEvaluationForm,
   };
 });

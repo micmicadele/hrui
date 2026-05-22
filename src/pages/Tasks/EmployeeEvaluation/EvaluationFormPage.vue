@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useRoute, useRouter } from "vue-router";
 import PageTitle from "src/components/PageTitle.vue";
@@ -21,6 +21,10 @@ const passwordDialog = ref(false);
 const employeePassword = ref("");
 const evaluators = ref([]);
 const activeEvaluatorSlot = ref(0);
+const autosaveStatus = ref("saved");
+const autosaveInFlight = ref(false);
+let autosaveTimer = null;
+let autosaveQueued = false;
 
 const form = reactive({
   head: {},
@@ -36,12 +40,13 @@ const form = reactive({
     comments: "",
     suggestion: "",
     transfer: "",
+    status: "",
   },
 });
 
 const ratingOptions = [1, 2, 3, 4];
 
-const tabItems = [
+const baseTabItems = [
   { name: "professional", label: "Professional Skills" },
   { name: "work", label: "Work Attributes" },
   { name: "personal", label: "Personal Attributes" },
@@ -102,10 +107,67 @@ const previousEvaluatorRemarks = computed(() =>
     .filter(hasEvaluatorRemarks)
 );
 
+const finalEvaluatorSlot = computed(() => {
+  const assignedEvaluators = evaluators.value.filter(
+    (evaluator) => Number(evaluator.employee_id || 0) > 0
+  );
+  const finalEvaluator = assignedEvaluators.at(-1) || evaluators.value.at(-1);
+
+  return Number(finalEvaluator?.slot ?? 0);
+});
+
+const isFinalEvaluator = computed(
+  () => Number(activeEvaluatorSlot.value) === finalEvaluatorSlot.value
+);
+
+const tabItems = computed(() =>
+  baseTabItems.filter((tab) => tab.name !== "employee" || isFinalEvaluator.value)
+);
+
 const isEvaluationPosted = computed(() => {
   const value = form.head.is_posted ?? form.head.status ?? form.head.final ?? 0;
 
   return value === true || Number(value) === 1 || String(value).trim() === "1";
+});
+
+const autosaveIndicator = computed(() => {
+  if (isEvaluationPosted.value) {
+    return {
+      color: "grey-7",
+      icon: "lock",
+      text: "Posted",
+    };
+  }
+
+  if (autosaveStatus.value === "saving") {
+    return {
+      color: "primary",
+      icon: "sync",
+      text: "Saving...",
+    };
+  }
+
+  if (autosaveStatus.value === "dirty") {
+    return {
+      color: "warning",
+      icon: "edit",
+      text: "Unsaved Changes",
+    };
+  }
+
+  if (autosaveStatus.value === "error") {
+    return {
+      color: "negative",
+      icon: "error_outline",
+      text: "Unsaved Changes",
+    };
+  }
+
+  return {
+    color: "positive",
+    icon: "check_circle",
+    text: "Changes Saved",
+  };
 });
 
 const buildProfessionalSections = (sections = []) =>
@@ -135,8 +197,82 @@ const buildAttributeRows = (rows = []) =>
     uid: row.uid,
     no: Number(row.ordinal || index + 1),
     attribute: row.attribute,
+    punctual: Number(row.punctual || 0),
     accuracy: Number(row.accuracy || 0),
   }));
+
+const buildEvaluationPayload = () => ({
+  professionalSkills: professionalSkillRows.value.map((row) => ({
+    uid: row.uid,
+    punctual: row.punctual,
+    accuracy: row.accuracy,
+    na: row.na,
+  })),
+  workAttributes: form.workAttributes.map((row) => ({
+    uid: row.uid,
+    punctual: row.punctual || 0,
+    accuracy: row.accuracy || 0,
+  })),
+  personalAttributes: form.personalAttributes.map((row) => ({
+    uid: row.uid,
+    punctual: row.punctual || 0,
+    accuracy: row.accuracy || 0,
+  })),
+  evaluationRemarks: { ...form.evaluationRemarks },
+  evaluator_slot: activeEvaluatorSlot.value,
+  employeeRemarks: isFinalEvaluator.value ? { ...form.employeeRemarks } : {},
+});
+
+const runAutoSave = async () => {
+  if (loading.value || isEvaluationPosted.value) {
+    return;
+  }
+
+  if (autosaveInFlight.value) {
+    autosaveQueued = true;
+    return;
+  }
+
+  autosaveInFlight.value = true;
+  autosaveStatus.value = "saving";
+
+  try {
+    await evaluationStore.autosaveEvaluationForm(
+      route.params.id,
+      buildEvaluationPayload()
+    );
+    autosaveStatus.value = autosaveQueued ? "saving" : "saved";
+  } catch (error) {
+    autosaveStatus.value = "error";
+  } finally {
+    autosaveInFlight.value = false;
+
+    if (autosaveQueued) {
+      autosaveQueued = false;
+      queueAutoSave(true);
+    }
+  }
+};
+
+const queueAutoSave = (immediate = false) => {
+  if (loading.value || isEvaluationPosted.value) {
+    return;
+  }
+
+  if (autosaveTimer) {
+    clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+
+  autosaveStatus.value = "saving";
+
+  if (immediate) {
+    runAutoSave();
+    return;
+  }
+
+  autosaveTimer = setTimeout(runAutoSave, 1200);
+};
 
 const loadEvaluation = async () => {
   loading.value = true;
@@ -167,6 +303,8 @@ const loadEvaluation = async () => {
     form.employeeRemarks.suggestion =
       payload.remarks?.other_areas_to_explore || "";
     form.employeeRemarks.transfer = payload.remarks?.transfer || "";
+    form.employeeRemarks.status = payload.remarks?.employment_status || "";
+    autosaveStatus.value = "saved";
   } catch (error) {
     notifyError(error, "Unable to load evaluation form.");
   } finally {
@@ -211,9 +349,10 @@ const validateForm = () => {
   }
 
   if (
-    !form.employeeRemarks.comments ||
-    !form.employeeRemarks.suggestion ||
-    !form.employeeRemarks.transfer
+    isFinalEvaluator.value &&
+    (!form.employeeRemarks.comments ||
+      !form.employeeRemarks.suggestion ||
+      !form.employeeRemarks.transfer)
   ) {
     activeTab.value = "employee";
     notifyError(null, "Please complete Employee Remarks.");
@@ -251,23 +390,7 @@ const saveEvaluation = async () => {
 
   try {
     const payload = {
-      professionalSkills: professionalSkillRows.value.map((row) => ({
-        uid: row.uid,
-        punctual: row.punctual,
-        accuracy: row.accuracy,
-        na: row.na,
-      })),
-      workAttributes: form.workAttributes.map((row) => ({
-        uid: row.uid,
-        accuracy: row.accuracy,
-      })),
-      personalAttributes: form.personalAttributes.map((row) => ({
-        uid: row.uid,
-        accuracy: row.accuracy,
-      })),
-      evaluationRemarks: { ...form.evaluationRemarks },
-      evaluator_slot: activeEvaluatorSlot.value,
-      employeeRemarks: { ...form.employeeRemarks },
+      ...buildEvaluationPayload(),
       password: employeePassword.value,
     };
 
@@ -291,9 +414,23 @@ const markNa = (row) => {
     row.punctual = 0;
     row.accuracy = 0;
   }
+
+  queueAutoSave(true);
 };
 
 onMounted(loadEvaluation);
+
+watch(isFinalEvaluator, (value) => {
+  if (!value && activeTab.value === "employee") {
+    activeTab.value = "evaluation";
+  }
+});
+
+onBeforeUnmount(() => {
+  if (autosaveTimer) {
+    clearTimeout(autosaveTimer);
+  }
+});
 </script>
 
 <template>
@@ -322,6 +459,21 @@ onMounted(loadEvaluation);
     </div>
 
     <q-card flat bordered class="evaluation-form-card">
+      <q-card-section class="autosave-row">
+        <q-chip
+          dense
+          square
+          :color="autosaveIndicator.color"
+          text-color="white"
+          :icon="autosaveIndicator.icon"
+          class="autosave-chip"
+        >
+          {{ autosaveIndicator.text }}
+        </q-chip>
+      </q-card-section>
+
+      <q-separator />
+
       <q-card-section class="row q-col-gutter-md evaluation-meta">
         <div class="col-12 col-md-4">
           <div class="meta-label">Employee Name</div>
@@ -448,6 +600,7 @@ onMounted(loadEvaluation);
                       :val="rating"
                       dense
                       :disable="row.na"
+                      @update:model-value="queueAutoSave(true)"
                     />
                   </td>
                   <td
@@ -460,6 +613,7 @@ onMounted(loadEvaluation);
                       :val="rating"
                       dense
                       :disable="row.na"
+                      @update:model-value="queueAutoSave(true)"
                     />
                   </td>
                   <td>
@@ -514,7 +668,12 @@ onMounted(loadEvaluation);
                 <td>{{ row.no }}</td>
                 <td class="text-left">{{ row.attribute }}</td>
                 <td v-for="rating in ratingOptions" :key="`${row.uid}-${rating}`">
-                  <q-radio v-model="row.accuracy" :val="rating" dense />
+                  <q-radio
+                    v-model="row.accuracy"
+                    :val="rating"
+                    dense
+                    @update:model-value="queueAutoSave(true)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -564,7 +723,12 @@ onMounted(loadEvaluation);
                 <td>{{ row.no }}</td>
                 <td class="text-left">{{ row.attribute }}</td>
                 <td v-for="rating in ratingOptions" :key="`${row.uid}-${rating}`">
-                  <q-radio v-model="row.accuracy" :val="rating" dense />
+                  <q-radio
+                    v-model="row.accuracy"
+                    :val="rating"
+                    dense
+                    @update:model-value="queueAutoSave(true)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -612,6 +776,7 @@ onMounted(loadEvaluation);
                 type="textarea"
                 label="1. Among subject's strengths, I appreciate the most his/her"
                 :rules="[(value) => !!value || 'Required']"
+                @update:model-value="queueAutoSave()"
               />
             </div>
             <div class="col-12">
@@ -621,6 +786,7 @@ onMounted(loadEvaluation);
                 type="textarea"
                 label="2. Among subject's weaknesses, the most limiting or least appreciated is his/her"
                 :rules="[(value) => !!value || 'Required']"
+                @update:model-value="queueAutoSave()"
               />
             </div>
             <div class="col-12">
@@ -630,6 +796,7 @@ onMounted(loadEvaluation);
                 type="textarea"
                 label="3. Recommendations (Trainings / Promotion, pls. specify)"
                 :rules="[(value) => !!value || 'Required']"
+                @update:model-value="queueAutoSave()"
               />
             </div>
           </div>
@@ -644,6 +811,7 @@ onMounted(loadEvaluation);
                 type="textarea"
                 label="Comments of the employee"
                 :rules="[(value) => !!value || 'Required']"
+                @update:model-value="queueAutoSave()"
               />
             </div>
             <div class="col-12">
@@ -653,6 +821,7 @@ onMounted(loadEvaluation);
                 type="textarea"
                 label="Other areas/department that you would want to explore at work"
                 :rules="[(value) => !!value || 'Required']"
+                @update:model-value="queueAutoSave()"
               />
             </div>
             <div class="col-12">
@@ -667,6 +836,7 @@ onMounted(loadEvaluation);
                 ]"
                 type="radio"
                 inline
+                @update:model-value="queueAutoSave(true)"
               />
             </div>
           </div>
@@ -719,6 +889,22 @@ onMounted(loadEvaluation);
 
 .evaluation-tabs {
   overflow-x: auto;
+}
+
+.autosave-row {
+  align-items: center;
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  padding-top: 8px;
+}
+
+.autosave-chip {
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  height: 26px;
+  margin: 0;
 }
 
 .evaluation-meta {
