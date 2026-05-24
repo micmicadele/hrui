@@ -18,10 +18,7 @@ const loading = ref(false);
 const loaded = ref(false);
 const history = ref([]);
 const filters = ref({
-  evaluationType: null,
   year: null,
-  status: null,
-  search: "",
 });
 
 const getEmployeeId = (row) =>
@@ -34,7 +31,6 @@ const getEmployeeId = (row) =>
   row?.employeeId;
 
 const cleanValue = (value) => String(value ?? "").trim();
-const normalizeValue = (value) => cleanValue(value).toUpperCase();
 
 const getPosition = (row) =>
   row?.Position ||
@@ -62,12 +58,8 @@ const getEndPeriod = (row) =>
   row?.end_date ||
   "";
 
-const getPostDate = (row) =>
-  row?.PostDate || row?.postdate || row?.post_date || row?.posted_at || "";
-
 const getYear = (row) => {
   const date =
-    getPostDate(row) ||
     getStartPeriod(row) ||
     row?.CreatedDate ||
     row?.created_at ||
@@ -79,30 +71,31 @@ const getYear = (row) => {
 
 const getRowKey = (row) => row?.HeadID || row?.headid || row?.id || row?.ID;
 
+const getFinalStatus = (row) =>
+  Number(row?.Final ?? row?.final ?? 0);
+
+const getProfessionalScore = (row) =>
+  Number(row?.ProfAttrib ?? row?.prof_attrib ?? row?.professional_score ?? 0);
+
+const isCancelledEvaluation = (row) =>
+  String(row?.erem).trim() === "Inactive" &&
+  String(row?.ApprLevel).trim() !== "3";
+
+const isUnratedEvaluation = (row) =>
+  getFinalStatus(row) === 1 &&
+  !isCancelledEvaluation(row) &&
+  getProfessionalScore(row) === 0;
+
 const statusLabel = (row) => {
-  const rawStatus = String(
-    row?.StatusText || row?.status_text || row?.Status || ""
-  )
-    .trim()
-    .toUpperCase();
-
-  if (rawStatus) {
-    return rawStatus;
-  }
-
-  if (
-    String(row?.erem || "")
-      .trim()
-      .toLowerCase() === "inactive"
-  ) {
+  if (isCancelledEvaluation(row)) {
     return "CANCELLED";
   }
 
-  if (String(row?.status).trim() === "1" && row?.ProfAttrib === "0") {
+  if (isUnratedEvaluation(row)) {
     return "UNRATED";
   }
 
-  if (String(row?.status).trim() === "1") {
+  if (getFinalStatus(row) === 1) {
     return "DONE";
   }
 
@@ -136,75 +129,24 @@ const getEvaluatorValue = (row, keys) =>
     keys.map((key) => row?.[key]).find((value) => value !== undefined)
   );
 
-const getEmployeeName = (row) =>
-  row?.Wname || row?.wname || row?.name || row?.Employee || "Employee";
-
-const getDepartment = (row) =>
-  row?.Department || row?.department || row?.DeptName || row?.dept_name || "-";
-
-const getBranch = (row) =>
-  row?.Branch ||
-  row?.branch ||
-  row?.Division ||
-  row?.division ||
-  row?.BranchName ||
-  row?.brname ||
-  "-";
-
 const optionFrom = (mapper) =>
   [
     ...new Set(history.value.map(mapper).map(cleanValue).filter(Boolean)),
   ].sort();
 
-const typeOptions = computed(() => optionFrom(getType));
 const yearOptions = computed(() => optionFrom(getYear).sort((a, b) => b - a));
-const statusOptions = ["PENDING", "DONE", "CANCELLED", "UNRATED"];
 
 const resetFilters = () => {
   filters.value = {
-    evaluationType: null,
     year: null,
-    status: null,
-    search: "",
   };
 };
 
 const filteredHistory = computed(() =>
-  history.value.filter((row) => {
-    const search = cleanValue(filters.value.search).toLowerCase();
-    const rowText = [
-      row?.id,
-      row?.HeadID,
-      getPosition(row),
-      getType(row),
-      getStartPeriod(row),
-      getEndPeriod(row),
-      getPostDate(row),
-      statusLabel(row),
-      row?.FirstEvaluator,
-      row?.Firstevaluate,
-      row?.SecondEvaluator,
-      row?.Secondevaluate,
-      row?.ThirdEvaluator,
-      row?.Thirdevaluate,
-      row?.Evaluator,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    return (
-      (!filters.value.evaluationType ||
-        normalizeValue(getType(row)) ===
-          normalizeValue(filters.value.evaluationType)) &&
-      (!filters.value.year ||
-        Number(getYear(row)) === Number(filters.value.year)) &&
-      (!filters.value.status ||
-        normalizeValue(statusLabel(row)) ===
-          normalizeValue(filters.value.status)) &&
-      (!search || rowText.includes(search))
-    );
-  })
+  history.value.filter(
+    (row) =>
+      !filters.value.year || Number(getYear(row)) === Number(filters.value.year)
+  )
 );
 
 const normalizeHistoryRow = (row) => ({
@@ -234,12 +176,6 @@ const normalizeHistoryRow = (row) => ({
     "Evaluator3",
     "thirdEvaluator",
     "Thirdevaluate",
-  ]),
-  PostDate: cleanValue(getPostDate(row)),
-  Evaluator: getEvaluatorValue(row, [
-    "Evaluator",
-    "evaluator",
-    "EvaluatorName",
   ]),
   Status: statusLabel(row),
 });
@@ -302,20 +238,6 @@ const columns = [
     sortable: true,
   },
   {
-    name: "postDate",
-    label: "POST DATE",
-    align: "left",
-    field: (row) => row?.PostDate || "-",
-    sortable: true,
-  },
-  {
-    name: "evaluator",
-    label: "EVALUATOR",
-    align: "left",
-    field: (row) => row?.Evaluator || "-",
-    sortable: true,
-  },
-  {
     name: "status",
     label: "STATUS",
     align: "left",
@@ -326,6 +248,7 @@ const columns = [
 
 const loadHistory = async () => {
   const empid = getEmployeeId(props.employee);
+  const excludeHeadId = getRowKey(props.employee);
 
   history.value = [];
   loaded.value = false;
@@ -339,8 +262,10 @@ const loadHistory = async () => {
   loading.value = true;
 
   try {
-    const response =
-      await evaluationMonitoringStore.getEmployeeEvaluationHistory(empid);
+    const response = await evaluationMonitoringStore.getEmployeeEvaluationHistory(
+      empid,
+      excludeHeadId ? { exclude_headid: excludeHeadId } : {}
+    );
 
     history.value = Array.isArray(response)
       ? response.map(normalizeHistoryRow)
@@ -369,7 +294,7 @@ watch(
 );
 
 watch(
-  () => getEmployeeId(props.employee),
+  () => [getEmployeeId(props.employee), getRowKey(props.employee)],
   () => {
     if (props.modelValue) {
       resetFilters();
@@ -384,24 +309,6 @@ watch(
     <div v-show="modelValue" class="inline-history-panel">
       <div class="history-filter-row">
         <q-select
-          v-model="filters.evaluationType"
-          :options="typeOptions"
-          dense
-          outlined
-          clearable
-          label="Evaluation Type"
-          class="history-control"
-        />
-        <q-select
-          v-model="filters.status"
-          :options="statusOptions"
-          dense
-          outlined
-          clearable
-          label="Status"
-          class="history-control history-control--sm"
-        />
-        <q-select
           v-model="filters.year"
           :options="yearOptions"
           dense
@@ -409,28 +316,6 @@ watch(
           clearable
           label="Year"
           class="history-control history-control--sm"
-        />
-        <q-input
-          v-model="filters.search"
-          dense
-          outlined
-          clearable
-          debounce="250"
-          label="Search"
-          class="history-control"
-        >
-          <template #prepend>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-        <q-btn
-          outline
-          color="primary"
-          icon="restart_alt"
-          label="Reset Filters"
-          no-caps
-          class="history-action-btn"
-          @click="resetFilters"
         />
       </div>
 

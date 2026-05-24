@@ -80,6 +80,14 @@ const isCancelledEvaluation = (row) =>
   String(row.erem).trim() === "Inactive" &&
   String(row.ApprLevel).trim() !== "3";
 
+const getProfessionalScore = (row) =>
+  Number(row?.ProfAttrib ?? row?.prof_attrib ?? row?.professional_score ?? 0);
+
+const isUnratedEvaluation = (row) =>
+  getFinalStatus(row) === 1 &&
+  !isCancelledEvaluation(row) &&
+  getProfessionalScore(row) === 0;
+
 const normalizeDuePostStatus = (rows = []) =>
   rows.map((row) => {
     const finalStatus = getFinalStatus(row);
@@ -125,20 +133,19 @@ const applyTabFilters = () => {
         (tabState.main === "pending" &&
           finalStatus === 0 &&
           !isCancelledEvaluation(row)) ||
-        (tabState.main === "done" && finalStatus === 1) ||
-        (tabState.main === "cancelled" &&
-          String(row.erem).trim() === "Inactive" &&
-          String(row.ApprLevel).trim() !== "3") ||
-        (tabState.main === "unrated" &&
+        (tabState.main === "done" &&
           finalStatus === 1 &&
-          row.ProfAttrib === "0")
+          !isCancelledEvaluation(row) &&
+          !isUnratedEvaluation(row)) ||
+        (tabState.main === "cancel" && isCancelledEvaluation(row)) ||
+        (tabState.main === "unrated" && isUnratedEvaluation(row))
       );
     });
 
     if (
       (tabState.main === "pending" ||
         tabState.main === "done" ||
-        tabState.main === "cancelled") &&
+        tabState.main === "cancel") &&
       tabState.secondary
     ) {
       filtered = filtered.filter((row) => {
@@ -211,6 +218,21 @@ const printEvaluation = async (row) => {
 const getPositionId = (row) =>
   row?.position_id || row?.PosID || row?.positionId || row?.pos_id;
 
+const getEmployeeName = (row) =>
+  row?.Wname || row?.wname || row?.employee_name || row?.EmployeeName || "";
+
+const getEmployeeBranch = (row) =>
+  row?.Branch ||
+  row?.branch ||
+  row?.BrLoc ||
+  row?.branch_name ||
+  row?.Division ||
+  row?.division ||
+  "";
+
+const getEmployeeDepartment = (row) =>
+  row?.Department || row?.department || row?.Division || row?.division || "";
+
 const printJobDescription = async (row) => {
   const position_id = getPositionId(row);
 
@@ -221,9 +243,12 @@ const printJobDescription = async (row) => {
 
   loading.value = true;
   try {
-    const response = await evaluationMonitoringStore.printJobDescription(
-      position_id
-    );
+    const response = await evaluationMonitoringStore.printJobDescription({
+      position_id,
+      name: getEmployeeName(row),
+      branch: getEmployeeBranch(row),
+      department: getEmployeeDepartment(row),
+    });
     openBlobUrl(response, `job_description_${position_id}`);
   } catch (error) {
     notifyError(error, "Error printing job description.");

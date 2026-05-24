@@ -44,9 +44,10 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
       },
     });
 
-  const getEmployeeEvaluationHistory = async (empid) => {
+  const getEmployeeEvaluationHistory = async (empid, params = {}) => {
     const response = await api.get(
-      `api/tasks/evaluation-monitoring/employee-history/${empid}`
+      `api/tasks/evaluation-monitoring/employee-history/${empid}`,
+      { params }
     );
 
     selectedHistory.value = response.data?.data || response.data || [];
@@ -68,11 +69,11 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
       url: `/api/tasks/evaluation-monitoring/print-evaluation-form/${id}`,
     });
 
-  const printJobDescription = async (position_id) =>
+  const printJobDescription = async (data) =>
     requestPrintBlob({
       method: "post",
       url: `/api/tasks/employee-evaluation/print-job-description`,
-      data: { position_id },
+      data,
     });
 
   const getEvaluationForm = async (headId) =>

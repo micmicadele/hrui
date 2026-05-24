@@ -144,15 +144,25 @@ const isFinalEvaluator = computed(
   () => Number(activeEvaluatorSlot.value) === finalEvaluatorIndex.value
 );
 
-const approvalLevel = computed(() =>
-  Number(form.head.approval_level ?? form.head.ApprLevel ?? 0)
+const loggedEmployeeId = computed(() =>
+  Number(SessionStorage.getItem("auth-store") || 0)
+);
+
+const thirdEvaluator = computed(
+  () =>
+    evaluators.value.find((evaluator) => Number(evaluator.slot) === 2) ||
+    evaluators.value[2] ||
+    {}
+);
+
+const isLoggedThirdEvaluator = computed(
+  () =>
+    Number(thirdEvaluator.value?.employee_id || 0) > 0 &&
+    Number(thirdEvaluator.value?.employee_id || 0) === loggedEmployeeId.value
 );
 
 const canEditEmployeeRemarks = computed(
-  () =>
-    !isEvaluationPosted.value &&
-    approvalLevel.value === 1 &&
-    isFinalEvaluator.value
+  () => !isEvaluationPosted.value && isLoggedThirdEvaluator.value
 );
 
 const canViewEmployeeRemarks = computed(
@@ -201,7 +211,7 @@ const ratingScores = computed(() => {
     professional,
     work,
     personal,
-    total: roundScore(professional + work + personal),
+    total: Math.min(roundScore(professional + work + personal), 100),
   };
 });
 
