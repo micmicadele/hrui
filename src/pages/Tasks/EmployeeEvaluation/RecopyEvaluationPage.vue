@@ -328,6 +328,36 @@ const formatPeriodCover = (value) => {
   return `${monthNames[monthIndex]} ${year}`;
 };
 
+const getTodayDateString = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const normalizeDateString = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  return String(value).slice(0, 10).replace(/\//g, "-");
+};
+
+const getPostedStatus = (postDate) => {
+  const scheduledPostDate = normalizeDateString(postDate);
+
+  if (!scheduledPostDate) {
+    return 0;
+  }
+
+  return scheduledPostDate === getTodayDateString() ? 1 : 0;
+};
+
+const firstAssignedEvaluatorId = (...evaluatorIds) =>
+  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) || 0;
+
 const closePopup = (popup) => {
   popup?.hide?.();
 };
@@ -651,8 +681,6 @@ const missingCommonFields = () => {
   if (!common.periodTo) missing.push("Period Cover To");
   if (!common.effectivityDate) missing.push("Effectivity Date");
   if (!common.postDate) missing.push("Post Date");
-  if (!common.firstEvaluator) missing.push("First Evaluator");
-  if (!common.secondEvaluator) missing.push("Second Evaluator");
   if (!common.finalEvaluator) missing.push("Final Evaluator");
 
   return missing;
@@ -695,8 +723,6 @@ const validate = () => {
     if (!perEmployee.periodTo) missing.push("Period Cover To");
     if (!perEmployee.effectivityDate) missing.push("Effectivity Date");
     if (!perEmployee.postDate) missing.push("Post Date");
-    if (!perEmployee.firstEvaluator) missing.push("First Evaluator");
-    if (!perEmployee.secondEvaluator) missing.push("Second Evaluator");
     if (!perEmployee.finalEvaluator) missing.push("Final Evaluator");
   }
 
@@ -708,6 +734,8 @@ const validate = () => {
     if (!perBatch.sourceTo) missing.push("Source Period To");
     if (!selectedBatchEmployees.value.length)
       missing.push("Selected employees");
+
+    if (!common.finalEvaluator) missing.push("Final Evaluator");
   }
 
   if (missing.length) {
@@ -748,32 +776,52 @@ const submitAction = computed(() =>
       }
 );
 
-const buildPayload = (employee) => ({
-  empid: Number(getEmployeeId(employee)),
-  prevtype:
-    activeTab.value === "employee"
-      ? perEmployee.evaluationType
-      : perBatch.evaluationType,
-  prevto:
-    activeTab.value === "employee"
-      ? perEmployee.periodTo
-      : perBatch.sourceTo,
-  prevfrom:
-    activeTab.value === "employee"
-      ? perEmployee.periodFrom
-      : perBatch.sourceFrom,
-  etype: common.evaluationType,
-  to: common.periodFrom,
-  from: common.periodTo,
-  post: common.postDate,
-  effectivity: common.effectivityDate,
-  first: Number(common.firstEvaluator || 0),
-  second: Number(common.secondEvaluator || 0),
-  third: Number(common.finalEvaluator || 0),
-});
+const buildPayload = (employee) => {
+  const posted = getPostedStatus(common.postDate);
+  const forwardto = firstAssignedEvaluatorId(
+    common.firstEvaluator,
+    common.secondEvaluator,
+    common.finalEvaluator
+  );
+
+  return {
+    empid: Number(getEmployeeId(employee)),
+    prevtype:
+      activeTab.value === "employee"
+        ? perEmployee.evaluationType
+        : perBatch.evaluationType,
+    prevto:
+      activeTab.value === "employee"
+        ? perEmployee.periodTo
+        : perBatch.sourceTo,
+    prevfrom:
+      activeTab.value === "employee"
+        ? perEmployee.periodFrom
+        : perBatch.sourceFrom,
+    etype: common.evaluationType,
+    to: common.periodFrom,
+    from: common.periodTo,
+    post: common.postDate,
+    Posted: posted,
+    posted,
+    Final: 0,
+    final: 0,
+    forwardto,
+    forward_to: forwardto,
+    effectivity: common.effectivityDate,
+    first: Number(common.firstEvaluator || 0),
+    second: Number(common.secondEvaluator || 0),
+    third: Number(common.finalEvaluator || 0),
+  };
+};
 
 const buildDefaultEvaluationBody = (employee) => {
   const empid = Number(getEmployeeId(employee));
+  const headuid = firstAssignedEvaluatorId(
+    perEmployee.firstEvaluator,
+    perEmployee.secondEvaluator,
+    perEmployee.finalEvaluator
+  );
 
   return defaultEvaluationAttributeGroups.flatMap((group) =>
     group.attributes.map((attribute, index) => ({
@@ -788,25 +836,40 @@ const buildDefaultEvaluationBody = (employee) => {
       startperiod: perEmployee.periodFrom,
       endperiod: perEmployee.periodTo,
       evaluatorremarks: " ",
-      headuid: Number(perEmployee.firstEvaluator || 0),
+      headuid,
       ordinal: index + 1,
       group: group.title,
     }))
   );
 };
 
-const buildNewEvaluationPayload = (employee) => ({
-  empid: Number(getEmployeeId(employee)),
-  etype: perEmployee.evaluationType,
-  to: perEmployee.periodFrom,
-  from: perEmployee.periodTo,
-  post: perEmployee.postDate,
-  effectivity: perEmployee.effectivityDate,
-  first: Number(perEmployee.firstEvaluator || 0),
-  second: Number(perEmployee.secondEvaluator || 0),
-  third: Number(perEmployee.finalEvaluator || 0),
-  evaluatorbody: buildDefaultEvaluationBody(employee),
-});
+const buildNewEvaluationPayload = (employee) => {
+  const posted = getPostedStatus(perEmployee.postDate);
+  const forwardto = firstAssignedEvaluatorId(
+    perEmployee.firstEvaluator,
+    perEmployee.secondEvaluator,
+    perEmployee.finalEvaluator
+  );
+
+  return {
+    empid: Number(getEmployeeId(employee)),
+    etype: perEmployee.evaluationType,
+    to: perEmployee.periodFrom,
+    from: perEmployee.periodTo,
+    post: perEmployee.postDate,
+    Posted: posted,
+    posted,
+    Final: 0,
+    final: 0,
+    forwardto,
+    forward_to: forwardto,
+    effectivity: perEmployee.effectivityDate,
+    first: Number(perEmployee.firstEvaluator || 0),
+    second: Number(perEmployee.secondEvaluator || 0),
+    third: Number(perEmployee.finalEvaluator || 0),
+    evaluatorbody: buildDefaultEvaluationBody(employee),
+  };
+};
 
 const resetProgress = () => {
   progress.current = 0;

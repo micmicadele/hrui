@@ -1,5 +1,12 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { useRoute, useRouter } from "vue-router";
 import PageTitle from "src/components/PageTitle.vue";
@@ -44,6 +51,12 @@ const form = reactive({
   },
 });
 
+const validationMarks = reactive({
+  professional: {},
+  work: {},
+  personal: {},
+});
+
 const ratingOptions = [1, 2, 3, 4];
 
 const baseTabItems = [
@@ -62,6 +75,18 @@ const ratingGuide = [
   { value: "NA", label: "Not Applicable", color: "grey-7" },
 ];
 
+const ratingWeights = {
+  1: 6.5,
+  2: 7.5,
+  3: 8.5,
+  4: 10,
+};
+
+const professionalSkillWeight = 0.6;
+const attributeWeight = 0.2;
+const attributeMaxScore = 90;
+const percentMultiplier = 100;
+
 const professionalSkillRows = computed(() =>
   form.professionalSkillSections.flatMap((section) =>
     section.rows.map((row) => ({
@@ -73,9 +98,7 @@ const professionalSkillRows = computed(() =>
 
 const hasEvaluatorRemarks = (evaluator) =>
   Boolean(
-    evaluator?.strengths ||
-      evaluator?.weaknesses ||
-      evaluator?.recommendations
+    evaluator?.strengths || evaluator?.weaknesses || evaluator?.recommendations
   );
 
 const resolveActiveEvaluatorIndex = (rows = [], head = {}) => {
@@ -107,21 +130,135 @@ const previousEvaluatorRemarks = computed(() =>
     .filter(hasEvaluatorRemarks)
 );
 
-const finalEvaluatorSlot = computed(() => {
-  const assignedEvaluators = evaluators.value.filter(
-    (evaluator) => Number(evaluator.employee_id || 0) > 0
-  );
-  const finalEvaluator = assignedEvaluators.at(-1) || evaluators.value.at(-1);
+const finalEvaluatorIndex = computed(() => {
+  const assignedEvaluatorIndexes = evaluators.value
+    .map((evaluator, index) =>
+      Number(evaluator.employee_id || 0) > 0 ? index : -1
+    )
+    .filter((index) => index >= 0);
 
-  return Number(finalEvaluator?.slot ?? 0);
+  return assignedEvaluatorIndexes.at(-1) ?? evaluators.value.length - 1;
 });
 
 const isFinalEvaluator = computed(
-  () => Number(activeEvaluatorSlot.value) === finalEvaluatorSlot.value
+  () => Number(activeEvaluatorSlot.value) === finalEvaluatorIndex.value
 );
 
+const approvalLevel = computed(() =>
+  Number(form.head.approval_level ?? form.head.ApprLevel ?? 0)
+);
+
+const canEditEmployeeRemarks = computed(
+  () =>
+    !isEvaluationPosted.value &&
+    approvalLevel.value === 1 &&
+    isFinalEvaluator.value
+);
+
+const canViewEmployeeRemarks = computed(
+  () => canEditEmployeeRemarks.value || isEvaluationPosted.value
+);
+
+const roundScore = (value) => Number(Number(value || 0).toFixed(2));
+
+const sumRatingWeights = (ratings = []) =>
+  ratings.reduce(
+    (total, rating) => total + (ratingWeights[Number(rating)] || 0),
+    0
+  );
+
+const calculateProfessionalScore = (rows = []) => {
+  const ratedRows = rows.filter((row) => !row.na);
+  const scoreBase = ratedRows.length * 2 * 10;
+
+  if (!scoreBase) {
+    return 0;
+  }
+
+  const totalCode = roundScore(
+    sumRatingWeights(ratedRows.flatMap((row) => [row.punctual, row.accuracy]))
+  );
+  const weightedScore = roundScore(totalCode * professionalSkillWeight);
+  const scoreRatio = roundScore(weightedScore / scoreBase);
+
+  return roundScore(scoreRatio * percentMultiplier);
+};
+
+const calculateAttributeScore = (rows = []) => {
+  const total = roundScore(sumRatingWeights(rows.map((row) => row.accuracy)));
+  const weightedScore = roundScore(total * attributeWeight);
+  const scoreRatio = roundScore(weightedScore / attributeMaxScore);
+
+  return roundScore(scoreRatio * percentMultiplier);
+};
+
+const ratingScores = computed(() => {
+  const professional = calculateProfessionalScore(professionalSkillRows.value);
+  const work = calculateAttributeScore(form.workAttributes);
+  const personal = calculateAttributeScore(form.personalAttributes);
+
+  return {
+    professional,
+    work,
+    personal,
+    total: roundScore(professional + work + personal),
+  };
+});
+
+const getTodayDateString = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const getNextAssignedEvaluatorId = () => {
+  const nextEvaluator = evaluators.value
+    .slice(Number(activeEvaluatorSlot.value) + 1)
+    .find((evaluator) => Number(evaluator.employee_id || 0) > 0);
+
+  return Number(nextEvaluator?.employee_id || 0);
+};
+
+const buildEvaluationWorkflowPayload = () => {
+  const today = getTodayDateString();
+
+  if (isFinalEvaluator.value) {
+    return {
+      ThirdEvaluateDate: today,
+      third_evaluate_date: today,
+      Final: 1,
+      final: 1,
+      forwardto: 0,
+      forward_to: 0,
+    };
+  }
+
+  const forwardto = getNextAssignedEvaluatorId();
+
+  if (Number(activeEvaluatorSlot.value) === 0) {
+    return {
+      FirstEvaluateDate: today,
+      first_evaluate_date: today,
+      forwardto,
+      forward_to: forwardto,
+    };
+  }
+
+  return {
+    SecondEvaluateDate: today,
+    second_evaluate_date: today,
+    forwardto,
+    forward_to: forwardto,
+  };
+};
+
 const tabItems = computed(() =>
-  baseTabItems.filter((tab) => tab.name !== "employee" || isFinalEvaluator.value)
+  baseTabItems.filter(
+    (tab) => tab.name !== "employee" || canViewEmployeeRemarks.value
+  )
 );
 
 const isEvaluationPosted = computed(() => {
@@ -220,7 +357,23 @@ const buildEvaluationPayload = () => ({
   })),
   evaluationRemarks: { ...form.evaluationRemarks },
   evaluator_slot: activeEvaluatorSlot.value,
-  employeeRemarks: isFinalEvaluator.value ? { ...form.employeeRemarks } : {},
+  employeeRemarks: canEditEmployeeRemarks.value
+    ? { ...form.employeeRemarks }
+    : {},
+  scores: {
+    professionalSkills: ratingScores.value.professional,
+    workAttributes: ratingScores.value.work,
+    personalAttributes: ratingScores.value.personal,
+    totalRate: ratingScores.value.total,
+  },
+  profscore: ratingScores.value.professional,
+  workscore: ratingScores.value.work,
+  perscore: ratingScores.value.personal,
+  totalrate: ratingScores.value.total,
+  ProfAttrib: ratingScores.value.professional,
+  WorkAttrib: ratingScores.value.work,
+  PerAttrib: ratingScores.value.personal,
+  TotalRate: ratingScores.value.total,
 });
 
 const runAutoSave = async () => {
@@ -319,55 +472,190 @@ const missingProfessionalRating = () =>
 
 const missingAttributeRating = (rows) => rows.some((row) => !row.accuracy);
 
+const resetValidationMarks = (group) => {
+  Object.keys(validationMarks[group]).forEach((key) => {
+    delete validationMarks[group][key];
+  });
+};
+
+const setProfessionalMark = (row, fields) => {
+  validationMarks.professional[row.uid] = {
+    ...(validationMarks.professional[row.uid] || {}),
+    ...fields,
+  };
+};
+
+const markMissingProfessionalRatings = () => {
+  resetValidationMarks("professional");
+
+  professionalSkillRows.value.forEach((row) => {
+    if (row.na || (row.punctual && row.accuracy)) {
+      return;
+    }
+
+    setProfessionalMark(row, {
+      punctual: !row.punctual,
+      accuracy: !row.accuracy,
+      na: true,
+    });
+  });
+};
+
+const markMissingAttributeRatings = (group, rows) => {
+  resetValidationMarks(group);
+
+  rows.forEach((row) => {
+    if (!row.accuracy) {
+      validationMarks[group][row.uid] = true;
+    }
+  });
+};
+
+const isProfessionalFieldMissing = (row, field) =>
+  Boolean(validationMarks.professional[row.uid]?.[field]);
+
+const isAttributeRatingMissing = (group, row) =>
+  Boolean(validationMarks[group][row.uid]);
+
+const clearProfessionalMark = (row, field) => {
+  if (!validationMarks.professional[row.uid]) {
+    return;
+  }
+
+  validationMarks.professional[row.uid][field] = false;
+
+  if (field === "na") {
+    validationMarks.professional[row.uid].punctual = false;
+    validationMarks.professional[row.uid].accuracy = false;
+  }
+};
+
+const clearAttributeMark = (group, row) => {
+  delete validationMarks[group][row.uid];
+};
+
+const firstMissingProfessionalRating = () =>
+  professionalSkillRows.value.find(
+    (row) => !row.na && (!row.punctual || !row.accuracy)
+  );
+
+const firstMissingAttributeRating = (rows) => rows.find((row) => !row.accuracy);
+
+const missingProfessionalLabel = (row) => {
+  const missing = [];
+
+  if (!row.punctual) {
+    missing.push("Punctuality / Timeliness");
+  }
+
+  if (!row.accuracy) {
+    missing.push("Accuracy / Correctness");
+  }
+
+  return `Select ${missing.join(" and ")}, or check NA if not applicable.`;
+};
+
+const significantCharacterCount = (value) =>
+  Array.from(String(value || "").matchAll(/[\p{L}\p{N}]/gu)).length;
+
+const hasMinimumSignificantCharacters = (value, minimum = 10) =>
+  significantCharacterCount(value) >= minimum;
+
+const remarksMinimumRule = (value) =>
+  hasMinimumSignificantCharacters(value) ||
+  "At least 10 letters or numbers are required.";
+
+const hasIncompleteRemarks = (...values) =>
+  values.some((value) => !hasMinimumSignificantCharacters(value));
+
 const validateForm = () => {
   if (missingProfessionalRating()) {
+    const firstMissing = firstMissingProfessionalRating();
+
+    markMissingProfessionalRatings();
     activeTab.value = "professional";
-    notifyError(null, "Please complete Professional Skills ratings.");
+    notifyError(
+      null,
+      firstMissing
+        ? missingProfessionalLabel(firstMissing)
+        : "Please select Punctuality and Accuracy ratings, or check NA if not applicable."
+    );
     return false;
   }
 
   if (missingAttributeRating(form.workAttributes)) {
+    const firstMissing = firstMissingAttributeRating(form.workAttributes);
+
+    markMissingAttributeRatings("work", form.workAttributes);
     activeTab.value = "work";
-    notifyError(null, "Please complete Work Attributes ratings.");
+    notifyError(
+      null,
+      firstMissing
+        ? `${firstMissing.attribute}: select one Work Attributes rating.`
+        : "Please complete Work Attributes ratings."
+    );
     return false;
   }
 
   if (missingAttributeRating(form.personalAttributes)) {
+    const firstMissing = firstMissingAttributeRating(form.personalAttributes);
+
+    markMissingAttributeRatings("personal", form.personalAttributes);
     activeTab.value = "personal";
-    notifyError(null, "Please complete Personal Attributes ratings.");
+    notifyError(
+      null,
+      firstMissing
+        ? `${firstMissing.attribute}: select one Personal Attributes rating.`
+        : "Please complete Personal Attributes ratings."
+    );
     return false;
   }
 
   if (
-    !form.evaluationRemarks.strengths ||
-    !form.evaluationRemarks.weaknesses ||
-    !form.evaluationRemarks.recommendations
+    hasIncompleteRemarks(
+      form.evaluationRemarks.strengths,
+      form.evaluationRemarks.weaknesses,
+      form.evaluationRemarks.recommendations
+    )
   ) {
     activeTab.value = "evaluation";
-    notifyError(null, "Please complete Evaluation Remarks.");
+    notifyError(
+      null,
+      "Evaluation Remarks must have at least 10 letters or numbers per field."
+    );
     return false;
   }
 
   if (
-    isFinalEvaluator.value &&
-    (!form.employeeRemarks.comments ||
-      !form.employeeRemarks.suggestion ||
+    canEditEmployeeRemarks.value &&
+    (hasIncompleteRemarks(
+      form.employeeRemarks.comments,
+      form.employeeRemarks.suggestion
+    ) ||
       !form.employeeRemarks.transfer)
   ) {
     activeTab.value = "employee";
-    notifyError(null, "Please complete Employee Remarks.");
+    notifyError(
+      null,
+      "Employee Remarks must have at least 10 letters or numbers per field, and transfer must be selected."
+    );
     return false;
   }
 
   return true;
 };
 
-const promptPassword = () => {
+const submitEvaluation = () => {
   if (isEvaluationPosted.value) {
     return;
   }
 
   if (!validateForm()) {
+    return;
+  }
+
+  if (!canEditEmployeeRemarks.value) {
+    saveEvaluation();
     return;
   }
 
@@ -381,7 +669,7 @@ const saveEvaluation = async () => {
     return;
   }
 
-  if (!employeePassword.value) {
+  if (canEditEmployeeRemarks.value && !employeePassword.value) {
     notifyError(null, "Please enter the employee password.");
     return;
   }
@@ -391,7 +679,10 @@ const saveEvaluation = async () => {
   try {
     const payload = {
       ...buildEvaluationPayload(),
-      password: employeePassword.value,
+      ...buildEvaluationWorkflowPayload(),
+      ...(canEditEmployeeRemarks.value
+        ? { password: employeePassword.value }
+        : {}),
     };
 
     const response = await evaluationStore.saveEvaluationForm(
@@ -420,7 +711,7 @@ const markNa = (row) => {
 
 onMounted(loadEvaluation);
 
-watch(isFinalEvaluator, (value) => {
+watch(canViewEmployeeRemarks, (value) => {
   if (!value && activeTab.value === "employee") {
     activeTab.value = "evaluation";
   }
@@ -443,7 +734,9 @@ onBeforeUnmount(() => {
         color="primary"
         icon="arrow_back"
         class="q-pa-sm q-mr-sm"
-        @click="router.push({ name: 'hr-route-evaluation-monitoring-dashboard' })"
+        @click="
+          router.push({ name: 'hr-route-evaluation-monitoring-dashboard' })
+        "
       />
       <PageTitle />
       <q-space />
@@ -454,7 +747,7 @@ onBeforeUnmount(() => {
         label="Save"
         no-caps
         :loading="saving"
-        @click="promptPassword"
+        @click="submitEvaluation"
       />
     </div>
 
@@ -560,7 +853,10 @@ onBeforeUnmount(() => {
                 <th colspan="4" class="professional-group-header">
                   Punctuality / Timeliness
                 </th>
-                <th colspan="4" class="professional-group-header accuracy-group">
+                <th
+                  colspan="4"
+                  class="professional-group-header accuracy-group"
+                >
                   Accuracy / Correctness
                 </th>
                 <th>NA</th>
@@ -594,30 +890,63 @@ onBeforeUnmount(() => {
                 <tr v-for="row in section.rows" :key="row.uid">
                   <td>{{ section.hasChildren ? "" : row.no }}</td>
                   <td class="text-left">{{ row.attribute }}</td>
-                  <td v-for="rating in ratingOptions" :key="`p-${row.uid}-${rating}`">
+                  <td
+                    v-for="rating in ratingOptions"
+                    :key="`p-${row.uid}-${rating}`"
+                    :class="{
+                      'rating-missing': isProfessionalFieldMissing(
+                        row,
+                        'punctual'
+                      ),
+                    }"
+                  >
                     <q-radio
                       v-model="row.punctual"
                       :val="rating"
                       dense
-                      :disable="row.na"
-                      @update:model-value="queueAutoSave(true)"
+                      :disable="isEvaluationPosted || row.na"
+                      @update:model-value="
+                        clearProfessionalMark(row, 'punctual');
+                        queueAutoSave(true);
+                      "
                     />
                   </td>
                   <td
                     v-for="rating in ratingOptions"
                     :key="`a-${row.uid}-${rating}`"
-                    :class="{ 'accuracy-group': rating === 1 }"
+                    :class="{
+                      'accuracy-group': rating === 1,
+                      'rating-missing': isProfessionalFieldMissing(
+                        row,
+                        'accuracy'
+                      ),
+                    }"
                   >
                     <q-radio
                       v-model="row.accuracy"
                       :val="rating"
                       dense
-                      :disable="row.na"
-                      @update:model-value="queueAutoSave(true)"
+                      :disable="isEvaluationPosted || row.na"
+                      @update:model-value="
+                        clearProfessionalMark(row, 'accuracy');
+                        queueAutoSave(true);
+                      "
                     />
                   </td>
-                  <td>
-                    <q-checkbox v-model="row.na" dense @update:model-value="markNa(row)" />
+                  <td
+                    :class="{
+                      'rating-missing': isProfessionalFieldMissing(row, 'na'),
+                    }"
+                  >
+                    <q-checkbox
+                      v-model="row.na"
+                      dense
+                      :disable="isEvaluationPosted"
+                      @update:model-value="
+                        clearProfessionalMark(row, 'na');
+                        markNa(row);
+                      "
+                    />
                   </td>
                 </tr>
               </template>
@@ -660,19 +989,31 @@ onBeforeUnmount(() => {
               <tr>
                 <th></th>
                 <th></th>
-                <th v-for="rating in ratingOptions" :key="rating">{{ rating }}</th>
+                <th v-for="rating in ratingOptions" :key="rating">
+                  {{ rating }}
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in form.workAttributes" :key="row.uid">
                 <td>{{ row.no }}</td>
                 <td class="text-left">{{ row.attribute }}</td>
-                <td v-for="rating in ratingOptions" :key="`${row.uid}-${rating}`">
+                <td
+                  v-for="rating in ratingOptions"
+                  :key="`${row.uid}-${rating}`"
+                  :class="{
+                    'rating-missing': isAttributeRatingMissing('work', row),
+                  }"
+                >
                   <q-radio
                     v-model="row.accuracy"
                     :val="rating"
                     dense
-                    @update:model-value="queueAutoSave(true)"
+                    :disable="isEvaluationPosted"
+                    @update:model-value="
+                      clearAttributeMark('work', row);
+                      queueAutoSave(true);
+                    "
                   />
                 </td>
               </tr>
@@ -715,19 +1056,31 @@ onBeforeUnmount(() => {
               <tr>
                 <th></th>
                 <th></th>
-                <th v-for="rating in ratingOptions" :key="rating">{{ rating }}</th>
+                <th v-for="rating in ratingOptions" :key="rating">
+                  {{ rating }}
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in form.personalAttributes" :key="row.uid">
                 <td>{{ row.no }}</td>
                 <td class="text-left">{{ row.attribute }}</td>
-                <td v-for="rating in ratingOptions" :key="`${row.uid}-${rating}`">
+                <td
+                  v-for="rating in ratingOptions"
+                  :key="`${row.uid}-${rating}`"
+                  :class="{
+                    'rating-missing': isAttributeRatingMissing('personal', row),
+                  }"
+                >
                   <q-radio
                     v-model="row.accuracy"
                     :val="rating"
                     dense
-                    @update:model-value="queueAutoSave(true)"
+                    :disable="isEvaluationPosted"
+                    @update:model-value="
+                      clearAttributeMark('personal', row);
+                      queueAutoSave(true);
+                    "
                   />
                 </td>
               </tr>
@@ -775,7 +1128,8 @@ onBeforeUnmount(() => {
                 outlined
                 type="textarea"
                 label="1. Among subject's strengths, I appreciate the most his/her"
-                :rules="[(value) => !!value || 'Required']"
+                :rules="[remarksMinimumRule]"
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -785,7 +1139,8 @@ onBeforeUnmount(() => {
                 outlined
                 type="textarea"
                 label="2. Among subject's weaknesses, the most limiting or least appreciated is his/her"
-                :rules="[(value) => !!value || 'Required']"
+                :rules="[remarksMinimumRule]"
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -795,7 +1150,8 @@ onBeforeUnmount(() => {
                 outlined
                 type="textarea"
                 label="3. Recommendations (Trainings / Promotion, pls. specify)"
-                :rules="[(value) => !!value || 'Required']"
+                :rules="[remarksMinimumRule]"
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -810,7 +1166,8 @@ onBeforeUnmount(() => {
                 outlined
                 type="textarea"
                 label="Comments of the employee"
-                :rules="[(value) => !!value || 'Required']"
+                :rules="[remarksMinimumRule]"
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -820,7 +1177,8 @@ onBeforeUnmount(() => {
                 outlined
                 type="textarea"
                 label="Other areas/department that you would want to explore at work"
-                :rules="[(value) => !!value || 'Required']"
+                :rules="[remarksMinimumRule]"
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -836,6 +1194,7 @@ onBeforeUnmount(() => {
                 ]"
                 type="radio"
                 inline
+                :disable="isEvaluationPosted"
                 @update:model-value="queueAutoSave(true)"
               />
             </div>
@@ -1044,5 +1403,15 @@ onBeforeUnmount(() => {
 
 .accuracy-group {
   border-left: 2px solid #64748b !important;
+}
+
+.rating-missing {
+  background: #fff1f2 !important;
+  box-shadow: inset 0 0 0 2px #e11d48;
+}
+
+.rating-missing :deep(.q-radio__inner),
+.rating-missing :deep(.q-checkbox__inner) {
+  color: #e11d48;
 }
 </style>

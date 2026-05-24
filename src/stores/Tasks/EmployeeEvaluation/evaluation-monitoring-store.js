@@ -36,6 +36,14 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return response;
   };
 
+  const postDueEvaluations = async ({ year, today }) =>
+    api.get(`api/tasks/evaluation-monitoring/post-due-evaluations`, {
+      params: {
+        year,
+        today,
+      },
+    });
+
   const getEmployeeEvaluationHistory = async (empid) => {
     const response = await api.get(
       `api/tasks/evaluation-monitoring/employee-history/${empid}`
@@ -82,6 +90,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     isHistoryExpanded,
     getEvaluation,
     deleteEvaluation,
+    postDueEvaluations,
     getEmployeeEvaluationHistory,
     openHistoryPanel,
     toggleHistoryPanel,

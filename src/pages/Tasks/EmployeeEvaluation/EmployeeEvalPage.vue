@@ -37,12 +37,81 @@ const rows_from_api = reactive({
   secondary_values: [],
 });
 
+const getTodayDateString = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const syncDueEvaluationPosts = async () => {
+  await evaluationMonitoringStore.postDueEvaluations({
+    year: details.year,
+    today: getTodayDateString(),
+  });
+};
+
+const getRowPostDate = (row) =>
+  row?.PostDate || row?.postdate || row?.post_date || row?.posted_at || "";
+
+const normalizeDateString = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  return String(value).slice(0, 10).replace(/\//g, "-");
+};
+
+const isDuePostDate = (row) => {
+  const postDate = normalizeDateString(getRowPostDate(row));
+
+  return Boolean(postDate) && postDate <= getTodayDateString();
+};
+
+const getFinalStatus = (row) => Number(row?.Final ?? row?.final ?? 0);
+
+const canDeleteEvaluation = (row) => getFinalStatus(row) === 0;
+
+const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
+
+const isCancelledEvaluation = (row) =>
+  String(row.erem).trim() === "Inactive" &&
+  String(row.ApprLevel).trim() !== "3";
+
+const normalizeDuePostStatus = (rows = []) =>
+  rows.map((row) => {
+    const finalStatus = getFinalStatus(row);
+    const posted = getPostedStatus(row);
+    const isDueUnposted = finalStatus === 0 && posted === 0 && isDuePostDate(row);
+
+    return {
+      ...row,
+      status: finalStatus,
+      Status: finalStatus,
+      ...(isDueUnposted ? { Posted: 1, posted: 1 } : {}),
+    };
+  });
+
 const getDetails = async () => {
   loading.value = true;
-  const response = await evaluationMonitoringStore.getEvaluation(details.year);
-  rows_from_api.secondary_values = response;
-  applyTabFilters();
-  loading.value = false;
+
+  try {
+    try {
+      await syncDueEvaluationPosts();
+    } catch (error) {
+      notifyError(error, "Unable to update scheduled evaluation posts.");
+    }
+
+    const response = await evaluationMonitoringStore.getEvaluation(details.year);
+    rows_from_api.secondary_values = normalizeDuePostStatus(response);
+    applyTabFilters();
+  } catch (error) {
+    notifyError(error, "Unable to load evaluations.");
+  } finally {
+    loading.value = false;
+  }
 };
 
 const applyTabFilters = () => {
@@ -50,15 +119,18 @@ const applyTabFilters = () => {
 
   if (tabState.main !== "all") {
     filtered = filtered.filter((row) => {
-      const status = String(row.status).trim();
+      const finalStatus = getFinalStatus(row);
+
       return (
-        (tabState.main === "pending" && status === "0") ||
-        (tabState.main === "done" && status === "1") ||
+        (tabState.main === "pending" &&
+          finalStatus === 0 &&
+          !isCancelledEvaluation(row)) ||
+        (tabState.main === "done" && finalStatus === 1) ||
         (tabState.main === "cancelled" &&
           String(row.erem).trim() === "Inactive" &&
           String(row.ApprLevel).trim() !== "3") ||
         (tabState.main === "unrated" &&
-          status === "1" &&
+          finalStatus === 1 &&
           row.ProfAttrib === "0")
       );
     });
@@ -345,7 +417,7 @@ const viewEvaluation = (row) => {
           <q-tr :props="props">
             <q-td v-for="col in props.cols" :key="col.name" :props="props">
               <template v-if="col.name === 'status'">
-                <ChipStatus :status="+props.row.status" />
+                <ChipStatus :status="getFinalStatus(props.row)" />
               </template>
 
               <template v-else-if="col.name === 'action'">
@@ -383,7 +455,7 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                 </q-btn>
                 <q-btn
-                  :disable="props.row.status != 0"
+                  :disable="!canDeleteEvaluation(props.row)"
                   dense
                   round
                   flat
