@@ -77,7 +77,7 @@ onMounted(async () => {
           :options="options"
           hide-selected
           fill-input
-          label="Supervisor"
+          label="First Approver"
           v-model="data.Supervisor"
           @filter="filterFn"
           option-label="wname"
@@ -99,9 +99,10 @@ onMounted(async () => {
           outlined
           class="col-12 q-pa-md"
           :options="options"
+          :readonly="!data.Supervisor"
           hide-selected
           fill-input
-          label="Manager"
+          label="Second Approver"
           v-model="data.Manager"
           @filter="filterFn"
           option-label="wname"
@@ -125,7 +126,8 @@ onMounted(async () => {
           :options="options"
           hide-selected
           fill-input
-          label="Executive 1"
+          :readonly="!data.Manager"
+          label="Third Approver"
           v-model="data.Executive1"
           @filter="filterFn"
           option-label="wname"
@@ -147,8 +149,9 @@ onMounted(async () => {
           class="col-12 q-pa-md"
           :options="options"
           hide-selected
+          :readonly="!data.Executive1"
           fill-input
-          label="Executive 2"
+          label="Fourth Approver"
           v-model="data.Executive2"
           @filter="filterFn"
           option-label="wname"
@@ -171,7 +174,8 @@ onMounted(async () => {
           :options="options"
           hide-selected
           fill-input
-          label="Executive 3"
+          :readonly="!data.Executive2"
+          label="Fifth Approver"
           v-model="data.Executive3"
           @filter="filterFn"
           option-label="wname"
