@@ -363,6 +363,12 @@ const closePopup = (popup) => {
   popup?.hide?.();
 };
 
+const closePeriodPopupAfterMonthSelect = (value, reason, popup) => {
+  if (reason === "month" && /^\d{4}-\d{2}$/.test(String(value ?? ""))) {
+    closePopup(popup);
+  }
+};
+
 const loadOptions = async () => {
   loadingOptions.value = true;
 
@@ -1154,7 +1160,14 @@ onMounted(() => {
                           years-in-month-view
                           emit-immediately
                           minimal
-                          @update:model-value="closePopup(newPeriodFromPopup)"
+                          @update:model-value="
+                            (value, reason) =>
+                              closePeriodPopupAfterMonthSelect(
+                                value,
+                                reason,
+                                newPeriodFromPopup
+                              )
+                          "
                         >
                           <div class="row items-center justify-end">
                             <q-btn v-close-popup label="Close" color="primary" flat />
@@ -1188,7 +1201,14 @@ onMounted(() => {
                           years-in-month-view
                           emit-immediately
                           minimal
-                          @update:model-value="closePopup(newPeriodToPopup)"
+                          @update:model-value="
+                            (value, reason) =>
+                              closePeriodPopupAfterMonthSelect(
+                                value,
+                                reason,
+                                newPeriodToPopup
+                              )
+                          "
                         >
                           <div class="row items-center justify-end">
                             <q-btn v-close-popup label="Close" color="primary" flat />
@@ -1371,7 +1391,14 @@ onMounted(() => {
                           years-in-month-view
                           emit-immediately
                           minimal
-                          @update:model-value="closePopup(recopySourceFromPopup)"
+                          @update:model-value="
+                            (value, reason) =>
+                              closePeriodPopupAfterMonthSelect(
+                                value,
+                                reason,
+                                recopySourceFromPopup
+                              )
+                          "
                         >
                           <div class="row items-center justify-end">
                             <q-btn v-close-popup label="Close" color="primary" flat />
@@ -1405,7 +1432,14 @@ onMounted(() => {
                           years-in-month-view
                           emit-immediately
                           minimal
-                          @update:model-value="closePopup(recopySourceToPopup)"
+                          @update:model-value="
+                            (value, reason) =>
+                              closePeriodPopupAfterMonthSelect(
+                                value,
+                                reason,
+                                recopySourceToPopup
+                              )
+                          "
                         >
                           <div class="row items-center justify-end">
                             <q-btn v-close-popup label="Close" color="primary" flat />
@@ -1473,7 +1507,14 @@ onMounted(() => {
                       years-in-month-view
                       emit-immediately
                       minimal
-                      @update:model-value="closePopup(recopyTargetFromPopup)"
+                      @update:model-value="
+                        (value, reason) =>
+                          closePeriodPopupAfterMonthSelect(
+                            value,
+                            reason,
+                            recopyTargetFromPopup
+                          )
+                      "
                     >
                       <div class="row items-center justify-end">
                         <q-btn v-close-popup label="Close" color="primary" flat />
@@ -1507,7 +1548,14 @@ onMounted(() => {
                       years-in-month-view
                       emit-immediately
                       minimal
-                      @update:model-value="closePopup(recopyTargetToPopup)"
+                      @update:model-value="
+                        (value, reason) =>
+                          closePeriodPopupAfterMonthSelect(
+                            value,
+                            reason,
+                            recopyTargetToPopup
+                          )
+                      "
                     >
                       <div class="row items-center justify-end">
                         <q-btn v-close-popup label="Close" color="primary" flat />
