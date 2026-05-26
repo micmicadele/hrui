@@ -3,8 +3,8 @@ import DashboardGreeting from "./DashboardGreeting.vue";
 import AttendanceSummaryCard from "./AttendanceSummaryCard.vue";
 import LeaveBalanceCard from "./LeaveBalanceCard.vue";
 import QuickActionsCard from "./QuickActionsCard.vue";
-import AnnouncementsCard from "./AnnouncementsCard.vue";
 import PresenceCard from "./PresenceCard.vue";
+import PerformanceComparisonCard from "./PerformanceComparisonCard.vue";
 
 defineProps({
   content: {
@@ -38,11 +38,20 @@ defineProps({
     </div>
 
     <div class="col-12 col-md-8">
-      <!-- <AnnouncementsCard :items="content.announcements" /> -->
+      <div class="performance-row-card">
+        <PerformanceComparisonCard />
+      </div>
     </div>
 
     <div class="col-12 col-md-4">
       <PresenceCard :people="content.onlinePeople" />
     </div>
   </div>
+
 </template>
+
+<style scoped>
+.performance-row-card {
+  max-width: 420px;
+}
+</style>
