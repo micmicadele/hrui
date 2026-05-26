@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { api } from "src/boot/axios";
 import PageTitle from "src/components/PageTitle.vue";
@@ -9,6 +9,7 @@ import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const $q = useQuasar();
 const router = useRouter();
+const emp_id = SessionStorage.getItem("auth-store");
 const link = {
   dashboard_page: () =>
     router.push({ name: "hr-route-evaluation-monitoring-dashboard" }),
@@ -680,7 +681,6 @@ const missingCommonFields = () => {
   if (!common.periodFrom) missing.push("Period Cover From");
   if (!common.periodTo) missing.push("Period Cover To");
   if (!common.effectivityDate) missing.push("Effectivity Date");
-  if (!common.postDate) missing.push("Post Date");
   if (!common.finalEvaluator) missing.push("Final Evaluator");
 
   return missing;
@@ -722,7 +722,6 @@ const validate = () => {
     if (!perEmployee.periodFrom) missing.push("Period Cover From");
     if (!perEmployee.periodTo) missing.push("Period Cover To");
     if (!perEmployee.effectivityDate) missing.push("Effectivity Date");
-    if (!perEmployee.postDate) missing.push("Post Date");
     if (!perEmployee.finalEvaluator) missing.push("Final Evaluator");
   }
 
@@ -812,6 +811,7 @@ const buildPayload = (employee) => {
     first: Number(common.firstEvaluator || 0),
     second: Number(common.secondEvaluator || 0),
     third: Number(common.finalEvaluator || 0),
+    UserID: emp_id,
   };
 };
 
@@ -868,6 +868,7 @@ const buildNewEvaluationPayload = (employee) => {
     second: Number(perEmployee.secondEvaluator || 0),
     third: Number(perEmployee.finalEvaluator || 0),
     evaluatorbody: buildDefaultEvaluationBody(employee),
+    UserID: emp_id,
   };
 };
 
@@ -1050,6 +1051,12 @@ onMounted(() => {
               <div v-if="perEmployee.employee" class="col-12">
                 <div class="jd-hierarchy">
                   <div class="row items-center q-mb-sm">
+                    <q-icon
+                      name="description"
+                      color="primary"
+                      size="20px"
+                      class="q-mr-xs"
+                    />
                     <div class="text-subtitle2">Job Description</div>
                     <q-space />
                     <q-spinner v-if="loadingJobDescription" color="primary" size="20px" />

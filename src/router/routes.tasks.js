@@ -661,25 +661,19 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: false,
-        linkLabel: "Performance Evaluation",
-        icon: "content_copy",
         title: "Performance Evaluation",
-        MenuCode: "601800",
       },
       component: () =>
         import("pages/Tasks/EmployeeEvaluation/RecopyEvaluationPage.vue"),
     },
     {
-      path: "/tasks/evaluation-monitoring/form/:id",
+      path: "/tasks/evaluation-monitoring/form/:id/:empid",
       name: "hr-route-evaluation-monitoring-form",
       meta: {
-        requiresAuth: true,
+        requiresAuth: false,
         groupName: "Tasks",
         show: false,
-        linkLabel: "Performance Evaluation",
-        icon: "assignment_ind",
         title: "Performance Evaluation Form",
-        MenuCode: "601800",
       },
       component: () =>
         import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),

@@ -10,8 +10,10 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const selectedHistory = ref([]);
   const isHistoryExpanded = ref(false);
 
-  const getEvaluation = async (year) => {
-    const response = await api.get(`api/tasks/evaluation-monitoring/${year}`);
+  const getEvaluation = async (year, params = {}) => {
+    const response = await api.get(`api/tasks/evaluation-monitoring/${year}`, {
+      params,
+    });
 
     const { data } = response;
 
@@ -27,10 +29,10 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return [];
   };
 
-  const deleteEvaluation = async (headid) => {
+  const deleteEvaluation = async (headid, UserID) => {
     const response = await api.post(
       `api/tasks/evaluation-monitoring/delete-evaluation`,
-      { HeadID: headid }
+      { HeadID: headid, UserID }
     );
 
     return response;
@@ -42,6 +44,13 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
         year,
         today,
       },
+    });
+
+  const postEvaluation = async ({ HeadID, postdate, UserID }) =>
+    api.post(`api/tasks/evaluation-monitoring/post-evaluation`, {
+      HeadID,
+      postdate,
+      UserID,
     });
 
   const getEmployeeEvaluationHistory = async (empid, params = {}) => {
@@ -64,9 +73,10 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     isHistoryExpanded.value = !isHistoryExpanded.value;
   };
 
-  const printEvaluation = async (id) =>
+  const printEvaluation = async (id, params = {}) =>
     requestPrintBlob({
       url: `/api/tasks/evaluation-monitoring/print-evaluation-form/${id}`,
+      params,
     });
 
   const printJobDescription = async (data) =>
@@ -92,6 +102,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     getEvaluation,
     deleteEvaluation,
     postDueEvaluations,
+    postEvaluation,
     getEmployeeEvaluationHistory,
     openHistoryPanel,
     toggleHistoryPanel,

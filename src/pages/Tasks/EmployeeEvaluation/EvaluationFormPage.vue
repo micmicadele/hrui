@@ -101,7 +101,19 @@ const hasEvaluatorRemarks = (evaluator) =>
     evaluator?.strengths || evaluator?.weaknesses || evaluator?.recommendations
   );
 
-const resolveActiveEvaluatorIndex = (rows = [], head = {}) => {
+const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
+  const routeEvaluatorId = Number(routeEmpid || 0);
+
+  if (routeEvaluatorId > 0) {
+    const routeIndex = rows.findIndex(
+      (row) => Number(row.employee_id || 0) === routeEvaluatorId
+    );
+
+    if (routeIndex >= 0) {
+      return routeIndex;
+    }
+  }
+
   const loggedEmployeeId = Number(SessionStorage.getItem("auth-store") || 0);
   const loggedIndex = rows.findIndex(
     (row) => Number(row.employee_id || 0) === loggedEmployeeId
@@ -145,7 +157,7 @@ const isFinalEvaluator = computed(
 );
 
 const loggedEmployeeId = computed(() =>
-  Number(SessionStorage.getItem("auth-store") || 0)
+  Number(SessionStorage.getItem("auth-store") || route.params.empid || 0)
 );
 
 const thirdEvaluator = computed(
@@ -159,14 +171,6 @@ const isLoggedThirdEvaluator = computed(
   () =>
     Number(thirdEvaluator.value?.employee_id || 0) > 0 &&
     Number(thirdEvaluator.value?.employee_id || 0) === loggedEmployeeId.value
-);
-
-const canEditEmployeeRemarks = computed(
-  () => !isEvaluationPosted.value && isLoggedThirdEvaluator.value
-);
-
-const canViewEmployeeRemarks = computed(
-  () => canEditEmployeeRemarks.value || isEvaluationPosted.value
 );
 
 const roundScore = (value) => Number(Number(value || 0).toFixed(2));
@@ -277,12 +281,52 @@ const isEvaluationPosted = computed(() => {
   return value === true || Number(value) === 1 || String(value).trim() === "1";
 });
 
+const currentForwardTo = computed(() =>
+  Number(
+    form.head.forward_to ??
+      form.head.forwardto ??
+      form.head.Forwardto ??
+      form.head.ForwardTo ??
+      0
+  )
+);
+
+const isFinalReadOnlyEvaluation = computed(
+  () => isEvaluationPosted.value && currentForwardTo.value === 0
+);
+
+const isCurrentUserForwardTo = computed(
+  () =>
+    currentForwardTo.value > 0 &&
+    currentForwardTo.value === loggedEmployeeId.value
+);
+
+const isFormReadOnly = computed(
+  () => isEvaluationPosted.value || !isCurrentUserForwardTo.value
+);
+
+const canEditEmployeeRemarks = computed(
+  () => !isFormReadOnly.value && isLoggedThirdEvaluator.value
+);
+
+const canViewEmployeeRemarks = computed(
+  () => canEditEmployeeRemarks.value || isFinalReadOnlyEvaluation.value
+);
+
 const autosaveIndicator = computed(() => {
   if (isEvaluationPosted.value) {
     return {
       color: "grey-7",
       icon: "lock",
       text: "Posted",
+    };
+  }
+
+  if (isFormReadOnly.value) {
+    return {
+      color: "grey-7",
+      icon: "visibility",
+      text: "Read Only",
     };
   }
 
@@ -387,7 +431,7 @@ const buildEvaluationPayload = () => ({
 });
 
 const runAutoSave = async () => {
-  if (loading.value || isEvaluationPosted.value) {
+  if (loading.value || isFormReadOnly.value) {
     return;
   }
 
@@ -418,7 +462,7 @@ const runAutoSave = async () => {
 };
 
 const queueAutoSave = (immediate = false) => {
-  if (loading.value || isEvaluationPosted.value) {
+  if (loading.value || isFormReadOnly.value) {
     return;
   }
 
@@ -448,7 +492,8 @@ const loadEvaluation = async () => {
     evaluators.value = payload.evaluators || [];
     activeEvaluatorSlot.value = resolveActiveEvaluatorIndex(
       evaluators.value,
-      form.head
+      form.head,
+      route.params.empid
     );
 
     const evaluatorRemarks = evaluators.value[activeEvaluatorSlot.value] || {};
@@ -656,7 +701,7 @@ const validateForm = () => {
 };
 
 const submitEvaluation = () => {
-  if (isEvaluationPosted.value) {
+  if (isFormReadOnly.value) {
     return;
   }
 
@@ -674,7 +719,7 @@ const submitEvaluation = () => {
 };
 
 const saveEvaluation = async () => {
-  if (isEvaluationPosted.value) {
+  if (isFormReadOnly.value) {
     passwordDialog.value = false;
     return;
   }
@@ -702,7 +747,7 @@ const saveEvaluation = async () => {
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     passwordDialog.value = false;
-    router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
+    router.push({ name: "hr-home-index" });
   } catch (error) {
     notifyError(error, "Unable to save evaluation.");
   } finally {
@@ -719,7 +764,10 @@ const markNa = (row) => {
   queueAutoSave(true);
 };
 
-onMounted(loadEvaluation);
+onMounted(async () => {
+  await sessionStorage.setItem("hr_emp_id", route.params.empid);
+  await loadEvaluation();
+});
 
 watch(canViewEmployeeRemarks, (value) => {
   if (!value && activeTab.value === "employee") {
@@ -751,7 +799,7 @@ onBeforeUnmount(() => {
       <PageTitle />
       <q-space />
       <q-btn
-        v-if="!isEvaluationPosted"
+        v-if="!isFormReadOnly"
         color="primary"
         icon="save"
         label="Save"
@@ -914,7 +962,7 @@ onBeforeUnmount(() => {
                       v-model="row.punctual"
                       :val="rating"
                       dense
-                      :disable="isEvaluationPosted || row.na"
+                      :disable="isFormReadOnly || row.na"
                       @update:model-value="
                         clearProfessionalMark(row, 'punctual');
                         queueAutoSave(true);
@@ -936,7 +984,7 @@ onBeforeUnmount(() => {
                       v-model="row.accuracy"
                       :val="rating"
                       dense
-                      :disable="isEvaluationPosted || row.na"
+                      :disable="isFormReadOnly || row.na"
                       @update:model-value="
                         clearProfessionalMark(row, 'accuracy');
                         queueAutoSave(true);
@@ -951,7 +999,7 @@ onBeforeUnmount(() => {
                     <q-checkbox
                       v-model="row.na"
                       dense
-                      :disable="isEvaluationPosted"
+                      :disable="isFormReadOnly"
                       @update:model-value="
                         clearProfessionalMark(row, 'na');
                         markNa(row);
@@ -1019,7 +1067,7 @@ onBeforeUnmount(() => {
                     v-model="row.accuracy"
                     :val="rating"
                     dense
-                    :disable="isEvaluationPosted"
+                    :disable="isFormReadOnly"
                     @update:model-value="
                       clearAttributeMark('work', row);
                       queueAutoSave(true);
@@ -1086,7 +1134,7 @@ onBeforeUnmount(() => {
                     v-model="row.accuracy"
                     :val="rating"
                     dense
-                    :disable="isEvaluationPosted"
+                    :disable="isFormReadOnly"
                     @update:model-value="
                       clearAttributeMark('personal', row);
                       queueAutoSave(true);
@@ -1139,7 +1187,7 @@ onBeforeUnmount(() => {
                 type="textarea"
                 label="1. Among subject's strengths, I appreciate the most his/her"
                 :rules="[remarksMinimumRule]"
-                :disable="isEvaluationPosted"
+                :disable="isFormReadOnly"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -1150,7 +1198,7 @@ onBeforeUnmount(() => {
                 type="textarea"
                 label="2. Among subject's weaknesses, the most limiting or least appreciated is his/her"
                 :rules="[remarksMinimumRule]"
-                :disable="isEvaluationPosted"
+                :disable="isFormReadOnly"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -1161,7 +1209,7 @@ onBeforeUnmount(() => {
                 type="textarea"
                 label="3. Recommendations (Trainings / Promotion, pls. specify)"
                 :rules="[remarksMinimumRule]"
-                :disable="isEvaluationPosted"
+                :disable="isFormReadOnly"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -1177,7 +1225,7 @@ onBeforeUnmount(() => {
                 type="textarea"
                 label="Comments of the employee"
                 :rules="[remarksMinimumRule]"
-                :disable="isEvaluationPosted"
+                :disable="!canEditEmployeeRemarks"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -1188,7 +1236,7 @@ onBeforeUnmount(() => {
                 type="textarea"
                 label="Other areas/department that you would want to explore at work"
                 :rules="[remarksMinimumRule]"
-                :disable="isEvaluationPosted"
+                :disable="!canEditEmployeeRemarks"
                 @update:model-value="queueAutoSave()"
               />
             </div>
@@ -1204,7 +1252,7 @@ onBeforeUnmount(() => {
                 ]"
                 type="radio"
                 inline
-                :disable="isEvaluationPosted"
+                :disable="!canEditEmployeeRemarks"
                 @update:model-value="queueAutoSave(true)"
               />
             </div>
@@ -1235,7 +1283,7 @@ onBeforeUnmount(() => {
         <q-card-actions align="right">
           <q-btn v-close-popup flat label="Cancel" no-caps />
           <q-btn
-            v-if="!isEvaluationPosted"
+            v-if="!isFormReadOnly"
             color="primary"
             label="Save"
             icon="save"

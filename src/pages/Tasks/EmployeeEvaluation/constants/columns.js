@@ -6,7 +6,7 @@ export const columns = [
     required: true,
     label: "#",
     align: "left",
-    field: "no",
+    field: "HeadID",
     format: (val) => `${val}`,
     sortable: true,
   },

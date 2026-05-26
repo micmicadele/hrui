@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref, watch } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import { usePrintBlob } from "src/composables/usePrintBlob";
 
 const props = defineProps({
   modelValue: Boolean,
@@ -13,12 +15,19 @@ const props = defineProps({
 
 const $q = useQuasar();
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
+const { notifyError } = useAsyncAction();
+const { openBlobUrl } = usePrintBlob();
+const emp_id = SessionStorage.getItem("auth-store");
 
 const loading = ref(false);
 const loaded = ref(false);
 const history = ref([]);
 const filters = ref({
   year: null,
+});
+const pagination = ref({
+  page: 1,
+  rowsPerPage: 3,
 });
 
 const getEmployeeId = (row) =>
@@ -71,6 +80,37 @@ const getYear = (row) => {
 
 const getRowKey = (row) => row?.HeadID || row?.headid || row?.id || row?.ID;
 
+const getPositionId = (row) =>
+  row?.position_id ||
+  row?.PosID ||
+  row?.positionId ||
+  row?.pos_id ||
+  row?.PositionID ||
+  row?.positionID;
+
+const getEmployeeName = (row) =>
+  row?.Wname || row?.wname || row?.employee_name || row?.EmployeeName || "";
+
+const getEmployeeBranch = (row) =>
+  row?.Branch ||
+  row?.branch ||
+  row?.BrLoc ||
+  row?.branch_name ||
+  row?.Division ||
+  row?.division ||
+  "";
+
+const getEmployeeDepartment = (row) =>
+  row?.Department || row?.department || row?.Division || row?.division || "";
+
+const getEmployeeCompany = (row) =>
+  row?.Company ||
+  row?.company ||
+  row?.PayingCompany ||
+  row?.paying_company ||
+  row?.assigned_company ||
+  "";
+
 const getFinalStatus = (row) =>
   Number(row?.Final ?? row?.final ?? 0);
 
@@ -96,7 +136,7 @@ const statusLabel = (row) => {
   }
 
   if (getFinalStatus(row) === 1) {
-    return "DONE";
+    return "Posted";
   }
 
   return "PENDING";
@@ -105,7 +145,7 @@ const statusLabel = (row) => {
 const statusColor = (row) =>
   ({
     PENDING: "orange",
-    DONE: "green",
+    Posted: "green",
     CANCELLED: "red",
     UNRATED: "blue-grey",
   }[statusLabel(row)]);
@@ -152,6 +192,7 @@ const filteredHistory = computed(() =>
 const normalizeHistoryRow = (row) => ({
   ...row,
   HeadID: getRowKey(row),
+  PosID: getPositionId(row),
   Position: cleanValue(getPosition(row)),
   Type: cleanValue(getType(row)),
   StartPeriod: cleanValue(getStartPeriod(row)),
@@ -244,7 +285,69 @@ const columns = [
     field: (row) => row?.Status || statusLabel(row),
     sortable: true,
   },
+  {
+    name: "action",
+    label: "ACTION",
+    align: "center",
+  },
 ];
+
+const printEvaluation = async (row) => {
+  const evaluationId = getRowKey(row);
+
+  if (!evaluationId) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  loading.value = true;
+
+  try {
+    const response = await evaluationMonitoringStore.printEvaluation(
+      evaluationId,
+      { UserID: emp_id }
+    );
+    openBlobUrl(response, `individual_printing_result_${evaluationId}`);
+  } catch (error) {
+    notifyError(error, "Printing has failed!");
+  } finally {
+    loading.value = false;
+  }
+};
+
+const printJobDescription = async (row) => {
+  const positionId = getPositionId(row);
+  const evaluationId = getRowKey(row);
+  const employeeSource = props.employee || {};
+
+  if (!positionId) {
+    notifyError(null, "No job description found for this employee.");
+    return;
+  }
+
+  loading.value = true;
+
+  try {
+    const response = await evaluationMonitoringStore.printJobDescription({
+      position_id: positionId,
+      evaluation_id: evaluationId,
+      head_id: evaluationId,
+      HeadID: evaluationId,
+      name: getEmployeeName(row) || getEmployeeName(employeeSource),
+      branch: getEmployeeBranch(row) || getEmployeeBranch(employeeSource),
+      department:
+        getEmployeeDepartment(row) || getEmployeeDepartment(employeeSource),
+      company: getEmployeeCompany(row) || getEmployeeCompany(employeeSource),
+      empid: getEmployeeId(row) || getEmployeeId(employeeSource),
+      UserID: emp_id,
+    });
+    openBlobUrl(response, `job_description_${positionId}`);
+  } catch (error) {
+    notifyError(error, "Error printing job description.");
+  } finally {
+    loading.value = false;
+  }
+};
 
 const loadHistory = async () => {
   const empid = getEmployeeId(props.employee);
@@ -325,23 +428,11 @@ watch(
         :row-key="getRowKey"
         :dense="$q.screen.lt.md"
         :loading="loading"
+        v-model:pagination="pagination"
         class="history-table"
-        :rows-per-page-options="[10, 20, 50]"
+        :rows-per-page-options="[3, 10, 20, 50]"
         no-data-label="No evaluation history found."
       >
-        <template #loading>
-          <q-inner-loading showing color="primary">
-            <div class="history-skeleton">
-              <q-skeleton
-                v-for="row in 7"
-                :key="row"
-                type="rect"
-                height="38px"
-              />
-            </div>
-          </q-inner-loading>
-        </template>
-
         <template #no-data>
           <div class="full-width row flex-center text-grey-7 q-pa-lg">
             <template v-if="loading || !loaded">
@@ -360,6 +451,46 @@ watch(
             <q-chip dense :color="statusColor(props.row)" text-color="white">
               {{ statusLabel(props.row) }}
             </q-chip>
+          </q-td>
+        </template>
+
+        <template #body-cell-action="props">
+          <q-td :props="props">
+            <q-btn
+              dense
+              round
+              flat
+              icon="print"
+              align="center"
+              @click.stop
+            >
+              <q-tooltip
+                content-class="bg-grey-9 text-white"
+                :offset="[5, 5]"
+              >
+                Print Evaluation
+              </q-tooltip>
+              <q-menu auto-close>
+                <q-list dense style="min-width: 180px">
+                  <q-item v-close-popup clickable @click.stop="printEvaluation(props.row)">
+                    <q-item-section>
+                      <div class="history-print-menu-label">
+                        <q-icon name="assignment" color="primary" />
+                        <span>Evaluation Form</span>
+                      </div>
+                    </q-item-section>
+                  </q-item>
+                  <q-item v-close-popup clickable @click.stop="printJobDescription(props.row)">
+                    <q-item-section>
+                      <div class="history-print-menu-label">
+                        <q-icon name="description" color="primary" />
+                        <span>Job Description</span>
+                      </div>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
@@ -468,10 +599,10 @@ watch(
   background: #f5f8fc;
 }
 
-.history-skeleton {
-  display: grid;
+.history-print-menu-label {
+  align-items: center;
+  display: inline-flex;
   gap: 8px;
-  min-width: min(760px, 80vw);
 }
 
 @media (max-width: 900px) {

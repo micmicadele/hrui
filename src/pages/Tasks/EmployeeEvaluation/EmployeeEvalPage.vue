@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, watch, onMounted } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
@@ -18,13 +18,23 @@ const evaluationMonitoringStore = useEvaluationMonitoringStore();
 const { notifyError, notifySuccess } = useAsyncAction();
 const { openBlobUrl } = usePrintBlob();
 
+const emp_id = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 const loading = ref(true);
+const posting = ref(false);
 const filter = ref("");
 const historyDrawerOpen = ref(false);
 const historyEmployee = ref(null);
+const postDialogOpen = ref(false);
+const postDatePopup = ref(null);
 
 const details = reactive({
   year: new Date().getFullYear(),
+});
+
+const postForm = reactive({
+  HeadID: null,
+  postdate: "",
 });
 
 const tabState = reactive({
@@ -61,7 +71,7 @@ const normalizeDateString = (value) => {
     return "";
   }
 
-  return String(value).slice(0, 10).replace(/\//g, "-");
+  return String(value).trim().slice(0, 10).replace(/\//g, "-");
 };
 
 const isDuePostDate = (row) => {
@@ -75,6 +85,44 @@ const getFinalStatus = (row) => Number(row?.Final ?? row?.final ?? 0);
 const canDeleteEvaluation = (row) => getFinalStatus(row) === 0;
 
 const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
+
+const canPostEvaluation = (row) =>
+  !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
+
+const getEmployeeId = (row) =>
+  row?.EmpID ?? row?.empid ?? row?.EmployeeEmpID ?? row?.employeeEmpID ?? 0;
+
+const getEvaluatorIds = (row) => [
+  row?.Firstevaluate,
+  row?.firstevaluate,
+  row?.FirstEvaluatorId,
+  row?.first_evaluator_id,
+  row?.Secondevaluate,
+  row?.secondevaluate,
+  row?.SecondEvaluatorId,
+  row?.second_evaluator_id,
+  row?.Thirdevaluate,
+  row?.thirdevaluate,
+  row?.ThirdEvaluatorId,
+  row?.third_evaluator_id,
+  row?.forwardto,
+  row?.Forwardto,
+  row?.forward_to,
+  row?.ForwardTo,
+];
+
+const isEmployeeEvaluationRow = (row) => {
+  if (is_hr == 1) {
+    return true;
+  }
+
+  const currentEmployeeId = Number(emp_id || 0);
+
+  return (
+    Number(getEmployeeId(row) || 0) === currentEmployeeId ||
+    getEvaluatorIds(row).some((id) => Number(id || 0) === currentEmployeeId)
+  );
+};
 
 const isCancelledEvaluation = (row) =>
   String(row.erem).trim() === "Inactive" &&
@@ -107,13 +155,20 @@ const getDetails = async () => {
 
   try {
     try {
-      await syncDueEvaluationPosts();
+      if (is_hr == 1) {
+        await syncDueEvaluationPosts();
+      }
     } catch (error) {
       notifyError(error, "Unable to update scheduled evaluation posts.");
     }
 
-    const response = await evaluationMonitoringStore.getEvaluation(details.year);
-    rows_from_api.secondary_values = normalizeDuePostStatus(response);
+    const response = await evaluationMonitoringStore.getEvaluation(details.year, {
+      emp_id,
+      is_hr,
+    });
+    rows_from_api.secondary_values = normalizeDuePostStatus(response).filter(
+      isEmployeeEvaluationRow
+    );
     applyTabFilters();
   } catch (error) {
     notifyError(error, "Unable to load evaluations.");
@@ -180,7 +235,7 @@ onMounted(getDetails);
 const deleteEvaluation = async (id) => {
   loading.value = true;
   try {
-    const response = await evaluationMonitoringStore.deleteEvaluation(id);
+    const response = await evaluationMonitoringStore.deleteEvaluation(id, emp_id);
     notifySuccess(response.data.message);
 
     await getDetails();
@@ -190,7 +245,14 @@ const deleteEvaluation = async (id) => {
   loading.value = false;
 };
 
-const getEvaluationId = (row) => row?.id || row?.HeadID || row?.headid;
+const closePopup = (popup) => {
+  popup?.hide?.();
+};
+
+const getEvaluationId = (row) => row?.HeadID || row?.headid || row?.id;
+
+const getForwardTo = (row) =>
+  row?.forwardto ?? row?.Forwardto ?? row?.forward_to ?? row?.ForwardTo ?? 0;
 
 const getHistoryRowKey = (row) =>
   getEvaluationId(row) || row?.EmpID || row?.EmployeeEmpID || row?.no;
@@ -206,7 +268,8 @@ const printEvaluation = async (row) => {
   loading.value = true;
   try {
     const response = await evaluationMonitoringStore.printEvaluation(
-      evaluation_id
+      evaluation_id,
+      { UserID: emp_id }
     );
     openBlobUrl(response, `individual_printing_result_${evaluation_id}`);
   } catch (error) {
@@ -233,8 +296,17 @@ const getEmployeeBranch = (row) =>
 const getEmployeeDepartment = (row) =>
   row?.Department || row?.department || row?.Division || row?.division || "";
 
+const getEmployeeCompany = (row) =>
+  row?.Company ||
+  row?.company ||
+  row?.PayingCompany ||
+  row?.paying_company ||
+  row?.assigned_company ||
+  "";
+
 const printJobDescription = async (row) => {
   const position_id = getPositionId(row);
+  const evaluation_id = getEvaluationId(row);
 
   if (!position_id) {
     notifyError(null, `No job description found for this employee.`);
@@ -245,9 +317,15 @@ const printJobDescription = async (row) => {
   try {
     const response = await evaluationMonitoringStore.printJobDescription({
       position_id,
+      evaluation_id,
+      head_id: evaluation_id,
+      HeadID: evaluation_id,
       name: getEmployeeName(row),
       branch: getEmployeeBranch(row),
       department: getEmployeeDepartment(row),
+      company: getEmployeeCompany(row),
+      empid: getEmployeeId(row),
+      UserID: emp_id,
     });
     openBlobUrl(response, `job_description_${position_id}`);
   } catch (error) {
@@ -283,6 +361,53 @@ const confirm_action = (id, type) => {
   //return
 };
 
+const openPostEvaluationDialog = (row) => {
+  if (!canPostEvaluation(row)) {
+    return;
+  }
+
+  const evaluationId = getEvaluationId(row);
+
+  if (!evaluationId) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  postForm.HeadID = evaluationId;
+  postForm.postdate = "";
+  postDialogOpen.value = true;
+};
+
+const savePostEvaluation = async () => {
+  if (!postForm.HeadID) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  if (!postForm.postdate) {
+    notifyError(null, "Please select a Post Date.");
+    return;
+  }
+
+  posting.value = true;
+
+  try {
+    const response = await evaluationMonitoringStore.postEvaluation({
+      HeadID: postForm.HeadID,
+      postdate: postForm.postdate,
+      UserID: emp_id,
+    });
+
+    notifySuccess(response.data?.message || "Evaluation posted successfully.");
+    postDialogOpen.value = false;
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "Unable to post evaluation.");
+  } finally {
+    posting.value = false;
+  }
+};
+
 const openHistory = (row) => {
   const currentKey = getHistoryRowKey(historyEmployee.value);
   const nextKey = getHistoryRowKey(row);
@@ -306,7 +431,10 @@ const viewEvaluation = (row) => {
 
   router.push({
     name: "hr-route-evaluation-monitoring-form",
-    params: { id: evaluationId },
+    params: {
+      id: evaluationId,
+      empid: getForwardTo(row),
+    },
   });
 };
 </script>
@@ -320,7 +448,7 @@ const viewEvaluation = (row) => {
         :dense="$q.screen.lt.md"
         :rows="rows_from_api.main_values"
         :columns="columns"
-        row-key="id"
+        row-key="HeadID"
         :filter="filter"
         :loading="loading"
         :rows-per-page-options="[10, 20]"
@@ -329,6 +457,7 @@ const viewEvaluation = (row) => {
         <template v-slot:top>
           <div class="row q-gutter-sm q-pa-sm">
             <q-btn
+              v-if="is_hr == 1"
               color="primary"
               push
               no-caps
@@ -455,11 +584,21 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                   <q-menu auto-close>
                     <q-list dense style="min-width: 180px">
-                      <q-item clickable @click="printEvaluation(props.row)">
-                        <q-item-section>Evaluation Form</q-item-section>
+                      <q-item v-close-popup clickable @click="printEvaluation(props.row)">
+                        <q-item-section>
+                          <div class="print-menu-label">
+                            <q-icon name="assignment" color="primary" />
+                            <span>Evaluation Form</span>
+                          </div>
+                        </q-item-section>
                       </q-item>
-                      <q-item clickable @click="printJobDescription(props.row)">
-                        <q-item-section>Job Description</q-item-section>
+                      <q-item v-close-popup clickable @click="printJobDescription(props.row)">
+                        <q-item-section>
+                          <div class="print-menu-label">
+                            <q-icon name="description" color="primary" />
+                            <span>Job Description</span>
+                          </div>
+                        </q-item-section>
                       </q-item>
                     </q-list>
                   </q-menu>
@@ -480,6 +619,24 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                 </q-btn>
                 <q-btn
+                  v-if="is_hr == 1"
+                  dense
+                  round
+                  flat
+                  icon="publish"
+                  align="center"
+                  :disable="!canPostEvaluation(props.row)"
+                  @click="openPostEvaluationDialog(props.row)"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Post Evaluation
+                  </q-tooltip>
+                </q-btn>
+                <q-btn
+                  v-if="is_hr == 1"
                   :disable="!canDeleteEvaluation(props.row)"
                   dense
                   round
@@ -533,6 +690,60 @@ const viewEvaluation = (row) => {
         </template>
       </q-table>
     </div>
+
+    <q-dialog v-model="postDialogOpen" persistent>
+      <q-card style="min-width: 360px">
+        <q-card-section>
+          <div class="text-h6">Post Evaluation</div>
+          <div class="text-caption text-grey-7">
+            Select the Post Date for this evaluation.
+          </div>
+        </q-card-section>
+
+        <q-card-section>
+          <q-input
+            v-model="postForm.postdate"
+            outlined
+            dense
+            readonly
+            label="Post Date"
+          >
+            <template #append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  ref="postDatePopup"
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date
+                    v-model="postForm.postdate"
+                    mask="YYYY-MM-DD"
+                    @update:model-value="closePopup(postDatePopup)"
+                  >
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn v-close-popup flat label="Cancel" no-caps />
+          <q-btn
+            color="primary"
+            icon="publish"
+            label="Post"
+            no-caps
+            :loading="posting"
+            @click="savePostEvaluation"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </PageWrapper>
 </template>
 
@@ -544,5 +755,11 @@ const viewEvaluation = (row) => {
 .history-expanded-row :deep(td) {
   background: #f8fafc;
   padding: 10px 12px;
+}
+
+.print-menu-label {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
 }
 </style>
