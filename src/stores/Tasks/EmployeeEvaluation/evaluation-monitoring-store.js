@@ -86,8 +86,12 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
       data,
     });
 
-  const getEvaluationForm = async (headId) =>
-    api.get(`/api/tasks/evaluation-monitoring/form/${headId}`);
+  const getEvaluationForm = async (headId, empid = null) =>
+    api.get(
+      empid
+        ? `/api/tasks/evaluation-monitoring/form/${headId}/${empid}`
+        : `/api/tasks/evaluation-monitoring/form/${headId}`
+    );
 
   const saveEvaluationForm = async (headId, formData) =>
     api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, formData);

@@ -21,6 +21,16 @@ const router = useRouter();
 const evaluationStore = useEvaluationMonitoringStore();
 const { notifyError, notifySuccess } = useAsyncAction();
 
+const isNotificationRoute = computed(
+  () =>
+    route.name === "hr-route-evaluation-monitoring-form" &&
+    Boolean(route.params.empid)
+);
+
+const notificationEmployeeId = computed(() =>
+  isNotificationRoute.value ? route.params.empid : 0
+);
+
 const loading = ref(false);
 const saving = ref(false);
 const activeTab = ref("professional");
@@ -29,6 +39,7 @@ const employeePassword = ref("");
 const evaluators = ref([]);
 const activeEvaluatorSlot = ref(0);
 const autosaveStatus = ref("saved");
+const autosaveErrorMessage = ref("");
 const autosaveInFlight = ref(false);
 let autosaveTimer = null;
 let autosaveQueued = false;
@@ -114,6 +125,20 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
     }
   }
 
+  const assignedEvaluatorIndexes = rows
+    .map((row, index) => (Number(row.employee_id || 0) > 0 ? index : -1))
+    .filter((index) => index >= 0);
+  const finalAssignedIndex =
+    assignedEvaluatorIndexes.at(-1) ?? rows.length - 1;
+  const isPosted =
+    Number(head.is_posted ?? head.status ?? head.final ?? 0) === 1 ||
+    head.is_posted === true;
+  const forwardTo = Number(head.forward_to ?? head.forwardto ?? 0);
+
+  if (isPosted && forwardTo === 0) {
+    return finalAssignedIndex;
+  }
+
   const loggedEmployeeId = Number(SessionStorage.getItem("auth-store") || 0);
   const loggedIndex = rows.findIndex(
     (row) => Number(row.employee_id || 0) === loggedEmployeeId
@@ -133,7 +158,7 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
 
   const emptyIndex = rows.findIndex((row) => !hasEvaluatorRemarks(row));
 
-  return emptyIndex >= 0 ? emptyIndex : 0;
+  return emptyIndex >= 0 ? emptyIndex : finalAssignedIndex;
 };
 
 const previousEvaluatorRemarks = computed(() =>
@@ -157,7 +182,9 @@ const isFinalEvaluator = computed(
 );
 
 const loggedEmployeeId = computed(() =>
-  Number(SessionStorage.getItem("auth-store") || route.params.empid || 0)
+  Number(
+    SessionStorage.getItem("auth-store") || notificationEmployeeId.value || 0
+  )
 );
 
 const thirdEvaluator = computed(
@@ -350,7 +377,7 @@ const autosaveIndicator = computed(() => {
     return {
       color: "negative",
       icon: "error_outline",
-      text: "Unsaved Changes",
+      text: autosaveErrorMessage.value || "Unsaved Changes",
     };
   }
 
@@ -373,6 +400,12 @@ const buildProfessionalSections = (sections = []) =>
         punctual: Number(row.punctual || 0),
         accuracy: Number(row.accuracy || 0),
         na: Boolean(row.na),
+        remarks:
+          row.evaluatorremarks ??
+          row.evaluator_remarks ??
+          row.remarks ??
+          row.Remarks ??
+          "",
       }));
 
     return {
@@ -398,6 +431,8 @@ const buildEvaluationPayload = () => ({
     punctual: row.punctual,
     accuracy: row.accuracy,
     na: row.na,
+    remarks: row.remarks || "",
+    evaluatorremarks: row.remarks || "",
   })),
   workAttributes: form.workAttributes.map((row) => ({
     uid: row.uid,
@@ -442,6 +477,7 @@ const runAutoSave = async () => {
 
   autosaveInFlight.value = true;
   autosaveStatus.value = "saving";
+  autosaveErrorMessage.value = "";
 
   try {
     await evaluationStore.autosaveEvaluationForm(
@@ -450,6 +486,10 @@ const runAutoSave = async () => {
     );
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
   } catch (error) {
+    autosaveErrorMessage.value =
+      error?.response?.data?.message ||
+      Object.values(error?.response?.data?.errors || {})?.[0]?.[0] ||
+      "Unsaved Changes";
     autosaveStatus.value = "error";
   } finally {
     autosaveInFlight.value = false;
@@ -472,6 +512,7 @@ const queueAutoSave = (immediate = false) => {
   }
 
   autosaveStatus.value = "saving";
+  autosaveErrorMessage.value = "";
 
   if (immediate) {
     runAutoSave();
@@ -485,15 +526,22 @@ const loadEvaluation = async () => {
   loading.value = true;
 
   try {
-    const response = await evaluationStore.getEvaluationForm(route.params.id);
+    const response = await evaluationStore.getEvaluationForm(
+      route.params.id,
+      notificationEmployeeId.value
+    );
     const payload = response.data;
+
+    if (isNotificationRoute.value) {
+      await sessionStorage.setItem("hr_emp_id", notificationEmployeeId.value);
+    }
 
     form.head = payload.head || {};
     evaluators.value = payload.evaluators || [];
     activeEvaluatorSlot.value = resolveActiveEvaluatorIndex(
       evaluators.value,
       form.head,
-      route.params.empid
+      notificationEmployeeId.value
     );
 
     const evaluatorRemarks = evaluators.value[activeEvaluatorSlot.value] || {};
@@ -514,6 +562,11 @@ const loadEvaluation = async () => {
     form.employeeRemarks.status = payload.remarks?.employment_status || "";
     autosaveStatus.value = "saved";
   } catch (error) {
+    if (error?.response?.status === 403) {
+      router.push("/404/unauthorizedaccess");
+      return;
+    }
+
     notifyError(error, "Unable to load evaluation form.");
   } finally {
     loading.value = false;
@@ -548,10 +601,12 @@ const markMissingProfessionalRatings = () => {
       return;
     }
 
+    const hasAnyRating = Boolean(row.punctual || row.accuracy);
+
     setProfessionalMark(row, {
       punctual: !row.punctual,
       accuracy: !row.accuracy,
-      na: true,
+      na: !hasAnyRating,
     });
   });
 };
@@ -572,17 +627,8 @@ const isProfessionalFieldMissing = (row, field) =>
 const isAttributeRatingMissing = (group, row) =>
   Boolean(validationMarks[group][row.uid]);
 
-const clearProfessionalMark = (row, field) => {
-  if (!validationMarks.professional[row.uid]) {
-    return;
-  }
-
-  validationMarks.professional[row.uid][field] = false;
-
-  if (field === "na") {
-    validationMarks.professional[row.uid].punctual = false;
-    validationMarks.professional[row.uid].accuracy = false;
-  }
+const clearProfessionalValidation = (row) => {
+  delete validationMarks.professional[row.uid];
 };
 
 const clearAttributeMark = (group, row) => {
@@ -610,18 +656,19 @@ const missingProfessionalLabel = (row) => {
   return `Select ${missing.join(" and ")}, or check NA if not applicable.`;
 };
 
-const significantCharacterCount = (value) =>
-  Array.from(String(value || "").matchAll(/[\p{L}\p{N}]/gu)).length;
+const wordCount = (value) =>
+  String(value || "")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
 
-const hasMinimumSignificantCharacters = (value, minimum = 10) =>
-  significantCharacterCount(value) >= minimum;
+const hasMinimumWords = (value, minimum = 2) => wordCount(value) >= minimum;
 
 const remarksMinimumRule = (value) =>
-  hasMinimumSignificantCharacters(value) ||
-  "At least 10 letters or numbers are required.";
+  hasMinimumWords(value) || "At least 2 words are required.";
 
 const hasIncompleteRemarks = (...values) =>
-  values.some((value) => !hasMinimumSignificantCharacters(value));
+  values.some((value) => !hasMinimumWords(value));
 
 const validateForm = () => {
   if (missingProfessionalRating()) {
@@ -646,7 +693,7 @@ const validateForm = () => {
     notifyError(
       null,
       firstMissing
-        ? `${firstMissing.attribute}: select one Work Attributes rating.`
+        ? `Select one Work Attributes rating.`
         : "Please complete Work Attributes ratings."
     );
     return false;
@@ -660,7 +707,7 @@ const validateForm = () => {
     notifyError(
       null,
       firstMissing
-        ? `${firstMissing.attribute}: select one Personal Attributes rating.`
+        ? `Select one Personal Attributes rating.`
         : "Please complete Personal Attributes ratings."
     );
     return false;
@@ -676,7 +723,7 @@ const validateForm = () => {
     activeTab.value = "evaluation";
     notifyError(
       null,
-      "Evaluation Remarks must have at least 10 letters or numbers per field."
+      "Evaluation Remarks must have at least 2 words per field."
     );
     return false;
   }
@@ -692,7 +739,7 @@ const validateForm = () => {
     activeTab.value = "employee";
     notifyError(
       null,
-      "Employee Remarks must have at least 10 letters or numbers per field, and transfer must be selected."
+      "Employee Remarks must have at least 2 words per field, and transfer must be selected."
     );
     return false;
   }
@@ -765,7 +812,6 @@ const markNa = (row) => {
 };
 
 onMounted(async () => {
-  await sessionStorage.setItem("hr_emp_id", route.params.empid);
   await loadEvaluation();
 });
 
@@ -903,7 +949,12 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <q-markup-table flat bordered dense class="rating-table">
+          <q-markup-table
+            flat
+            bordered
+            dense
+            class="rating-table professional-rating-table"
+          >
             <thead>
               <tr>
                 <th>No</th>
@@ -918,6 +969,7 @@ onBeforeUnmount(() => {
                   Accuracy / Correctness
                 </th>
                 <th>NA</th>
+                <th class="remarks-header">Remarks</th>
               </tr>
               <tr>
                 <th></th>
@@ -933,6 +985,7 @@ onBeforeUnmount(() => {
                   {{ rating }}
                 </th>
                 <th></th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -941,7 +994,7 @@ onBeforeUnmount(() => {
                 :key="section.ordinal || section.title"
               >
                 <tr v-if="section.hasChildren" class="section-row">
-                  <td colspan="11">
+                  <td colspan="12">
                     {{ section.ordinal }}. {{ section.title }}
                   </td>
                 </tr>
@@ -964,7 +1017,7 @@ onBeforeUnmount(() => {
                       dense
                       :disable="isFormReadOnly || row.na"
                       @update:model-value="
-                        clearProfessionalMark(row, 'punctual');
+                        clearProfessionalValidation(row);
                         queueAutoSave(true);
                       "
                     />
@@ -986,7 +1039,7 @@ onBeforeUnmount(() => {
                       dense
                       :disable="isFormReadOnly || row.na"
                       @update:model-value="
-                        clearProfessionalMark(row, 'accuracy');
+                        clearProfessionalValidation(row);
                         queueAutoSave(true);
                       "
                     />
@@ -1001,9 +1054,21 @@ onBeforeUnmount(() => {
                       dense
                       :disable="isFormReadOnly"
                       @update:model-value="
-                        clearProfessionalMark(row, 'na');
+                        clearProfessionalValidation(row);
                         markNa(row);
                       "
+                    />
+                  </td>
+                  <td class="remarks-cell">
+                    <q-input
+                      v-model="row.remarks"
+                      outlined
+                      dense
+                      autogrow
+                      type="textarea"
+                      class="professional-remarks-input"
+                      :disable="isFormReadOnly"
+                      @update:model-value="queueAutoSave()"
                     />
                   </td>
                 </tr>
@@ -1410,6 +1475,42 @@ onBeforeUnmount(() => {
   text-align: left;
 }
 
+.professional-rating-table :deep(th.remarks-header),
+.professional-rating-table :deep(td.remarks-cell) {
+  min-width: 260px;
+  width: 28%;
+}
+
+.remarks-cell {
+  padding: 5px 8px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+}
+
+.professional-remarks-input {
+  min-width: 240px;
+}
+
+.professional-remarks-input :deep(.q-field__control) {
+  min-height: 38px;
+}
+
+.professional-remarks-input :deep(.q-field__native) {
+  line-height: 1.3;
+  min-height: 22px;
+  padding-bottom: 6px;
+  padding-top: 6px;
+  resize: none;
+}
+
+.professional-remarks-input :deep(.q-field__control-container) {
+  padding-top: 0;
+}
+
+.professional-group-header {
+  background: #f8fafc;
+}
+
 .section-row td {
   background: #f1f5f9;
   color: #111827;
@@ -1455,10 +1556,6 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
-.professional-group-header {
-  background: #f8fafc;
-}
-
 .accuracy-group {
   border-left: 2px solid #64748b !important;
 }
@@ -1471,5 +1568,21 @@ onBeforeUnmount(() => {
 .rating-missing :deep(.q-radio__inner),
 .rating-missing :deep(.q-checkbox__inner) {
   color: #e11d48;
+}
+
+@media (max-width: 700px) {
+  .professional-rating-table :deep(th:nth-child(2)),
+  .professional-rating-table :deep(td:nth-child(2)) {
+    min-width: 260px;
+  }
+
+  .professional-rating-table :deep(th.remarks-header),
+  .professional-rating-table :deep(td.remarks-cell) {
+    min-width: 240px;
+  }
+
+  .professional-remarks-input {
+    min-width: 220px;
+  }
 }
 </style>

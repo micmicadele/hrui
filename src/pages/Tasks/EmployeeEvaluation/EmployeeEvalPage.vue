@@ -430,10 +430,9 @@ const viewEvaluation = (row) => {
   }
 
   router.push({
-    name: "hr-route-evaluation-monitoring-form",
+    name: "hr-route-evaluation-monitoring-form-view",
     params: {
       id: evaluationId,
-      empid: getForwardTo(row),
     },
   });
 };
