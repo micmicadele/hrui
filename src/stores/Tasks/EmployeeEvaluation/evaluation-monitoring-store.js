@@ -56,6 +56,13 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const extractExcel = async (formData) =>
     api.post(`api/tasks/evaluation-monitoring/extract-excel`, formData);
 
+  const extractPdf = async (formData) =>
+    requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/evaluation-monitoring/extract-pdf`,
+      data: formData,
+    });
+
   const getEmployeeEvaluationHistory = async (empid, params = {}) => {
     const response = await api.get(
       `api/tasks/evaluation-monitoring/employee-history/${empid}`,
@@ -111,6 +118,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     postDueEvaluations,
     postEvaluation,
     extractExcel,
+    extractPdf,
     getEmployeeEvaluationHistory,
     openHistoryPanel,
     toggleHistoryPanel,

@@ -520,18 +520,16 @@ const filterBranches = (value, update) => {
   });
 };
 
-const extractExcel = async () => {
+const buildReportPayload = () => {
   if (is_hr != 1) {
     notifyError(null, "Extraction is for HR access only.");
-    return;
+    return null;
   }
 
   if (!extractForm.periodFrom || !extractForm.periodTo) {
     notifyError(null, "Period From and Period To are required.");
-    return;
+    return null;
   }
-
-  extracting.value = true;
 
   const payload = {
     period_from: extractForm.periodFrom,
@@ -552,6 +550,18 @@ const extractExcel = async () => {
     payload.Type = extractForm.evaluationType;
   }
 
+  return payload;
+};
+
+const extractExcel = async () => {
+  const payload = buildReportPayload();
+
+  if (!payload) {
+    return;
+  }
+
+  extracting.value = true;
+
   try {
     const response = evaluationMonitoringStore.extractExcel
       ? await evaluationMonitoringStore.extractExcel(payload)
@@ -570,6 +580,40 @@ const extractExcel = async () => {
     extractDialogOpen.value = false;
   } catch (error) {
     notifyError(error, "Unable to extract Excel.");
+  } finally {
+    extracting.value = false;
+  }
+};
+
+const extractPdf = async () => {
+  const payload = buildReportPayload();
+
+  if (!payload) {
+    return;
+  }
+
+  extracting.value = true;
+
+  try {
+    const response = evaluationMonitoringStore.extractPdf
+      ? await evaluationMonitoringStore.extractPdf(payload)
+      : window.URL.createObjectURL(
+          (
+            await api.post(
+              `api/tasks/evaluation-monitoring/extract-pdf`,
+              payload,
+              { responseType: "blob" }
+            )
+          ).data
+        );
+
+    openBlobUrl(
+      response,
+      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`
+    );
+    extractDialogOpen.value = false;
+  } catch (error) {
+    notifyError(error, "Unable to generate PDF.");
   } finally {
     extracting.value = false;
   }
@@ -646,6 +690,7 @@ const viewEvaluation = (row) => {
                 auto-close
                 anchor="bottom left"
                 self="top left"
+                :offset="[0, 6]"
               >
                 <q-list dense style="min-width: 220px">
                   <q-item clickable @click="openExtractDialog">
@@ -657,11 +702,8 @@ const viewEvaluation = (row) => {
                       />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label>Extract Excel</q-item-label>
+                      <q-item-label>Export & Print</q-item-label>
                       <q-item-label caption>Summary of Results</q-item-label>
-                    </q-item-section>
-                    <q-item-section side>
-                      <q-icon name="info" color="green" />
                     </q-item-section>
                   </q-item>
                 </q-list>
@@ -958,7 +1000,7 @@ const viewEvaluation = (row) => {
     <q-dialog v-model="extractDialogOpen" persistent>
       <q-card style="min-width: 380px; max-width: 94vw">
         <q-card-section>
-          <div class="text-h6">Extract Excel</div>
+          <div class="text-h6">Generate Report</div>
         </q-card-section>
 
         <q-card-section class="q-gutter-md">
@@ -1076,14 +1118,31 @@ const viewEvaluation = (row) => {
 
         <q-card-actions align="right">
           <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
+          <q-btn-dropdown
             color="primary"
             icon="download"
-            label="Extract"
+            label="Generate"
             no-caps
             :loading="extracting"
-            @click="extractExcel"
-          />
+            menu-anchor="top right"
+            menu-self="top left"
+            :menu-offset="[6, 0]"
+          >
+            <q-list dense style="min-width: 150px">
+              <q-item v-close-popup clickable @click="extractExcel">
+                <q-item-section avatar>
+                  <q-icon name="table_view" color="primary" />
+                </q-item-section>
+                <q-item-section>Excel</q-item-section>
+              </q-item>
+              <q-item v-close-popup clickable @click="extractPdf">
+                <q-item-section avatar>
+                  <q-icon name="picture_as_pdf" color="negative" />
+                </q-item-section>
+                <q-item-section>PDF</q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
         </q-card-actions>
       </q-card>
     </q-dialog>
