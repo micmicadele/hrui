@@ -10,11 +10,15 @@ import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import EvaluationHistoryDrawer from "./components/EvaluationHistoryDrawer.vue";
+import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { api } from "src/boot/axios";
 
 const $q = useQuasar();
 const router = useRouter();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
+const utilityStore = useUtilityStore();
 const { notifyError, notifySuccess } = useAsyncAction();
 const { openBlobUrl } = usePrintBlob();
 
@@ -27,6 +31,13 @@ const historyDrawerOpen = ref(false);
 const historyEmployee = ref(null);
 const postDialogOpen = ref(false);
 const postDatePopup = ref(null);
+const extractDialogOpen = ref(false);
+const extractMenuOpen = ref(false);
+const extracting = ref(false);
+const branchOptions = ref([]);
+const branchOptionsDump = ref([]);
+const extractPeriodFromPopup = ref(null);
+const extractPeriodToPopup = ref(null);
 
 const details = reactive({
   year: new Date().getFullYear(),
@@ -35,6 +46,13 @@ const details = reactive({
 const postForm = reactive({
   HeadID: null,
   postdate: "",
+});
+
+const extractForm = reactive({
+  branch: null,
+  evaluationType: null,
+  periodFrom: "",
+  periodTo: "",
 });
 
 const tabState = reactive({
@@ -46,6 +64,45 @@ const rows_from_api = reactive({
   main_values: [],
   secondary_values: [],
 });
+
+const evaluationTypes = [
+  "3rd Month",
+  "5th Month",
+  "Promotion",
+  "Semi Annual",
+  "Annual",
+  "Contractual",
+];
+
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const formatPeriodCover = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  const [year, month] = String(value).split("-");
+  const monthIndex = Number(month) - 1;
+
+  if (!year || monthIndex < 0 || monthIndex > 11) {
+    return value;
+  }
+
+  return `${monthNames[monthIndex]} ${year}`;
+};
 
 const getTodayDateString = () => {
   const today = new Date();
@@ -140,7 +197,8 @@ const normalizeDuePostStatus = (rows = []) =>
   rows.map((row) => {
     const finalStatus = getFinalStatus(row);
     const posted = getPostedStatus(row);
-    const isDueUnposted = finalStatus === 0 && posted === 0 && isDuePostDate(row);
+    const isDueUnposted =
+      finalStatus === 0 && posted === 0 && isDuePostDate(row);
 
     return {
       ...row,
@@ -162,10 +220,13 @@ const getDetails = async () => {
       notifyError(error, "Unable to update scheduled evaluation posts.");
     }
 
-    const response = await evaluationMonitoringStore.getEvaluation(details.year, {
-      emp_id,
-      is_hr,
-    });
+    const response = await evaluationMonitoringStore.getEvaluation(
+      details.year,
+      {
+        emp_id,
+        is_hr,
+      }
+    );
     rows_from_api.secondary_values = normalizeDuePostStatus(response).filter(
       isEmployeeEvaluationRow
     );
@@ -174,6 +235,16 @@ const getDetails = async () => {
     notifyError(error, "Unable to load evaluations.");
   } finally {
     loading.value = false;
+  }
+};
+
+const getBranches = async () => {
+  try {
+    const branches = await utilityStore.getAllBranches("all");
+    branchOptions.value = branches;
+    branchOptionsDump.value = branches;
+  } catch (error) {
+    notifyError(error, "Unable to load branches.");
   }
 };
 
@@ -230,12 +301,17 @@ watch(
 
 watch(() => filter.value, applyTabFilters);
 
-onMounted(getDetails);
+onMounted(async () => {
+  await Promise.all([getDetails(), getBranches()]);
+});
 
 const deleteEvaluation = async (id) => {
   loading.value = true;
   try {
-    const response = await evaluationMonitoringStore.deleteEvaluation(id, emp_id);
+    const response = await evaluationMonitoringStore.deleteEvaluation(
+      id,
+      emp_id
+    );
     notifySuccess(response.data.message);
 
     await getDetails();
@@ -247,6 +323,12 @@ const deleteEvaluation = async (id) => {
 
 const closePopup = (popup) => {
   popup?.hide?.();
+};
+
+const closePeriodPopupAfterMonthSelect = (value, reason, popup) => {
+  if (reason === "month" && /^\d{4}-\d{2}$/.test(String(value ?? ""))) {
+    closePopup(popup);
+  }
 };
 
 const getEvaluationId = (row) => row?.HeadID || row?.headid || row?.id;
@@ -408,6 +490,91 @@ const savePostEvaluation = async () => {
   }
 };
 
+const resetExtractForm = () => {
+  extractForm.branch = null;
+  extractForm.evaluationType = null;
+  extractForm.periodFrom = "";
+  extractForm.periodTo = "";
+};
+
+const openExtractDialog = () => {
+  if (is_hr != 1) {
+    notifyError(null, "Extraction is for HR access only.");
+    return;
+  }
+
+  resetExtractForm();
+  extractMenuOpen.value = false;
+  extractDialogOpen.value = true;
+};
+
+const filterBranches = (value, update) => {
+  update(() => {
+    const needle = String(value || "").toLowerCase();
+
+    branchOptions.value = branchOptionsDump.value.filter((branch) =>
+      String(branch.brloc || "")
+        .toLowerCase()
+        .includes(needle)
+    );
+  });
+};
+
+const extractExcel = async () => {
+  if (is_hr != 1) {
+    notifyError(null, "Extraction is for HR access only.");
+    return;
+  }
+
+  if (!extractForm.periodFrom || !extractForm.periodTo) {
+    notifyError(null, "Period From and Period To are required.");
+    return;
+  }
+
+  extracting.value = true;
+
+  const payload = {
+    period_from: extractForm.periodFrom,
+    period_to: extractForm.periodTo,
+    StartPeriod: extractForm.periodFrom,
+    EndPeriod: extractForm.periodTo,
+    UserID: emp_id,
+  };
+
+  if (extractForm.branch) {
+    payload.branch = extractForm.branch;
+    payload.Branch = extractForm.branch;
+    payload.Division = extractForm.branch;
+  }
+
+  if (extractForm.evaluationType) {
+    payload.evaluation_type = extractForm.evaluationType;
+    payload.Type = extractForm.evaluationType;
+  }
+
+  try {
+    const response = evaluationMonitoringStore.extractExcel
+      ? await evaluationMonitoringStore.extractExcel(payload)
+      : await api.post(
+          `api/tasks/evaluation-monitoring/extract-excel`,
+          payload
+        );
+    const rows =
+      response.data?.data || response.data?.body || response.data || [];
+
+    notifySuccess("Excel file has been downloaded successfully.");
+    exportDataToCSV(
+      rows,
+      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`
+    );
+    extractDialogOpen.value = false;
+  } catch (error) {
+    notifyError(error, "Unable to extract Excel.");
+  } finally {
+    extracting.value = false;
+  }
+};
+
 const openHistory = (row) => {
   const currentKey = getHistoryRowKey(historyEmployee.value);
   const nextKey = getHistoryRowKey(row);
@@ -455,15 +622,51 @@ const viewEvaluation = (row) => {
       >
         <template v-slot:top>
           <div class="row q-gutter-sm q-pa-sm">
-            <q-btn
-              v-if="is_hr == 1"
-              color="primary"
-              push
-              no-caps
-              icon="add"
-              label="New"
-              :to="{ name: 'hr-route-evaluation-monitoring-recopy' }"
-            />
+            <q-btn-group v-if="is_hr == 1" push>
+              <q-btn
+                color="primary"
+                push
+                no-caps
+                icon="add"
+                label="New"
+                :to="{ name: 'hr-route-evaluation-monitoring-recopy' }"
+              />
+              <q-btn
+                color="primary"
+                push
+                dense
+                icon="arrow_drop_down"
+                aria-label="New actions"
+                @click.stop="extractMenuOpen = true"
+              >
+              </q-btn>
+              <q-menu
+                v-model="extractMenuOpen"
+                no-parent-event
+                auto-close
+                anchor="bottom left"
+                self="top left"
+              >
+                <q-list dense style="min-width: 220px">
+                  <q-item clickable @click="openExtractDialog">
+                    <q-item-section avatar>
+                      <q-avatar
+                        icon="upload_file"
+                        color="primary"
+                        text-color="white"
+                      />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label>Extract Excel</q-item-label>
+                      <q-item-label caption>Summary of Results</q-item-label>
+                    </q-item-section>
+                    <q-item-section side>
+                      <q-icon name="info" color="green" />
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn-group>
           </div>
 
           <q-space />
@@ -583,7 +786,11 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                   <q-menu auto-close>
                     <q-list dense style="min-width: 180px">
-                      <q-item v-close-popup clickable @click="printEvaluation(props.row)">
+                      <q-item
+                        v-close-popup
+                        clickable
+                        @click="printEvaluation(props.row)"
+                      >
                         <q-item-section>
                           <div class="print-menu-label">
                             <q-icon name="assignment" color="primary" />
@@ -591,7 +798,11 @@ const viewEvaluation = (row) => {
                           </div>
                         </q-item-section>
                       </q-item>
-                      <q-item v-close-popup clickable @click="printJobDescription(props.row)">
+                      <q-item
+                        v-close-popup
+                        clickable
+                        @click="printJobDescription(props.row)"
+                      >
                         <q-item-section>
                           <div class="print-menu-label">
                             <q-icon name="description" color="primary" />
@@ -739,6 +950,139 @@ const viewEvaluation = (row) => {
             no-caps
             :loading="posting"
             @click="savePostEvaluation"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="extractDialogOpen" persistent>
+      <q-card style="min-width: 380px; max-width: 94vw">
+        <q-card-section>
+          <div class="text-h6">Extract Excel</div>
+        </q-card-section>
+
+        <q-card-section class="q-gutter-md">
+          <q-select
+            v-model="extractForm.branch"
+            outlined
+            dense
+            clearable
+            use-input
+            hide-selected
+            fill-input
+            input-debounce="0"
+            :options="branchOptions"
+            option-label="brloc"
+            option-value="brloc"
+            emit-value
+            map-options
+            label="Select Branch"
+            @filter="filterBranches"
+          />
+
+          <q-select
+            v-model="extractForm.evaluationType"
+            outlined
+            dense
+            clearable
+            :options="evaluationTypes"
+            label="Evaluation Type"
+          />
+
+          <q-input
+            :model-value="formatPeriodCover(extractForm.periodFrom)"
+            outlined
+            dense
+            hide-bottom-space
+            readonly
+            label="Period From"
+            :rules="[(val) => !!val || 'Period From is required']"
+          >
+            <template #append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  ref="extractPeriodFromPopup"
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date
+                    v-model="extractForm.periodFrom"
+                    mask="YYYY-MM"
+                    default-view="Months"
+                    years-in-month-view
+                    emit-immediately
+                    minimal
+                    @update:model-value="
+                      (value, reason) =>
+                        closePeriodPopupAfterMonthSelect(
+                          value,
+                          reason,
+                          extractPeriodFromPopup
+                        )
+                    "
+                  >
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+
+          <q-input
+            :model-value="formatPeriodCover(extractForm.periodTo)"
+            outlined
+            dense
+            hide-bottom-space
+            readonly
+            label="Period To"
+            :rules="[(val) => !!val || 'Period To is required']"
+          >
+            <template #append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy
+                  ref="extractPeriodToPopup"
+                  cover
+                  transition-show="scale"
+                  transition-hide="scale"
+                >
+                  <q-date
+                    v-model="extractForm.periodTo"
+                    mask="YYYY-MM"
+                    default-view="Months"
+                    years-in-month-view
+                    emit-immediately
+                    minimal
+                    @update:model-value="
+                      (value, reason) =>
+                        closePeriodPopupAfterMonthSelect(
+                          value,
+                          reason,
+                          extractPeriodToPopup
+                        )
+                    "
+                  >
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Close" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn v-close-popup flat label="Cancel" no-caps />
+          <q-btn
+            color="primary"
+            icon="download"
+            label="Extract"
+            no-caps
+            :loading="extracting"
+            @click="extractExcel"
           />
         </q-card-actions>
       </q-card>

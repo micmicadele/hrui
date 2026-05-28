@@ -53,6 +53,9 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
       UserID,
     });
 
+  const extractExcel = async (formData) =>
+    api.post(`api/tasks/evaluation-monitoring/extract-excel`, formData);
+
   const getEmployeeEvaluationHistory = async (empid, params = {}) => {
     const response = await api.get(
       `api/tasks/evaluation-monitoring/employee-history/${empid}`,
@@ -107,6 +110,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     deleteEvaluation,
     postDueEvaluations,
     postEvaluation,
+    extractExcel,
     getEmployeeEvaluationHistory,
     openHistoryPanel,
     toggleHistoryPanel,
