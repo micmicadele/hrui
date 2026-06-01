@@ -195,7 +195,13 @@ watch(
   (newVal, oldVal) => {
     rows.value = dump_val.value;
     if (newVal != "") {
+      if (newVal == 6) {
+        rows.value = rows.value.filter((row) => row.active == 0);
+        return;
+      }
+
       rows.value = rows.value.filter((row) => row.status == newVal);
+      return;
     }
   }
 );
@@ -365,6 +371,11 @@ onMounted(async () => {
           />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
           <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="6"
+            label="Cancelled Requests"
+          />
         </q-tabs>
         <q-space />
         <q-btn
