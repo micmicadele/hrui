@@ -1,3 +1,4 @@
+import { ref } from "vue";
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { requestPrintBlob } from "src/services/print/printService";
@@ -5,8 +6,14 @@ import { requestPrintBlob } from "src/services/print/printService";
 const storeName = "employee-monitoring-store";
 
 export const useEvaluationMonitoringStore = defineStore(storeName, () => {
-  const getEvaluation = async (year) => {
-    const response = await api.get(`api/tasks/evaluation-monitoring/${year}`);
+  const selectedEmployee = ref(null);
+  const selectedHistory = ref([]);
+  const isHistoryExpanded = ref(false);
+
+  const getEvaluation = async (year, params = {}) => {
+    const response = await api.get(`api/tasks/evaluation-monitoring/${year}`, {
+      params,
+    });
 
     const { data } = response;
 
@@ -22,31 +29,103 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return [];
   };
 
-  const deleteEvaluation = async (headid) => {
+  const deleteEvaluation = async (headid, UserID) => {
     const response = await api.post(
       `api/tasks/evaluation-monitoring/delete-evaluation`,
-      { HeadID: headid }
+      { HeadID: headid, UserID }
     );
 
     return response;
   };
 
-  const printEvaluation = async (id) =>
-    requestPrintBlob({
-      url: `/api/tasks/evaluation-monitoring/print-evaluation-form/${id}`,
+  const postDueEvaluations = async ({ year, today }) =>
+    api.get(`api/tasks/evaluation-monitoring/post-due-evaluations`, {
+      params: {
+        year,
+        today,
+      },
     });
 
-  const printJobDescription = async (position_id) =>
+  const postEvaluation = async ({ HeadID, postdate, UserID }) =>
+    api.post(`api/tasks/evaluation-monitoring/post-evaluation`, {
+      HeadID,
+      postdate,
+      UserID,
+    });
+
+  const extractExcel = async (formData) =>
+    api.post(`api/tasks/evaluation-monitoring/extract-excel`, formData);
+
+  const extractPdf = async (formData) =>
+    requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/evaluation-monitoring/extract-pdf`,
+      data: formData,
+    });
+
+  const getEmployeeEvaluationHistory = async (empid, params = {}) => {
+    const response = await api.get(
+      `api/tasks/evaluation-monitoring/employee-history/${empid}`,
+      { params }
+    );
+
+    selectedHistory.value = response.data?.data || response.data || [];
+
+    return selectedHistory.value;
+  };
+
+  const openHistoryPanel = (employee) => {
+    selectedEmployee.value = employee;
+    isHistoryExpanded.value = true;
+  };
+
+  const toggleHistoryPanel = () => {
+    isHistoryExpanded.value = !isHistoryExpanded.value;
+  };
+
+  const printEvaluation = async (id, params = {}) =>
+    requestPrintBlob({
+      url: `/api/tasks/evaluation-monitoring/print-evaluation-form/${id}`,
+      params,
+    });
+
+  const printJobDescription = async (data) =>
     requestPrintBlob({
       method: "post",
       url: `/api/tasks/employee-evaluation/print-job-description`,
-      data: { position_id },
+      data,
     });
 
+  const getEvaluationForm = async (headId, empid = null) =>
+    api.get(
+      empid
+        ? `/api/tasks/evaluation-monitoring/form/${headId}/${empid}`
+        : `/api/tasks/evaluation-monitoring/form/${headId}`
+    );
+
+  const saveEvaluationForm = async (headId, formData) =>
+    api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, formData);
+
+  const autosaveEvaluationForm = async (headId, formData) =>
+    api.post(`/api/tasks/evaluation-monitoring/form/${headId}/autosave`, formData);
+
   return {
+    selectedEmployee,
+    selectedHistory,
+    isHistoryExpanded,
     getEvaluation,
     deleteEvaluation,
+    postDueEvaluations,
+    postEvaluation,
+    extractExcel,
+    extractPdf,
+    getEmployeeEvaluationHistory,
+    openHistoryPanel,
+    toggleHistoryPanel,
     printEvaluation,
     printJobDescription,
+    getEvaluationForm,
+    saveEvaluationForm,
+    autosaveEvaluationForm,
   };
 });

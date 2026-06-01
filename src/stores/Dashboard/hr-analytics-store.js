@@ -13,9 +13,13 @@ export const useAnalyticsStore = defineStore(storeName, () => {
   const getEEInformation = (empid) =>
     dashboardAnalyticsService.fetchEEInformation(empid);
 
+  const getMyPerformanceComparison = () =>
+    dashboardAnalyticsService.fetchMyPerformanceComparison();
+
   return {
     getHRAnalytics,
     getRetentionRate,
     getEEInformation,
+    getMyPerformanceComparison,
   };
 });

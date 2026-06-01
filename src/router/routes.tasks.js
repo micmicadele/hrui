@@ -654,6 +654,42 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/EmployeeEvaluation/EmployeeEvalPage.vue"),
     },
+    {
+      path: "/tasks/evaluation-monitoring/recopy",
+      name: "hr-route-evaluation-monitoring-recopy",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Performance Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/RecopyEvaluationPage.vue"),
+    },
+    {
+      path: "/tasks/evaluation-monitoring/form/:id",
+      name: "hr-route-evaluation-monitoring-form-view",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Performance Evaluation Form",
+      },
+      component: () =>
+        import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+    },
+    {
+      path: "/tasks/evaluation-monitoring/form/:id/:empid",
+      name: "hr-route-evaluation-monitoring-form",
+      meta: {
+        requiresAuth: false,
+        groupName: "Tasks",
+        show: false,
+        title: "Performance Evaluation Form",
+      },
+      component: () =>
+        import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+    },
     //early dismissal
 
     {
