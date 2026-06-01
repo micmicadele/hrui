@@ -485,7 +485,7 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             v-if="
-              +props.row.status === 5 || is_hr == 1 || props.row.active == 1
+              (+props.row.status === 5 || is_hr == 1) && props.row.active == 1
             "
             dense
             round
@@ -501,7 +501,7 @@ onMounted(async () => {
 
           <q-btn
             v-if="
-              (+props.row.status === 5 && is_hr == 1) || props.row.active == 1
+              +props.row.status === 5 && is_hr == 1 && props.row.active == 1
             "
             dense
             round
@@ -516,7 +516,7 @@ onMounted(async () => {
           </q-btn>
           <q-btn
             v-if="
-              (+props.row.status !== 5 && is_hr == 1) || props.row.active == 1
+              +props.row.status !== 5 && is_hr == 1 && props.row.active == 1
             "
             dense
             round
