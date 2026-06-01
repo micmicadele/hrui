@@ -142,7 +142,15 @@ const moveToDifferentMRF = async (props) => {
 watch(
   () => tab.value,
   (newVal, oldVal) => {
+    rows.value = dump_val.value;
+
+    if (newVal == "Cancelled") {
+      rows.value = rows.value.filter((v) => v.active == 1);
+      return;
+    }
+
     filter.value = newVal;
+    return;
   }
 );
 
@@ -244,6 +252,12 @@ onMounted(async () => {
             :ripple="{ color: 'primary' }"
             name="Hired"
             label="Hired Applicants"
+          />
+
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="Cancelled"
+            label="Cancelled Requests"
           />
         </q-tabs>
         <q-space />
