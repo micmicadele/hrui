@@ -374,7 +374,7 @@ onMounted(async () => {
           <q-tab
             :ripple="{ color: 'primary' }"
             name="6"
-            label="Cancelled Requests"
+            label="Inactive Requests"
           />
         </q-tabs>
         <q-space />
