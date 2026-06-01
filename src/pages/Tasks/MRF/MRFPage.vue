@@ -458,6 +458,7 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
+            v-if="props.row.active == 1"
             dense
             round
             flat
@@ -483,7 +484,9 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="+props.row.status === 5 || is_hr == 1"
+            v-if="
+              +props.row.status === 5 || is_hr == 1 || props.row.active == 1
+            "
             dense
             round
             flat
@@ -497,7 +500,9 @@ onMounted(async () => {
           </q-btn>
 
           <q-btn
-            v-if="+props.row.status === 5 && is_hr == 1"
+            v-if="
+              (+props.row.status === 5 && is_hr == 1) || props.row.active == 1
+            "
             dense
             round
             flat
@@ -510,7 +515,9 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="+props.row.status !== 5 && is_hr == 1"
+            v-if="
+              (+props.row.status !== 5 && is_hr == 1) || props.row.active == 1
+            "
             dense
             round
             flat
