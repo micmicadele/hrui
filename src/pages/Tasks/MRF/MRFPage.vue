@@ -458,7 +458,6 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="props.row.active == 1"
             dense
             round
             flat
