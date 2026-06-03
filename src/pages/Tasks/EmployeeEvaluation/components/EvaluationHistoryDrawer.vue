@@ -32,11 +32,15 @@ const pagination = ref({
 
 const getEmployeeId = (row) =>
   row?.EmpID ||
+  row?.EmpId ||
+  row?.empID ||
   row?.empid ||
   row?.EmployeeEmpID ||
+  row?.EmployeeEmpId ||
   row?.employeeEmpID ||
   row?.employee_id ||
   row?.EmployeeID ||
+  row?.employeeID ||
   row?.employeeId;
 
 const cleanValue = (value) => String(value ?? "").trim();
@@ -319,9 +323,15 @@ const printJobDescription = async (row) => {
   const positionId = getPositionId(row);
   const evaluationId = getRowKey(row);
   const employeeSource = props.employee || {};
+  const employeeId = getEmployeeId(row) || getEmployeeId(employeeSource);
 
   if (!positionId) {
     notifyError(null, "No job description found for this employee.");
+    return;
+  }
+
+  if (!employeeId) {
+    notifyError(null, "Please choose a valid employee.");
     return;
   }
 
@@ -338,7 +348,7 @@ const printJobDescription = async (row) => {
       department:
         getEmployeeDepartment(row) || getEmployeeDepartment(employeeSource),
       company: getEmployeeCompany(row) || getEmployeeCompany(employeeSource),
-      empid: getEmployeeId(row) || getEmployeeId(employeeSource),
+      empid: employeeId,
       UserID: emp_id,
     });
     openBlobUrl(response, `job_description_${positionId}`);

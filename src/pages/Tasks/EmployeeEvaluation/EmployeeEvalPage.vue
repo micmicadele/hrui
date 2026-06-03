@@ -149,7 +149,18 @@ const canPostEvaluation = (row) =>
   !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
 
 const getEmployeeId = (row) =>
-  row?.EmpID ?? row?.empid ?? row?.EmployeeEmpID ?? row?.employeeEmpID ?? 0;
+  row?.EmpID ??
+  row?.EmpId ??
+  row?.empID ??
+  row?.empid ??
+  row?.EmployeeEmpID ??
+  row?.EmployeeEmpId ??
+  row?.employeeEmpID ??
+  row?.employee_id ??
+  row?.EmployeeID ??
+  row?.employeeID ??
+  row?.employeeId ??
+  0;
 
 const getEvaluatorIds = (row) => [
   row?.Firstevaluate,
@@ -357,7 +368,7 @@ const getForwardTo = (row) =>
   row?.forwardto ?? row?.Forwardto ?? row?.forward_to ?? row?.ForwardTo ?? 0;
 
 const getHistoryRowKey = (row) =>
-  getEvaluationId(row) || row?.EmpID || row?.EmployeeEmpID || row?.no;
+  getEvaluationId(row) || getEmployeeId(row) || row?.no;
 
 const printEvaluation = async (row) => {
   const evaluation_id = getEvaluationId(row);
@@ -409,9 +420,15 @@ const getEmployeeCompany = (row) =>
 const printJobDescription = async (row) => {
   const position_id = getPositionId(row);
   const evaluation_id = getEvaluationId(row);
+  const employee_id = getEmployeeId(row);
 
   if (!position_id) {
     notifyError(null, `No job description found for this employee.`);
+    return;
+  }
+
+  if (!employee_id) {
+    notifyError(null, "Please choose a valid employee.");
     return;
   }
 
@@ -426,7 +443,7 @@ const printJobDescription = async (row) => {
       branch: getEmployeeBranch(row),
       department: getEmployeeDepartment(row),
       company: getEmployeeCompany(row),
-      empid: getEmployeeId(row),
+      empid: employee_id,
       UserID: emp_id,
     });
     openBlobUrl(response, `job_description_${position_id}`);
