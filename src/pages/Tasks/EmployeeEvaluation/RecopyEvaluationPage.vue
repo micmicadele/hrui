@@ -270,9 +270,16 @@ const sortedJobDescriptionHierarchy = computed(() =>
 
 const getEmployeeId = (employee) =>
   employee?.EmpID ||
+  employee?.EmpId ||
+  employee?.empID ||
   employee?.empid ||
   employee?.EmployeeEmpID ||
+  employee?.EmployeeEmpId ||
+  employee?.employeeEmpID ||
   employee?.employee_id ||
+  employee?.EmployeeID ||
+  employee?.employeeID ||
+  employee?.employeeId ||
   employee?.id;
 
 const getEmployeeName = (employee) =>
@@ -706,6 +713,9 @@ const validate = () => {
     }
 
     if (!perEmployee.employee) missing.push("Employee");
+    if (perEmployee.employee && !getEmployeeId(perEmployee.employee.employee)) {
+      missing.push("Valid employee ID");
+    }
     if (loadingJobDescription.value) missing.push("Job Description loading");
     if (
       perEmployee.employee &&
@@ -739,6 +749,9 @@ const validate = () => {
     if (!perBatch.sourceTo) missing.push("Source Period To");
     if (!selectedBatchEmployees.value.length)
       missing.push("Selected employees");
+    if (selectedBatchEmployees.value.some((employee) => !getEmployeeId(employee))) {
+      missing.push("Valid employee ID");
+    }
 
     if (!common.finalEvaluator) missing.push("Final Evaluator");
   }
