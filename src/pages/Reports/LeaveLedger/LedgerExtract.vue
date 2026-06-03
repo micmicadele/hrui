@@ -55,10 +55,13 @@ const storeData = async () => {
     const response = await ledgerStore.extractLeave(formData, formData.type);
 
     const { data } = response;
+    console.log(data);
     exportDataToCSV(
       data,
       (formData.type == 1 ? "NEW-EMPLOYEES" : "ALL-EMPLOYEES") +
-        `${formData.pay_freq}-${formData.Branches}-LEAVE-CREDITS-EXCEL-FOR-YEAR` +
+        `${formData.pay_freq}-${
+          formData.Branches ?? "ALL_BRANCHES"
+        }-LEAVE-CREDITS-EXCEL-FOR-YEAR` +
         formData.year
     );
     $q.notify({
