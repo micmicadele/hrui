@@ -10,9 +10,14 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const selectedHistory = ref([]);
   const isHistoryExpanded = ref(false);
 
-  const getEvaluation = async (year, params = {}) => {
+  const getEvaluation = async (year, params = {}, config = {}) => {
     const response = await api.get(`api/tasks/evaluation-monitoring/${year}`, {
-      params,
+      ...config,
+      params: {
+        ...params,
+        period_cover_to_year: year,
+        year_filter_basis: "period_cover_to",
+      },
     });
 
     const { data } = response;
