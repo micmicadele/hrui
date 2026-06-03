@@ -64,6 +64,8 @@ const rows_from_api = reactive({
   main_values: [],
   secondary_values: [],
 });
+let detailsRequestId = 0;
+let detailsAbortController = null;
 
 const evaluationTypes = [
   "3rd Month",
@@ -113,9 +115,9 @@ const getTodayDateString = () => {
   return `${year}-${month}-${day}`;
 };
 
-const syncDueEvaluationPosts = async () => {
+const syncDueEvaluationPosts = async (year = details.year) => {
   await evaluationMonitoringStore.postDueEvaluations({
-    year: details.year,
+    year,
     today: getTodayDateString(),
   });
 };
@@ -209,32 +211,50 @@ const normalizeDuePostStatus = (rows = []) =>
   });
 
 const getDetails = async () => {
+  const requestId = ++detailsRequestId;
+  const selectedYear = details.year;
+
+  detailsAbortController?.abort();
+  detailsAbortController = new AbortController();
   loading.value = true;
 
   try {
-    try {
-      if (is_hr == 1) {
-        await syncDueEvaluationPosts();
-      }
-    } catch (error) {
-      notifyError(error, "Unable to update scheduled evaluation posts.");
+    if (is_hr == 1) {
+      syncDueEvaluationPosts(selectedYear).catch((error) => {
+        notifyError(error, "Unable to update scheduled evaluation posts.");
+      });
     }
 
     const response = await evaluationMonitoringStore.getEvaluation(
-      details.year,
+      selectedYear,
       {
         emp_id,
         is_hr,
+      },
+      {
+        signal: detailsAbortController.signal,
       }
     );
+
+    if (requestId !== detailsRequestId) {
+      return;
+    }
+
     rows_from_api.secondary_values = normalizeDuePostStatus(response).filter(
       isEmployeeEvaluationRow
     );
     applyTabFilters();
   } catch (error) {
+    if (error?.code === "ERR_CANCELED" || error?.name === "CanceledError") {
+      return;
+    }
+
     notifyError(error, "Unable to load evaluations.");
   } finally {
-    loading.value = false;
+    if (requestId === detailsRequestId) {
+      detailsAbortController = null;
+      loading.value = false;
+    }
   }
 };
 

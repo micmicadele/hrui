@@ -389,13 +389,14 @@ const autosaveIndicator = computed(() => {
 });
 
 const buildProfessionalSections = (sections = []) =>
-  sections.map((section) => {
+  sections.map((section, sectionIndex) => {
     const hasChildren = Boolean(section.children?.length);
+    const displayNo = sectionIndex + 1;
     const rows = (hasChildren ? section.children : [section.parent])
       .filter((row) => row?.uid)
-      .map((row, index) => ({
+      .map((row) => ({
         uid: row.uid,
-        no: hasChildren ? index + 1 : Number(section.ordinal || index + 1),
+        no: hasChildren ? "" : displayNo,
         attribute: row.attribute,
         punctual: Number(row.punctual || 0),
         accuracy: Number(row.accuracy || 0),
@@ -411,6 +412,7 @@ const buildProfessionalSections = (sections = []) =>
     return {
       title: section.title,
       ordinal: section.ordinal,
+      displayNo,
       hasChildren,
       rows,
     };
@@ -995,7 +997,7 @@ onBeforeUnmount(() => {
               >
                 <tr v-if="section.hasChildren" class="section-row">
                   <td colspan="12">
-                    {{ section.ordinal }}. {{ section.title }}
+                    {{ section.displayNo }}. {{ section.title }}
                   </td>
                 </tr>
                 <tr v-for="row in section.rows" :key="row.uid">
