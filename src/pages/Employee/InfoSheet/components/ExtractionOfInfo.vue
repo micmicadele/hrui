@@ -118,6 +118,7 @@ const formData = reactive({
   includeAge: false,
   includeSalary: false,
   includeYears: false,
+  separateReason: null,
   activeOnly: true,
   UserID: userID,
   type: "print",
@@ -133,10 +134,7 @@ const extractDetails = async () => {
     const response = await infosheetStore.extractInfosheet(formData);
 
     if (formData.type == "print") {
-      openBlobUrl(
-        response,
-        `EMPLOYEE_INFORMATION`
-      );
+      openBlobUrl(response, `EMPLOYEE_INFORMATION`);
     }
 
     if (formData.type == "excel") {
