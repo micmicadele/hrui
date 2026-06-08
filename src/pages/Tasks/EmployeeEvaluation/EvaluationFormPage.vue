@@ -1483,8 +1483,18 @@ onBeforeUnmount(() => {
   width: 28%;
 }
 
+.professional-rating-table :deep(tbody td) {
+  padding-bottom: 3px !important;
+  padding-top: 3px !important;
+}
+
+.professional-rating-table :deep(.q-radio),
+.professional-rating-table :deep(.q-checkbox) {
+  min-height: 24px;
+}
+
 .remarks-cell {
-  padding: 5px 8px !important;
+  padding: 3px 8px !important;
   text-align: left !important;
   vertical-align: top !important;
 }
@@ -1494,14 +1504,14 @@ onBeforeUnmount(() => {
 }
 
 .professional-remarks-input :deep(.q-field__control) {
-  min-height: 38px;
+  min-height: 32px;
 }
 
 .professional-remarks-input :deep(.q-field__native) {
   line-height: 1.3;
   min-height: 22px;
-  padding-bottom: 6px;
-  padding-top: 6px;
+  padding-bottom: 4px;
+  padding-top: 4px;
   resize: none;
 }
 
@@ -1518,6 +1528,8 @@ onBeforeUnmount(() => {
   color: #111827;
   font-weight: 700;
   font-size: 1.04rem;
+  padding-bottom: 5px !important;
+  padding-top: 5px !important;
   text-align: left !important;
 }
 
