@@ -17,21 +17,24 @@ const emp = reactive({
 });
 
 const getDetails = async () => {
-  const personnelsResult = await wairStore.fetching('employees');
+  const personnelsResult = await wairStore.fetching("employees");
   console.log("personnelsResult", personnelsResult);
   if (personnelsResult && personnelsResult.data) {
-    emp.dump = personnelsResult.data.map(item => ({
+    emp.dump = personnelsResult.data.map((item) => ({
       label: item.label,
       value: item.label,
       ...item,
     }));
-    emp.options.splice(0, emp.options.length, ...personnelsResult.data.map(item => ({
-      label: item.label,
-      value: item.label,
-    })));
+    emp.options.splice(
+      0,
+      emp.options.length,
+      ...personnelsResult.data.map((item) => ({
+        label: item.label,
+        value: item.label,
+      }))
+    );
   }
-}
-
+};
 
 const filterSearch = (val, update, abort, type) => {
   update(() => {
@@ -47,7 +50,6 @@ const filterSearch = (val, update, abort, type) => {
   });
 };
 
-
 onMounted(async () => {
   await getDetails();
 });
@@ -55,11 +57,53 @@ onMounted(async () => {
 <template>
   <div class="text-body2 text-grey q-ma-sm">{{ title }}</div>
   <div class="row">
-    <q-select use-input v-model="data.safety_officer" :options="emp.options"
-      @filter="(val, update, abort) => filterSearch(val, update, abort, 'emp')" label="Safety Officer" emit-value
-      map-options outlined class="col-xs-12 col-md-4 q-pa-md" clearable />
-    <q-input class="col-xs-12 col-md-4 q-pa-md" outlined v-model="data.representative" label="Representative" />
-    <q-input class="col-xs-12 col-md-4 q-pa-md" type="date" outlined v-model="data.date_of_incident"
-      label="Date of Incident" />
+    <q-input
+      list="employees"
+      id="employees"
+      name="employees"
+      class="col-xs-12 col-md-4 q-pa-md"
+      outlined
+      v-model="data.safety_officer"
+      label="Safety Officer"
+    />
+
+    <!-- <q-select
+      use-input
+      v-model="data.safety_officer"
+      :options="emp.options"
+      @filter="(val, update, abort) => filterSearch(val, update, abort, 'emp')"
+      label="Safety Officer"
+      emit-value
+      map-options
+      outlined
+      class="col-xs-12 col-md-4 q-pa-md"
+      clearable
+    /> -->
+
+    <q-input
+      list="employees"
+      id="employees"
+      name="employees"
+      class="col-xs-12 col-md-4 q-pa-md"
+      outlined
+      v-model="data.representative"
+      label="Representative"
+    />
+
+    <datalist id="employees">
+      <option
+        v-for="employee in emp.options"
+        :key="employee.value"
+        :value="employee.label"
+      ></option>
+    </datalist>
+
+    <q-input
+      class="col-xs-12 col-md-4 q-pa-md"
+      type="date"
+      outlined
+      v-model="data.date_of_incident"
+      label="Date of Incident"
+    />
   </div>
 </template>
