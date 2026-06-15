@@ -687,6 +687,11 @@ export const tasks = {
         show: false,
         title: "Performance Evaluation Form",
       },
+      beforeEnter: (to) => {
+        if (to.params.empid) {
+          sessionStorage.setItem("hr_emp_id", to.params.empid);
+        }
+      },
       component: () =>
         import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
     },

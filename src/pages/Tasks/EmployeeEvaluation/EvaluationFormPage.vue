@@ -31,6 +31,15 @@ const notificationEmployeeId = computed(() =>
   isNotificationRoute.value ? route.params.empid : 0
 );
 
+const loginNotificationEmployee = () => {
+  if (!isNotificationRoute.value || !notificationEmployeeId.value) {
+    return;
+  }
+
+  sessionStorage.setItem("hr_emp_id", notificationEmployeeId.value);
+  SessionStorage.set("auth-store", notificationEmployeeId.value);
+};
+
 const loading = ref(false);
 const saving = ref(false);
 const activeTab = ref("professional");
@@ -534,9 +543,7 @@ const loadEvaluation = async () => {
     );
     const payload = response.data;
 
-    if (isNotificationRoute.value) {
-      await sessionStorage.setItem("hr_emp_id", notificationEmployeeId.value);
-    }
+    loginNotificationEmployee();
 
     form.head = payload.head || {};
     evaluators.value = payload.evaluators || [];
@@ -565,7 +572,11 @@ const loadEvaluation = async () => {
     autosaveStatus.value = "saved";
   } catch (error) {
     if (error?.response?.status === 403) {
-      router.push("/404/unauthorizedaccess");
+      $q.notify({
+        type: "negative",
+        message: "Unauthorized Access",
+      });
+      router.replace({ name: "route-dashboard" });
       return;
     }
 
