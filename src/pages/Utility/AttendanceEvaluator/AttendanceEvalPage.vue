@@ -63,6 +63,7 @@ const selectedRow = ref(null);
 const selectedType = ref("");
 
 const currentTimeID = ref(0);
+const timeIdReason = ref("");
 
 const selectedMonth = ref(
   months[parseFloat(new Date().getMonth().toLocaleString()).toLocaleString()]
@@ -154,8 +155,10 @@ const updateTimeID = async (data, type) => {
     TimeID: currentTimeID.value,
     EmpID: data.empid,
     UserID: userLoggedIn,
+    reason: timeIdReason.value,
   };
 
+  console.log(formData);
   try {
     let response;
     if (type == "Range") {
@@ -221,6 +224,7 @@ const updateTimeID = async (data, type) => {
     ///
     InputedRange.value = "";
     currentTimeID.value = "";
+    timeIdReason.value = "";
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -739,6 +743,7 @@ const showConfirm = (modalType, data) => {
       :rows="rows"
       :cols="cols"
       :current-time-id="currentTimeID"
+      v-model:time-id-reason="timeIdReason"
       :time-id-options="info.timeid"
       @print="print"
       @update:current-time-id="currentTimeID = $event"

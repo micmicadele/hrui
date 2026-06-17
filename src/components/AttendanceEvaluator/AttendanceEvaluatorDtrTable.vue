@@ -8,6 +8,7 @@ const props = defineProps({
   rows: Array,
   cols: Array,
   currentTimeId: [String, Number],
+  timeIdReason: String,
   timeIdOptions: Array,
 });
 
@@ -16,6 +17,7 @@ const emit = defineEmits([
   "select-row-action",
   "show-data",
   "update:currentTimeId",
+  "update:timeIdReason",
   "filter-timeid",
   "show-confirm",
 ]);
@@ -23,6 +25,11 @@ const emit = defineEmits([
 const timeIdModel = computed({
   get: () => props.currentTimeId,
   set: (value) => emit("update:currentTimeId", value),
+});
+
+const editingOftimeIDReason = computed({
+  get: () => props.timeIdReason,
+  set: (value) => emit("update:timeIdReason", value),
 });
 
 const handleTimeIdFilter = (val, update, abort) => {
@@ -284,6 +291,15 @@ const handleTimeIdFilter = (val, update, abort) => {
                 </q-item>
               </template>
             </q-select>
+            <q-input
+              label="Reason"
+              dense
+              outlined
+              class="col-xs-12 col-lg-2 q-ma-sm"
+              v-model="editingOftimeIDReason"
+              @update:model-value="(val) => console.log(val)"
+            ></q-input>
+
             <q-btn
               flat
               label="Change"
