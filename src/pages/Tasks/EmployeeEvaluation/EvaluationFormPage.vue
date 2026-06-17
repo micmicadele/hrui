@@ -31,6 +31,12 @@ const notificationEmployeeId = computed(() =>
   isNotificationRoute.value ? route.params.empid : 0
 );
 
+const evaluationHeadId = computed(() =>
+  route.query.view === "form"
+    ? route.params.id || route.params.empid
+    : route.params.id
+);
+
 const loginNotificationEmployee = () => {
   if (!isNotificationRoute.value || !notificationEmployeeId.value) {
     return;
@@ -492,7 +498,7 @@ const runAutoSave = async () => {
 
   try {
     await evaluationStore.autosaveEvaluationForm(
-      route.params.id,
+      evaluationHeadId.value,
       buildEvaluationPayload()
     );
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
@@ -538,7 +544,7 @@ const loadEvaluation = async () => {
 
   try {
     const response = await evaluationStore.getEvaluationForm(
-      route.params.id,
+      evaluationHeadId.value,
       notificationEmployeeId.value
     );
     const payload = response.data;
@@ -683,6 +689,33 @@ const remarksMinimumRule = (value) =>
 const hasIncompleteRemarks = (...values) =>
   values.some((value) => !hasMinimumWords(value));
 
+const hasPendingAssessments = async () => {
+  if (!loggedEmployeeId.value) {
+    return false;
+  }
+
+  const pendingAssessments = await evaluationStore.getPendingAssessments(
+    loggedEmployeeId.value,
+    {
+      forwardto: loggedEmployeeId.value,
+      posted: 1,
+      sort: "postdate_desc",
+    }
+  );
+
+  return pendingAssessments.some((row) => {
+    const forwardTo = Number(
+      row.forwardto ?? row.Forwardto ?? row.forward_to ?? row.ForwardTo ?? 0
+    );
+    const posted = Number(row.Posted ?? row.posted ?? 0);
+    const postDate = String(
+      row.PostDate || row.postdate || row.post_date || row.posted_at || ""
+    ).trim();
+
+    return forwardTo === loggedEmployeeId.value && posted === 1 && postDate;
+  });
+};
+
 const validateForm = () => {
   if (missingProfessionalRating()) {
     const firstMissing = firstMissingProfessionalRating();
@@ -778,6 +811,20 @@ const submitEvaluation = () => {
   passwordDialog.value = true;
 };
 
+const goBack = () => {
+  if (route.query.from === "pending-assessments") {
+    router.push({
+      name: "hr-route-evaluation-monitoring-form",
+      params: {
+        empid: Number(route.query.empid || loggedEmployeeId.value),
+      },
+    });
+    return;
+  }
+
+  router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
+};
+
 const saveEvaluation = async () => {
   if (isFormReadOnly.value) {
     passwordDialog.value = false;
@@ -801,12 +848,23 @@ const saveEvaluation = async () => {
     };
 
     const response = await evaluationStore.saveEvaluationForm(
-      route.params.id,
+      evaluationHeadId.value,
       payload
     );
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     passwordDialog.value = false;
+
+    if (await hasPendingAssessments()) {
+      router.push({
+        name: "hr-route-evaluation-monitoring-form",
+        params: {
+          empid: loggedEmployeeId.value,
+        },
+      });
+      return;
+    }
+
     router.push({ name: "hr-home-index" });
   } catch (error) {
     notifyError(error, "Unable to save evaluation.");
@@ -851,9 +909,7 @@ onBeforeUnmount(() => {
         color="primary"
         icon="arrow_back"
         class="q-pa-sm q-mr-sm"
-        @click="
-          router.push({ name: 'hr-route-evaluation-monitoring-dashboard' })
-        "
+        @click="goBack"
       />
       <PageTitle />
       <q-space />

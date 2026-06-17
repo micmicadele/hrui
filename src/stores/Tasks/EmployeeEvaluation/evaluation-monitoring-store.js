@@ -79,6 +79,20 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     return selectedHistory.value;
   };
 
+  const getPendingAssessments = async (empid, params = {}) => {
+    const response = await api.get(
+      `api/tasks/evaluation-monitoring/pending-assessments/${empid}`,
+      { params }
+    );
+
+    const rows = response.data?.data || response.data || [];
+
+    return rows.map((row, index) => ({
+      no: index + 1,
+      ...row,
+    }));
+  };
+
   const openHistoryPanel = (employee) => {
     selectedEmployee.value = employee;
     isHistoryExpanded.value = true;
@@ -124,6 +138,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     postEvaluation,
     extractExcel,
     extractPdf,
+    getPendingAssessments,
     getEmployeeEvaluationHistory,
     openHistoryPanel,
     toggleHistoryPanel,

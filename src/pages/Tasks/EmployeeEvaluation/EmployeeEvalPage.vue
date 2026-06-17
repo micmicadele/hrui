@@ -682,6 +682,9 @@ const viewEvaluation = (row) => {
     params: {
       id: evaluationId,
     },
+    query: {
+      view: "form",
+    },
   });
 };
 </script>
