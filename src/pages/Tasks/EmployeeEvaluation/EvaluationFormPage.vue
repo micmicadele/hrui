@@ -143,8 +143,7 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
   const assignedEvaluatorIndexes = rows
     .map((row, index) => (Number(row.employee_id || 0) > 0 ? index : -1))
     .filter((index) => index >= 0);
-  const finalAssignedIndex =
-    assignedEvaluatorIndexes.at(-1) ?? rows.length - 1;
+  const finalAssignedIndex = assignedEvaluatorIndexes.at(-1) ?? rows.length - 1;
   const isPosted =
     Number(head.is_posted ?? head.status ?? head.final ?? 0) === 1 ||
     head.is_posted === true;

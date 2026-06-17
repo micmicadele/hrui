@@ -119,6 +119,8 @@ const loginPeopleHubEmployee = async () => {
     return false;
   }
 
+  sessionStorage.setItem("hr_emp_id", requestedEmployeeId.value);
+
   if (loggedEmployeeId.value !== requestedEmployeeId.value) {
     const uac = await authStore.login(requestedEmployeeId.value);
 
@@ -130,7 +132,6 @@ const loginPeopleHubEmployee = async () => {
     loggedEmployeeId.value = Number(SessionStorage.getItem("auth-store") || 0);
   }
 
-  sessionStorage.setItem("hr_emp_id", requestedEmployeeId.value);
   return true;
 };
 
