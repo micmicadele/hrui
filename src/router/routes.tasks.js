@@ -667,7 +667,7 @@ export const tasks = {
         import("pages/Tasks/EmployeeEvaluation/RecopyEvaluationPage.vue"),
     },
     {
-      path: "/tasks/evaluation-monitoring/form/:empid",
+      path: "/tasks/evaluation-monitoring/page/:empid",
       name: "hr-route-evaluation-monitoring-form",
       meta: {
         requiresAuth: false,
@@ -676,9 +676,7 @@ export const tasks = {
         title: "Pending Evaluations for Assessment",
       },
       component: () =>
-        import(
-          "../pages/Tasks/EmployeeEvaluation/EvaluationAssessmentList.vue"
-        ),
+        import("pages/Tasks/EmployeeEvaluation/EvaluationAssessmentList.vue"),
     },
     {
       path: "/tasks/evaluation-monitoring/form/:id",
@@ -690,10 +688,9 @@ export const tasks = {
         title: "Performance Evaluation Form",
       },
       component: () =>
-        import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+        import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
     },
     //early dismissal
-
     {
       path: "/tasks/early-dismissal",
       name: "hr-route-early-dismissal-dashboard",
