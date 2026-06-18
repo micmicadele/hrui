@@ -667,6 +667,18 @@ export const tasks = {
         import("pages/Tasks/EmployeeEvaluation/RecopyEvaluationPage.vue"),
     },
     {
+      path: "/tasks/evaluation-monitoring/page/:empid",
+      name: "hr-route-evaluation-monitoring-form",
+      meta: {
+        requiresAuth: false,
+        groupName: "Tasks",
+        show: false,
+        title: "Pending Evaluations for Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EvaluationAssessmentList.vue"),
+    },
+    {
       path: "/tasks/evaluation-monitoring/form/:id",
       name: "hr-route-evaluation-monitoring-form-view",
       meta: {
@@ -676,27 +688,9 @@ export const tasks = {
         title: "Performance Evaluation Form",
       },
       component: () =>
-        import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
-    },
-    {
-      path: "/tasks/evaluation-monitoring/form/:id/:empid",
-      name: "hr-route-evaluation-monitoring-form",
-      meta: {
-        requiresAuth: false,
-        groupName: "Tasks",
-        show: false,
-        title: "Performance Evaluation Form",
-      },
-      beforeEnter: (to) => {
-        if (to.params.empid) {
-          sessionStorage.setItem("hr_emp_id", to.params.empid);
-        }
-      },
-      component: () =>
-        import("../pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+        import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
     },
     //early dismissal
-
     {
       path: "/tasks/early-dismissal",
       name: "hr-route-early-dismissal-dashboard",
