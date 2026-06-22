@@ -198,7 +198,7 @@ watch(
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
-              :disable="props.row.status != 0"
+              :disable="props.row.status != 0 || props.row.is_deleted == 1"
               dense
               round
               flat
@@ -211,6 +211,7 @@ watch(
               </q-tooltip>
             </q-btn>
             <q-btn
+              :disable="props.row.is_deleted == 1"
               dense
               round
               flat
