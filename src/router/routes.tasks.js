@@ -163,6 +163,16 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
     },
+    {
+      path: "/tasks/calamity-fund/enrollment/add",
+      name: "hr-route-calamity-fund-enrollment-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Calamity Fund Enrollment",
+      },
+      component: () => import("pages/Tasks/CFD/EnrollmentAdd.vue"),
+    },
     //APE
     {
       path: "/tasks/ape-result",

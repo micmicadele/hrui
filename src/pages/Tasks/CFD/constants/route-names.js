@@ -11,5 +11,9 @@ export const redirect = () => {
     return router.push({ name: "hr-route-calamity-fund-add" });
   };
 
-  return { dashboard_page, add_page };
+  const enrollment_add_page = () => {
+    return router.push({ name: "hr-route-calamity-fund-enrollment-add" });
+  };
+
+  return { dashboard_page, add_page, enrollment_add_page };
 };
