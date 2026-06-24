@@ -217,19 +217,23 @@ const getEnrollmentStatusValue = (row) => {
     return 0;
   }
 
-  if (bsalary > 0) {
-    return 1;
-  }
-
-  if (bsalary <= 0) {
-    return 2;
-  }
-
   if (statusText === "1" || statusText === "enrolled") {
     return 1;
   }
 
   if (statusText === "2" || statusText === "not yet enrolled") {
+    return 2;
+  }
+
+  if (statusText === "3" || statusText === "cancelled") {
+    return 3;
+  }
+
+  if (bsalary > 0) {
+    return 1;
+  }
+
+  if (bsalary <= 0) {
     return 2;
   }
 

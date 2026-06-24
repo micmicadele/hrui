@@ -148,7 +148,7 @@ export const tasks = {
         show: true,
         linkLabel: "CFD",
         icon: "assignment_ind",
-        title: "Calamity Fund Dismemberment",
+        title: "Employee Calamity Fund",
         MenuCode: "600400",
       },
       component: () => import("pages/Tasks/CFD/CFDPage.vue"),

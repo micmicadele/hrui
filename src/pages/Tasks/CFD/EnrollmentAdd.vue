@@ -6,6 +6,7 @@ import { reactive, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import EnrollmentForm from "./EnrollmentForm.vue";
+import { checkTypeOf } from "src/hooks/dataUtility";
 
 const link = redirect();
 const cfdStore = useCFDStore();
@@ -16,11 +17,31 @@ const is_hr = SessionStorage.getItem("is_hr");
 const initialValue = {
   empId: is_hr == 1 ? "" : +empid,
   employeeName: "",
+  dateHired: "",
   position: "",
   branch: "",
   department: "",
   presentAddress: "",
   provincialAddress: "",
+  hunit: "",
+  hstreet: "",
+  hlot: "",
+  hbuilding: "",
+  hsubd: "",
+  hregion: "",
+  hprovince: "",
+  hcity: "",
+  hbrgy: "",
+  punit: "",
+  pstreet: "",
+  plot: "",
+  pbuilding: "",
+  psubd: "",
+  pregion: "",
+  pprovince: "",
+  pcity: "",
+  pbrgy: "",
+  is_same: false,
   presentAddressPhoto: null,
   provincialAddressPhoto: null,
   addedBy: empid,
@@ -40,6 +61,27 @@ const dialog = reactive({
 const data = reactive(initialValue);
 const $q = useQuasar();
 
+const addressFields = [
+  "hunit",
+  "hstreet",
+  "hlot",
+  "hbuilding",
+  "hsubd",
+  "hregion",
+  "hprovince",
+  "hcity",
+  "hbrgy",
+  "punit",
+  "pstreet",
+  "plot",
+  "pbuilding",
+  "psubd",
+  "pregion",
+  "pprovince",
+  "pcity",
+  "pbrgy",
+];
+
 const getMissingPhotoFields = () =>
   [
     {
@@ -54,8 +96,33 @@ const getMissingPhotoFields = () =>
     .filter((field) => !field.value)
     .map((field) => field.label);
 
+const getUploadFile = (file) => {
+  if (Array.isArray(file)) {
+    return file[0] ?? null;
+  }
+
+  if (file?.length && file[0]) {
+    return file[0];
+  }
+
+  return file?.__file ?? file?.file ?? file ?? null;
+};
+
 const storeData = async () => {
   const missingPhotoFields = getMissingPhotoFields();
+  const presentAddressPhoto = getUploadFile(data.presentAddressPhoto);
+  const provincialAddressPhoto = getUploadFile(data.provincialAddressPhoto);
+
+  if (!presentAddressPhoto && !missingPhotoFields.includes("Present Address Photo")) {
+    missingPhotoFields.push("Present Address Photo");
+  }
+
+  if (
+    !provincialAddressPhoto &&
+    !missingPhotoFields.includes("Provincial Address Photo")
+  ) {
+    missingPhotoFields.push("Provincial Address Photo");
+  }
 
   if (missingPhotoFields.length > 0) {
     $q.notify({
@@ -73,8 +140,11 @@ const storeData = async () => {
   formData.append("empId", data.empId);
   formData.append("presentAddress", data.presentAddress);
   formData.append("provincialAddress", data.provincialAddress);
-  formData.append("presentAddressPhoto", data.presentAddressPhoto);
-  formData.append("provincialAddressPhoto", data.provincialAddressPhoto);
+  addressFields.forEach((field) => {
+    formData.append(field, checkTypeOf(data[field]));
+  });
+  formData.append("presentAddressPhoto", presentAddressPhoto);
+  formData.append("provincialAddressPhoto", provincialAddressPhoto);
   formData.append("addedBy", data.addedBy);
   formData.append("approved", data.approved);
   formData.append("status", data.status);
