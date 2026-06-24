@@ -81,10 +81,7 @@ const printDetails = async () => {
   try {
     const response = await timeAdjustmentStore.printAdjustment(formData);
 
-    openBlobUrl(
-      response,
-      `time_adjustment_form_${formData.adjno}`,
-    );
+    openBlobUrl(response, `time_adjustment_form_${formData.adjno}`);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -107,12 +104,12 @@ const deleteFiling = async () => {
     // forms
     $q.notify({
       type: "positive",
-      message: `${response.data.message}.`,
+      message: `${response?.data?.message}.`,
     });
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}.`,
+      message: `${error?.response?.data?.message}.`,
     });
   }
 
@@ -201,7 +198,7 @@ watch(
         <template v-slot:body-cell-action="props">
           <q-td>
             <q-btn
-              :disable="props.row.status != 0"
+              :disable="props.row.status != 0 || props.row.is_deleted == 1"
               dense
               round
               flat
@@ -214,6 +211,7 @@ watch(
               </q-tooltip>
             </q-btn>
             <q-btn
+              :disable="props.row.is_deleted == 1"
               dense
               round
               flat

@@ -41,9 +41,7 @@ export const useTimeRecordAdjustmentStore = defineStore(storeName, () => {
       formData
     );
 
-    const { data } = response;
-
-    return data;
+    return response;
   };
 
   const saveAdjustment = async (formData) => {
