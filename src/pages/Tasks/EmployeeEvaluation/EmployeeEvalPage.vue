@@ -24,6 +24,7 @@ const { openBlobUrl } = usePrintBlob();
 
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const hasHrAccess = Number(is_hr) === 1;
 const loading = ref(true);
 const posting = ref(false);
 const filter = ref("");
@@ -141,12 +142,15 @@ const isDuePostDate = (row) => {
 
 const getFinalStatus = (row) => Number(row?.Final ?? row?.final ?? 0);
 
-const canDeleteEvaluation = (row) => getFinalStatus(row) === 0;
+const canDeleteEvaluation = (row) => hasHrAccess && getFinalStatus(row) === 0;
 
 const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
 
 const canPostEvaluation = (row) =>
+  hasHrAccess &&
   !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
+
+const canViewEvaluation = () => hasHrAccess;
 
 const getEmployeeId = (row) =>
   row?.EmpID ??
@@ -162,36 +166,14 @@ const getEmployeeId = (row) =>
   row?.employeeId ??
   0;
 
-const getEvaluatorIds = (row) => [
-  row?.Firstevaluate,
-  row?.firstevaluate,
-  row?.FirstEvaluatorId,
-  row?.first_evaluator_id,
-  row?.Secondevaluate,
-  row?.secondevaluate,
-  row?.SecondEvaluatorId,
-  row?.second_evaluator_id,
-  row?.Thirdevaluate,
-  row?.thirdevaluate,
-  row?.ThirdEvaluatorId,
-  row?.third_evaluator_id,
-  row?.forwardto,
-  row?.Forwardto,
-  row?.forward_to,
-  row?.ForwardTo,
-];
-
 const isEmployeeEvaluationRow = (row) => {
-  if (is_hr == 1) {
+  if (hasHrAccess) {
     return true;
   }
 
   const currentEmployeeId = Number(emp_id || 0);
 
-  return (
-    Number(getEmployeeId(row) || 0) === currentEmployeeId ||
-    getEvaluatorIds(row).some((id) => Number(id || 0) === currentEmployeeId)
-  );
+  return Number(getEmployeeId(row) || 0) === currentEmployeeId;
 };
 
 const isCancelledEvaluation = (row) =>
@@ -337,6 +319,11 @@ onMounted(async () => {
 });
 
 const deleteEvaluation = async (id) => {
+  if (!hasHrAccess) {
+    notifyError(null, "Deleting evaluations is for HR access only.");
+    return;
+  }
+
   loading.value = true;
   try {
     const response = await evaluationMonitoringStore.deleteEvaluation(
@@ -454,6 +441,11 @@ const printJobDescription = async (row) => {
 };
 
 const confirm_action = (id, type) => {
+  if (type === "delete" && !hasHrAccess) {
+    notifyError(null, "Deleting evaluations is for HR access only.");
+    return;
+  }
+
   if (id == "") {
     notifyError(null, `Please choose valid evaluation ID!`);
     return;
@@ -481,6 +473,11 @@ const confirm_action = (id, type) => {
 };
 
 const openPostEvaluationDialog = (row) => {
+  if (!hasHrAccess) {
+    notifyError(null, "Posting evaluations is for HR access only.");
+    return;
+  }
+
   if (!canPostEvaluation(row)) {
     return;
   }
@@ -498,6 +495,11 @@ const openPostEvaluationDialog = (row) => {
 };
 
 const savePostEvaluation = async () => {
+  if (!hasHrAccess) {
+    notifyError(null, "Posting evaluations is for HR access only.");
+    return;
+  }
+
   if (!postForm.HeadID) {
     notifyError(null, "Please choose valid evaluation ID!");
     return;
@@ -670,6 +672,11 @@ const isHistoryRowOpen = (row) =>
   getHistoryRowKey(historyEmployee.value) === getHistoryRowKey(row);
 
 const viewEvaluation = (row) => {
+  if (!canViewEvaluation(row)) {
+    notifyError(null, "Viewing evaluations is for HR access only.");
+    return;
+  }
+
   const evaluationId = getEvaluationId(row);
 
   if (!evaluationId) {
@@ -901,6 +908,7 @@ const viewEvaluation = (row) => {
                   flat
                   icon="visibility"
                   align="center"
+                  :disable="!canViewEvaluation(props.row)"
                   @click="viewEvaluation(props.row)"
                 >
                   <q-tooltip
@@ -911,7 +919,6 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                 </q-btn>
                 <q-btn
-                  v-if="is_hr == 1"
                   dense
                   round
                   flat
@@ -928,7 +935,6 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                 </q-btn>
                 <q-btn
-                  v-if="is_hr == 1"
                   :disable="!canDeleteEvaluation(props.row)"
                   dense
                   round

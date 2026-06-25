@@ -148,7 +148,7 @@ export const tasks = {
         show: true,
         linkLabel: "CFD",
         icon: "assignment_ind",
-        title: "Calamity Fund Dismemberment",
+        title: "Employee Calamity Fund",
         MenuCode: "600400",
       },
       component: () => import("pages/Tasks/CFD/CFDPage.vue"),
@@ -162,6 +162,16 @@ export const tasks = {
         title: "Calamity Fund Dismemberment",
       },
       component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
+    },
+    {
+      path: "/tasks/calamity-fund/enrollment/add",
+      name: "hr-route-calamity-fund-enrollment-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Calamity Fund Enrollment",
+      },
+      component: () => import("pages/Tasks/CFD/EnrollmentAdd.vue"),
     },
     //APE
     {

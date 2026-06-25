@@ -4,14 +4,19 @@ import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
+import { enrollmentColumns } from "./constants/enrollment-columns";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "src/pages/Tasks/CFD/components/ChipStatus.vue";
+import EnrollmentChipStatus from "src/pages/Tasks/CFD/components/EnrollmentChipStatus.vue";
+import CFDNewRequestMenu from "src/pages/Tasks/CFD/components/CFDNewRequestMenu.vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import CFDExcel from "src/components/CustomDialogs/CFDExcel.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import "./CFDPage.css";
 
-const rows = ref([]);
+const dismembermentRows = ref([]);
+const enrollmentRows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
@@ -19,26 +24,53 @@ const cfdStore = useCFDStore();
 const link = redirect();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
+const isHrAccess = [true, 1, "1", "true"].includes(is_hr);
 const isLoading = ref(false);
 const is_member = ref(0);
-const tab = ref("");
+const enrollment_status = ref("Not Yet Enrolled");
+const requestTab = ref("enrollment");
+const statusTab = ref("");
+const enrollmentStatusTab = ref("");
 const dump_val = ref([]);
+const enrollmentDump = ref([]);
 const row_val = ref();
 
+const isOwnEmployeeRow = (row) =>
+  Number(row?.empId ?? row?.EmpID ?? row?.empid ?? 0) === Number(emp_id);
+
 const getDetails = async () => {
-  if (is_hr == 0) {
-    return await cfdStore.getCFDByRequestor(emp_id);
-  } else if (is_hr == 1) {
-    return await cfdStore.getAllCFD();
+  let rows = [];
+
+  if (!isHrAccess) {
+    rows = await cfdStore.getCFDByRequestor(emp_id);
+    return rows.filter(isOwnEmployeeRow);
   }
+
+  return await cfdStore.getAllCFD();
+};
+
+const getEnrollmentDetails = async () => {
+  let rows = [];
+
+  if (!isHrAccess) {
+    rows = await cfdStore.getEnrollmentByRequestor(emp_id);
+    return rows.filter(isOwnEmployeeRow);
+  }
+
+  return await cfdStore.getAllEnrollment();
 };
 
 const checkIfMember = async () => {
-  if (is_hr == 0) {
+  if (!isHrAccess) {
     const response = await cfdStore.checkIfMember(emp_id);
-    if (response.data.is_cfd_member == true) {
-      is_member.value = 1;
-    }
+    is_member.value = response.data.is_cfd_member == true ? 1 : 0;
+  }
+};
+
+const checkEnrollmentStatus = async () => {
+  if (!isHrAccess) {
+    const response = await cfdStore.getEnrollmentStatus(emp_id);
+    enrollment_status.value = response.status;
   }
 };
 
@@ -64,12 +96,50 @@ const action = async () => {
       message: `${response.data.message}`,
     });
 
-    rows.value = await getDetails();
-    dump_val.value = await rows.value;
+    dismembermentRows.value = await getDetails();
+    dump_val.value = await dismembermentRows.value;
   } catch (error) {
     $q.notify({
       type: "negative",
       message: `${error.response.data.message}`,
+    });
+  }
+  isLoading.value = false;
+};
+
+const enrollmentAction = async () => {
+  isLoading.value = true;
+
+  const formData = {
+    Data: [
+      {
+        id: row_val.value.id,
+        action: "Cancelled",
+        approver: row_val.value.approved,
+      },
+    ],
+    action: "Cancelled",
+  };
+
+  try {
+    const response = await cfdStore.approveEnrollment(formData);
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    enrollmentRows.value = await getEnrollmentDetails();
+    enrollmentDump.value = await enrollmentRows.value;
+    applyEnrollmentStatusFilter();
+    await checkEnrollmentStatus();
+    await checkIfMember();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${
+        error.response?.data?.message ?? error.response?.data?.error
+      }`,
     });
   }
   isLoading.value = false;
@@ -88,7 +158,6 @@ const confirmAction = (type, val) => {
   dialog.show = true;
   dialog.type = type;
 
-  //
   switch (type) {
     case "cancel":
       dialog.title =
@@ -98,34 +167,248 @@ const confirmAction = (type, val) => {
       row_val.value = val;
       dialog.action = action;
       break;
+    case "enrollmentCancel":
+      dialog.title =
+        "Are you sure you want to " + val.action + " this enrollment request?";
+      row_val.value = val;
+      dialog.action = enrollmentAction;
+      break;
     case "print":
       dialog.title = "Please select parameters for extraction.";
   }
 };
 
+const selectRequestType = (type) => {
+  if (type == "enrollment") {
+    if (!canAddEnrollmentRequest()) {
+      return;
+    }
+
+    link.enrollment_add_page();
+    return;
+  }
+
+  if (!canAddDismembermentRequest()) {
+    return;
+  }
+
+  link.add_page();
+};
+
+const isEnrollmentPending = () =>
+  enrollment_status.value === "Pending Verification";
+const isEnrolled = () => enrollment_status.value === "Enrolled";
+const canAddEnrollmentRequest = () =>
+  isHrAccess || (!isEnrollmentPending() && !isEnrolled());
+const canAddDismembermentRequest = () =>
+  isHrAccess || (isEnrolled() && is_member.value == 1);
+
+const getBsalary = (row) =>
+  Number(row?.BSalary ?? row?.bsalary ?? row?.Bsalary ?? row?.bSalary ?? 0);
+
+const getEnrollmentStatusValue = (row) => {
+  const rawStatus = row?.status ?? row?.Status ?? row?.enrollment_status;
+  const statusText = String(rawStatus ?? "")
+    .toLowerCase()
+    .trim();
+  const bsalary = getBsalary(row);
+
+  if (statusText === "0" || statusText === "pending verification") {
+    return 0;
+  }
+
+  if (statusText === "1" || statusText === "enrolled") {
+    return 1;
+  }
+
+  if (statusText === "2" || statusText === "not yet enrolled") {
+    return 2;
+  }
+
+  if (statusText === "3" || statusText === "cancelled") {
+    return 3;
+  }
+
+  if (bsalary > 0) {
+    return 1;
+  }
+
+  if (bsalary <= 0) {
+    return 2;
+  }
+
+  return rawStatus === "" || rawStatus === null || rawStatus === undefined
+    ? null
+    : Number(rawStatus);
+};
+
+const applyEnrollmentStatusFilter = () => {
+  enrollmentRows.value = enrollmentDump.value.map((row) => ({
+    ...row,
+    status: getEnrollmentStatusValue(row),
+  }));
+
+  if (enrollmentStatusTab.value === "") {
+    return;
+  }
+
+  enrollmentRows.value = enrollmentRows.value.filter((row) => {
+    const status = getEnrollmentStatusValue(row);
+
+    return String(status) === enrollmentStatusTab.value;
+  });
+};
+
 watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
+  () => statusTab.value,
+  (newVal) => {
+    dismembermentRows.value = dump_val.value;
     if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.status == newVal);
+      dismembermentRows.value = dismembermentRows.value.filter(
+        (row) => row.status == newVal
+      );
     }
   }
 );
 
+watch(() => enrollmentStatusTab.value, applyEnrollmentStatusFilter);
+
 onMounted(async () => {
-  await checkIfMember();
-  rows.value = await getDetails();
-  dump_val.value = await rows.value;
-  loading.value = false;
+  try {
+    await checkIfMember();
+    await checkEnrollmentStatus();
+    dismembermentRows.value = await getDetails();
+    enrollmentRows.value = await getEnrollmentDetails();
+    dump_val.value = await dismembermentRows.value;
+    enrollmentDump.value = await enrollmentRows.value;
+    applyEnrollmentStatusFilter();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message:
+        error.response?.data?.message ??
+        error.response?.data?.error ??
+        "Unable to load calamity fund records.",
+    });
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
+
 <template>
   <PageWrapper>
     <PageTitle />
     <q-table
+      v-if="requestTab == 'enrollment'"
       :dense="$q.screen.lt.md"
-      :rows="rows"
+      :rows="enrollmentRows"
+      :columns="enrollmentColumns"
+      row-key="empId"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:top>
+        <div class="full-width">
+          <div class="cfd-toolbar-row">
+            <div class="cfd-toolbar-left">
+              <CFDNewRequestMenu
+                :can-add-enrollment="canAddEnrollmentRequest()"
+                :can-add-dismemberment="canAddDismembermentRequest()"
+                @select="selectRequestType"
+              />
+            </div>
+            <q-tabs
+              v-model="requestTab"
+              narrow-indicator
+              dense
+              align="center"
+              class="cfd-main-tabs text-secondary"
+            >
+              <q-tab name="enrollment" label="Enrollment" />
+              <q-tab name="dismemberment" label="Dismemberment" />
+            </q-tabs>
+            <div class="cfd-toolbar-right">
+              <q-input
+                borderless
+                dense
+                debounce="300"
+                v-model="filter"
+                placeholder="Search"
+              >
+                <template v-slot:append>
+                  <q-icon name="search" />
+                </template>
+              </q-input>
+            </div>
+          </div>
+
+          <div class="cfd-subtabs-row q-mt-sm">
+            <q-tabs
+              v-model="enrollmentStatusTab"
+              narrow-indicator
+              dense
+              align="center"
+              class="cfd-status-tabs text-secondary"
+            >
+              <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="0"
+                label="Pending Verification"
+              />
+              <q-tab :ripple="{ color: 'primary' }" name="1" label="Enrolled" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="2"
+                label="Not Yet Enrolled"
+              />
+            </q-tabs>
+          </div>
+        </div>
+      </template>
+
+      <template v-slot:body-cell-status="props">
+        <q-td :props="props">
+          <EnrollmentChipStatus
+            :status="getEnrollmentStatusValue(props.row)"
+            :bsalary="getBsalary(props.row)"
+          />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            v-if="
+              (props.row.empId == emp_id || isHrAccess) && props.row.status == 0
+            "
+            dense
+            round
+            flat
+            icon="cancel"
+            align="center"
+            @click="
+              confirmAction('enrollmentCancel', {
+                action: 'cancel',
+                ...props.row,
+              })
+            "
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Cancel
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
+    </q-table>
+
+    <q-table
+      v-if="requestTab == 'dismemberment'"
+      :dense="$q.screen.lt.md"
+      :rows="dismembermentRows"
       :columns="columns"
       row-key="rsno"
       :filter="filter"
@@ -134,54 +417,80 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1 || is_member == 1"
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        />
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
-          <q-tab :ripple="{ color: 'primary' }" name="2" label="Disapproved" />
-          <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
-        </q-tabs>
-        <q-space />
-        <q-btn
-          v-if="is_hr == 1 || is_member == 1"
-          color="primary q-px-md"
-          dense
-          flat
-          icon="archive"
-          align="center"
-          @click="confirmAction('print', { action: 'print' })"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <div class="full-width">
+          <div class="cfd-toolbar-row">
+            <div class="cfd-toolbar-left">
+              <CFDNewRequestMenu
+                :can-add-enrollment="canAddEnrollmentRequest()"
+                :can-add-dismemberment="canAddDismembermentRequest()"
+                @select="selectRequestType"
+              />
+            </div>
+            <q-tabs
+              v-model="requestTab"
+              narrow-indicator
+              dense
+              align="center"
+              class="cfd-main-tabs text-secondary"
+            >
+              <q-tab name="enrollment" label="Enrollment" />
+              <q-tab name="dismemberment" label="Dismemberment" />
+            </q-tabs>
+            <div class="cfd-toolbar-right">
+              <q-btn
+                v-if="isHrAccess || is_member == 1"
+                color="primary q-px-md"
+                dense
+                flat
+                icon="archive"
+                align="center"
+                @click="confirmAction('print', { action: 'print' })"
+              >
+                <q-tooltip
+                  content-class="bg-grey-9 text-white"
+                  :offset="[5, 5]"
+                >
+                  Generate Excel
+                </q-tooltip>
+              </q-btn>
+              <q-input
+                borderless
+                dense
+                debounce="300"
+                v-model="filter"
+                placeholder="Search"
+              >
+                <template v-slot:append>
+                  <q-icon name="search" />
+                </template>
+              </q-input>
+            </div>
+          </div>
+
+          <div class="cfd-subtabs-row q-mt-sm">
+            <q-tabs
+              v-model="statusTab"
+              narrow-indicator
+              dense
+              align="center"
+              class="cfd-status-tabs text-secondary"
+            >
+              <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+              <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
+              <q-tab :ripple="{ color: 'primary' }" name="1" label="Approved" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="2"
+                label="Disapproved"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="3"
+                label="Cancelled"
+              />
+            </q-tabs>
+          </div>
+        </div>
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -194,7 +503,7 @@ onMounted(async () => {
         <q-td>
           <q-btn
             v-if="
-              (props.row.empId == emp_id || is_hr == 1) && props.row.status == 0
+              (props.row.empId == emp_id || isHrAccess) && props.row.status == 0
             "
             dense
             round
@@ -211,9 +520,11 @@ onMounted(async () => {
       </template>
     </q-table>
 
-    <!-- dialog -->
-    <FormDialog v-if="dialog.type == 'cancel'" :dialog="dialog" />
-    <CFDExcel v-if="dialog.type != 'cancel'" :dialog="dialog" />
+    <FormDialog
+      v-if="dialog.type == 'cancel' || dialog.type == 'enrollmentCancel'"
+      :dialog="dialog"
+    />
+    <CFDExcel v-if="dialog.type == 'print'" :dialog="dialog" />
 
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>

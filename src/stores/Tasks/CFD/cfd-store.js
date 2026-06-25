@@ -46,6 +46,99 @@ export const useCFDStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getAllEnrollment = async () => {
+    const response = await api.get(`/api/tasks/cfd/enrollment`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((enrollment, index) => ({
+        no: index + 1,
+        Pending_Approver:
+          enrollment.Approver == "" ? "" : enrollment.Approver,
+        ...enrollment,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getEnrollmentByRequestor = async (id) => {
+    const response = await api.get(`/api/tasks/cfd/enrollment/requestor/${id}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((enrollment, index) => ({
+        no: index + 1,
+        Pending_Approver:
+          enrollment.Approver == "" ? "" : enrollment.Approver,
+        ...enrollment,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const saveEnrollment = async (formData) => {
+    const response = await api.post(`/api/tasks/cfd/enrollment/save`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response;
+  };
+
+  const approveEnrollment = async (formData) => {
+    const response = await api.patch(
+      `/api/tasks/cfd/enrollment/approve`,
+      formData
+    );
+    return response;
+  };
+
+  const getEnrollmentForApproval = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/cfd/enrollment/for-approval/${empid}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((enrollment, index) => ({
+        no: index + 1,
+        ...enrollment,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getEnrollmentEmployees = async () => {
+    const response = await api.get(`/api/tasks/cfd/enrollment/employees`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((employee, index) => ({
+        no: index + 1,
+        ...employee,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const getEnrollmentEmployee = async (empid) => {
+    const response = await api.get(
+      `/api/tasks/cfd/enrollment/employee/${empid}`
+    );
+    return response.data;
+  };
+
+  const getEnrollmentStatus = async (empid) => {
+    const response = await api.get(`/api/tasks/cfd/enrollment/status/${empid}`);
+    return response.data;
+  };
+
   const checkIfMember = async (empid) => {
     const response = await api.get(`/api/tasks/cfd/check-if-member/${empid}`);
     return response;
@@ -92,6 +185,14 @@ export const useCFDStore = defineStore(storeName, () => {
     getCFDByRequestor,
     approveCFD,
     saveCFD,
+    getAllEnrollment,
+    getEnrollmentByRequestor,
+    saveEnrollment,
+    approveEnrollment,
+    getEnrollmentForApproval,
+    getEnrollmentEmployees,
+    getEnrollmentEmployee,
+    getEnrollmentStatus,
     getCFMembers,
     checkIfMember,
     getForApproval,

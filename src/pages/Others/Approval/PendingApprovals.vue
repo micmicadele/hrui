@@ -2,8 +2,9 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { columns } from "./constants/columns.js";
+import { enrollmentColumns } from "./constants/enrollment-columns.js";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
-import { onMounted, ref, reactive } from "vue";
+import { computed, onMounted, ref, reactive } from "vue";
 import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
@@ -21,8 +22,16 @@ const emp_id = SessionStorage.getItem("auth-store");
 const row_val = ref();
 const empid = router.currentRoute.value.params.empid;
 const type = router.currentRoute.value.params.type;
+const isEnrollment = computed(() => +type === 19);
+const tableColumns = computed(() =>
+  isEnrollment.value ? enrollmentColumns : columns
+);
 
 const getDetails = async () => {
+  if (isEnrollment.value) {
+    return await cfdStore.getEnrollmentForApproval(empid);
+  }
+
   return await cfdStore.getForApproval(empid);
 };
 
@@ -44,7 +53,9 @@ const action = async () => {
   };
 
   try {
-    const response = await cfdStore.approveCFD(formData);
+    const response = isEnrollment.value
+      ? await cfdStore.approveEnrollment(formData)
+      : await cfdStore.approveCFD(formData);
 
     $q.notify({
       type: "positive",
@@ -75,8 +86,9 @@ const confirmAction = (val) => {
   dialog.title =
     "Are you sure you want to " +
     val.action +
+    " " +
     (selected.value.length > 1 ? "these" : "this") +
-    " dismemberment request" +
+    (isEnrollment.value ? " enrollment request" : " dismemberment request") +
     (selected.value.length > 1 ? "s?" : "?");
   row_val.value = val;
 };
@@ -90,7 +102,7 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="tableColumns" row-key="id" :filter="filter" :loading="loading"
       :rows-per-page-options="[0]" selection="multiple" v-model:selected="selected"
       no-data-label="No Records Available.">
       <template v-slot:top>
