@@ -11,6 +11,17 @@ export const others = {
       component: () => import("pages/Others/Approval/PendingApprovals.vue"),
     },
     {
+      path: "/others/calamity-enrollment-approval/:type/:empid",
+      name: "hr-route-calamity-enrollment-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Pending Calamity Fund Enrollment for Approval",
+      },
+      component: () =>
+        import("pages/Others/Approval/EnrollmentPendingApprovals.vue"),
+    },
+    {
       path: "/others/scheduled-leave-approval/:type/:empid",
       name: "hr-route-scheduled-leave-approval-dashboard",
       meta: {

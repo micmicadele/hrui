@@ -28,4 +28,7 @@ defineProps({
   <q-chip color="red" size="12px" text-color="white" v-show="status === 3">
     Cancelled
   </q-chip>
+  <q-chip color="red" size="12px" text-color="white" v-show="status === 4">
+    Disapproved
+  </q-chip>
 </template>
