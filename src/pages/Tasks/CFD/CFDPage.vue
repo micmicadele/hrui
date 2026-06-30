@@ -206,6 +206,9 @@ const canAddDismembermentRequest = () =>
 const getBsalary = (row) =>
   Number(row?.BSalary ?? row?.bsalary ?? row?.Bsalary ?? row?.bSalary ?? 0);
 
+const hasEnrollmentRequest = (row) =>
+  row?.id !== null && row?.id !== undefined && row?.id !== "";
+
 const getEnrollmentStatusValue = (row) => {
   const rawStatus = row?.status ?? row?.Status ?? row?.enrollment_status;
   const statusText = String(rawStatus ?? "")
@@ -213,24 +216,28 @@ const getEnrollmentStatusValue = (row) => {
     .trim();
   const bsalary = getBsalary(row);
 
-  if (statusText === "0" || statusText === "pending verification") {
-    return 0;
-  }
-
   if (statusText === "1" || statusText === "enrolled") {
     return 1;
   }
 
+  if (bsalary > 0) {
+    return 1;
+  }
+
+  if (statusText === "0" || statusText === "pending verification") {
+    return 0;
+  }
+
+  if (statusText === "disapproved") {
+    return 4;
+  }
+
   if (statusText === "2" || statusText === "not yet enrolled") {
-    return 2;
+    return hasEnrollmentRequest(row) ? 4 : 2;
   }
 
   if (statusText === "3" || statusText === "cancelled") {
     return 3;
-  }
-
-  if (bsalary > 0) {
-    return 1;
   }
 
   if (bsalary <= 0) {
@@ -242,13 +249,21 @@ const getEnrollmentStatusValue = (row) => {
     : Number(rawStatus);
 };
 
+const shouldShowEnrollmentApprover = (row) => getEnrollmentStatusValue(row) === 0;
+
 const applyEnrollmentStatusFilter = () => {
   enrollmentRows.value = enrollmentDump.value.map((row) => ({
     ...row,
     status: getEnrollmentStatusValue(row),
+    Pending_Approver: shouldShowEnrollmentApprover(row)
+      ? row.Pending_Approver
+      : "",
   }));
 
   if (enrollmentStatusTab.value === "") {
+    enrollmentRows.value = enrollmentRows.value.filter((row) =>
+      [0, 3, 4].includes(getEnrollmentStatusValue(row))
+    );
     return;
   }
 
@@ -365,6 +380,7 @@ onMounted(async () => {
                 name="2"
                 label="Not Yet Enrolled"
               />
+              <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
             </q-tabs>
           </div>
         </div>
