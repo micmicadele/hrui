@@ -2,7 +2,7 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
+import { computed, onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { enrollmentColumns } from "./constants/enrollment-columns";
 import { redirect } from "./constants/route-names";
@@ -34,6 +34,11 @@ const enrollmentStatusTab = ref("");
 const dump_val = ref([]);
 const enrollmentDump = ref([]);
 const row_val = ref();
+
+const getSearchableValue = (value) =>
+  String(value ?? "")
+    .toLowerCase()
+    .trim();
 
 const isOwnEmployeeRow = (row) =>
   Number(row?.empId ?? row?.EmpID ?? row?.empid ?? 0) === Number(emp_id);
@@ -175,6 +180,10 @@ const confirmAction = (type, val) => {
       break;
     case "print":
       dialog.title = "Please select parameters for extraction.";
+      break;
+    case "enrollmentPrint":
+      dialog.title = "Generate Calamity Enrollment Excel?";
+      break;
   }
 };
 
@@ -206,8 +215,17 @@ const canAddDismembermentRequest = () =>
 const getBsalary = (row) =>
   Number(row?.BSalary ?? row?.bsalary ?? row?.Bsalary ?? row?.bSalary ?? 0);
 
+const getEnrollmentRequestId = (row) =>
+  row?.id ??
+  row?.ID ??
+  row?.enrollment_id ??
+  row?.EnrollmentID ??
+  row?.enrollmentId;
+
 const hasEnrollmentRequest = (row) =>
-  row?.id !== null && row?.id !== undefined && row?.id !== "";
+  getEnrollmentRequestId(row) !== null &&
+  getEnrollmentRequestId(row) !== undefined &&
+  getEnrollmentRequestId(row) !== "";
 
 const getEnrollmentStatusValue = (row) => {
   const rawStatus = row?.status ?? row?.Status ?? row?.enrollment_status;
@@ -228,7 +246,7 @@ const getEnrollmentStatusValue = (row) => {
     return 0;
   }
 
-  if (statusText === "disapproved") {
+  if (statusText === "4" || statusText === "disapproved") {
     return 4;
   }
 
@@ -251,6 +269,23 @@ const getEnrollmentStatusValue = (row) => {
 
 const shouldShowEnrollmentApprover = (row) => getEnrollmentStatusValue(row) === 0;
 
+const getEnrollmentStatusLabel = (status) => {
+  switch (Number(status)) {
+    case 0:
+      return "Pending Verification";
+    case 1:
+      return "Enrolled";
+    case 2:
+      return "Not Yet Enrolled";
+    case 3:
+      return "Cancelled";
+    case 4:
+      return "Disapproved";
+    default:
+      return "";
+  }
+};
+
 const applyEnrollmentStatusFilter = () => {
   enrollmentRows.value = enrollmentDump.value.map((row) => ({
     ...row,
@@ -262,7 +297,7 @@ const applyEnrollmentStatusFilter = () => {
 
   if (enrollmentStatusTab.value === "") {
     enrollmentRows.value = enrollmentRows.value.filter((row) =>
-      [0, 3, 4].includes(getEnrollmentStatusValue(row))
+      [0, 1, 2, 3, 4].includes(getEnrollmentStatusValue(row))
     );
     return;
   }
@@ -273,6 +308,25 @@ const applyEnrollmentStatusFilter = () => {
     return String(status) === enrollmentStatusTab.value;
   });
 };
+
+const filteredEnrollmentRows = computed(() => {
+  const search = getSearchableValue(filter.value);
+
+  if (!search) {
+    return enrollmentRows.value;
+  }
+
+  return enrollmentRows.value.filter((row) => {
+    const searchableRow = {
+      ...row,
+      statusLabel: getEnrollmentStatusLabel(row.status),
+    };
+
+    return Object.values(searchableRow).some((value) =>
+      getSearchableValue(value).includes(search)
+    );
+  });
+});
 
 watch(
   () => statusTab.value,
@@ -317,10 +371,9 @@ onMounted(async () => {
     <q-table
       v-if="requestTab == 'enrollment'"
       :dense="$q.screen.lt.md"
-      :rows="enrollmentRows"
+      :rows="filteredEnrollmentRows"
       :columns="enrollmentColumns"
       row-key="empId"
-      :filter="filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
       no-data-label="No Records Available."
@@ -346,6 +399,22 @@ onMounted(async () => {
               <q-tab name="dismemberment" label="Dismemberment" />
             </q-tabs>
             <div class="cfd-toolbar-right">
+              <q-btn
+                v-if="isHrAccess || is_member == 1"
+                color="primary q-px-md"
+                dense
+                flat
+                icon="archive"
+                align="center"
+                @click="confirmAction('enrollmentPrint', { action: 'print' })"
+              >
+                <q-tooltip
+                  content-class="bg-grey-9 text-white"
+                  :offset="[5, 5]"
+                >
+                  Generate Excel
+                </q-tooltip>
+              </q-btn>
               <q-input
                 borderless
                 dense
@@ -381,6 +450,11 @@ onMounted(async () => {
                 label="Not Yet Enrolled"
               />
               <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="4"
+                label="Disapproved"
+              />
             </q-tabs>
           </div>
         </div>
@@ -541,6 +615,13 @@ onMounted(async () => {
       :dialog="dialog"
     />
     <CFDExcel v-if="dialog.type == 'print'" :dialog="dialog" />
+    <CFDExcel
+      v-if="dialog.type == 'enrollmentPrint'"
+      :dialog="dialog"
+      module="enrollment"
+      :rows="filteredEnrollmentRows"
+      :search="filter"
+    />
 
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
