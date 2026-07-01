@@ -992,8 +992,8 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.calamity-enrollment-form :deep(.q-field--with-bottom:not(.photo-upload-input)) {
-  padding-bottom: 28px !important;
+.calamity-enrollment-form :deep(.q-field.q-pa-xs:not(.photo-upload-input)) {
+  padding: 4px 4px 24px !important;
 }
 
 .photo-upload-card,
