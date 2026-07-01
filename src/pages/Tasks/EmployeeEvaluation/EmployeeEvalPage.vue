@@ -166,6 +166,8 @@ const getEmployeeId = (row) =>
   row?.employeeId ??
   0;
 
+const getEvaluationId = (row) => row?.HeadID || row?.headid || row?.id;
+
 const isEmployeeEvaluationRow = (row) => {
   if (hasHrAccess) {
     return true;
@@ -203,6 +205,35 @@ const normalizeDuePostStatus = (rows = []) =>
     };
   });
 
+const removeDuplicateEvaluations = (rows = []) => {
+  const seen = new Set();
+
+  return rows.filter((row) => {
+    const rowKey =
+      getEvaluationId(row) ||
+      [
+        getEmployeeId(row),
+        row?.Type,
+        row?.EvaluationPeriod,
+        row?.PeriodCoverFrom,
+        row?.PeriodCoverTo,
+      ]
+        .filter(Boolean)
+        .join("|");
+
+    if (!rowKey) {
+      return true;
+    }
+
+    if (seen.has(rowKey)) {
+      return false;
+    }
+
+    seen.add(rowKey);
+    return true;
+  });
+};
+
 const getDetails = async () => {
   const requestId = ++detailsRequestId;
   const selectedYear = details.year;
@@ -233,8 +264,8 @@ const getDetails = async () => {
       return;
     }
 
-    rows_from_api.secondary_values = normalizeDuePostStatus(response).filter(
-      isEmployeeEvaluationRow
+    rows_from_api.secondary_values = removeDuplicateEvaluations(
+      normalizeDuePostStatus(response).filter(isEmployeeEvaluationRow)
     );
     applyTabFilters();
   } catch (error) {
@@ -348,8 +379,6 @@ const closePeriodPopupAfterMonthSelect = (value, reason, popup) => {
     closePopup(popup);
   }
 };
-
-const getEvaluationId = (row) => row?.HeadID || row?.headid || row?.id;
 
 const getForwardTo = (row) =>
   row?.forwardto ?? row?.Forwardto ?? row?.forward_to ?? row?.ForwardTo ?? 0;
