@@ -40,16 +40,6 @@ const getSearchableValue = (value) =>
     .toLowerCase()
     .trim();
 
-const getEnrollmentEmployeeId = (row) =>
-  Number(row?.empId ?? row?.EmpID ?? row?.empid ?? 0);
-
-const sortEnrollmentByEmployeeDesc = (rows = []) =>
-  [...rows].sort(
-    (a, b) =>
-      getEnrollmentEmployeeId(b) - getEnrollmentEmployeeId(a) ||
-      Number(getEnrollmentRequestId(b) || 0) - Number(getEnrollmentRequestId(a) || 0)
-  );
-
 const isOwnEmployeeRow = (row) =>
   Number(row?.empId ?? row?.EmpID ?? row?.empid ?? 0) === Number(emp_id);
 
@@ -297,15 +287,13 @@ const getEnrollmentStatusLabel = (status) => {
 };
 
 const applyEnrollmentStatusFilter = () => {
-  enrollmentRows.value = sortEnrollmentByEmployeeDesc(
-    enrollmentDump.value.map((row) => ({
-      ...row,
-      status: getEnrollmentStatusValue(row),
-      Pending_Approver: shouldShowEnrollmentApprover(row)
-        ? row.Pending_Approver
-        : "",
-    }))
-  );
+  enrollmentRows.value = enrollmentDump.value.map((row) => ({
+    ...row,
+    status: getEnrollmentStatusValue(row),
+    Pending_Approver: shouldShowEnrollmentApprover(row)
+      ? row.Pending_Approver
+      : "",
+  }));
 
   if (enrollmentStatusTab.value === "") {
     enrollmentRows.value = enrollmentRows.value.filter((row) =>
