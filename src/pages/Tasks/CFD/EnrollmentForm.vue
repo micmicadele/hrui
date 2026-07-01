@@ -446,7 +446,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <q-form @submit.prevent="action">
+  <q-form class="calamity-enrollment-form" @submit.prevent="action">
     <CardContainer>
       <p class="text-subtitle2">Employee Information</p>
       <div class="row">
@@ -512,7 +512,7 @@ onMounted(async () => {
           outlined
           dense
           readonly
-          class="col-xs-12 col-md-4 q-pa-xs"
+          class="col-xs-12 col-md-6 q-pa-xs"
           label="Branch"
           v-model="data.branch"
         />
@@ -521,7 +521,7 @@ onMounted(async () => {
           outlined
           dense
           readonly
-          class="col-xs-12 col-md-4 q-pa-xs"
+          class="col-xs-12 col-md-6 q-pa-xs"
           label="Department"
           v-model="data.department"
         />
@@ -992,6 +992,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.calamity-enrollment-form :deep(.q-field--with-bottom:not(.photo-upload-input)) {
+  padding-bottom: 28px !important;
+}
+
 .photo-upload-card,
 .photo-preview-card {
   box-sizing: border-box;
