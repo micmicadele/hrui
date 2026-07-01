@@ -146,7 +146,7 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "CFD",
+        linkLabel: "Calamity Fund",
         icon: "assignment_ind",
         title: "Employee Calamity Fund",
         MenuCode: "600400",
