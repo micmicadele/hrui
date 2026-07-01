@@ -68,6 +68,7 @@ const form = reactive({
     strengths: "",
     weaknesses: "",
     recommendations: "",
+    employmentAction: "",
   },
   employeeRemarks: {
     comments: "",
@@ -84,6 +85,21 @@ const validationMarks = reactive({
 });
 
 const ratingOptions = [1, 2, 3, 4];
+
+const employmentActionOptionsByEvaluationType = [
+  {
+    types: ["2nd Month", "3rd Month", "5th Month"],
+    options: [
+      "For Continuation of Probationary Status",
+      "For Regularization Status",
+      "End of Contract",
+    ],
+  },
+  {
+    types: ["For Promotion", "Promotion"],
+    options: ["For Extension of 3 Months", "Recommended for the Position"],
+  },
+];
 
 const baseTabItems = [
   { name: "professional", label: "Professional Skills" },
@@ -246,6 +262,44 @@ const calculateAttributeScore = (rows = []) => {
 
   return roundScore(scoreRatio * percentMultiplier);
 };
+
+const normalizeEmploymentAction = (value) => {
+  const action = String(value || "").trim();
+
+  return action.toLowerCase() === "for extension of 3 months"
+    ? "For Extension of 3 Months"
+    : action;
+};
+
+const normalizeEvaluationType = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase();
+
+const currentEvaluationType = computed(
+  () =>
+    form.head.evaluation_type ||
+    form.head.Type ||
+    form.head.type ||
+    form.head.EvaluationType ||
+    ""
+);
+
+const employmentActionOptions = computed(() => {
+  const type = normalizeEvaluationType(currentEvaluationType.value);
+  const optionGroup = employmentActionOptionsByEvaluationType.find((group) =>
+    group.types.some((item) => normalizeEvaluationType(item) === type)
+  );
+
+  return (optionGroup?.options || []).map((option) => ({
+    label: option,
+    value: option,
+  }));
+});
+
+const shouldShowEmploymentAction = computed(
+  () => employmentActionOptions.value.length > 0
+);
 
 const ratingScores = computed(() => {
   const professional = calculateProfessionalScore(professionalSkillRows.value);
@@ -441,45 +495,55 @@ const buildAttributeRows = (rows = []) =>
     accuracy: Number(row.accuracy || 0),
   }));
 
-const buildEvaluationPayload = () => ({
-  professionalSkills: professionalSkillRows.value.map((row) => ({
-    uid: row.uid,
-    punctual: row.punctual,
-    accuracy: row.accuracy,
-    na: row.na,
-    remarks: row.remarks || "",
-    evaluatorremarks: row.remarks || "",
-  })),
-  workAttributes: form.workAttributes.map((row) => ({
-    uid: row.uid,
-    punctual: row.punctual || 0,
-    accuracy: row.accuracy || 0,
-  })),
-  personalAttributes: form.personalAttributes.map((row) => ({
-    uid: row.uid,
-    punctual: row.punctual || 0,
-    accuracy: row.accuracy || 0,
-  })),
-  evaluationRemarks: { ...form.evaluationRemarks },
-  evaluator_slot: activeEvaluatorSlot.value,
-  employeeRemarks: canEditEmployeeRemarks.value
-    ? { ...form.employeeRemarks }
-    : {},
-  scores: {
-    professionalSkills: ratingScores.value.professional,
-    workAttributes: ratingScores.value.work,
-    personalAttributes: ratingScores.value.personal,
-    totalRate: ratingScores.value.total,
-  },
-  profscore: ratingScores.value.professional,
-  workscore: ratingScores.value.work,
-  perscore: ratingScores.value.personal,
-  totalrate: ratingScores.value.total,
-  ProfAttrib: ratingScores.value.professional,
-  WorkAttrib: ratingScores.value.work,
-  PerAttrib: ratingScores.value.personal,
-  TotalRate: ratingScores.value.total,
-});
+const buildEvaluationPayload = () => {
+  const employmentAction = shouldShowEmploymentAction.value
+    ? normalizeEmploymentAction(form.evaluationRemarks.employmentAction)
+    : "";
+  const evaluationRemarks = {
+    ...form.evaluationRemarks,
+    employmentAction,
+  };
+
+  return {
+    professionalSkills: professionalSkillRows.value.map((row) => ({
+      uid: row.uid,
+      punctual: row.punctual,
+      accuracy: row.accuracy,
+      na: row.na,
+      remarks: row.remarks || "",
+      evaluatorremarks: row.remarks || "",
+    })),
+    workAttributes: form.workAttributes.map((row) => ({
+      uid: row.uid,
+      punctual: row.punctual || 0,
+      accuracy: row.accuracy || 0,
+    })),
+    personalAttributes: form.personalAttributes.map((row) => ({
+      uid: row.uid,
+      punctual: row.punctual || 0,
+      accuracy: row.accuracy || 0,
+    })),
+    evaluationRemarks,
+    evaluator_slot: activeEvaluatorSlot.value,
+    employeeRemarks: canEditEmployeeRemarks.value
+      ? { ...form.employeeRemarks }
+      : {},
+    scores: {
+      professionalSkills: ratingScores.value.professional,
+      workAttributes: ratingScores.value.work,
+      personalAttributes: ratingScores.value.personal,
+      totalRate: ratingScores.value.total,
+    },
+    profscore: ratingScores.value.professional,
+    workscore: ratingScores.value.work,
+    perscore: ratingScores.value.personal,
+    totalrate: ratingScores.value.total,
+    ProfAttrib: ratingScores.value.professional,
+    WorkAttrib: ratingScores.value.work,
+    PerAttrib: ratingScores.value.personal,
+    TotalRate: ratingScores.value.total,
+  };
+};
 
 const runAutoSave = async () => {
   if (loading.value || isFormReadOnly.value) {
@@ -569,6 +633,9 @@ const loadEvaluation = async () => {
     form.evaluationRemarks.weaknesses = evaluatorRemarks.weaknesses || "";
     form.evaluationRemarks.recommendations =
       evaluatorRemarks.recommendations || "";
+    form.evaluationRemarks.employmentAction = normalizeEmploymentAction(
+      evaluatorRemarks.employmentAction || payload.remarks?.employmentAction || ""
+    );
     form.employeeRemarks.comments = payload.remarks?.employee_comments || "";
     form.employeeRemarks.suggestion =
       payload.remarks?.other_areas_to_explore || "";
@@ -774,6 +841,15 @@ const validateForm = () => {
   }
 
   if (
+    shouldShowEmploymentAction.value &&
+    !form.evaluationRemarks.employmentAction
+  ) {
+    activeTab.value = "evaluation";
+    notifyError(null, "Please select an Employment Action.");
+    return false;
+  }
+
+  if (
     canEditEmployeeRemarks.value &&
     (hasIncompleteRemarks(
       form.employeeRemarks.comments,
@@ -890,6 +966,31 @@ watch(canViewEmployeeRemarks, (value) => {
     activeTab.value = "evaluation";
   }
 });
+
+watch(
+  [shouldShowEmploymentAction, employmentActionOptions],
+  ([isVisible, options]) => {
+    const currentAction = normalizeEmploymentAction(
+      form.evaluationRemarks.employmentAction
+    );
+
+    if (!isVisible) {
+      form.evaluationRemarks.employmentAction = "";
+      return;
+    }
+
+    if (currentAction !== form.evaluationRemarks.employmentAction) {
+      form.evaluationRemarks.employmentAction = currentAction;
+    }
+
+    if (
+      currentAction &&
+      !options.some((option) => option.value === currentAction)
+    ) {
+      form.evaluationRemarks.employmentAction = "";
+    }
+  }
+);
 
 onBeforeUnmount(() => {
   if (autosaveTimer) {
@@ -1346,6 +1447,25 @@ onBeforeUnmount(() => {
                 @update:model-value="queueAutoSave()"
               />
             </div>
+            <div v-if="shouldShowEmploymentAction" class="col-12">
+              <q-select
+                v-model="form.evaluationRemarks.employmentAction"
+                outlined
+                emit-value
+                map-options
+                label="Employment Action"
+                behavior="menu"
+                menu-anchor="bottom left"
+                menu-self="top left"
+                :menu-offset="[0, 4]"
+                popup-content-class="employment-action-menu"
+                :popup-content-style="{ maxHeight: 'min(320px, calc(100vh - 32px))' }"
+                :options="employmentActionOptions"
+                :rules="[(value) => Boolean(value) || 'Employment Action is required.']"
+                :disable="isFormReadOnly"
+                @update:model-value="queueAutoSave(true)"
+              />
+            </div>
           </div>
         </q-tab-panel>
 
@@ -1439,6 +1559,11 @@ onBeforeUnmount(() => {
 
 .evaluation-tabs {
   overflow-x: auto;
+}
+
+:global(.employment-action-menu) {
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .autosave-row {
