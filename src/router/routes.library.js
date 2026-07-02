@@ -470,5 +470,44 @@ export const library = {
       },
       component: () => import("pages/Libraries/ILO/ILOEdit.vue"),
     },
+
+    //retroactive dates
+    {
+      path: "/libraries/retroactive-date",
+      name: "hr-route-retroactive-date-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "Retroactive Date",
+        icon: "event_available",
+        title: "Retroactive Date Enrollment",
+        MenuCode: "901400",
+      },
+      component: () =>
+        import("pages/Libraries/RetroactiveDates/RetroactiveDatePage.vue"),
+    },
+    {
+      path: "/libraries/retroactive-date-profiling",
+      name: "hr-route-retroactive-date-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Retroactive Date Entry",
+      },
+      component: () =>
+        import("pages/Libraries/RetroactiveDates/RetroactiveDateAdd.vue"),
+    },
+    {
+      path: "/libraries/retroactive-date-edit/:id",
+      name: "hr-route-retroactive-date-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Retroactive Date Edit",
+      },
+      component: () =>
+        import("pages/Libraries/RetroactiveDates/RetroactiveDateEdit.vue"),
+    },
   ],
 };
