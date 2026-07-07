@@ -1448,23 +1448,41 @@ onBeforeUnmount(() => {
               />
             </div>
             <div v-if="shouldShowEmploymentAction" class="col-12">
-              <q-select
-                v-model="form.evaluationRemarks.employmentAction"
-                outlined
-                emit-value
-                map-options
-                label="Employment Action"
-                behavior="menu"
-                menu-anchor="bottom left"
-                menu-self="top left"
-                :menu-offset="[0, 4]"
-                popup-content-class="employment-action-menu"
-                :popup-content-style="{ maxHeight: 'min(320px, calc(100vh - 32px))' }"
-                :options="employmentActionOptions"
-                :rules="[(value) => Boolean(value) || 'Employment Action is required.']"
-                :disable="isFormReadOnly"
-                @update:model-value="queueAutoSave(true)"
-              />
+              <div class="employment-action-panel">
+                <div class="row items-center q-mb-sm">
+                  <q-icon
+                    name="assignment_turned_in"
+                    color="primary"
+                    size="20px"
+                    class="q-mr-sm"
+                  />
+                  <div>
+                    <div class="text-subtitle2">Employment Action</div>
+                    <div class="text-caption text-grey-7">
+                      Select the recommended action for this evaluation type.
+                    </div>
+                  </div>
+                </div>
+                <q-select
+                  v-model="form.evaluationRemarks.employmentAction"
+                  outlined
+                  emit-value
+                  map-options
+                  label="Employment Action"
+                  behavior="menu"
+                  menu-anchor="bottom left"
+                  menu-self="top left"
+                  :menu-offset="[0, 4]"
+                  popup-content-class="employment-action-menu"
+                  :popup-content-style="{ maxHeight: 'min(320px, calc(100vh - 32px))' }"
+                  :options="employmentActionOptions"
+                  :rules="[
+                    (value) => Boolean(value) || 'Employment Action is required.',
+                  ]"
+                  :disable="isFormReadOnly"
+                  @update:model-value="queueAutoSave(true)"
+                />
+              </div>
             </div>
           </div>
         </q-tab-panel>
@@ -1580,6 +1598,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
   height: 26px;
   margin: 0;
+}
+
+.employment-action-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
 }
 
 .evaluation-meta {
