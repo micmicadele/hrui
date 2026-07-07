@@ -421,7 +421,6 @@ onMounted(async () => {
           class="col-xs-12 col-md-6 q-pa-sm"
           v-model="lvobotwfh.start_date"
           mask="date"
-          readonly
           :rules="['date']"
         >
           <template v-slot:append>
@@ -450,7 +449,6 @@ onMounted(async () => {
           class="col-xs-12 col-md-6 q-pa-sm"
           v-model="lvobotwfh.end_date"
           mask="date"
-          readonly
           :rules="['date']"
         >
           <template v-slot:append>
