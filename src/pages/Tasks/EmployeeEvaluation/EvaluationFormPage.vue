@@ -82,6 +82,7 @@ const validationMarks = reactive({
   professional: {},
   work: {},
   personal: {},
+  employee: {},
 });
 
 const ratingOptions = [1, 2, 3, 4];
@@ -720,6 +721,13 @@ const clearAttributeMark = (group, row) => {
   delete validationMarks[group][row.uid];
 };
 
+const clearEmployeeMark = (field) => {
+  delete validationMarks.employee[field];
+};
+
+const isEmployeeFieldMissing = (field) =>
+  Boolean(validationMarks.employee[field]);
+
 const firstMissingProfessionalRating = () =>
   professionalSkillRows.value.find(
     (row) => !row.na && (!row.punctual || !row.accuracy)
@@ -739,6 +747,67 @@ const missingProfessionalLabel = (row) => {
   }
 
   return `Select ${missing.join(" and ")}, or check NA if not applicable.`;
+};
+
+const showRequiredQuestionMessage = () => {
+  notifyError(null, "All required questions must be answered.");
+};
+
+const validateCurrentTabRequiredQuestions = () => {
+  if (isFormReadOnly.value) {
+    return true;
+  }
+
+  if (activeTab.value === "professional" && missingProfessionalRating()) {
+    markMissingProfessionalRatings();
+    showRequiredQuestionMessage();
+    return false;
+  }
+
+  if (
+    activeTab.value === "work" &&
+    missingAttributeRating(form.workAttributes)
+  ) {
+    markMissingAttributeRatings("work", form.workAttributes);
+    showRequiredQuestionMessage();
+    return false;
+  }
+
+  if (
+    activeTab.value === "personal" &&
+    missingAttributeRating(form.personalAttributes)
+  ) {
+    markMissingAttributeRatings("personal", form.personalAttributes);
+    showRequiredQuestionMessage();
+    return false;
+  }
+
+  if (
+    activeTab.value === "employee" &&
+    canEditEmployeeRemarks.value &&
+    !form.employeeRemarks.transfer
+  ) {
+    validationMarks.employee.transfer = true;
+    showRequiredQuestionMessage();
+    return false;
+  }
+
+  return true;
+};
+
+const handleTabChange = (nextTab) => {
+  const currentIndex = tabItems.value.findIndex(
+    (tab) => tab.name === activeTab.value
+  );
+  const nextIndex = tabItems.value.findIndex((tab) => tab.name === nextTab);
+  const isMovingForward =
+    currentIndex >= 0 && nextIndex >= 0 && nextIndex > currentIndex;
+
+  if (isMovingForward && !validateCurrentTabRequiredQuestions()) {
+    return;
+  }
+
+  activeTab.value = nextTab;
 };
 
 const wordCount = (value) =>
@@ -1074,12 +1143,13 @@ onBeforeUnmount(() => {
       <q-separator />
 
       <q-tabs
-        v-model="activeTab"
+        :model-value="activeTab"
         dense
         align="left"
         class="text-primary evaluation-tabs"
         indicator-color="primary"
         narrow-indicator
+        @update:model-value="handleTabChange"
       >
         <q-tab
           v-for="tab in tabItems"
@@ -1524,7 +1594,13 @@ onBeforeUnmount(() => {
                 type="radio"
                 inline
                 :disable="!canEditEmployeeRemarks"
-                @update:model-value="queueAutoSave(true)"
+                :class="{
+                  'question-missing': isEmployeeFieldMissing('transfer'),
+                }"
+                @update:model-value="
+                  clearEmployeeMark('transfer');
+                  queueAutoSave(true);
+                "
               />
             </div>
           </div>
@@ -1797,6 +1873,17 @@ onBeforeUnmount(() => {
 
 .rating-missing :deep(.q-radio__inner),
 .rating-missing :deep(.q-checkbox__inner) {
+  color: #e11d48;
+}
+
+.question-missing {
+  background: #fff1f2;
+  border: 1px solid #e11d48;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.question-missing :deep(.q-radio__inner) {
   color: #e11d48;
 }
 
