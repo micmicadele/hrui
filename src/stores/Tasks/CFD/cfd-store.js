@@ -4,6 +4,13 @@ import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "cfd-store";
 export const useCFDStore = defineStore(storeName, () => {
+  const getEnrollmentId = (enrollment) =>
+    enrollment?.id ??
+    enrollment?.ID ??
+    enrollment?.enrollment_id ??
+    enrollment?.EnrollmentID ??
+    enrollment?.enrollmentId;
+
   const getAllCFD = async () => {
     const response = await api.get(`/api/tasks/cfd`);
     const { data } = response;
@@ -78,6 +85,28 @@ export const useCFDStore = defineStore(storeName, () => {
       return result;
     }
     return [];
+  };
+
+  const getEnrollment = async (id) => {
+    try {
+      const response = await api.get(`/api/tasks/cfd/enrollment/show/${id}`);
+      return response.data;
+    } catch (error) {
+      if (error?.response?.status !== 404) {
+        throw error;
+      }
+
+      const enrollments = await getAllEnrollment();
+      const enrollment = enrollments.find(
+        (row) => String(getEnrollmentId(row)) === String(id)
+      );
+
+      if (!enrollment) {
+        throw error;
+      }
+
+      return enrollment;
+    }
   };
 
   const saveEnrollment = async (formData) => {
@@ -187,6 +216,7 @@ export const useCFDStore = defineStore(storeName, () => {
     saveCFD,
     getAllEnrollment,
     getEnrollmentByRequestor,
+    getEnrollment,
     saveEnrollment,
     approveEnrollment,
     getEnrollmentForApproval,

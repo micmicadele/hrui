@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, onUnmounted, ref, toRefs, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, toRefs, watch } from "vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import { checkTypeOf, joinArrayOfStrings } from "src/hooks/dataUtility";
 import { useAddress } from "src/hooks/addressAPI";
@@ -13,9 +13,14 @@ const props = defineProps({
   action: Function,
   dialog: Object,
   submitting: Boolean,
+  readonly: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
+const isReadOnly = computed(() => props.readonly === true);
 
 const employees = ref([]);
 const options = ref([]);
@@ -77,6 +82,7 @@ const addressFields = [
   "city",
   "brgy",
 ];
+const savedProvincialAddress = ref(null);
 
 const formatDateField = (value) => {
   if (!value) {
@@ -120,10 +126,26 @@ const syncAddressStrings = () => {
 };
 
 const copyPresentAddressToProvincial = () => {
+  if (isReadOnly.value) {
+    return;
+  }
+
+  if (data.value.is_same === true && !savedProvincialAddress.value) {
+    savedProvincialAddress.value = Object.fromEntries(
+      addressFields.map((field) => [field, data.value[`p${field}`]])
+    );
+  }
+
   addressFields.forEach((field) => {
     data.value[`p${field}`] =
-      data.value.is_same === true ? data.value[`h${field}`] : "";
+      data.value.is_same === true
+        ? data.value[`h${field}`]
+        : savedProvincialAddress.value?.[field] ?? "";
   });
+
+  if (data.value.is_same !== true) {
+    savedProvincialAddress.value = null;
+  }
 
   syncAddressStrings();
 };
@@ -158,6 +180,8 @@ const getMissingPhotoFields = () =>
 
 const presentAddressPhotoPreview = ref("");
 const provincialAddressPhotoPreview = ref("");
+const presentAddressPhotoPreviewError = ref(false);
+const provincialAddressPhotoPreviewError = ref(false);
 const photoPreviewDialog = ref(false);
 const selectedPhotoPreview = ref("");
 const selectedPhotoPreviewLabel = ref("");
@@ -239,6 +263,14 @@ const setPhotoPreview = (file, previewRef) => {
   }
 };
 
+const handlePresentPhotoError = () => {
+  presentAddressPhotoPreviewError.value = true;
+};
+
+const handleProvincialPhotoError = () => {
+  provincialAddressPhotoPreviewError.value = true;
+};
+
 const getPreviewFileName = (file, fallback) => {
   const previewFile = getPreviewFile(file);
 
@@ -277,6 +309,16 @@ const setProvincialAddressPhotoPreview = (file) => {
   setPhotoPreview(file, provincialAddressPhotoPreview);
 };
 
+const syncPresentAddressPhotoPreview = (file) => {
+  presentAddressPhotoPreviewError.value = false;
+  setPhotoPreview(file, presentAddressPhotoPreview);
+};
+
+const syncProvincialAddressPhotoPreview = (file) => {
+  provincialAddressPhotoPreviewError.value = false;
+  setPhotoPreview(file, provincialAddressPhotoPreview);
+};
+
 const openPhotoPreview = (src, label) => {
   selectedPhotoPreview.value = src;
   selectedPhotoPreviewLabel.value = label;
@@ -307,6 +349,10 @@ const notifyRejectedPhoto = (rejectedEntries = []) => {
 };
 
 const showDialog = () => {
+  if (isReadOnly.value) {
+    return;
+  }
+
   syncAddressStrings();
 
   if (!data.value.presentAddress || !data.value.provincialAddress) {
@@ -382,7 +428,7 @@ const filterFn = (val, update) => {
 watch(
   () => data.value.empId,
   (empid) => {
-    if (!isHrAccess) {
+    if (isReadOnly.value || !isHrAccess) {
       return;
     }
 
@@ -401,13 +447,13 @@ watch(
 
 watch(
   () => data.value.presentAddressPhoto,
-  setPresentAddressPhotoPreview,
+  syncPresentAddressPhotoPreview,
   { immediate: true }
 );
 
 watch(
   () => data.value.provincialAddressPhoto,
-  setProvincialAddressPhotoPreview,
+  syncProvincialAddressPhotoPreview,
   { immediate: true }
 );
 
@@ -430,6 +476,10 @@ onUnmounted(() => {
 });
 
 onMounted(async () => {
+  if (isReadOnly.value) {
+    return;
+  }
+
   if (!isHrAccess) {
     data.value.empId = Number(sessionEmpId || data.value.empId || 0);
     const employee = await getEmployee(data.value.empId);
@@ -451,9 +501,9 @@ onMounted(async () => {
       <p class="text-subtitle2">Employee Information</p>
       <div class="row">
         <q-select
-          v-if="isHrAccess"
-          :readonly="!isHrAccess"
-          :use-input="isHrAccess"
+          v-if="isHrAccess && !isReadOnly"
+          :readonly="isReadOnly || !isHrAccess"
+          :use-input="isHrAccess && !isReadOnly"
           outlined
           dense
           class="col-xs-12 col-md-4 q-pa-xs"
@@ -535,6 +585,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="House Number"
           v-model="data.hunit"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -542,6 +593,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Street"
           v-model="data.hstreet"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -549,6 +601,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Lot"
           v-model="data.hlot"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -556,6 +609,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Building"
           v-model="data.hbuilding"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -563,6 +617,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Subdivision"
           v-model="data.hsubd"
+          :readonly="isReadOnly"
         />
         <q-select
           outlined
@@ -574,7 +629,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleRegionChange(e, data, 'h')"
-          :readonly="component_states.readonly.h.region"
+          :readonly="isReadOnly || component_states.readonly.h.region"
           :loading="component_states.fetching.h.region"
           map-options
           lazy-rules
@@ -595,7 +650,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleProvinceChange(e, data, 'h')"
-          :readonly="component_states.readonly.h.province"
+          :readonly="isReadOnly || component_states.readonly.h.province"
           :loading="component_states.fetching.h.province"
           map-options
           lazy-rules
@@ -616,7 +671,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleCityChange(e, data, 'h')"
-          :readonly="component_states.readonly.h.city"
+          :readonly="isReadOnly || component_states.readonly.h.city"
           :loading="component_states.fetching.h.city"
           map-options
           lazy-rules
@@ -636,7 +691,7 @@ onMounted(async () => {
           v-model="data.hbrgy"
           option-label="label"
           option-value="value"
-          :readonly="component_states.readonly.h.brgy"
+          :readonly="isReadOnly || component_states.readonly.h.brgy"
           :loading="component_states.fetching.h.brgy"
           map-options
           lazy-rules
@@ -649,9 +704,12 @@ onMounted(async () => {
         <div class="col-xs-12 col-md-4 q-pa-xs">
           <div class="photo-field-label">Present Address Photo *</div>
           <div
-            v-if="!presentAddressPhotoPreview"
-            class="photo-upload-card"
+            v-if="isReadOnly && !presentAddressPhotoPreview"
+            class="photo-empty-card"
           >
+            No photo uploaded.
+          </div>
+          <div v-else-if="!presentAddressPhotoPreview" class="photo-upload-card">
             <div class="photo-upload-content">
               <div class="photo-upload-button">
                 <q-icon name="photo_camera" size="18px" />
@@ -678,11 +736,16 @@ onMounted(async () => {
           </div>
           <div v-else class="photo-preview-card">
             <q-img
+              v-if="!presentAddressPhotoPreviewError"
               :src="presentAddressPhotoPreview"
               ratio="1"
               fit="contain"
               class="photo-preview-image"
+              @error="handlePresentPhotoError"
             />
+            <div v-else class="photo-empty-card">
+              Uploaded photo could not be loaded.
+            </div>
             <div class="photo-preview-meta">
               <div class="photo-preview-name ellipsis">
                 {{
@@ -702,6 +765,7 @@ onMounted(async () => {
                   class="photo-action-button"
                   icon="visibility"
                   label="View"
+                  :disable="presentAddressPhotoPreviewError"
                   @click="
                     openPhotoPreview(
                       presentAddressPhotoPreview,
@@ -709,7 +773,10 @@ onMounted(async () => {
                     )
                   "
                 />
-                <div class="photo-action-button photo-replace-control">
+                <div
+                  v-if="!isReadOnly"
+                  class="photo-action-button photo-replace-control"
+                >
                   <q-icon name="sync" size="15px" />
                   <span>Replace</span>
                   <q-file
@@ -723,6 +790,7 @@ onMounted(async () => {
                   />
                 </div>
                 <q-btn
+                  v-if="!isReadOnly"
                   dense
                   flat
                   class="photo-action-button"
@@ -744,6 +812,7 @@ onMounted(async () => {
           v-model="data.is_same"
           color="black"
           label="Check if the same address as above."
+          :disable="isReadOnly"
           @update:model-value="copyPresentAddressToProvincial"
         />
       </div>
@@ -755,6 +824,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="House Number"
           v-model="data.punit"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -762,6 +832,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Street"
           v-model="data.pstreet"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -769,6 +840,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Lot"
           v-model="data.plot"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -776,6 +848,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Building"
           v-model="data.pbuilding"
+          :readonly="isReadOnly"
         />
         <q-input
           dense
@@ -783,6 +856,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-xs"
           label="Subdivision"
           v-model="data.psubd"
+          :readonly="isReadOnly"
         />
         <q-select
           outlined
@@ -794,7 +868,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleRegionChange(e, data, 'p')"
-          :readonly="component_states.readonly.p.region"
+          :readonly="isReadOnly || component_states.readonly.p.region"
           :loading="component_states.fetching.p.region"
           map-options
           lazy-rules
@@ -815,7 +889,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleProvinceChange(e, data, 'p')"
-          :readonly="component_states.readonly.p.province"
+          :readonly="isReadOnly || component_states.readonly.p.province"
           :loading="component_states.fetching.p.province"
           map-options
           lazy-rules
@@ -836,7 +910,7 @@ onMounted(async () => {
           option-label="label"
           option-value="value"
           @update:model-value="(e) => handleCityChange(e, data, 'p')"
-          :readonly="component_states.readonly.p.city"
+          :readonly="isReadOnly || component_states.readonly.p.city"
           :loading="component_states.fetching.p.city"
           map-options
           lazy-rules
@@ -856,7 +930,7 @@ onMounted(async () => {
           v-model="data.pbrgy"
           option-label="label"
           option-value="value"
-          :readonly="component_states.readonly.p.brgy"
+          :readonly="isReadOnly || component_states.readonly.p.brgy"
           :loading="component_states.fetching.p.brgy"
           map-options
           lazy-rules
@@ -870,7 +944,13 @@ onMounted(async () => {
         <div class="col-xs-12 col-md-4 q-pa-xs">
           <div class="photo-field-label">Provincial Address Photo *</div>
           <div
-            v-if="!provincialAddressPhotoPreview"
+            v-if="isReadOnly && !provincialAddressPhotoPreview"
+            class="photo-empty-card"
+          >
+            No photo uploaded.
+          </div>
+          <div
+            v-else-if="!provincialAddressPhotoPreview"
             class="photo-upload-card"
           >
             <div class="photo-upload-content">
@@ -901,11 +981,16 @@ onMounted(async () => {
           </div>
           <div v-else class="photo-preview-card">
             <q-img
+              v-if="!provincialAddressPhotoPreviewError"
               :src="provincialAddressPhotoPreview"
               ratio="1"
               fit="contain"
               class="photo-preview-image"
+              @error="handleProvincialPhotoError"
             />
+            <div v-else class="photo-empty-card">
+              Uploaded photo could not be loaded.
+            </div>
             <div class="photo-preview-meta">
               <div class="photo-preview-name ellipsis">
                 {{
@@ -925,6 +1010,7 @@ onMounted(async () => {
                   class="photo-action-button"
                   icon="visibility"
                   label="View"
+                  :disable="provincialAddressPhotoPreviewError"
                   @click="
                     openPhotoPreview(
                       provincialAddressPhotoPreview,
@@ -932,7 +1018,10 @@ onMounted(async () => {
                     )
                   "
                 />
-                <div class="photo-action-button photo-replace-control">
+                <div
+                  v-if="!isReadOnly"
+                  class="photo-action-button photo-replace-control"
+                >
                   <q-icon name="sync" size="15px" />
                   <span>Replace</span>
                   <q-file
@@ -946,6 +1035,7 @@ onMounted(async () => {
                   />
                 </div>
                 <q-btn
+                  v-if="!isReadOnly"
                   dense
                   flat
                   class="photo-action-button"
@@ -959,7 +1049,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div align="right">
+      <div v-if="!isReadOnly" align="right">
         <q-btn
           :label="dialog.label"
           :icon="dialog.icon"
@@ -969,7 +1059,7 @@ onMounted(async () => {
         />
       </div>
     </CardContainer>
-    <FormDialog :dialog="dialog" />
+    <FormDialog v-if="!isReadOnly" :dialog="dialog" />
 
     <q-dialog v-model="photoPreviewDialog">
       <q-card style="width: 720px; max-width: 92vw">
@@ -997,7 +1087,8 @@ onMounted(async () => {
 }
 
 .photo-upload-card,
-.photo-preview-card {
+.photo-preview-card,
+.photo-empty-card {
   box-sizing: border-box;
   min-height: 126px;
   border: 1px solid #d8dde6;
@@ -1024,6 +1115,14 @@ onMounted(async () => {
   overflow: hidden;
   transition: background-color 0.15s ease, border-color 0.15s ease,
     box-shadow 0.15s ease;
+}
+
+.photo-empty-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #667085;
+  font-size: 12px;
 }
 
 .photo-upload-card:hover,

@@ -227,6 +227,20 @@ const hasEnrollmentRequest = (row) =>
   getEnrollmentRequestId(row) !== undefined &&
   getEnrollmentRequestId(row) !== "";
 
+const viewEnrollment = (row) => {
+  const id = getEnrollmentRequestId(row);
+
+  if (!id) {
+    $q.notify({
+      type: "negative",
+      message: "Unable to view enrollment form. Missing request id.",
+    });
+    return;
+  }
+
+  link.enrollment_view_page(id);
+};
+
 const getEnrollmentStatusValue = (row) => {
   const rawStatus = row?.status ?? row?.Status ?? row?.enrollment_status;
   const statusText = String(rawStatus ?? "")
@@ -471,6 +485,20 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
+          <q-btn
+            v-if="hasEnrollmentRequest(props.row)"
+            dense
+            round
+            flat
+            icon="visibility"
+            color="primary"
+            align="center"
+            @click="viewEnrollment(props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              View
+            </q-tooltip>
+          </q-btn>
           <q-btn
             v-if="
               (props.row.empId == emp_id || isHrAccess) && props.row.status == 0
