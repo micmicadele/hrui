@@ -37,6 +37,9 @@ const finalEvaluatorOptions = ref([]);
 const batchEmployees = ref([]);
 const selectedBatchEmployees = ref([]);
 const batchJdReviews = reactive({});
+const sourcePeriodEvaluationCache = new Map();
+const evaluationFormPayloadCache = new Map();
+const evaluationFormResponsibilitiesCache = new Map();
 const newPeriodFromPopup = ref(null);
 const newPeriodToPopup = ref(null);
 const recopySourceFromPopup = ref(null);
@@ -308,13 +311,54 @@ const getEmployeePosition = (employee) =>
   employee?.position ||
   employee?.Positn ||
   employee?.position_name ||
+  employee?.PositionName ||
+  employee?.positionName ||
+  employee?.position_title ||
+  employee?.PositionTitle ||
+  employee?.job_title ||
+  employee?.JobTitle ||
+  employee?.designation ||
+  employee?.Designation ||
   "-";
+
+const getEmployeePositionId = (employee) =>
+  employee?.position_uid ||
+  employee?.PositionUID ||
+  employee?.positionUID ||
+  employee?.positionUid ||
+  employee?.position_id ||
+  employee?.PositionID ||
+  employee?.positionID ||
+  employee?.positionId ||
+  employee?.position_code ||
+  employee?.PositionCode ||
+  employee?.positionCode ||
+  employee?.poscode ||
+  employee?.PosCode ||
+  employee?.posid ||
+  employee?.PosID ||
+  "";
 
 const normalizePositionName = (position) =>
   String(position || "")
+    .normalize("NFKD")
     .trim()
+    .replace(/[‐‑‒–—―]/g, "-")
     .replace(/\s+/g, " ")
     .toLowerCase();
+
+const normalizePositionMatchValue = (position) =>
+  String(position || "")
+    .normalize("NFKD")
+    .trim()
+    .replace(/[\u2010-\u2015]/g, "-")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+
+const normalizePositionId = (positionId) =>
+  String(positionId || "")
+    .trim()
+    .toUpperCase();
 
 const normalizeEvaluationType = (type) =>
   String(type || "")
@@ -326,7 +370,7 @@ const normalizeEvaluationType = (type) =>
 const normalizePeriodValue = (period) => String(period || "").slice(0, 7);
 
 const positionChangeMessage =
-  "This employee's current position is different from the previous evaluation. Please use New Evaluation instead.";
+  "This employee's current position is different from the previous evaluation.";
 
 const getEmployeeReviewKey = (employee) => String(getEmployeeId(employee) || "");
 
@@ -442,6 +486,114 @@ const getLatestPreviousEvaluation = (rows = []) => {
   )[0];
 };
 
+const sortEvaluationsNewestFirst = (rows = []) =>
+  [...rows].sort((first, second) =>
+    normalizePeriodValue(second?.Endperiod || second?.endperiod).localeCompare(
+      normalizePeriodValue(first?.Endperiod || first?.endperiod)
+    )
+  );
+
+const getEvaluationPeriodFrom = (evaluation) =>
+  normalizePeriodValue(
+    evaluation?.Startperiod ||
+      evaluation?.startperiod ||
+      evaluation?.StartPeriod ||
+      evaluation?.start_period ||
+      evaluation?.period_from ||
+      evaluation?.PeriodFrom ||
+      evaluation?.from
+  );
+
+const getEvaluationPeriodTo = (evaluation) =>
+  normalizePeriodValue(
+    evaluation?.Endperiod ||
+      evaluation?.endperiod ||
+      evaluation?.EndPeriod ||
+      evaluation?.end_period ||
+      evaluation?.period_to ||
+      evaluation?.PeriodTo ||
+      evaluation?.to
+  );
+
+const isSelectedSourcePeriodEvaluation = (evaluation) => {
+  const sourceFrom = normalizePeriodValue(perBatch.sourceFrom);
+  const sourceTo = normalizePeriodValue(perBatch.sourceTo);
+  const periodFrom = getEvaluationPeriodFrom(evaluation);
+  const periodTo = getEvaluationPeriodTo(evaluation);
+
+  return (
+    Boolean(sourceFrom && sourceTo && periodFrom && periodTo) &&
+    periodFrom === sourceFrom &&
+    periodTo === sourceTo
+  );
+};
+
+const getEvaluationPeriodPosition = (evaluation) => ({
+  id: getEmployeePositionId(evaluation),
+  name:
+    getReviewPositionValue(evaluation, [
+      "Position",
+      "position",
+      "positn",
+      "Positn",
+      "position_name",
+      "PositionName",
+      "positionName",
+      "position_title",
+      "PositionTitle",
+      "job_title",
+      "JobTitle",
+      "designation",
+      "Designation",
+    ]),
+});
+
+const getCurrentPositionForCopySource = (employee) => ({
+  id: getEmployeePositionId(employee),
+  name: getEmployeePosition(employee),
+});
+
+const hasSamePeriodPosition = (sourcePosition, candidatePosition) => {
+  const sourcePositionId = normalizePositionId(sourcePosition?.id);
+  const candidatePositionId = normalizePositionId(candidatePosition?.id);
+
+  if (sourcePositionId && candidatePositionId) {
+    return sourcePositionId === candidatePositionId;
+  }
+
+  const sourcePositionName = normalizePositionMatchValue(sourcePosition?.name);
+  const candidatePositionName = normalizePositionMatchValue(candidatePosition?.name);
+
+  return (
+    Boolean(sourcePositionName && candidatePositionName) &&
+    sourcePositionName !== "-" &&
+    candidatePositionName !== "-" &&
+    sourcePositionName === candidatePositionName
+  );
+};
+
+const hasPeriodPosition = (position) =>
+  Boolean(
+    normalizePositionId(position?.id) ||
+      normalizePositionMatchValue(position?.name)
+  );
+
+const getEvaluationFormPayload = async (headId) => {
+  if (!headId) {
+    return null;
+  }
+
+  if (!evaluationFormPayloadCache.has(headId)) {
+    const formResponse = await api.get(
+      `/api/tasks/evaluation-monitoring/form/${headId}`
+    );
+
+    evaluationFormPayloadCache.set(headId, formResponse.data);
+  }
+
+  return evaluationFormPayloadCache.get(headId);
+};
+
 const splitJobDescriptionResponsibilities = (content) =>
   String(content || "")
     .split(/\r?\n/)
@@ -503,6 +655,13 @@ const getPreviousJobDescriptionFromPayload = (payload) => {
     payload?.previous_jd ||
     payload?.previousJD ||
     payload?.jd ||
+    payload?.job_description ||
+    payload?.jobDescription ||
+    payload?.jd_responsibilities ||
+    payload?.responsibilities ||
+    payload?.evaluatorbody ||
+    payload?.evaluator_body ||
+    payload?.professionalSkills ||
     payload?.data ||
     payload;
 
@@ -578,10 +737,15 @@ const ensureBatchJdReview = (employee) => {
       loading: false,
       loaded: false,
       positionMismatch: false,
+      positionMismatchResolution: "",
       positionVerified: false,
       previousPosition: "",
       responsibilities: [],
       removedResponsibilities: [],
+      samePositionSources: [],
+      samePositionSource: null,
+      loadingSamePositionSources: false,
+      samePositionSourceError: "",
       childParentId: null,
       modified: false,
       updatePositionProfile: false,
@@ -597,10 +761,15 @@ const getBatchJdReview = (employee) =>
     loading: false,
     loaded: false,
     positionMismatch: false,
+    positionMismatchResolution: "",
     positionVerified: false,
     previousPosition: "",
     responsibilities: [],
     removedResponsibilities: [],
+    samePositionSources: [],
+    samePositionSource: null,
+    loadingSamePositionSources: false,
+    samePositionSourceError: "",
     childParentId: null,
     modified: false,
     updatePositionProfile: false,
@@ -622,6 +791,263 @@ const setReviewResponsibilities = (review, responsibilities) => {
     .map(createJdResponsibility);
   review.removedResponsibilities = [];
   review.modified = false;
+};
+
+const copyResponsibilitiesForNewEvaluation = (responsibilities = []) =>
+  responsibilities
+    .map((responsibility) => {
+      const parent = createJdResponsibility(
+        String(getResponsibilityText(responsibility) || ""),
+        {
+          clientKey: `copied-parent-${Date.now()}-${Math.random()}`,
+        }
+      );
+
+      parent.sourceUid = null;
+      parent.sourceOrdinal = null;
+      parent.isNew = true;
+      parent.children = toArray(responsibility.children)
+        .map((child) => {
+          const copiedChild = createJdResponsibility(
+            String(getResponsibilityText(child) || ""),
+            {
+              clientKey: `copied-child-${Date.now()}-${Math.random()}`,
+              parentClientKey: parent.clientKey,
+            }
+          );
+
+          copiedChild.sourceUid = null;
+          copiedChild.sourceOrdinal = null;
+          copiedChild.parentUid = null;
+          copiedChild.isNew = true;
+
+          return copiedChild;
+        })
+        .filter((child) => child.text);
+
+      return parent;
+    })
+    .filter((responsibility) => responsibility.text);
+
+const isPositionMismatchResolved = (review) =>
+  !review.positionMismatch ||
+  (review.positionMismatchResolution === "copy" &&
+    Boolean(review.responsibilities?.length));
+
+const getSelectedSourcePeriodEvaluation = async (employee) => {
+  const empid = getEmployeeId(employee);
+
+  if (!empid) {
+    return null;
+  }
+
+  const cacheKey = [
+    empid,
+    normalizePeriodValue(perBatch.sourceFrom),
+    normalizePeriodValue(perBatch.sourceTo),
+  ].join("|");
+
+  if (sourcePeriodEvaluationCache.has(cacheKey)) {
+    return sourcePeriodEvaluationCache.get(cacheKey);
+  }
+
+  const historyResponse = await api.get(
+    `/api/tasks/evaluation-monitoring/employee-history/${empid}`
+  );
+  const evaluation = sortEvaluationsNewestFirst(toArray(historyResponse.data)).find(
+    isSelectedSourcePeriodEvaluation
+  );
+
+  if (!evaluation) {
+    sourcePeriodEvaluationCache.set(cacheKey, null);
+    return null;
+  }
+
+  const result = {
+    employee,
+    evaluation,
+    headId: getEvaluationHeadId(evaluation),
+    position: getEvaluationPeriodPosition(evaluation),
+  };
+
+  sourcePeriodEvaluationCache.set(cacheKey, result);
+
+  return result;
+};
+
+const getSourcePeriodResponsibilitiesForEmployee = async (
+  employee,
+  sourcePosition
+) => {
+  const periodEvaluation = await getSelectedSourcePeriodEvaluation(employee);
+
+  if (
+    !periodEvaluation ||
+    !periodEvaluation.headId
+  ) {
+    return null;
+  }
+
+  if (
+    !hasPeriodPosition(periodEvaluation.position) ||
+    !hasSamePeriodPosition(sourcePosition, periodEvaluation.position)
+  ) {
+    return null;
+  }
+
+  const formPayload = await getEvaluationFormPayload(periodEvaluation.headId);
+
+  if (!evaluationFormResponsibilitiesCache.has(periodEvaluation.headId)) {
+    evaluationFormResponsibilitiesCache.set(
+      periodEvaluation.headId,
+      getPreviousEvaluationFormResponsibilities(formPayload)
+    );
+  }
+
+  const responsibilities = evaluationFormResponsibilitiesCache.get(
+    periodEvaluation.headId
+  );
+
+  if (!responsibilities.length) {
+    return null;
+  }
+
+  return {
+    employee,
+    headId: periodEvaluation.headId,
+    responsibilities,
+    evaluationType:
+      periodEvaluation.evaluation?.Type || periodEvaluation.evaluation?.type || "",
+    periodTo:
+      periodEvaluation.evaluation?.Endperiod ||
+      periodEvaluation.evaluation?.endperiod ||
+      "",
+  };
+};
+
+const getSourceEmployeePool = () => {
+  const rowsById = new Map();
+
+  batchEmployees.value.forEach((employee) => {
+    const employeeId = String(getEmployeeId(employee) || "");
+
+    if (employeeId && !rowsById.has(employeeId)) {
+      rowsById.set(employeeId, employee);
+    }
+  });
+
+  return [...rowsById.values()];
+};
+
+const loadSamePositionJdSources = async (employee) => {
+  const review = getBatchJdReview(employee);
+  const currentEmployeeId = String(getEmployeeId(employee) || "");
+
+  if (!review || review.loadingSamePositionSources) {
+    return;
+  }
+
+  review.loadingSamePositionSources = true;
+  review.samePositionSourceError = "";
+  review.samePositionSources = [];
+  review.samePositionSource = null;
+
+  try {
+    const selectedPeriodEvaluation = await getSelectedSourcePeriodEvaluation(
+      employee
+    );
+
+    if (!selectedPeriodEvaluation?.headId) {
+      review.samePositionSourceError =
+        "Unable to identify this employee's evaluation for the selected period.";
+      return;
+    }
+
+    const sourcePeriodPosition = getCurrentPositionForCopySource(employee);
+
+    if (!hasPeriodPosition(sourcePeriodPosition)) {
+      review.samePositionSourceError =
+        "Unable to identify this employee's position for the selected evaluation period.";
+      return;
+    }
+
+    const candidates = getSourceEmployeePool().filter(
+      (candidate) =>
+        String(getEmployeeId(candidate) || "") !== currentEmployeeId
+    );
+    const results = await Promise.allSettled(
+      candidates.map((candidate) =>
+        getSourcePeriodResponsibilitiesForEmployee(
+          candidate,
+          sourcePeriodPosition
+        )
+      )
+    );
+
+    review.samePositionSources = results
+      .filter((result) => result.status === "fulfilled" && result.value)
+      .map(({ value }) => ({
+        label: `${getEmployeeName(value.employee)}${
+          value.evaluationType ? ` - ${value.evaluationType}` : ""
+        }${value.periodTo ? ` (${formatPeriodCover(value.periodTo)})` : ""}`,
+        value: getEmployeeId(value.employee),
+        employee: value.employee,
+        responsibilities: value.responsibilities,
+      }))
+      .sort((first, second) => first.label.localeCompare(second.label));
+
+    if (!review.samePositionSources.length) {
+      review.samePositionSourceError =
+        "No employee with the same position during the selected evaluation period has an existing evaluation with Job Description responsibilities.";
+    }
+  } catch (error) {
+    review.samePositionSourceError =
+      error?.response?.data?.message ||
+      "Unable to load same-position Job Description sources.";
+  } finally {
+    review.loadingSamePositionSources = false;
+  }
+};
+
+const openNewEvaluationForMismatch = (employee) => {
+  const employeeOption = {
+    label: getEmployeeName(employee),
+    value: getEmployeeId(employee),
+    employee,
+  };
+
+  activeTab.value = "employee";
+  perEmployee.employee = employeeOption;
+  perEmployee.evaluationType = common.evaluationType || perBatch.evaluationType;
+  perEmployee.periodFrom = common.periodFrom;
+  perEmployee.periodTo = common.periodTo;
+  perEmployee.effectivityDate = common.effectivityDate;
+  perEmployee.postDate = common.postDate;
+  perEmployee.firstEvaluator = common.firstEvaluator;
+  perEmployee.secondEvaluator = common.secondEvaluator;
+  perEmployee.finalEvaluator = common.finalEvaluator;
+  employeeOptions.value = buildEmployeeOptions(employees.value);
+};
+
+const copyJdFromSamePositionSource = (employee) => {
+  const review = getBatchJdReview(employee);
+  const source = review.samePositionSource;
+
+  if (!source?.responsibilities?.length) {
+    $q.notify({
+      type: "warning",
+      message: "Please select an employee to copy Job Description from.",
+    });
+    return;
+  }
+
+  review.responsibilities = copyResponsibilitiesForNewEvaluation(
+    source.responsibilities
+  );
+  review.removedResponsibilities = [];
+  review.positionMismatchResolution = "copy";
+  review.modified = true;
+  review.updatePositionProfile = false;
 };
 
 const resetJdDialog = () => {
@@ -1078,6 +1504,9 @@ const resetBatchJdReviews = () => {
   Object.keys(batchJdReviews).forEach((key) => {
     delete batchJdReviews[key];
   });
+  sourcePeriodEvaluationCache.clear();
+  evaluationFormPayloadCache.clear();
+  evaluationFormResponsibilitiesCache.clear();
 };
 
 const getEmployeeBranch = (employee) =>
@@ -1403,9 +1832,17 @@ const loadPreviousEvaluationReview = async (employee) => {
   review.loading = true;
   review.loaded = false;
   review.positionMismatch = false;
+  review.positionMismatchResolution = "";
   review.positionVerified = false;
   review.previousPosition = "";
   review.responsibilities = [];
+  review.removedResponsibilities = [];
+  review.samePositionSources = [];
+  review.samePositionSource = null;
+  review.loadingSamePositionSources = false;
+  review.samePositionSourceError = "";
+  review.modified = false;
+  review.updatePositionProfile = false;
   review.error = "";
 
   try {
@@ -1444,6 +1881,7 @@ const loadPreviousEvaluationReview = async (employee) => {
       normalizedCurrentPosition !== normalizedPreviousPosition;
 
     if (review.positionMismatch) {
+      loadSamePositionJdSources(employee);
       return;
     }
 
@@ -1687,12 +2125,13 @@ const validate = () => {
       selectedBatchEmployees.value.some((employee) => {
         const review = getBatchJdReview(employee);
 
-        return review.positionMismatch || !review.positionVerified;
+        return !isPositionMismatchResolved(review) || !review.positionVerified;
       })
     ) {
       $q.notify({
         type: "warning",
-        message: positionChangeMessage,
+        message:
+          "Please choose how to handle employees whose current position is different from the previous evaluation.",
       });
 
       return false;
@@ -2524,21 +2963,134 @@ onMounted(() => {
                         </q-banner>
 
                         <q-banner
-                          v-else-if="getBatchJdReview(employee).positionMismatch"
+                          v-else-if="
+                            getBatchJdReview(employee).positionMismatch &&
+                            !getBatchJdReview(employee).positionVerified
+                          "
                           dense
                           rounded
                           class="bg-orange-1 text-orange-10"
                         >
-                          {{ positionChangeMessage }}
+                          {{
+                            getBatchJdReview(employee).error ||
+                            "Unable to validate the employee's latest previous evaluation."
+                          }}
+                        </q-banner>
+
+                        <q-banner
+                          v-else-if="
+                            getBatchJdReview(employee).positionMismatch &&
+                            getBatchJdReview(employee).positionVerified &&
+                            !isPositionMismatchResolved(getBatchJdReview(employee))
+                          "
+                          dense
+                          rounded
+                          class="position-mismatch-panel"
+                        >
+                          <div class="position-mismatch-message">
+                            <q-icon name="info" size="18px" />
+                            <span>{{ positionChangeMessage }}</span>
+                          </div>
+                          <div class="row q-col-gutter-md q-mt-md">
+                            <div class="col-12 col-md-5">
+                              <div class="mismatch-option">
+                                <div class="mismatch-option-header">
+                                  <q-icon name="note_add" color="primary" size="20px" />
+                                  <div>
+                                    <div class="mismatch-option-title">
+                                      Use New Evaluation
+                                    </div>
+                                    <div class="mismatch-option-subtitle">
+                                      Start this employee with a blank job description.
+                                    </div>
+                                  </div>
+                                </div>
+                                <q-btn
+                                  color="primary"
+                                  unelevated
+                                  icon="note_add"
+                                  label="Use New Evaluation"
+                                  no-caps
+                                  class="mismatch-option-action"
+                                  @click="openNewEvaluationForMismatch(employee)"
+                                />
+                              </div>
+                            </div>
+                            <div class="col-12 col-md-7">
+                              <div class="mismatch-option">
+                                <div class="mismatch-option-header">
+                                  <q-icon
+                                    name="content_copy"
+                                    color="primary"
+                                    size="20px"
+                                  />
+                                  <div>
+                                    <div class="mismatch-option-title">
+                                      Copy Job Description
+                                    </div>
+                                    <div class="mismatch-option-subtitle">
+                                      Choose an employee who held the same position
+                                      during the selected evaluation period.
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="row q-col-gutter-sm items-start q-mt-sm">
+                                  <div class="col-12 col-md">
+                                    <q-select
+                                      v-model="
+                                        getBatchJdReview(employee)
+                                          .samePositionSource
+                                      "
+                                      :options="
+                                        getBatchJdReview(employee)
+                                          .samePositionSources
+                                      "
+                                      :loading="
+                                        getBatchJdReview(employee)
+                                          .loadingSamePositionSources
+                                      "
+                                      option-label="label"
+                                      outlined
+                                      dense
+                                      label="Source Employee"
+                                      no-options-label="No same-position JD source found"
+                                    />
+                                    <div
+                                      v-if="
+                                        getBatchJdReview(employee)
+                                          .samePositionSourceError
+                                      "
+                                      class="mismatch-option-error"
+                                    >
+                                      {{
+                                        getBatchJdReview(employee)
+                                          .samePositionSourceError
+                                      }}
+                                    </div>
+                                  </div>
+                                  <div class="col-12 col-md-auto">
+                                    <q-btn
+                                      color="primary"
+                                      icon="content_copy"
+                                      label="Copy JD"
+                                      no-caps
+                                      unelevated
+                                      class="mismatch-option-action"
+                                      :disable="
+                                        !getBatchJdReview(employee)
+                                          .samePositionSource
+                                      "
+                                      @click="copyJdFromSamePositionSource(employee)"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </q-banner>
 
                         <template v-else>
                           <div class="row items-center jd-section-heading">
-                            <div>
-                              <div class="text-caption text-grey-7">
-                                Previous evaluation job description
-                              </div>
-                            </div>
                             <q-space />
                             <q-btn
                               outline
@@ -2604,12 +3156,7 @@ onMounted(() => {
                                 <q-item-section>
                                   <div class="row items-center q-gutter-xs">
                                     <q-badge
-                                      v-if="responsibility.isNew"
-                                      color="positive"
-                                      label="New"
-                                    />
-                                    <q-badge
-                                      v-else-if="
+                                      v-if="
                                         responsibility.originalText !== responsibility.text
                                       "
                                       color="warning"
@@ -2677,12 +3224,7 @@ onMounted(() => {
                                   <div class="col jd-child-title">
                                     <div class="row items-center q-gutter-xs q-mb-xs">
                                       <q-badge
-                                        v-if="child.isNew"
-                                        color="positive"
-                                        label="New"
-                                      />
-                                      <q-badge
-                                        v-else-if="child.originalText !== child.text"
+                                        v-if="child.originalText !== child.text"
                                         color="warning"
                                         text-color="black"
                                         label="Edited"
@@ -3203,6 +3745,70 @@ onMounted(() => {
   background: #ffffff;
   margin-top: 0;
   padding-top: 10px;
+}
+
+.position-mismatch-panel {
+  background: #fff7e8;
+  border: 1px solid #f7d9ad;
+  color: #9a3d00;
+  padding: 12px;
+}
+
+.position-mismatch-message {
+  align-items: center;
+  display: flex;
+  font-weight: 700;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.mismatch-option {
+  background: #ffffff;
+  border: 1px solid #f1d3a6;
+  border-radius: 6px;
+  height: 100%;
+  padding: 12px;
+}
+
+.mismatch-option-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+}
+
+.mismatch-option-title {
+  color: #1f2937;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mismatch-option-subtitle {
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.mismatch-option-action {
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+.mismatch-option .mismatch-option-action {
+  margin-top: 10px;
+}
+
+.mismatch-option .row .mismatch-option-action {
+  margin-top: 0;
+  width: 100%;
+}
+
+.mismatch-option-error {
+  color: #c2410c;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  margin-top: 5px;
 }
 
 .recopy-employee-table {

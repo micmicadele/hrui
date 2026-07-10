@@ -15,5 +15,17 @@ export const redirect = () => {
     return router.push({ name: "hr-route-calamity-fund-enrollment-add" });
   };
 
-  return { dashboard_page, add_page, enrollment_add_page };
+  const enrollment_view_page = (id) => {
+    return router.push({
+      name: "hr-route-calamity-fund-enrollment-view",
+      params: { id },
+    });
+  };
+
+  return {
+    dashboard_page,
+    add_page,
+    enrollment_add_page,
+    enrollment_view_page,
+  };
 };
