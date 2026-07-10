@@ -1,0 +1,121 @@
+import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "rsno",
+    required: true,
+    label: "#",
+    align: "left",
+    field: "rsno",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "rsdate",
+    required: true,
+    label: "Date of Request",
+    align: "left",
+    field: "rsdate",
+    format: (val) => `${val ? makeDateReadableBasic(val) : "Date not defined"}`,
+    sortable: true,
+  },
+  {
+    name: "position",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "position",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "branch",
+    required: true,
+    label: "Branch",
+    align: "left",
+    field: "branch",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "department",
+    required: true,
+    label: "Department",
+    align: "left",
+    field: "department",
+    format: (val) => `${val ? val : "No indicated department."}`,
+    sortable: true,
+  },
+  {
+    name: "purpose",
+    required: true,
+    label: "Purpose",
+    align: "left",
+    field: "purpose",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "noofpersonnel",
+    required: true,
+    label: "# of Personnel",
+    align: "center",
+    field: "noofpersonnel",
+    format: (val) => `${val ? val : 0}`,
+    sortable: true,
+  },
+
+  {
+    name: "applicant_names",
+    required: true,
+    label: "# of Applicants",
+    align: "center",
+    field: "applicant_names",
+    format: (val) => `${val ? val : "No Applicants"}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "center",
+  },
+];
+
+export const forPool = [
+  {
+    name: "mrfID",
+    required: true,
+    label: "MRF #",
+    align: "center",
+    field: "mrfID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "name",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];

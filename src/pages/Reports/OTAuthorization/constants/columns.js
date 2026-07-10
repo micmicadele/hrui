@@ -1,0 +1,68 @@
+import { makeDateTimeReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "Name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "starttime",
+    required: true,
+    label: "Start",
+    align: "left",
+    field: "starttime",
+    format: (val) => `${makeDateTimeReadable(val)}`,
+    sortable: true,
+  },
+
+  {
+    name: "endtime",
+    required: true,
+    label: "End",
+    align: "left",
+    field: "endtime",
+    format: (val) => `${makeDateTimeReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "purpose",
+    required: true,
+    label: "Purpose",
+    align: "left",
+    field: "purpose",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Department",
+    required: true,
+    label: "Department",
+    align: "left",
+    field: "Department",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "approver",
+    required: true,
+    label: "Approver",
+    align: "left",
+    field: "approver",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "FinalStatus",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];

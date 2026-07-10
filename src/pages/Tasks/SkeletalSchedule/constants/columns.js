@@ -1,0 +1,115 @@
+import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+
+export const columns = [
+  {
+    name: "BrLoc",
+    required: true,
+    label: "Branch",
+    align: "left",
+    field: "BrLoc",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Holiday",
+    required: true,
+    label: "Holiday",
+    align: "left",
+    field: "Holiday",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Holdate",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "Holdate",
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    sortable: true,
+  },
+  {
+    name: "Holtype",
+    required: true,
+    label: "Holiday Type",
+    align: "left",
+    field: "Holtype",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Noemp",
+    required: true,
+    label: "No. Of Emp",
+    align: "left",
+    field: "Noemp",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Noduty",
+    required: true,
+    label: "No. Of Duty",
+    align: "left",
+    field: "Noduty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Percentduty",
+    required: true,
+    label: "%",
+    align: "left",
+    field: "Percentduty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "Posted",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const skeletal_form_employees = [
+  {
+    name: "name",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "position",
+    required: true,
+    label: "Position",
+    align: "left",
+    field: "Positn",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "timeid",
+    required: true,
+    label: "Time Schedule",
+    align: "left",
+    field: "descript",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];

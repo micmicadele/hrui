@@ -1,0 +1,210 @@
+<script setup>
+import { usePositionStore } from "../../../stores/Libraries/Positions/position-store";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import PageWrapper from "src/components/PageWrapper.vue";
+import { onMounted, ref, reactive } from "vue";
+import PageTitle from "src/components/PageTitle.vue";
+import { redirect } from "./constants/route-names";
+import { SessionStorage, useQuasar } from "quasar";
+import { columns } from "./constants/columns";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+
+const rows = ref([]);
+const $q = useQuasar();
+const loading = ref(true);
+const filter = ref("");
+const positionStore = usePositionStore();
+const link = redirect();
+const emp_id = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
+
+const getDetails = async () => {
+  const response = await positionStore.getAllPositions();
+  return response;
+};
+
+const excel_upload_dialog = reactive({
+  show: false,
+  header: [],
+  type: "",
+  callType: "preview",
+  action: null,
+  data: { file: null },
+  icon: "upload_file",
+  title: "",
+  label: "Upload",
+});
+
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await positionStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+    notifySuccess(
+      response?.data?.message || "Excel file uploaded successfully"
+    );
+
+    excel_upload_dialog.data.file = null;
+  } catch (error) {
+    notifyError(error, "An error occurred");
+  }
+
+  loading.value = false;
+  return;
+};
+
+const printPositionDetails = async (position_id) => {
+  loading.value = true;
+  try {
+    const response = await positionStore.printPositionDetails(position_id);
+    openBlobUrl(response, `job_description_${position_id}`);
+  } catch (error) {
+    notifyError(error, "Error printing position details.");
+  }
+
+  loading.value = false;
+  return;
+};
+
+const confirmItemClick = (type, val = null) => {
+  $q.dialog({
+    title: "Confirmation",
+    message: `Are you sure you want to continue?`,
+    cancel: true,
+    persistent: true,
+  }).onOk(() => {
+    switch (type) {
+      case "upload":
+        excel_upload_dialog.header = [
+          "Position : 'position'",
+          "Job Classification : 'jobclass'",
+        ];
+        excel_upload_dialog.type = "positions";
+        excel_upload_dialog.action = uploadExcel;
+        excel_upload_dialog.title = `Upload ${excel_upload_dialog.type} excel.`;
+        excel_upload_dialog.show = true;
+        break;
+      case "edit":
+        link.edit_page(val.PosID);
+        break;
+      case "print":
+        printPositionDetails(val.PosID);
+        break;
+      default:
+        link.add_page();
+        break;
+    }
+  });
+};
+
+onMounted(async () => {
+  rows.value = await getDetails();
+  loading.value = false;
+});
+</script>
+<template>
+  <PageWrapper>
+    <PageTitle />
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
+      <template v-slot:top>
+        <q-btn-dropdown
+          split
+          color="primary"
+          push
+          no-caps
+          icon="add"
+          label="New Position"
+          @click="confirmItemClick('new')"
+        >
+          <q-list>
+            <q-item clickable v-close-popup @click="confirmItemClick('upload')">
+              <q-item-section avatar>
+                <q-avatar
+                  icon="upload_file"
+                  color="primary"
+                  text-color="white"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Positions </q-item-label>
+                <q-item-label caption>Upload Excel</q-item-label>
+              </q-item-section>
+              <q-item-section side>
+                <q-icon name="info" color="green" />
+              </q-item-section> </q-item></q-list
+        ></q-btn-dropdown>
+        <q-space />
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </template>
+      <template v-slot:body-cell-action="props">
+        <q-td>
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="confirmItemClick('edit', props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            flat
+            icon="print"
+            align="center"
+            @click="confirmItemClick('print', props.row)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Print Job Description
+            </q-tooltip>
+          </q-btn>
+        </q-td>
+      </template>
+    </q-table>
+
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
+  </PageWrapper>
+</template>

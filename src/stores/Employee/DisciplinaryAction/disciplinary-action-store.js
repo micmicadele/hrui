@@ -1,0 +1,164 @@
+import { defineStore } from "pinia";
+import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
+import { fetchUtilityLibraryData } from "src/services/utility/referenceDataService";
+
+const storeName = "disciplinary-action-store";
+
+export const useDisciplinaryActionStore = defineStore(storeName, () => {
+  const getDA = async (year) => {
+    const response = await api.get(`api/employee/disciplinary-action/${year}`);
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        no: ++index,
+        status: +data.cancel,
+        ...data,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const cancelDA = async (formData, id) => {
+    const response = await api.patch(
+      `/api/employee/disciplinary-action/update/${id}`,
+      formData
+    );
+
+    return response;
+  };
+
+  const saveDA = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/save-da`,
+      formData
+    );
+
+    return response;
+  };
+
+  const printDA = async (id, UserID) => {
+    return requestPrintBlob({
+      url: `api/employee/disciplinary-action/print/${id}/${UserID}`,
+    });
+  };
+
+  const fetchAllDA = async (UserID) => {
+    const response = await api.get(
+      `api/employee/disciplinary-action/fetch/${UserID}`
+    );
+
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data, index) => ({
+        ...data,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const extractDA = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/extract`,
+      formData
+    );
+
+    return response;
+  };
+
+  const extractFilings = async (formData) => {
+    const response = await api.post(
+      `/api/employee/disciplinary-action/extract-filings`,
+      formData
+    );
+
+    return response;
+  };
+
+  const printExtractedDA = async (formData) => {
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/employee/disciplinary-action/print`,
+      data: formData,
+    });
+  };
+
+  const extractSummaryOfDA = async (formData) => {
+    const employeeId = formData.Employee ?? 0;
+
+    return requestPrintBlob({
+      url: `/api/employee/disciplinary-action/details/summary/${employeeId}/${0}`,
+    });
+  };
+
+  const fetchViolationTypes = async () => {
+    const data = await fetchUtilityLibraryData("da-violations");
+
+    if (data?.length > 0) {
+      const result = data.map((types, index) => ({
+        label: types.vtype,
+        value: types.vid,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const fetchPenalties = async () => {
+    const data = await fetchUtilityLibraryData("da-penalties");
+
+    if (data?.length > 0) {
+      const result = data.map((penalties, index) => ({
+        label: penalties.penalty,
+        value: penalties.penalty,
+      }));
+
+      return result;
+    }
+
+    return [];
+  };
+
+  const fetchPreviousViolations = async (vid, date, empid) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/details/${vid}/${date}/${empid}`
+    );
+
+    return response;
+  };
+
+  const fetchDAFromID = async (id) => {
+    const response = await api.get(
+      `/api/employee/disciplinary-action/show-da/${id}`
+    );
+
+    return response;
+  };
+
+  return {
+    getDA,
+    cancelDA,
+    printDA,
+    extractDA,
+    extractSummaryOfDA,
+    fetchPenalties,
+    fetchViolationTypes,
+    fetchPreviousViolations,
+    fetchAllDA,
+    saveDA,
+    fetchDAFromID,
+    printExtractedDA,
+    extractFilings,
+  };
+});

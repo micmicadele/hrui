@@ -1,0 +1,158 @@
+<script setup>
+import PageTitle from "src/components/PageTitle.vue";
+import PageWrapper from "src/components/PageWrapper.vue";
+import { onMounted, reactive, ref, registerRuntimeCompiler } from "vue";
+import { useQuasar } from "quasar";
+import { useEntryInterviewStore } from "src/stores/Employee/EntryInterview/entry-interview-store";
+import { useRouter } from "vue-router";
+import InterviewForm from "./InterviewForm.vue";
+import LanguageDialog from "src/components/CustomDialogs/EntryInterviewLanguageDialog.vue";
+import LoadingComponent from "src/components/LoadingComponent.vue";
+
+const entryInterviewStore = useEntryInterviewStore();
+const isSubmitting = ref(false);
+const router = useRouter();
+const headid = router.currentRoute.value.params.headid;
+const empid = router.currentRoute.value.params.empid;
+const chosen = ref(false);
+const initialValue = {
+  Fname: "",
+  entry_interview_head_id: headid,
+  empid: empid,
+  Wname: "",
+  Division: "",
+  Positn: "",
+  Department: "",
+  dHired: "",
+  Supervisor: "",
+  Manager: "",
+  Q1: "",
+  G2: "",
+  Q3: "",
+  Q4: "",
+  Q5: "",
+  Q6: "",
+  Q7: "",
+  Q8: "",
+  Q9: "",
+  Q10: "",
+  language: "",
+};
+
+const pushToHome = () => {
+  router.push({ name: "hr-home-index" });
+};
+
+const dialog = reactive({
+  show: false,
+  action: null,
+  icon: "save",
+  title: "Save Interview?",
+  label: "Save as Draft",
+  posting_label: "Post",
+  posting_title: "Post Interview?",
+  posting_icon: "publish",
+  is_posting: false,
+});
+
+const details = reactive(initialValue);
+const $q = useQuasar();
+
+const chooseLanguage = async (lang) => {
+  if (lang == "" || lang == null) {
+    return pushToHome();
+  }
+  details.language = lang;
+  chosen.value = true;
+};
+
+const languageDialog = reactive({
+  show: false,
+  action: chooseLanguage,
+  icon: "question_mark",
+  name: "Eternalite",
+  message:
+    "3rd month evaluation period, you are required to undergo an entry interview with our HRMD Manager.",
+});
+
+const getDetails = async () => {
+  isSubmitting.value = true;
+  try {
+    const response = await entryInterviewStore.getAssessmentDetails(
+      headid,
+      empid
+    );
+
+    const { data } = response;
+
+    if (data) {
+      for (const key in data) {
+        details[key] = data[key];
+      }
+
+      if (data["language"] == null) {
+        languageDialog.name = details.Fname?.trim();
+        languageDialog.show = true;
+      } else {
+        details.language = data["language"];
+        chosen.value = true;
+      }
+    }
+  } catch (error) {
+    pushToHome();
+    isSubmitting.value = false;
+    return;
+  }
+  isSubmitting.value = false;
+};
+
+const storeData = async () => {
+  isSubmitting.value = true;
+
+  const formData = {
+    ...details,
+    is_posting: dialog.is_posting,
+  };
+
+  try {
+    const response = await entryInterviewStore.updateAssessment(
+      formData,
+      headid
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `${response.data.message}`,
+    });
+
+    pushToHome();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error.response.data.message}`,
+    });
+  }
+  isSubmitting.value = false;
+};
+
+onMounted(async () => {
+  await sessionStorage.setItem("hr_emp_id", empid);
+  await getDetails();
+});
+</script>
+<template>
+  <PageWrapper>
+    <div class="flex">
+      <PageTitle />
+    </div>
+    <InterviewForm
+      v-if="chosen == true"
+      :data="details"
+      :action="storeData"
+      :dialog="dialog"
+      :isSubmitting="isSubmitting"
+    />
+    <LanguageDialog :dialog="languageDialog" />
+    <LoadingComponent :isSubmitting="isSubmitting" />
+  </PageWrapper>
+</template>

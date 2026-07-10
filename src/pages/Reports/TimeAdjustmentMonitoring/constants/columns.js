@@ -1,0 +1,75 @@
+import { makeDateReadableBasic } from "src/hooks/dateTimeFormatter";
+
+let status = {
+  0: "FOR BM APPROVAL",
+  1: "FOR H.R APPROVAL",
+  2: "FOR ERM APPROVAL",
+  3: "DISAPPROVED",
+  4: "DTR ALREADY FINALIZED",
+};
+
+export const columns = [
+  {
+    name: "adjno",
+    required: true,
+    label: "ADJUSTMENT #",
+    align: "left",
+    field: "adjno",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "reason",
+    required: true,
+    label: "Reason",
+    align: "left",
+    field: "reason",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "trdate",
+    required: true,
+    label: "Date of Adjustment",
+    align: "left",
+    field: "trdate",
+    format: (val) => `${val ? makeDateReadableBasic(val) : "Not defined"}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "center",
+    field: "status",
+    format: (val) => `${val ? status[val] : "Not defined"}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Actions",
+    align: "center",
+    field: "action",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
