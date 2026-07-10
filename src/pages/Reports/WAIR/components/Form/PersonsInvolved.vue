@@ -70,8 +70,8 @@ const getDetails = async () => {
       0,
       accidentTypes.options.length,
       ...types.data.map((item) => ({
-        label: item,
-        value: item,
+        label: item.accident_type,
+        value: item.code,
       }))
     );
     accidentTypes.dump = accidentTypes.options;
