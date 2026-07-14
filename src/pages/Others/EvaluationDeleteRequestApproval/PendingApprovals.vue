@@ -13,7 +13,6 @@ const rows = ref([]);
 const selected = ref([]);
 const filter = ref("");
 const loading = ref(true);
-const isLoading = ref(false);
 const detailsDialog = ref(false);
 const selectedItem = ref(null);
 const rowVal = ref(null);
@@ -43,7 +42,7 @@ const getDetails = async () => {
 };
 
 const action = async () => {
-  isLoading.value = true;
+  loading.value = true;
   const approvalAction =
     rowVal.value.action === "disapprove" ? "Disapproved" : "Approved";
 
@@ -78,7 +77,7 @@ const action = async () => {
         "Unable to process evaluation delete request.",
     });
   } finally {
-    isLoading.value = false;
+    loading.value = false;
   }
 };
 
@@ -269,7 +268,7 @@ onMounted(async () => {
     </q-dialog>
 
     <FormDialog :dialog="dialog" />
-    <LoadingComponent :isSubmitting="isLoading" />
+    <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>
 </template>
 

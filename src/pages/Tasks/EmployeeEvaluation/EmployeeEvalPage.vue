@@ -9,7 +9,11 @@ import { useAsyncAction } from "src/composables/useAsyncAction";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import DeleteRequestDialog from "./components/DeleteRequestDialog.vue";
 import EvaluationHistoryDrawer from "./components/EvaluationHistoryDrawer.vue";
+import ExtractReportDialog from "./components/ExtractReportDialog.vue";
+import PostEvaluationDialog from "./components/PostEvaluationDialog.vue";
+import ReassignEvaluatorsDialog from "./components/ReassignEvaluatorsDialog.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { api } from "src/boot/axios";
@@ -31,13 +35,11 @@ const filter = ref("");
 const historyDrawerOpen = ref(false);
 const historyEmployee = ref(null);
 const postDialogOpen = ref(false);
-const postDatePopup = ref(null);
 const extractDialogOpen = ref(false);
 const extractMenuOpen = ref(false);
 const extracting = ref(false);
 const branchOptions = ref([]);
 const branchOptionsDump = ref([]);
-const evaluatorNameByEmployeeId = ref(new Map());
 const evaluatorOptions = ref([]);
 const evaluatorOptionsDump = ref([]);
 const finalEvaluatorOptions = ref([]);
@@ -47,8 +49,6 @@ const loadingReassignDetails = ref(false);
 const savingReassign = ref(false);
 const deleteRequestDialogOpen = ref(false);
 const submittingDeleteRequest = ref(false);
-const extractPeriodFromPopup = ref(null);
-const extractPeriodToPopup = ref(null);
 
 const details = reactive({
   year: new Date().getFullYear(),
@@ -301,36 +301,6 @@ const getEvaluatorSlotId = (evaluators = [], slotIndex = 0) => {
   return getEvaluatorEmployeeId(getEvaluatorSlot(evaluators, slotIndex));
 };
 
-const getEvaluatorName = (row) => {
-  if (getFinalStatus(row) === 1) {
-    return "";
-  }
-
-  const forwardTo = getForwardTo(row);
-
-  if (!forwardTo) {
-    return "";
-  }
-
-  return evaluatorNameByEmployeeId.value.get(String(forwardTo)) || "";
-};
-
-const withEvaluatorName = (row) => {
-  const evaluatorName = getEvaluatorName(row);
-
-  return {
-    ...row,
-    EvaluatorName: evaluatorName,
-    evaluator_name: evaluatorName,
-  };
-};
-
-const updateEvaluatorNames = () => {
-  rows_from_api.secondary_values =
-    rows_from_api.secondary_values.map(withEvaluatorName);
-  applyTabFilters();
-};
-
 const canDeleteEvaluation = (row) =>
   hasHrAccess &&
   Boolean(getEvaluationId(row)) &&
@@ -468,7 +438,7 @@ const getDetails = async () => {
 
     rows_from_api.secondary_values = removeDuplicateEvaluations(
       normalizeDuePostStatus(response).filter(isEmployeeEvaluationRow)
-    ).map(withEvaluatorName);
+    );
     applyTabFilters();
   } catch (error) {
     if (error?.code === "ERR_CANCELED" || error?.name === "CanceledError") {
@@ -514,20 +484,10 @@ const getEmployees = async () => {
         ? toArray(finalEvaluatorResult.value.data)
         : evaluatorRows;
 
-    evaluatorNameByEmployeeId.value = new Map(
-      [...employees, ...evaluatorRows, ...finalEvaluatorRows]
-        .map((employee) => [
-          String(getEmployeeId(employee) || ""),
-          getEmployeeNameFromRecord(employee),
-        ])
-        .filter(([employeeId, employeeName]) => employeeId && employeeName)
-    );
     evaluatorOptionsDump.value = buildEmployeeOptions(evaluatorRows);
     evaluatorOptions.value = [...evaluatorOptionsDump.value];
     finalEvaluatorOptionsDump.value = buildEmployeeOptions(finalEvaluatorRows);
     finalEvaluatorOptions.value = [...finalEvaluatorOptionsDump.value];
-
-    updateEvaluatorNames();
   } catch (error) {
     notifyError(error, "Unable to load evaluator names.");
   }
@@ -634,6 +594,10 @@ const resetDeleteRequestForm = () => {
   });
 };
 
+const setDeleteRequestFormValue = (field, value) => {
+  deleteRequestForm[field] = value;
+};
+
 const openDeleteRequestDialog = (row) => {
   const evaluationId = getEvaluationId(row);
 
@@ -680,9 +644,9 @@ const submitDeleteRequest = async () => {
       date_requested: deleteRequestForm.dateRequested,
       reason: String(deleteRequestForm.reason || "").trim(),
     };
-    const response = evaluationMonitoringStore.requestDeleteEvaluation
-      ? await evaluationMonitoringStore.requestDeleteEvaluation(payload)
-      : await api.post("api/tasks/evaluation-monitoring/delete-request", payload);
+    const response = await evaluationMonitoringStore.requestDeleteEvaluation(
+      payload
+    );
 
     notifySuccess(
       response?.data?.message || "Delete request submitted for approval."
@@ -704,6 +668,14 @@ const closePeriodPopupAfterMonthSelect = (value, reason, popup) => {
   if (reason === "month" && /^\d{4}-\d{2}$/.test(String(value ?? ""))) {
     closePopup(popup);
   }
+};
+
+const setPostFormValue = (field, value) => {
+  postForm[field] = value;
+};
+
+const setExtractFormValue = (field, value) => {
+  extractForm[field] = value;
 };
 
 const getForwardTo = (row) =>
@@ -972,6 +944,10 @@ const resetReassignForm = () => {
   });
 };
 
+const setReassignFormValue = (field, value) => {
+  reassignForm[field] = value;
+};
+
 const firstAssignedEvaluatorId = (...evaluatorIds) =>
   evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) || 0;
 
@@ -982,8 +958,11 @@ const ensureEvaluatorOption = (optionsRef, dumpRef, evaluatorId) => {
     return;
   }
 
+  const existingOption = dumpRef.value.find(
+    (option) => Number(option.value) === value
+  );
   const option = {
-    label: evaluatorNameByEmployeeId.value.get(String(value)) || `Employee #${value}`,
+    label: existingOption?.label || `Employee #${value}`,
     value,
   };
 
@@ -1048,11 +1027,7 @@ const openReassignEvaluatorsDialog = async (row) => {
         [payload.head?.start_period, payload.head?.end_period]
           .filter(Boolean)
           .join(" - "),
-      currentEvaluator:
-        evaluatorNameByEmployeeId.value.get(String(currentForwardTo)) ||
-        row?.EvaluatorName ||
-        row?.evaluator_name ||
-        "",
+      currentEvaluator: row?.Evaluator || "",
       currentForwardTo,
       originalFirstEvaluator: firstEvaluator,
       originalSecondEvaluator: secondEvaluator,
@@ -1651,408 +1626,49 @@ const openManualEvaluation = (row) => {
       </q-table>
     </div>
 
-    <q-dialog v-model="postDialogOpen" persistent>
-      <q-card style="min-width: 360px">
-        <q-card-section>
-          <div class="text-h6">Post Evaluation</div>
-          <div class="text-caption text-grey-7">
-            Select the Post Date for this evaluation.
-          </div>
-        </q-card-section>
+    <PostEvaluationDialog
+      v-model="postDialogOpen"
+      :form="postForm"
+      :posting="posting"
+      @close-popup="closePopup"
+      @save="savePostEvaluation"
+      @update-form="setPostFormValue"
+    />
 
-        <q-card-section>
-          <q-input
-            v-model="postForm.postdate"
-            outlined
-            dense
-            readonly
-            label="Post Date"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="postDatePopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="postForm.postdate"
-                    mask="YYYY-MM-DD"
-                    @update:model-value="closePopup(postDatePopup)"
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </q-card-section>
+    <ReassignEvaluatorsDialog
+      v-model="reassignDialogOpen"
+      :form="reassignForm"
+      :evaluator-options="evaluatorOptions"
+      :final-evaluator-options="finalEvaluatorOptions"
+      :loading-details="loadingReassignDetails"
+      :saving="savingReassign"
+      @filter-evaluators="filterEvaluators"
+      @filter-final-evaluators="filterFinalEvaluators"
+      @save="saveReassignedEvaluators"
+      @update-form="setReassignFormValue"
+    />
 
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
-            color="primary"
-            icon="publish"
-            label="Post"
-            no-caps
-            :loading="posting"
-            @click="savePostEvaluation"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <DeleteRequestDialog
+      v-model="deleteRequestDialogOpen"
+      :form="deleteRequestForm"
+      :submitting="submittingDeleteRequest"
+      @submit="submitDeleteRequest"
+      @update-form="setDeleteRequestFormValue"
+    />
 
-    <q-dialog v-model="reassignDialogOpen" persistent>
-      <q-card style="width: 520px; max-width: 94vw">
-        <q-card-section>
-          <div class="text-h6">Edit Evaluators</div>
-          <div class="text-caption text-grey-7">
-            Update the assigned evaluators for this pending evaluation.
-          </div>
-        </q-card-section>
-
-        <q-card-section v-if="loadingReassignDetails">
-          <div class="row items-center q-gutter-sm text-grey-7">
-            <q-spinner size="20px" />
-            <span>Loading evaluator details...</span>
-          </div>
-        </q-card-section>
-
-        <q-card-section v-else class="q-gutter-md">
-          <div class="reassign-summary">
-            <div>
-              <span>Employee</span>
-              <strong>{{ reassignForm.employeeName || "-" }}</strong>
-            </div>
-            <div>
-              <span>Evaluation</span>
-              <strong>{{ reassignForm.evaluationType || "-" }}</strong>
-            </div>
-            <div>
-              <span>Period</span>
-              <strong>{{ reassignForm.evaluationPeriod || "-" }}</strong>
-            </div>
-            <div>
-              <span>Current Evaluator</span>
-              <strong>{{ reassignForm.currentEvaluator || "Not Assigned" }}</strong>
-            </div>
-          </div>
-
-          <q-select
-            v-model="reassignForm.firstEvaluator"
-            outlined
-            dense
-            clearable
-            use-input
-            hide-selected
-            fill-input
-            input-debounce="0"
-            :options="evaluatorOptions"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-            label="First Evaluator"
-            :disable="reassignForm.firstEvaluatorLocked"
-            :hint="
-              reassignForm.firstEvaluatorLocked
-                ? 'This evaluator can no longer be changed because this or a later evaluation is already completed.'
-                : ''
-            "
-            @filter="filterEvaluators"
-          />
-
-          <q-select
-            v-model="reassignForm.secondEvaluator"
-            outlined
-            dense
-            clearable
-            use-input
-            hide-selected
-            fill-input
-            input-debounce="0"
-            :options="evaluatorOptions"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-            label="Second Evaluator"
-            :disable="reassignForm.secondEvaluatorLocked"
-            :hint="
-              reassignForm.secondEvaluatorLocked
-                ? 'This evaluator can no longer be changed because this or a later evaluation is already completed.'
-                : ''
-            "
-            @filter="filterEvaluators"
-          />
-
-          <q-select
-            v-model="reassignForm.finalEvaluator"
-            outlined
-            dense
-            clearable
-            use-input
-            hide-selected
-            fill-input
-            input-debounce="0"
-            :options="finalEvaluatorOptions"
-            option-label="label"
-            option-value="value"
-            emit-value
-            map-options
-            label="Final Evaluator"
-            :disable="reassignForm.finalEvaluatorLocked"
-            :hint="
-              reassignForm.finalEvaluatorLocked
-                ? 'Final evaluation is already completed.'
-                : ''
-            "
-            @filter="filterFinalEvaluators"
-          />
-
-          <q-input
-            v-model="reassignForm.reason"
-            outlined
-            dense
-            autogrow
-            type="textarea"
-            label="Reason"
-          />
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn
-            v-close-popup
-            flat
-            label="Cancel"
-            no-caps
-            :disable="savingReassign"
-          />
-          <q-btn
-            color="primary"
-            icon="save"
-            label="Save"
-            no-caps
-            :disable="loadingReassignDetails"
-            :loading="savingReassign"
-            @click="saveReassignedEvaluators"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="deleteRequestDialogOpen" persistent>
-      <q-card style="width: 520px; max-width: 94vw">
-        <q-card-section>
-          <div class="text-h6">Delete Request</div>
-          <div class="text-caption text-grey-7">
-            This evaluation has already been finalized. To delete it, you must
-            submit a deletion request for approval.
-          </div>
-        </q-card-section>
-
-        <q-card-section class="q-gutter-md">
-          <div class="delete-request-summary">
-            <div>
-              <span>Employee Name</span>
-              <strong>{{ deleteRequestForm.employeeName || "-" }}</strong>
-            </div>
-            <div>
-              <span>Evaluation Type</span>
-              <strong>{{ deleteRequestForm.evaluationType || "-" }}</strong>
-            </div>
-            <div>
-              <span>Evaluation Period</span>
-              <strong>{{ deleteRequestForm.evaluationPeriod || "-" }}</strong>
-            </div>
-            <div>
-              <span>Request Date</span>
-              <strong>{{ deleteRequestForm.dateRequested || "-" }}</strong>
-            </div>
-          </div>
-
-          <q-input
-            v-model="deleteRequestForm.reason"
-            outlined
-            dense
-            autogrow
-            type="textarea"
-            label="Reason"
-          />
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn
-            v-close-popup
-            flat
-            label="Cancel"
-            no-caps
-            :disable="submittingDeleteRequest"
-          />
-          <q-btn
-            color="primary"
-            icon="send"
-            label="Submit Request"
-            no-caps
-            :loading="submittingDeleteRequest"
-            @click="submitDeleteRequest"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="extractDialogOpen" persistent>
-      <q-card style="min-width: 380px; max-width: 94vw">
-        <q-card-section>
-          <div class="text-h6">Generate Report</div>
-        </q-card-section>
-
-        <q-card-section class="q-gutter-md">
-          <q-select
-            v-model="extractForm.branch"
-            outlined
-            dense
-            clearable
-            use-input
-            hide-selected
-            fill-input
-            input-debounce="0"
-            :options="branchOptions"
-            option-label="brloc"
-            option-value="brloc"
-            emit-value
-            map-options
-            label="Select Branch"
-            @filter="filterBranches"
-          />
-
-          <q-select
-            v-model="extractForm.evaluationType"
-            outlined
-            dense
-            clearable
-            :options="evaluationTypes"
-            label="Evaluation Type"
-          />
-
-          <q-input
-            :model-value="formatPeriodCover(extractForm.periodFrom)"
-            outlined
-            dense
-            hide-bottom-space
-            readonly
-            label="Period From"
-            :rules="[(val) => !!val || 'Period From is required']"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="extractPeriodFromPopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="extractForm.periodFrom"
-                    mask="YYYY-MM"
-                    default-view="Months"
-                    years-in-month-view
-                    emit-immediately
-                    minimal
-                    @update:model-value="
-                      (value, reason) =>
-                        closePeriodPopupAfterMonthSelect(
-                          value,
-                          reason,
-                          extractPeriodFromPopup
-                        )
-                    "
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-
-          <q-input
-            :model-value="formatPeriodCover(extractForm.periodTo)"
-            outlined
-            dense
-            hide-bottom-space
-            readonly
-            label="Period To"
-            :rules="[(val) => !!val || 'Period To is required']"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="extractPeriodToPopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="extractForm.periodTo"
-                    mask="YYYY-MM"
-                    default-view="Months"
-                    years-in-month-view
-                    emit-immediately
-                    minimal
-                    @update:model-value="
-                      (value, reason) =>
-                        closePeriodPopupAfterMonthSelect(
-                          value,
-                          reason,
-                          extractPeriodToPopup
-                        )
-                    "
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn-dropdown
-            color="primary"
-            icon="download"
-            label="Generate"
-            no-caps
-            :loading="extracting"
-            menu-anchor="top right"
-            menu-self="top left"
-            :menu-offset="[6, 0]"
-          >
-            <q-list dense style="min-width: 150px">
-              <q-item v-close-popup clickable @click="extractExcel">
-                <q-item-section avatar>
-                  <q-icon name="table_view" color="primary" />
-                </q-item-section>
-                <q-item-section>Excel</q-item-section>
-              </q-item>
-              <q-item v-close-popup clickable @click="extractPdf">
-                <q-item-section avatar>
-                  <q-icon name="picture_as_pdf" color="negative" />
-                </q-item-section>
-                <q-item-section>PDF</q-item-section>
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <ExtractReportDialog
+      v-model="extractDialogOpen"
+      :branch-options="branchOptions"
+      :evaluation-types="evaluationTypes"
+      :extracting="extracting"
+      :form="extractForm"
+      :format-period-cover="formatPeriodCover"
+      @close-period-popup-after-month-select="closePeriodPopupAfterMonthSelect"
+      @extract-excel="extractExcel"
+      @extract-pdf="extractPdf"
+      @filter-branches="filterBranches"
+      @update-form="setExtractFormValue"
+    />
   </PageWrapper>
 </template>
 
@@ -2072,33 +1688,4 @@ const openManualEvaluation = (row) => {
   gap: 8px;
 }
 
-.reassign-summary,
-.delete-request-summary {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  display: grid;
-  gap: 8px;
-  padding: 10px 12px;
-}
-
-.reassign-summary div,
-.delete-request-summary div {
-  display: grid;
-  gap: 2px;
-}
-
-.reassign-summary span,
-.delete-request-summary span {
-  color: #64748b;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.reassign-summary strong,
-.delete-request-summary strong {
-  color: #111827;
-  font-weight: 700;
-}
 </style>
