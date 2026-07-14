@@ -1,5 +1,3 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
-
 export const columns = [
   {
     name: "No",
@@ -7,7 +5,6 @@ export const columns = [
     label: "#",
     align: "left",
     field: "HeadID",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -16,7 +13,6 @@ export const columns = [
     label: "Name",
     align: "left",
     field: "Wname",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -25,7 +21,6 @@ export const columns = [
     label: "Division",
     align: "left",
     field: "Division",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -34,7 +29,6 @@ export const columns = [
     label: "Pay Frequency",
     align: "left",
     field: "PayFreq",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -43,7 +37,6 @@ export const columns = [
     label: "Evaluation Type",
     align: "left",
     field: "Type",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -52,7 +45,14 @@ export const columns = [
     label: "Evaluation Period",
     align: "left",
     field: "EvaluationPeriod",
-    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Evaluator",
+    required: true,
+    label: "Evaluator",
+    align: "left",
+    field: "Evaluator",
     sortable: true,
   },
   {
@@ -61,7 +61,6 @@ export const columns = [
     label: "Status",
     align: "left",
     field: "status",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {

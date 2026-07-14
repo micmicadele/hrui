@@ -710,6 +710,18 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
     },
+    {
+      path: "/tasks/evaluation-monitoring/manual/:id",
+      name: "hr-route-manual-evaluation-form",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Manual Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+    },
     //early dismissal
     {
       path: "/tasks/early-dismissal",

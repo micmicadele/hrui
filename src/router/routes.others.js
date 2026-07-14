@@ -128,6 +128,19 @@ export const others = {
         import("pages/Others/LeaveEditApproval/PendingApprovals.vue"),
     },
     {
+      path: "/others/evaluation-delete-request-approval/:type/:empid",
+      name: "hr-route-evaluation-delete-request-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Evaluation Delete Requests for Approval",
+      },
+      component: () =>
+        import(
+          "pages/Others/EvaluationDeleteRequestApproval/PendingApprovals.vue"
+        ),
+    },
+    {
       path: "/others/non-reporting-employee-approval/:type/:empid",
       name: "hr-route-non-reporting-employee-approval-dashboard",
       meta: {
