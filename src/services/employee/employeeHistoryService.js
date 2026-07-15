@@ -19,7 +19,9 @@ const fetchSequencedRows = async (url) => {
 
 export const employeeHistoryService = {
   fetchRecords: (employeeId, UserID) =>
-    fetchSequencedRows(`/api/employee/records/${employeeId}/${UserID}`),
+    fetchSequencedRows(
+      `/api/employee/records/get-dashboard/${employeeId}/${UserID}`
+    ),
 
   saveRecord: (formData) => api.post(`api/employee/records/save`, formData),
 
