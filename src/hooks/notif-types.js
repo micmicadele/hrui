@@ -16,6 +16,7 @@ export const type = {
   17: "Leave Credit Modification for Approval",
   18: "Non Reporting Employee for Approval",
   19: "Calamity Fund Enrollment",
+  20: "Evaluation Delete Request for Approval",
 };
 
 export const features = {

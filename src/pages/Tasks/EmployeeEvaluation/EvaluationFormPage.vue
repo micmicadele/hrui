@@ -20,6 +20,30 @@ const route = useRoute();
 const router = useRouter();
 const evaluationStore = useEvaluationMonitoringStore();
 const { notifyError, notifySuccess } = useAsyncAction();
+const hasHrAccess = Number(SessionStorage.getItem("is_hr") || 0) === 1;
+
+const isManualEvaluationRoute = computed(
+  () =>
+    route.name === "hr-route-manual-evaluation-form" ||
+    route.path.includes("/manual/") ||
+    route.meta?.title === "Manual Evaluation"
+);
+
+const manualEvaluationUserId = computed(() => String(loggedEmployeeId.value || ""));
+
+const manualEvaluationRequestConfig = computed(() =>
+  isManualEvaluationRoute.value
+    ? {
+        params: {
+          manual_evaluation: 1,
+          bypass_forwardto: 1,
+          bypass_employee_password: 1,
+          skip_employee_password: 1,
+          UserID: manualEvaluationUserId.value,
+        },
+      }
+    : {}
+);
 
 const isNotificationRoute = computed(
   () =>
@@ -144,7 +168,12 @@ const hasEvaluatorRemarks = (evaluator) =>
     evaluator?.strengths || evaluator?.weaknesses || evaluator?.recommendations
   );
 
-const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
+const resolveActiveEvaluatorIndex = (
+  rows = [],
+  head = {},
+  routeEmpid = 0,
+  { ignoreForwardTo = false } = {}
+) => {
   const routeEvaluatorId = Number(routeEmpid || 0);
 
   if (routeEvaluatorId > 0) {
@@ -160,13 +189,18 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
   const assignedEvaluatorIndexes = rows
     .map((row, index) => (Number(row.employee_id || 0) > 0 ? index : -1))
     .filter((index) => index >= 0);
+  const firstAssignedIndex = assignedEvaluatorIndexes[0] ?? 0;
   const finalAssignedIndex = assignedEvaluatorIndexes.at(-1) ?? rows.length - 1;
   const isPosted =
     Number(head.is_posted ?? head.status ?? head.final ?? 0) === 1 ||
     head.is_posted === true;
   const forwardTo = Number(head.forward_to ?? head.forwardto ?? 0);
 
-  if (isPosted && forwardTo === 0) {
+  if (ignoreForwardTo) {
+    return firstAssignedIndex;
+  }
+
+  if (!ignoreForwardTo && isPosted && forwardTo === 0) {
     return finalAssignedIndex;
   }
 
@@ -398,15 +432,29 @@ const isCurrentUserForwardTo = computed(
 );
 
 const isFormReadOnly = computed(
-  () => isEvaluationPosted.value || !isCurrentUserForwardTo.value
+  () =>
+    isEvaluationPosted.value ||
+    (!isManualEvaluationRoute.value && !isCurrentUserForwardTo.value)
 );
 
 const canEditEmployeeRemarks = computed(
-  () => !isFormReadOnly.value && isLoggedThirdEvaluator.value
+  () =>
+    !isFormReadOnly.value &&
+    (isManualEvaluationRoute.value || isLoggedThirdEvaluator.value)
+);
+
+const requiresEmployeePassword = computed(
+  () =>
+    canEditEmployeeRemarks.value &&
+    !isManualEvaluationRoute.value &&
+    route.meta?.title !== "Manual Evaluation"
 );
 
 const canViewEmployeeRemarks = computed(
-  () => canEditEmployeeRemarks.value || isFinalReadOnlyEvaluation.value
+  () =>
+    isManualEvaluationRoute.value ||
+    canEditEmployeeRemarks.value ||
+    isFinalReadOnlyEvaluation.value
 );
 
 const autosaveIndicator = computed(() => {
@@ -526,9 +574,11 @@ const buildEvaluationPayload = () => {
     })),
     evaluationRemarks,
     evaluator_slot: activeEvaluatorSlot.value,
-    employeeRemarks: canEditEmployeeRemarks.value
-      ? { ...form.employeeRemarks }
-      : {},
+    employeeRemarks:
+      canEditEmployeeRemarks.value ||
+      (isManualEvaluationRoute.value && activeTab.value === "employee")
+        ? { ...form.employeeRemarks }
+        : {},
     scores: {
       professionalSkills: ratingScores.value.professional,
       workAttributes: ratingScores.value.work,
@@ -543,6 +593,42 @@ const buildEvaluationPayload = () => {
     WorkAttrib: ratingScores.value.work,
     PerAttrib: ratingScores.value.personal,
     TotalRate: ratingScores.value.total,
+  };
+};
+
+const buildManualEvaluationAuditPayload = (action) => {
+  if (!isManualEvaluationRoute.value) {
+    return {};
+  }
+
+  const auditDateTime = new Date().toISOString();
+
+  return {
+    manual_evaluation: 1,
+    manualEvaluation: true,
+    bypass_forwardto: 1,
+    bypass_employee_password: 1,
+    skip_employee_password: 1,
+    password: "",
+    employee_password: "",
+    employeePassword: "",
+    audit_trail: {
+      module: "Manual Evaluation",
+      action,
+      UserID: manualEvaluationUserId.value,
+      performed_by: manualEvaluationUserId.value,
+      performed_at: auditDateTime,
+    },
+    manual_evaluation_audit: {
+      action,
+      UserID: manualEvaluationUserId.value,
+      performed_by: manualEvaluationUserId.value,
+      performed_at: auditDateTime,
+    },
+    manual_evaluation_action: action,
+    manual_evaluation_by: manualEvaluationUserId.value,
+    manual_evaluation_at: auditDateTime,
+    UserID: manualEvaluationUserId.value,
   };
 };
 
@@ -563,7 +649,11 @@ const runAutoSave = async () => {
   try {
     await evaluationStore.autosaveEvaluationForm(
       evaluationHeadId.value,
-      buildEvaluationPayload()
+      {
+        ...buildEvaluationPayload(),
+        ...buildManualEvaluationAuditPayload("autosave"),
+      },
+      manualEvaluationRequestConfig.value
     );
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
   } catch (error) {
@@ -603,13 +693,30 @@ const queueAutoSave = (immediate = false) => {
   autosaveTimer = setTimeout(runAutoSave, 1200);
 };
 
+const clearPendingAutoSave = () => {
+  if (autosaveTimer) {
+    clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+};
+
 const loadEvaluation = async () => {
   loading.value = true;
 
   try {
+    if (isManualEvaluationRoute.value && !hasHrAccess) {
+      $q.notify({
+        type: "negative",
+        message: "Unauthorized Access",
+      });
+      router.replace({ name: "route-dashboard" });
+      return;
+    }
+
     const response = await evaluationStore.getEvaluationForm(
       evaluationHeadId.value,
-      notificationEmployeeId.value
+      notificationEmployeeId.value,
+      manualEvaluationRequestConfig.value
     );
     const payload = response.data;
 
@@ -620,7 +727,10 @@ const loadEvaluation = async () => {
     activeEvaluatorSlot.value = resolveActiveEvaluatorIndex(
       evaluators.value,
       form.head,
-      notificationEmployeeId.value
+      notificationEmployeeId.value,
+      {
+        ignoreForwardTo: isManualEvaluationRoute.value,
+      }
     );
 
     const evaluatorRemarks = evaluators.value[activeEvaluatorSlot.value] || {};
@@ -825,6 +935,10 @@ const hasIncompleteRemarks = (...values) =>
   values.some((value) => !hasMinimumWords(value));
 
 const hasPendingAssessments = async () => {
+  if (isManualEvaluationRoute.value) {
+    return false;
+  }
+
   if (!loggedEmployeeId.value) {
     return false;
   }
@@ -946,7 +1060,12 @@ const submitEvaluation = () => {
     return;
   }
 
-  if (!canEditEmployeeRemarks.value) {
+  if (isManualEvaluationRoute.value) {
+    saveManualEvaluation();
+    return;
+  }
+
+  if (!requiresEmployeePassword.value) {
     saveEvaluation();
     return;
   }
@@ -969,13 +1088,44 @@ const goBack = () => {
   router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
 };
 
+const saveManualEvaluation = async () => {
+  if (isFormReadOnly.value) {
+    passwordDialog.value = false;
+    return;
+  }
+
+  passwordDialog.value = false;
+  employeePassword.value = "";
+  clearPendingAutoSave();
+  saving.value = true;
+
+  try {
+    const response = await evaluationStore.saveEvaluationForm(
+      evaluationHeadId.value,
+      {
+        ...buildEvaluationPayload(),
+        ...buildEvaluationWorkflowPayload(),
+        ...buildManualEvaluationAuditPayload("completed"),
+      },
+      manualEvaluationRequestConfig.value
+    );
+
+    notifySuccess(response.data?.message || "Evaluation saved successfully.");
+    router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
+  } catch (error) {
+    notifyError(error, "Unable to save manual evaluation.");
+  } finally {
+    saving.value = false;
+  }
+};
+
 const saveEvaluation = async () => {
   if (isFormReadOnly.value) {
     passwordDialog.value = false;
     return;
   }
 
-  if (canEditEmployeeRemarks.value && !employeePassword.value) {
+  if (requiresEmployeePassword.value && !employeePassword.value) {
     notifyError(null, "Please enter the employee password.");
     return;
   }
@@ -986,14 +1136,16 @@ const saveEvaluation = async () => {
     const payload = {
       ...buildEvaluationPayload(),
       ...buildEvaluationWorkflowPayload(),
-      ...(canEditEmployeeRemarks.value
+      ...buildManualEvaluationAuditPayload("completed"),
+      ...(requiresEmployeePassword.value
         ? { password: employeePassword.value }
         : {}),
     };
 
     const response = await evaluationStore.saveEvaluationForm(
       evaluationHeadId.value,
-      payload
+      payload,
+      manualEvaluationRequestConfig.value
     );
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
@@ -1033,6 +1185,13 @@ onMounted(async () => {
 watch(canViewEmployeeRemarks, (value) => {
   if (!value && activeTab.value === "employee") {
     activeTab.value = "evaluation";
+  }
+});
+
+watch(isManualEvaluationRoute, (value) => {
+  if (value) {
+    passwordDialog.value = false;
+    employeePassword.value = "";
   }
 });
 
@@ -1608,7 +1767,7 @@ onBeforeUnmount(() => {
       </q-tab-panels>
     </q-card>
 
-    <q-dialog v-model="passwordDialog" persistent>
+    <q-dialog v-if="!isManualEvaluationRoute" v-model="passwordDialog" persistent>
       <q-card style="min-width: 360px">
         <q-card-section>
           <div class="text-h6">Employee Password</div>
@@ -1769,6 +1928,20 @@ onBeforeUnmount(() => {
   text-align: left;
 }
 
+.professional-rating-table :deep(th:nth-child(2)),
+.professional-rating-table :deep(td:nth-child(2)) {
+  max-width: 360px;
+  min-width: 260px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  width: 34%;
+  word-break: break-word;
+}
+
+.professional-rating-table :deep(td:nth-child(2)) {
+  vertical-align: top;
+}
+
 .professional-rating-table :deep(th.remarks-header),
 .professional-rating-table :deep(td.remarks-cell) {
   min-width: 260px;
@@ -1890,7 +2063,9 @@ onBeforeUnmount(() => {
 @media (max-width: 700px) {
   .professional-rating-table :deep(th:nth-child(2)),
   .professional-rating-table :deep(td:nth-child(2)) {
-    min-width: 260px;
+    max-width: 280px;
+    min-width: 200px;
+    width: 32%;
   }
 
   .professional-rating-table :deep(th.remarks-header),

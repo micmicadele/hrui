@@ -9,7 +9,11 @@ import { useAsyncAction } from "src/composables/useAsyncAction";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import DeleteRequestDialog from "./components/DeleteRequestDialog.vue";
 import EvaluationHistoryDrawer from "./components/EvaluationHistoryDrawer.vue";
+import ExtractReportDialog from "./components/ExtractReportDialog.vue";
+import PostEvaluationDialog from "./components/PostEvaluationDialog.vue";
+import ReassignEvaluatorsDialog from "./components/ReassignEvaluatorsDialog.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { api } from "src/boot/axios";
@@ -31,14 +35,20 @@ const filter = ref("");
 const historyDrawerOpen = ref(false);
 const historyEmployee = ref(null);
 const postDialogOpen = ref(false);
-const postDatePopup = ref(null);
 const extractDialogOpen = ref(false);
 const extractMenuOpen = ref(false);
 const extracting = ref(false);
 const branchOptions = ref([]);
 const branchOptionsDump = ref([]);
-const extractPeriodFromPopup = ref(null);
-const extractPeriodToPopup = ref(null);
+const evaluatorOptions = ref([]);
+const evaluatorOptionsDump = ref([]);
+const finalEvaluatorOptions = ref([]);
+const finalEvaluatorOptionsDump = ref([]);
+const reassignDialogOpen = ref(false);
+const loadingReassignDetails = ref(false);
+const savingReassign = ref(false);
+const deleteRequestDialogOpen = ref(false);
+const submittingDeleteRequest = ref(false);
 
 const details = reactive({
   year: new Date().getFullYear(),
@@ -54,6 +64,36 @@ const extractForm = reactive({
   evaluationType: null,
   periodFrom: "",
   periodTo: "",
+});
+
+const reassignForm = reactive({
+  HeadID: null,
+  employeeName: "",
+  evaluationType: "",
+  evaluationPeriod: "",
+  currentEvaluator: "",
+  currentForwardTo: 0,
+  originalFirstEvaluator: 0,
+  originalSecondEvaluator: 0,
+  originalFinalEvaluator: 0,
+  firstEvaluator: null,
+  secondEvaluator: null,
+  finalEvaluator: null,
+  firstEvaluatorLocked: false,
+  secondEvaluatorLocked: false,
+  finalEvaluatorLocked: false,
+  reason: "",
+});
+
+const deleteRequestForm = reactive({
+  HeadID: null,
+  employeeName: "",
+  employeeId: null,
+  evaluationType: "",
+  evaluationPeriod: "",
+  requestedBy: emp_id,
+  dateRequested: "",
+  reason: "",
 });
 
 const tabState = reactive({
@@ -142,7 +182,130 @@ const isDuePostDate = (row) => {
 
 const getFinalStatus = (row) => Number(row?.Final ?? row?.final ?? 0);
 
-const canDeleteEvaluation = (row) => hasHrAccess && getFinalStatus(row) === 0;
+const getPendingStatus = (row) => {
+  const pending =
+    row?.pending ??
+    row?.Pending ??
+    row?.is_pending ??
+    row?.IsPending ??
+    row?.PendingStatus;
+
+  return pending === null || pending === undefined || pending === ""
+    ? 1
+    : Number(pending);
+};
+
+const getEmployeeNameFromRecord = (employee) =>
+  employee?.Wname || employee?.wname || employee?.employee_name || "";
+
+const toArray = (value) => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (Array.isArray(value?.data)) {
+    return value.data;
+  }
+
+  if (Array.isArray(value?.rows)) {
+    return value.rows;
+  }
+
+  return [];
+};
+
+const buildEmployeeOptions = (employees = []) =>
+  employees
+    .map((employee) => {
+      const value = Number(getEmployeeId(employee) || 0);
+      const label = getEmployeeNameFromRecord(employee);
+
+      return value && label
+        ? {
+            label,
+            value,
+            employee,
+          }
+        : null;
+    })
+    .filter(Boolean)
+    .sort((first, second) => first.label.localeCompare(second.label));
+
+const getEvaluatorSlotValue = (evaluator) => {
+  const value =
+    evaluator?.slot ??
+    evaluator?.Slot ??
+    evaluator?.evaluator_slot ??
+    evaluator?.EvaluatorSlot ??
+    evaluator?.level ??
+    evaluator?.Level ??
+    evaluator?.apprlevel ??
+    evaluator?.ApprLevel;
+
+  return value === null || value === undefined || value === ""
+    ? null
+    : Number(value);
+};
+
+const getEvaluatorEmployeeId = (evaluator = {}) =>
+  Number(
+    evaluator.employee_id ??
+      evaluator.employeeId ??
+      evaluator.EmpID ??
+      evaluator.empid ??
+      evaluator.value ??
+      0
+  );
+
+const hasEvaluationDate = (value) => {
+  const dateValue = String(value ?? "").trim();
+
+  return Boolean(dateValue) && dateValue !== "-";
+};
+
+const getEvaluatorSlot = (evaluators = [], slotIndex = 0) => {
+  const rows = toArray(evaluators);
+  const slotValues = rows.map(getEvaluatorSlotValue).filter(Number.isFinite);
+  const hasZeroBasedSlots = slotValues.some((slot) => slot === 0);
+  const hasExplicitSlots = slotValues.length > 0;
+  const usesOneBasedSlots =
+    !hasZeroBasedSlots && slotValues.some((slot) => slot >= 3);
+  const namedSlotMatches = {
+    0: ["first", "1st"],
+    1: ["second", "2nd"],
+    2: ["third", "final", "3rd"],
+  };
+  const matchesNamedSlot = (row) => {
+    const label = String(
+      row?.label || row?.Label || row?.name || row?.Name || row?.evaluator || ""
+    ).toLowerCase();
+
+    return (namedSlotMatches[slotIndex] || []).some((name) =>
+      label.includes(name)
+    );
+  };
+
+  return (
+    rows.find(
+      (row) =>
+        getEvaluatorSlotValue(row) ===
+        (usesOneBasedSlots ? slotIndex + 1 : slotIndex)
+    ) ||
+    rows.find(matchesNamedSlot) ||
+    (!hasExplicitSlots ? rows[slotIndex] : null) ||
+    {}
+  );
+};
+
+const getEvaluatorSlotId = (evaluators = [], slotIndex = 0) => {
+  return getEvaluatorEmployeeId(getEvaluatorSlot(evaluators, slotIndex));
+};
+
+const canDeleteEvaluation = (row) =>
+  hasHrAccess &&
+  Boolean(getEvaluationId(row)) &&
+  getPendingStatus(row) === 1 &&
+  !isCancelledEvaluation(row);
 
 const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
 
@@ -151,6 +314,15 @@ const canPostEvaluation = (row) =>
   !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
 
 const canViewEvaluation = () => hasHrAccess;
+
+const canOpenManualEvaluation = (row) =>
+  hasHrAccess && Boolean(getEvaluationId(row));
+
+const canReassignEvaluators = (row) =>
+  hasHrAccess &&
+  Boolean(getEvaluationId(row)) &&
+  getFinalStatus(row) === 0 &&
+  !isCancelledEvaluation(row);
 
 const getEmployeeId = (row) =>
   row?.EmpID ??
@@ -292,6 +464,35 @@ const getBranches = async () => {
   }
 };
 
+const getEmployees = async () => {
+  try {
+    const [employeeResult, evaluatorResult, finalEvaluatorResult] =
+      await Promise.allSettled([
+        utilityStore.getAllEmployees(),
+        api.get("/api/utility/libraries/evaluators"),
+        api.get("/api/utility/libraries/final-evaluators"),
+      ]);
+
+    const employees =
+      employeeResult.status === "fulfilled" ? toArray(employeeResult.value) : [];
+    const evaluatorRows =
+      evaluatorResult.status === "fulfilled"
+        ? toArray(evaluatorResult.value.data)
+        : employees;
+    const finalEvaluatorRows =
+      finalEvaluatorResult.status === "fulfilled"
+        ? toArray(finalEvaluatorResult.value.data)
+        : evaluatorRows;
+
+    evaluatorOptionsDump.value = buildEmployeeOptions(evaluatorRows);
+    evaluatorOptions.value = [...evaluatorOptionsDump.value];
+    finalEvaluatorOptionsDump.value = buildEmployeeOptions(finalEvaluatorRows);
+    finalEvaluatorOptions.value = [...finalEvaluatorOptionsDump.value];
+  } catch (error) {
+    notifyError(error, "Unable to load evaluator names.");
+  }
+};
+
 const applyTabFilters = () => {
   let filtered = [...rows_from_api.secondary_values];
 
@@ -346,7 +547,7 @@ watch(
 watch(() => filter.value, applyTabFilters);
 
 onMounted(async () => {
-  await Promise.all([getDetails(), getBranches()]);
+  await Promise.all([getDetails(), getBranches(), getEmployees()]);
 });
 
 const deleteEvaluation = async (id) => {
@@ -370,6 +571,95 @@ const deleteEvaluation = async (id) => {
   loading.value = false;
 };
 
+const formatDeleteRequestDate = (date = new Date()) => {
+  const pad = (value) => String(value).padStart(2, "0");
+
+  return [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+  ].join("-");
+};
+
+const resetDeleteRequestForm = () => {
+  Object.assign(deleteRequestForm, {
+    HeadID: null,
+    employeeName: "",
+    employeeId: null,
+    evaluationType: "",
+    evaluationPeriod: "",
+    requestedBy: emp_id,
+    dateRequested: "",
+    reason: "",
+  });
+};
+
+const setDeleteRequestFormValue = (field, value) => {
+  deleteRequestForm[field] = value;
+};
+
+const openDeleteRequestDialog = (row) => {
+  const evaluationId = getEvaluationId(row);
+
+  if (!evaluationId) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  resetDeleteRequestForm();
+  Object.assign(deleteRequestForm, {
+    HeadID: evaluationId,
+    employeeName: getEmployeeName(row),
+    employeeId: getEmployeeId(row),
+    evaluationType: row?.Type || row?.type || "",
+    evaluationPeriod:
+      row?.EvaluationPeriod ||
+      [row?.StartPeriod || row?.start_period, row?.EndPeriod || row?.end_period]
+        .filter(Boolean)
+        .join(" - "),
+    requestedBy: emp_id,
+    dateRequested: formatDeleteRequestDate(),
+  });
+  deleteRequestDialogOpen.value = true;
+};
+
+const submitDeleteRequest = async () => {
+  if (!deleteRequestForm.HeadID) {
+    notifyError(null, "Please choose valid evaluation ID!");
+    return;
+  }
+
+  if (!String(deleteRequestForm.reason || "").trim()) {
+    notifyError(null, "Subject/Reason for Deletion is required.");
+    return;
+  }
+
+  submittingDeleteRequest.value = true;
+
+  try {
+    const payload = {
+      HeadID: deleteRequestForm.HeadID,
+      EmpID: deleteRequestForm.employeeId,
+      UserID: deleteRequestForm.requestedBy,
+      date_requested: deleteRequestForm.dateRequested,
+      reason: String(deleteRequestForm.reason || "").trim(),
+    };
+    const response = await evaluationMonitoringStore.requestDeleteEvaluation(
+      payload
+    );
+
+    notifySuccess(
+      response?.data?.message || "Delete request submitted for approval."
+    );
+    deleteRequestDialogOpen.value = false;
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "Unable to submit delete request.");
+  } finally {
+    submittingDeleteRequest.value = false;
+  }
+};
+
 const closePopup = (popup) => {
   popup?.hide?.();
 };
@@ -378,6 +668,14 @@ const closePeriodPopupAfterMonthSelect = (value, reason, popup) => {
   if (reason === "month" && /^\d{4}-\d{2}$/.test(String(value ?? ""))) {
     closePopup(popup);
   }
+};
+
+const setPostFormValue = (field, value) => {
+  postForm[field] = value;
+};
+
+const setExtractFormValue = (field, value) => {
+  extractForm[field] = value;
 };
 
 const getForwardTo = (row) =>
@@ -469,20 +767,35 @@ const printJobDescription = async (row) => {
   loading.value = false;
 };
 
-const confirm_action = (id, type) => {
+const confirm_action = (row, type) => {
   if (type === "delete" && !hasHrAccess) {
     notifyError(null, "Deleting evaluations is for HR access only.");
     return;
   }
 
-  if (id == "") {
+  const id = getEvaluationId(row);
+
+  if (!id) {
     notifyError(null, `Please choose valid evaluation ID!`);
+    return;
+  }
+
+  if (type === "delete" && getPendingStatus(row) !== 1) {
+    notifyError(null, "Only pending evaluations can be deleted.");
+    return;
+  }
+
+  if (type === "delete" && getFinalStatus(row) === 1) {
+    openDeleteRequestDialog(row);
     return;
   }
 
   $q.dialog({
     title: "Confirm",
-    message: `Would you like to ${type} this evaluation?`,
+    message:
+      type === "delete"
+        ? "Are you sure you want to delete this evaluation? This action cannot be undone."
+        : `Would you like to ${type} this evaluation?`,
     cancel: true,
     persistent: true,
   })
@@ -586,6 +899,253 @@ const filterBranches = (value, update) => {
         .includes(needle)
     );
   });
+};
+
+const filterEvaluatorOptions = (source, target) => (value, update) => {
+  update(() => {
+    const needle = String(value || "").toLowerCase();
+
+    target.value = source.value.filter((option) =>
+      String(option.label || "")
+        .toLowerCase()
+        .includes(needle)
+    );
+  });
+};
+
+const filterEvaluators = filterEvaluatorOptions(
+  evaluatorOptionsDump,
+  evaluatorOptions
+);
+
+const filterFinalEvaluators = filterEvaluatorOptions(
+  finalEvaluatorOptionsDump,
+  finalEvaluatorOptions
+);
+
+const resetReassignForm = () => {
+  Object.assign(reassignForm, {
+    HeadID: null,
+    employeeName: "",
+    evaluationType: "",
+    evaluationPeriod: "",
+    currentEvaluator: "",
+    currentForwardTo: 0,
+    originalFirstEvaluator: 0,
+    originalSecondEvaluator: 0,
+    originalFinalEvaluator: 0,
+    firstEvaluator: null,
+    secondEvaluator: null,
+    finalEvaluator: null,
+    firstEvaluatorLocked: false,
+    secondEvaluatorLocked: false,
+    finalEvaluatorLocked: false,
+    reason: "",
+  });
+};
+
+const setReassignFormValue = (field, value) => {
+  reassignForm[field] = value;
+};
+
+const firstAssignedEvaluatorId = (...evaluatorIds) =>
+  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) || 0;
+
+const ensureEvaluatorOption = (optionsRef, dumpRef, evaluatorId) => {
+  const value = Number(evaluatorId || 0);
+
+  if (!value || optionsRef.value.some((option) => Number(option.value) === value)) {
+    return;
+  }
+
+  const existingOption = dumpRef.value.find(
+    (option) => Number(option.value) === value
+  );
+  const option = {
+    label: existingOption?.label || `Employee #${value}`,
+    value,
+  };
+
+  optionsRef.value = [option, ...optionsRef.value];
+  dumpRef.value = [option, ...dumpRef.value];
+};
+
+const openReassignEvaluatorsDialog = async (row) => {
+  if (!canReassignEvaluators(row)) {
+    notifyError(null, "Only pending evaluations can be reassigned.");
+    return;
+  }
+
+  resetReassignForm();
+  reassignDialogOpen.value = true;
+  loadingReassignDetails.value = true;
+
+  try {
+    const evaluationId = getEvaluationId(row);
+    const response = await evaluationMonitoringStore.getEvaluationForm(
+      evaluationId,
+      null,
+      {
+        params: {
+          UserID: emp_id,
+        },
+      }
+    );
+    const payload = response.data || {};
+    const evaluators = payload.evaluators || [];
+    const firstEvaluatorSlot = getEvaluatorSlot(evaluators, 0);
+    const secondEvaluatorSlot = getEvaluatorSlot(evaluators, 1);
+    const finalEvaluatorSlot = getEvaluatorSlot(evaluators, 2);
+    const firstEvaluator = getEvaluatorEmployeeId(firstEvaluatorSlot);
+    const secondEvaluator = getEvaluatorEmployeeId(secondEvaluatorSlot);
+    const finalEvaluator = getEvaluatorEmployeeId(finalEvaluatorSlot);
+    const firstEvaluated = hasEvaluationDate(firstEvaluatorSlot.date);
+    const secondEvaluated = hasEvaluationDate(secondEvaluatorSlot.date);
+    const finalEvaluated = hasEvaluationDate(finalEvaluatorSlot.date);
+    const currentForwardTo = Number(
+      payload.head?.forward_to ??
+        payload.head?.forwardto ??
+        getForwardTo(row) ??
+        0
+    );
+
+    [firstEvaluator, secondEvaluator].forEach((evaluatorId) =>
+      ensureEvaluatorOption(evaluatorOptions, evaluatorOptionsDump, evaluatorId)
+    );
+    ensureEvaluatorOption(
+      finalEvaluatorOptions,
+      finalEvaluatorOptionsDump,
+      finalEvaluator
+    );
+
+    Object.assign(reassignForm, {
+      HeadID: evaluationId,
+      employeeName: getEmployeeName(row),
+      evaluationType: row?.Type || row?.type || payload.head?.evaluation_type || "",
+      evaluationPeriod:
+        row?.EvaluationPeriod ||
+        [payload.head?.start_period, payload.head?.end_period]
+          .filter(Boolean)
+          .join(" - "),
+      currentEvaluator: row?.Evaluator || "",
+      currentForwardTo,
+      originalFirstEvaluator: firstEvaluator,
+      originalSecondEvaluator: secondEvaluator,
+      originalFinalEvaluator: finalEvaluator,
+      firstEvaluator: firstEvaluator || null,
+      secondEvaluator: secondEvaluator || null,
+      finalEvaluator: finalEvaluator || null,
+      firstEvaluatorLocked: firstEvaluated || secondEvaluated || finalEvaluated,
+      secondEvaluatorLocked: secondEvaluated || finalEvaluated,
+      finalEvaluatorLocked: finalEvaluated,
+    });
+  } catch (error) {
+    reassignDialogOpen.value = false;
+    notifyError(error, "Unable to load evaluator details.");
+  } finally {
+    loadingReassignDetails.value = false;
+  }
+};
+
+const saveReassignedEvaluators = async () => {
+  if (!reassignForm.HeadID) {
+    notifyError(null, "Please choose a valid evaluation.");
+    return;
+  }
+
+  if (!reassignForm.secondEvaluator || !reassignForm.finalEvaluator) {
+    notifyError(null, "Second and Final Evaluator are required.");
+    return;
+  }
+
+  if (!String(reassignForm.reason || "").trim()) {
+    notifyError(null, "Please enter a reason for changing evaluators.");
+    return;
+  }
+
+  const assignedForwardTo = firstAssignedEvaluatorId(
+    reassignForm.firstEvaluator,
+    reassignForm.secondEvaluator,
+    reassignForm.finalEvaluator
+  );
+  const originalForwardTo = Number(reassignForm.currentForwardTo || 0);
+  let forwardto = originalForwardTo;
+
+  if (
+    originalForwardTo > 0 &&
+    originalForwardTo === Number(reassignForm.originalFirstEvaluator || 0)
+  ) {
+    forwardto = Number(reassignForm.firstEvaluator || 0);
+  } else if (
+    originalForwardTo > 0 &&
+    originalForwardTo === Number(reassignForm.originalSecondEvaluator || 0)
+  ) {
+    forwardto = Number(reassignForm.secondEvaluator || 0);
+  } else if (
+    originalForwardTo > 0 &&
+    originalForwardTo === Number(reassignForm.originalFinalEvaluator || 0)
+  ) {
+    forwardto = Number(reassignForm.finalEvaluator || 0);
+  }
+
+  if (
+    forwardto <= 0 ||
+    ![
+      Number(reassignForm.firstEvaluator || 0),
+      Number(reassignForm.secondEvaluator || 0),
+      Number(reassignForm.finalEvaluator || 0),
+    ].includes(forwardto)
+  ) {
+    forwardto = assignedForwardTo;
+  }
+
+  savingReassign.value = true;
+
+  try {
+    const payload = {
+      HeadID: reassignForm.HeadID,
+      head_id: reassignForm.HeadID,
+      first: Number(reassignForm.firstEvaluator || 0),
+      second: Number(reassignForm.secondEvaluator || 0),
+      third: Number(reassignForm.finalEvaluator || 0),
+      final: Number(reassignForm.finalEvaluator || 0),
+      first_evaluator: Number(reassignForm.firstEvaluator || 0),
+      second_evaluator: Number(reassignForm.secondEvaluator || 0),
+      final_evaluator: Number(reassignForm.finalEvaluator || 0),
+      forwardto,
+      forward_to: forwardto,
+      old_forwardto: Number(reassignForm.currentForwardTo || 0),
+      reason: String(reassignForm.reason || "").trim(),
+      UserID: emp_id,
+      audit: {
+        action: "Reassign Evaluators",
+        old_forwardto: Number(reassignForm.currentForwardTo || 0),
+        new_forwardto: forwardto,
+        first_evaluator: Number(reassignForm.firstEvaluator || 0),
+        second_evaluator: Number(reassignForm.secondEvaluator || 0),
+        final_evaluator: Number(reassignForm.finalEvaluator || 0),
+        reason: String(reassignForm.reason || "").trim(),
+        UserID: emp_id,
+      },
+    };
+
+    if (evaluationMonitoringStore.reassignEvaluators) {
+      await evaluationMonitoringStore.reassignEvaluators(payload);
+    } else {
+      await api.post(
+        "api/tasks/evaluation-monitoring/reassign-evaluators",
+        payload
+      );
+    }
+
+    notifySuccess("Evaluators updated successfully.");
+    reassignDialogOpen.value = false;
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "Unable to update evaluators.");
+  } finally {
+    savingReassign.value = false;
+  }
 };
 
 const buildReportPayload = () => {
@@ -720,6 +1280,20 @@ const viewEvaluation = (row) => {
     },
     query: {
       view: "form",
+    },
+  });
+};
+
+const openManualEvaluation = (row) => {
+  if (!canOpenManualEvaluation(row)) {
+    notifyError(null, "Manual Evaluation is for HR access only.");
+    return;
+  }
+
+  router.push({
+    name: "hr-route-manual-evaluation-form",
+    params: {
+      id: getEvaluationId(row),
     },
   });
 };
@@ -964,13 +1538,47 @@ const viewEvaluation = (row) => {
                   </q-tooltip>
                 </q-btn>
                 <q-btn
+                  v-if="hasHrAccess"
+                  dense
+                  round
+                  flat
+                  icon="rate_review"
+                  align="center"
+                  :disable="!canOpenManualEvaluation(props.row)"
+                  @click="openManualEvaluation(props.row)"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Manual Evaluation
+                  </q-tooltip>
+                </q-btn>
+                <q-btn
+                  v-if="hasHrAccess"
+                  dense
+                  round
+                  flat
+                  icon="manage_accounts"
+                  align="center"
+                  :disable="!canReassignEvaluators(props.row)"
+                  @click="openReassignEvaluatorsDialog(props.row)"
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Edit Evaluators
+                  </q-tooltip>
+                </q-btn>
+                <q-btn
                   :disable="!canDeleteEvaluation(props.row)"
                   dense
                   round
                   flat
                   icon="delete"
                   align="center"
-                  @click="confirm_action(props.row.HeadID, 'delete')"
+                  @click="confirm_action(props.row, 'delete')"
                 >
                   <q-tooltip
                     content-class="bg-grey-9 text-white"
@@ -1018,209 +1626,49 @@ const viewEvaluation = (row) => {
       </q-table>
     </div>
 
-    <q-dialog v-model="postDialogOpen" persistent>
-      <q-card style="min-width: 360px">
-        <q-card-section>
-          <div class="text-h6">Post Evaluation</div>
-          <div class="text-caption text-grey-7">
-            Select the Post Date for this evaluation.
-          </div>
-        </q-card-section>
+    <PostEvaluationDialog
+      v-model="postDialogOpen"
+      :form="postForm"
+      :posting="posting"
+      @close-popup="closePopup"
+      @save="savePostEvaluation"
+      @update-form="setPostFormValue"
+    />
 
-        <q-card-section>
-          <q-input
-            v-model="postForm.postdate"
-            outlined
-            dense
-            readonly
-            label="Post Date"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="postDatePopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="postForm.postdate"
-                    mask="YYYY-MM-DD"
-                    @update:model-value="closePopup(postDatePopup)"
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </q-card-section>
+    <ReassignEvaluatorsDialog
+      v-model="reassignDialogOpen"
+      :form="reassignForm"
+      :evaluator-options="evaluatorOptions"
+      :final-evaluator-options="finalEvaluatorOptions"
+      :loading-details="loadingReassignDetails"
+      :saving="savingReassign"
+      @filter-evaluators="filterEvaluators"
+      @filter-final-evaluators="filterFinalEvaluators"
+      @save="saveReassignedEvaluators"
+      @update-form="setReassignFormValue"
+    />
 
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn
-            color="primary"
-            icon="publish"
-            label="Post"
-            no-caps
-            :loading="posting"
-            @click="savePostEvaluation"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <DeleteRequestDialog
+      v-model="deleteRequestDialogOpen"
+      :form="deleteRequestForm"
+      :submitting="submittingDeleteRequest"
+      @submit="submitDeleteRequest"
+      @update-form="setDeleteRequestFormValue"
+    />
 
-    <q-dialog v-model="extractDialogOpen" persistent>
-      <q-card style="min-width: 380px; max-width: 94vw">
-        <q-card-section>
-          <div class="text-h6">Generate Report</div>
-        </q-card-section>
-
-        <q-card-section class="q-gutter-md">
-          <q-select
-            v-model="extractForm.branch"
-            outlined
-            dense
-            clearable
-            use-input
-            hide-selected
-            fill-input
-            input-debounce="0"
-            :options="branchOptions"
-            option-label="brloc"
-            option-value="brloc"
-            emit-value
-            map-options
-            label="Select Branch"
-            @filter="filterBranches"
-          />
-
-          <q-select
-            v-model="extractForm.evaluationType"
-            outlined
-            dense
-            clearable
-            :options="evaluationTypes"
-            label="Evaluation Type"
-          />
-
-          <q-input
-            :model-value="formatPeriodCover(extractForm.periodFrom)"
-            outlined
-            dense
-            hide-bottom-space
-            readonly
-            label="Period From"
-            :rules="[(val) => !!val || 'Period From is required']"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="extractPeriodFromPopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="extractForm.periodFrom"
-                    mask="YYYY-MM"
-                    default-view="Months"
-                    years-in-month-view
-                    emit-immediately
-                    minimal
-                    @update:model-value="
-                      (value, reason) =>
-                        closePeriodPopupAfterMonthSelect(
-                          value,
-                          reason,
-                          extractPeriodFromPopup
-                        )
-                    "
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-
-          <q-input
-            :model-value="formatPeriodCover(extractForm.periodTo)"
-            outlined
-            dense
-            hide-bottom-space
-            readonly
-            label="Period To"
-            :rules="[(val) => !!val || 'Period To is required']"
-          >
-            <template #append>
-              <q-icon name="event" class="cursor-pointer">
-                <q-popup-proxy
-                  ref="extractPeriodToPopup"
-                  cover
-                  transition-show="scale"
-                  transition-hide="scale"
-                >
-                  <q-date
-                    v-model="extractForm.periodTo"
-                    mask="YYYY-MM"
-                    default-view="Months"
-                    years-in-month-view
-                    emit-immediately
-                    minimal
-                    @update:model-value="
-                      (value, reason) =>
-                        closePeriodPopupAfterMonthSelect(
-                          value,
-                          reason,
-                          extractPeriodToPopup
-                        )
-                    "
-                  >
-                    <div class="row items-center justify-end">
-                      <q-btn v-close-popup label="Close" color="primary" flat />
-                    </div>
-                  </q-date>
-                </q-popup-proxy>
-              </q-icon>
-            </template>
-          </q-input>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Cancel" no-caps />
-          <q-btn-dropdown
-            color="primary"
-            icon="download"
-            label="Generate"
-            no-caps
-            :loading="extracting"
-            menu-anchor="top right"
-            menu-self="top left"
-            :menu-offset="[6, 0]"
-          >
-            <q-list dense style="min-width: 150px">
-              <q-item v-close-popup clickable @click="extractExcel">
-                <q-item-section avatar>
-                  <q-icon name="table_view" color="primary" />
-                </q-item-section>
-                <q-item-section>Excel</q-item-section>
-              </q-item>
-              <q-item v-close-popup clickable @click="extractPdf">
-                <q-item-section avatar>
-                  <q-icon name="picture_as_pdf" color="negative" />
-                </q-item-section>
-                <q-item-section>PDF</q-item-section>
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <ExtractReportDialog
+      v-model="extractDialogOpen"
+      :branch-options="branchOptions"
+      :evaluation-types="evaluationTypes"
+      :extracting="extracting"
+      :form="extractForm"
+      :format-period-cover="formatPeriodCover"
+      @close-period-popup-after-month-select="closePeriodPopupAfterMonthSelect"
+      @extract-excel="extractExcel"
+      @extract-pdf="extractPdf"
+      @filter-branches="filterBranches"
+      @update-form="setExtractFormValue"
+    />
   </PageWrapper>
 </template>
 
@@ -1239,4 +1687,5 @@ const viewEvaluation = (row) => {
   display: inline-flex;
   gap: 8px;
 }
+
 </style>
