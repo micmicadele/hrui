@@ -4,7 +4,8 @@ import { employeeHistoryService } from "src/services/employee/employeeHistorySer
 const storeName = "records";
 
 export const useRecordsStore = defineStore(storeName, () => {
-  const getRecords = (employeeId) => employeeHistoryService.fetchRecords(employeeId);
+  const getRecords = (employeeId, UserID) =>
+    employeeHistoryService.fetchRecords(employeeId, UserID);
 
   const saveRecords = (formData) => employeeHistoryService.saveRecord(formData);
 
