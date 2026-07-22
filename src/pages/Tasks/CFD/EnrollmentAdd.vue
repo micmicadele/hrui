@@ -45,7 +45,7 @@ const initialValue = {
   presentAddressPhoto: null,
   provincialAddressPhoto: null,
   addedBy: empid,
-  approved: 350,
+  approved: "",
   status: 0,
   is_hr: is_hr,
 };
@@ -145,6 +145,8 @@ const storeData = async () => {
   });
   formData.append("presentAddressPhoto", presentAddressPhoto);
   formData.append("provincialAddressPhoto", provincialAddressPhoto);
+  formData.append("hphoto", presentAddressPhoto);
+  formData.append("pphoto", provincialAddressPhoto);
   formData.append("addedBy", data.addedBy);
   formData.append("approved", data.approved);
   formData.append("status", data.status);
