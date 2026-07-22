@@ -18,8 +18,7 @@ export const others = {
         show: false,
         title: "Pending Calamity Fund Enrollment for Approval",
       },
-      component: () =>
-        import("pages/Others/Approval/EnrollmentPendingApprovals.vue"),
+      component: () => import("pages/Others/Approval/PendingApprovals.vue"),
     },
     {
       path: "/others/scheduled-leave-approval/:type/:empid",
