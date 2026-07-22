@@ -110,6 +110,7 @@ const validationMarks = reactive({
 });
 
 const ratingOptions = [1, 2, 3, 4];
+let professionalTempKey = 0;
 
 const employmentActionOptionsByEvaluationType = [
   {
@@ -162,6 +163,8 @@ const professionalSkillRows = computed(() =>
     }))
   )
 );
+
+const canEditProfessionalStructure = computed(() => !isFormReadOnly.value);
 
 const hasEvaluatorRemarks = (evaluator) =>
   Boolean(
@@ -505,33 +508,65 @@ const autosaveIndicator = computed(() => {
   };
 });
 
+const makeProfessionalClientKey = () =>
+  `professional-${Date.now()}-${++professionalTempKey}`;
+
+const buildProfessionalRow = (row = {}, { no = "", isParent = false } = {}) => {
+  const uid = row.uid ? Number(row.uid) : null;
+  const clientKey = row.client_key || row.clientKey || (!uid ? makeProfessionalClientKey() : "");
+
+  return {
+    uid,
+    client_key: clientKey,
+    rowKey: uid ? `professional-${uid}` : clientKey,
+    no,
+    attribute: row.attribute || row.title || "",
+    punctual: Number(row.punctual || 0),
+    accuracy: Number(row.accuracy || 0),
+    na: Boolean(row.na),
+    remarks:
+      row.evaluatorremarks ??
+      row.evaluator_remarks ??
+      row.remarks ??
+      row.Remarks ??
+      "",
+    isNew: !uid,
+    isParent,
+  };
+};
+
+const refreshProfessionalDisplayNumbers = () => {
+  form.professionalSkillSections.forEach((section, index) => {
+    section.ordinal = index + 1;
+    section.displayNo = index + 1;
+
+    if (!section.hasChildren && section.rows[0]) {
+      section.rows[0].no = index + 1;
+    }
+  });
+};
+
 const buildProfessionalSections = (sections = []) =>
   sections.map((section, sectionIndex) => {
-    const hasChildren = Boolean(section.children?.length);
     const displayNo = sectionIndex + 1;
-    const rows = (hasChildren ? section.children : [section.parent])
-      .filter((row) => row?.uid)
-      .map((row) => ({
-        uid: row.uid,
-        no: hasChildren ? "" : displayNo,
-        attribute: row.attribute,
-        punctual: Number(row.punctual || 0),
-        accuracy: Number(row.accuracy || 0),
-        na: Boolean(row.na),
-        remarks:
-          row.evaluatorremarks ??
-          row.evaluator_remarks ??
-          row.remarks ??
-          row.Remarks ??
-          "",
-      }));
+    const parent = buildProfessionalRow(section.parent || {}, {
+      no: displayNo,
+      isParent: true,
+    });
+    const rows = (section.children || [])
+      .filter((row) => row?.uid || row?.attribute)
+      .map((row) => buildProfessionalRow(row));
+    const hasChildren = rows.length > 0;
 
     return {
-      title: section.title,
-      ordinal: section.ordinal,
+      uid: parent.uid,
+      client_key: parent.client_key,
+      title: section.title || parent.attribute,
+      ordinal: section.ordinal || displayNo,
       displayNo,
       hasChildren,
-      rows,
+      parent,
+      rows: hasChildren ? rows : [parent],
     };
   });
 
@@ -544,6 +579,87 @@ const buildAttributeRows = (rows = []) =>
     accuracy: Number(row.accuracy || 0),
   }));
 
+const professionalRowPayload = (row, ordinal, parent = null) => ({
+  uid: row.uid || null,
+  ...(row.uid ? {} : { client_key: row.client_key }),
+  ...(parent?.uid ? { parent_uid: parent.uid } : {}),
+  ...(!parent?.uid && parent?.client_key
+    ? { parent_client_key: parent.client_key }
+    : {}),
+  attribute: String(row.attribute || "").trim(),
+  title: String(row.attribute || "").trim(),
+  ordinal,
+  punctual: row.na ? 0 : row.punctual || 0,
+  accuracy: row.na ? 0 : row.accuracy || 0,
+  na: row.na,
+  remarks: row.remarks || "",
+  evaluatorremarks: row.remarks || "",
+});
+
+const hasProfessionalText = (row) => Boolean(String(row?.attribute || "").trim());
+
+const isProfessionalSectionReadyToSave = (section) => {
+  if (!hasProfessionalText(section.parent || section.rows[0])) {
+    return false;
+  }
+
+  if (!section.hasChildren) {
+    return true;
+  }
+
+  return section.rows.some((row) => hasProfessionalText(row));
+};
+
+const buildProfessionalSkillPayload = () =>
+  form.professionalSkillSections
+    .map((section, index) => {
+      const parent = section.parent || section.rows[0] || {};
+      const children = section.hasChildren ? section.rows : [];
+
+      if (!parent.uid && !isProfessionalSectionReadyToSave(section)) {
+        return null;
+      }
+
+      return {
+        ...professionalRowPayload(parent, index + 1),
+        children: children
+          .map((row, childIndex) =>
+            professionalRowPayload(row, childIndex + 1, parent)
+          )
+          .filter((row) => row.uid || row.attribute),
+      };
+    })
+    .filter((row) => row && (row.uid || row.attribute || row.children.length));
+
+const hasTemporaryProfessionalSkills = () =>
+  form.professionalSkillSections.some(
+    (section) =>
+      isProfessionalSectionReadyToSave(section) &&
+      (!section.parent?.uid ||
+        section.rows.some(
+          (row) => !row.uid && String(row.attribute || "").trim()
+        ))
+  );
+
+const applySavedProfessionalSkills = (professionalSkills = []) => {
+  if (!Array.isArray(professionalSkills)) {
+    return false;
+  }
+
+  form.professionalSkillSections = buildProfessionalSections(professionalSkills);
+  return true;
+};
+
+const syncSavedProfessionalSkills = async () => {
+  const response = await evaluationStore.getEvaluationForm(
+    evaluationHeadId.value,
+    notificationEmployeeId.value,
+    manualEvaluationRequestConfig.value
+  );
+
+  applySavedProfessionalSkills(response.data?.professionalSkills || []);
+};
+
 const buildEvaluationPayload = () => {
   const employmentAction = shouldShowEmploymentAction.value
     ? normalizeEmploymentAction(form.evaluationRemarks.employmentAction)
@@ -554,14 +670,7 @@ const buildEvaluationPayload = () => {
   };
 
   return {
-    professionalSkills: professionalSkillRows.value.map((row) => ({
-      uid: row.uid,
-      punctual: row.punctual,
-      accuracy: row.accuracy,
-      na: row.na,
-      remarks: row.remarks || "",
-      evaluatorremarks: row.remarks || "",
-    })),
+    professionalSkills: buildProfessionalSkillPayload(),
     workAttributes: form.workAttributes.map((row) => ({
       uid: row.uid,
       punctual: row.punctual || 0,
@@ -647,7 +756,9 @@ const runAutoSave = async () => {
   autosaveErrorMessage.value = "";
 
   try {
-    await evaluationStore.autosaveEvaluationForm(
+    const shouldRefreshProfessionalSkills = hasTemporaryProfessionalSkills();
+
+    const response = await evaluationStore.autosaveEvaluationForm(
       evaluationHeadId.value,
       {
         ...buildEvaluationPayload(),
@@ -655,6 +766,15 @@ const runAutoSave = async () => {
       },
       manualEvaluationRequestConfig.value
     );
+
+    if (shouldRefreshProfessionalSkills) {
+      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+
+      if (!applied) {
+        await syncSavedProfessionalSkills();
+      }
+    }
+
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
   } catch (error) {
     autosaveErrorMessage.value =
@@ -1100,6 +1220,7 @@ const saveManualEvaluation = async () => {
   saving.value = true;
 
   try {
+    const shouldRefreshProfessionalSkills = hasTemporaryProfessionalSkills();
     const response = await evaluationStore.saveEvaluationForm(
       evaluationHeadId.value,
       {
@@ -1109,6 +1230,14 @@ const saveManualEvaluation = async () => {
       },
       manualEvaluationRequestConfig.value
     );
+
+    if (shouldRefreshProfessionalSkills) {
+      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+
+      if (!applied) {
+        await syncSavedProfessionalSkills();
+      }
+    }
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
@@ -1130,9 +1259,11 @@ const saveEvaluation = async () => {
     return;
   }
 
+  clearPendingAutoSave();
   saving.value = true;
 
   try {
+    const shouldRefreshProfessionalSkills = hasTemporaryProfessionalSkills();
     const payload = {
       ...buildEvaluationPayload(),
       ...buildEvaluationWorkflowPayload(),
@@ -1147,6 +1278,14 @@ const saveEvaluation = async () => {
       payload,
       manualEvaluationRequestConfig.value
     );
+
+    if (shouldRefreshProfessionalSkills) {
+      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+
+      if (!applied) {
+        await syncSavedProfessionalSkills();
+      }
+    }
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     passwordDialog.value = false;
@@ -1176,6 +1315,85 @@ const markNa = (row) => {
   }
 
   queueAutoSave(true);
+};
+
+const queueProfessionalStructureSave = (section, row) => {
+  if (row?.isParent) {
+    section.title = row.attribute;
+  }
+
+  if (isProfessionalSectionReadyToSave(section)) {
+    queueAutoSave();
+    return;
+  }
+
+  autosaveStatus.value = "dirty";
+};
+
+const addProfessionalResponsibility = (mode = "standalone") => {
+  const hasChildren = mode === "with_sub";
+  const parent = buildProfessionalRow(
+    {
+      attribute: "",
+    },
+    {
+      no: form.professionalSkillSections.length + 1,
+      isParent: true,
+    }
+  );
+  const child = hasChildren ? buildProfessionalRow() : null;
+
+  form.professionalSkillSections.push({
+    uid: null,
+    client_key: parent.client_key,
+    title: "",
+    ordinal: form.professionalSkillSections.length + 1,
+    displayNo: form.professionalSkillSections.length + 1,
+    hasChildren,
+    parent,
+    rows: hasChildren ? [child] : [parent],
+  });
+  refreshProfessionalDisplayNumbers();
+  autosaveStatus.value = "dirty";
+};
+
+const addProfessionalSubResponsibility = (section) => {
+  if (!section.hasChildren) {
+    section.hasChildren = true;
+    section.rows = [];
+  }
+
+  section.rows.push(buildProfessionalRow());
+  refreshProfessionalDisplayNumbers();
+  autosaveStatus.value = "dirty";
+};
+
+const removeNewProfessionalResponsibility = (section) => {
+  if (section.parent?.uid) {
+    return;
+  }
+
+  form.professionalSkillSections = form.professionalSkillSections.filter(
+    (item) => item !== section
+  );
+  refreshProfessionalDisplayNumbers();
+  autosaveStatus.value = "dirty";
+};
+
+const removeNewProfessionalSubResponsibility = (section, row) => {
+  if (row.uid) {
+    return;
+  }
+
+  section.rows = section.rows.filter((item) => item !== row);
+
+  if (section.rows.length === 0) {
+    section.hasChildren = false;
+    section.rows = [section.parent];
+  }
+
+  refreshProfessionalDisplayNumbers();
+  autosaveStatus.value = "dirty";
 };
 
 onMounted(async () => {
@@ -1346,6 +1564,42 @@ onBeforeUnmount(() => {
               </q-chip>
             </div>
           </div>
+          <div v-if="canEditProfessionalStructure" class="professional-actions">
+            <div class="professional-add-panel">
+              <div>
+                <div class="professional-add-title">Add to Professional Skills</div>
+                <div class="professional-add-caption">
+                  Choose the type of row to add to this evaluation.
+                </div>
+              </div>
+              <div class="professional-add-options">
+                <button
+                  type="button"
+                  class="professional-add-option"
+                  @click="addProfessionalResponsibility('standalone')"
+                >
+                  <q-icon name="subject" size="22px" />
+                  <span>
+                    <strong>Add Single Responsibility</strong>
+                    <small>Creates one rating row.</small>
+                  </span>
+                  <q-icon name="add_circle" size="20px" class="add-option-plus" />
+                </button>
+                <button
+                  type="button"
+                  class="professional-add-option"
+                  @click="addProfessionalResponsibility('with_sub')"
+                >
+                  <q-icon name="account_tree" size="22px" />
+                  <span>
+                    <strong>Add Responsibility Group</strong>
+                    <small>Creates a heading with sub-responsibilities.</small>
+                  </span>
+                  <q-icon name="add_circle" size="20px" class="add-option-plus" />
+                </button>
+              </div>
+            </div>
+          </div>
 
           <q-markup-table
             flat
@@ -1353,6 +1607,26 @@ onBeforeUnmount(() => {
             dense
             class="rating-table professional-rating-table"
           >
+            <colgroup>
+              <col class="professional-no-col" />
+              <col class="professional-particulars-col" />
+              <col
+                v-for="rating in ratingOptions"
+                :key="`p-col-${rating}`"
+                class="professional-rating-col"
+              />
+              <col
+                v-for="rating in ratingOptions"
+                :key="`a-col-${rating}`"
+                class="professional-rating-col"
+              />
+              <col class="professional-na-col" />
+              <col class="professional-remarks-col" />
+              <col
+                v-if="canEditProfessionalStructure"
+                class="professional-action-col"
+              />
+            </colgroup>
             <thead>
               <tr>
                 <th>No</th>
@@ -1368,6 +1642,9 @@ onBeforeUnmount(() => {
                 </th>
                 <th>NA</th>
                 <th class="remarks-header">Remarks</th>
+                <th v-if="canEditProfessionalStructure" class="action-header">
+                  Action
+                </th>
               </tr>
               <tr>
                 <th></th>
@@ -1384,6 +1661,7 @@ onBeforeUnmount(() => {
                 </th>
                 <th></th>
                 <th></th>
+                <th v-if="canEditProfessionalStructure"></th>
               </tr>
             </thead>
             <tbody>
@@ -1391,17 +1669,156 @@ onBeforeUnmount(() => {
                 v-for="section in form.professionalSkillSections"
                 :key="section.ordinal || section.title"
               >
-                <tr v-if="section.hasChildren" class="section-row">
-                  <td colspan="12">
-                    {{ section.displayNo }}. {{ section.title }}
+                <tr
+                  v-if="section.hasChildren"
+                  class="section-row"
+                  :class="{ 'new-section-row': section.parent?.isNew }"
+                >
+                  <td :colspan="canEditProfessionalStructure ? 13 : 12">
+                    <div class="section-heading">
+                      <div class="section-title">
+                        <span>{{ section.displayNo }}.</span>
+                        <q-input
+                          v-if="
+                            section.parent?.isNew ||
+                            (!section.hasChildren && section.rows[0]?.isNew)
+                          "
+                          v-model="section.parent.attribute"
+                          outlined
+                          dense
+                          autogrow
+                          type="textarea"
+                          class="professional-particulars-input"
+                          placeholder="Responsibility"
+                          :disable="isFormReadOnly"
+                          hide-bottom-space
+                          @update:model-value="
+                            queueProfessionalStructureSave(
+                              section,
+                              section.parent
+                            )
+                          "
+                        >
+                          <template #prepend>
+                            <q-icon name="assignment" size="18px" />
+                          </template>
+                        </q-input>
+                      <span v-else>{{ section.title }}</span>
+                      </div>
+                      <div
+                        v-if="canEditProfessionalStructure"
+                        class="professional-row-actions"
+                      >
+                        <q-btn
+                          dense
+                          flat
+                          icon="playlist_add"
+                          round
+                          color="primary"
+                          class="professional-icon-btn"
+                          @click="addProfessionalSubResponsibility(section)"
+                        >
+                          <q-tooltip>Add sub responsibility</q-tooltip>
+                        </q-btn>
+                        <q-btn
+                          v-if="section.parent?.isNew"
+                          dense
+                          flat
+                          icon="delete"
+                          round
+                          color="negative"
+                          class="professional-icon-btn"
+                          @click="removeNewProfessionalResponsibility(section)"
+                        >
+                          <q-tooltip>Remove new responsibility</q-tooltip>
+                        </q-btn>
+                      </div>
+                    </div>
                   </td>
                 </tr>
-                <tr v-for="row in section.rows" :key="row.uid">
-                  <td>{{ section.hasChildren ? "" : row.no }}</td>
-                  <td class="text-left">{{ row.attribute }}</td>
+                <tr
+                  v-for="row in section.rows"
+                  :key="row.rowKey"
+                  :class="{
+                    'new-professional-row': row.isNew,
+                    'single-parent-row': !section.hasChildren,
+                  }"
+                >
+                  <td
+                    :class="{ 'single-parent-label-cell': !section.hasChildren }"
+                  >
+                    <div
+                      v-if="!section.hasChildren"
+                      class="single-parent-overlay"
+                    >
+                      <span
+                        v-if="row.isNew"
+                        class="single-inline-no"
+                      >
+                        {{ row.no }}.
+                      </span>
+                      <q-input
+                        v-if="row.isNew"
+                        v-model="row.attribute"
+                        outlined
+                        dense
+                        autogrow
+                        type="textarea"
+                        class="professional-particulars-input single-parent-input"
+                        placeholder="Responsibility"
+                        :disable="isFormReadOnly"
+                        hide-bottom-space
+                        @update:model-value="
+                          queueProfessionalStructureSave(section, row)
+                        "
+                      />
+                      <span v-else>
+                        <span class="single-inline-no">{{ row.no }}.</span>
+                        {{ row.attribute }}
+                      </span>
+                    </div>
+                  </td>
+                  <td
+                    class="text-left particulars-cell"
+                    :class="{ 'single-parent-particulars': !section.hasChildren }"
+                  >
+                    <div
+                      :class="{
+                        'single-parent-content': !section.hasChildren,
+                      }"
+                    >
+                      <q-input
+                        v-if="row.isNew && section.hasChildren"
+                        v-model="row.attribute"
+                        outlined
+                        dense
+                        autogrow
+                        type="textarea"
+                        class="professional-particulars-input"
+                        :placeholder="
+                          section.hasChildren
+                            ? 'Sub responsibility'
+                            : 'Responsibility'
+                        "
+                        :disable="isFormReadOnly"
+                        hide-bottom-space
+                        @update:model-value="
+                          queueProfessionalStructureSave(section, row)
+                        "
+                      >
+                        <template v-if="section.hasChildren" #prepend>
+                          <q-icon
+                            name="subdirectory_arrow_right"
+                            size="18px"
+                          />
+                        </template>
+                      </q-input>
+                      <span v-else>{{ section.hasChildren ? row.attribute : "" }}</span>
+                    </div>
+                  </td>
                   <td
                     v-for="rating in ratingOptions"
-                    :key="`p-${row.uid}-${rating}`"
+                    :key="`p-${row.rowKey}-${rating}`"
                     :class="{
                       'rating-missing': isProfessionalFieldMissing(
                         row,
@@ -1422,7 +1839,7 @@ onBeforeUnmount(() => {
                   </td>
                   <td
                     v-for="rating in ratingOptions"
-                    :key="`a-${row.uid}-${rating}`"
+                    :key="`a-${row.rowKey}-${rating}`"
                     :class="{
                       'accuracy-group': rating === 1,
                       'rating-missing': isProfessionalFieldMissing(
@@ -1468,6 +1885,51 @@ onBeforeUnmount(() => {
                       :disable="isFormReadOnly"
                       @update:model-value="queueAutoSave()"
                     />
+                  </td>
+                  <td
+                    v-if="canEditProfessionalStructure"
+                    class="professional-action-cell"
+                  >
+                    <div class="professional-row-actions">
+                      <q-btn
+                        v-if="!section.hasChildren"
+                        dense
+                        flat
+                        icon="playlist_add"
+                        round
+                        color="primary"
+                        class="professional-icon-btn"
+                        @click="addProfessionalSubResponsibility(section)"
+                      >
+                        <q-tooltip>Add sub responsibility</q-tooltip>
+                      </q-btn>
+                      <q-btn
+                        v-if="row.isNew && section.hasChildren"
+                        dense
+                        flat
+                        icon="delete"
+                        round
+                        color="negative"
+                        class="professional-icon-btn"
+                        @click="
+                          removeNewProfessionalSubResponsibility(section, row)
+                        "
+                      >
+                        <q-tooltip>Remove new sub responsibility</q-tooltip>
+                      </q-btn>
+                      <q-btn
+                        v-if="row.isNew && !section.hasChildren"
+                        dense
+                        flat
+                        icon="delete"
+                        round
+                        color="negative"
+                        class="professional-icon-btn"
+                        @click="removeNewProfessionalResponsibility(section)"
+                      >
+                        <q-tooltip>Remove new responsibility</q-tooltip>
+                      </q-btn>
+                    </div>
                   </td>
                 </tr>
               </template>
@@ -1914,6 +2376,11 @@ onBeforeUnmount(() => {
   font-size: 1rem;
 }
 
+.professional-rating-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
 .rating-table :deep(th),
 .rating-table :deep(td) {
   text-align: center;
@@ -1942,10 +2409,30 @@ onBeforeUnmount(() => {
   vertical-align: top;
 }
 
+.professional-rating-table :deep(.professional-no-col) {
+  width: 44px;
+}
+
+.professional-rating-table :deep(.professional-particulars-col) {
+  width: 34%;
+}
+
+.professional-rating-table :deep(.professional-rating-col) {
+  width: 46px;
+}
+
+.professional-rating-table :deep(.professional-na-col) {
+  width: 44px;
+}
+
+.professional-rating-table :deep(.professional-action-col) {
+  width: 64px;
+}
+
 .professional-rating-table :deep(th.remarks-header),
 .professional-rating-table :deep(td.remarks-cell) {
-  min-width: 260px;
-  width: 28%;
+  min-width: 0;
+  width: auto;
 }
 
 .professional-rating-table :deep(tbody td) {
@@ -1959,20 +2446,31 @@ onBeforeUnmount(() => {
 }
 
 .remarks-cell {
+  height: 1px;
   padding: 3px 8px !important;
   text-align: left !important;
   vertical-align: top !important;
+  white-space: normal;
 }
 
 .professional-remarks-input {
-  min-width: 240px;
+  height: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.professional-remarks-input :deep(.q-field__inner) {
+  height: 100%;
 }
 
 .professional-remarks-input :deep(.q-field__control) {
+  height: 100%;
   min-height: 32px;
+  width: 100%;
 }
 
 .professional-remarks-input :deep(.q-field__native) {
+  height: 100%;
   line-height: 1.3;
   min-height: 22px;
   padding-bottom: 4px;
@@ -1981,11 +2479,214 @@ onBeforeUnmount(() => {
 }
 
 .professional-remarks-input :deep(.q-field__control-container) {
+  height: 100%;
   padding-top: 0;
+}
+
+.professional-actions {
+  margin: 10px 0;
+}
+
+.professional-add-panel {
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(360px, 1.3fr);
+  padding: 12px;
+}
+
+.professional-add-options {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(210px, 1fr));
+}
+
+.professional-add-option {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #dbe5ef;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 10px 12px;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.professional-add-option:hover {
+  background: #eef6ff;
+  border-color: #1976d2;
+  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.16);
+  color: #0f4f8f;
+  transform: translateY(-1px);
+}
+
+.professional-add-option span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.professional-add-option strong {
+  font-size: 0.84rem;
+  line-height: 1.15;
+}
+
+.professional-add-option small {
+  color: #64748b;
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+.professional-add-option:hover small {
+  color: #2563a5;
+}
+
+.add-option-plus {
+  color: #1976d2;
+  opacity: 0.85;
+}
+
+.professional-add-title {
+  color: #111827;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.professional-add-caption {
+  color: #64748b;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.professional-particulars-input {
+  min-width: 240px;
+}
+
+.section-title .professional-particulars-input,
+.new-professional-row .professional-particulars-input {
+  width: 100%;
+}
+
+.professional-particulars-input :deep(.q-field__control) {
+  background: #ffffff;
+  min-height: 36px;
+}
+
+.professional-particulars-input :deep(.q-field__native) {
+  line-height: 1.3;
+  min-height: 22px;
+  padding-bottom: 4px;
+  padding-top: 4px;
+  resize: none;
 }
 
 .professional-group-header {
   background: #f8fafc;
+}
+
+.action-header {
+  min-width: 84px;
+}
+
+.professional-action-cell {
+  min-width: 84px;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+
+.single-parent-row td {
+  background: #f1f5f9;
+}
+
+.single-parent-label-cell {
+  overflow: visible;
+  padding: 0 !important;
+  position: relative;
+  z-index: 1;
+}
+
+.single-parent-overlay {
+  align-items: center;
+  color: #111827;
+  display: flex;
+  font-weight: 800;
+  gap: 2px;
+  left: 14px;
+  max-width: 390px;
+  min-height: 32px;
+  position: absolute;
+  right: -360px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: normal;
+  z-index: 2;
+}
+
+.single-parent-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.single-parent-row .single-parent-particulars {
+  color: transparent;
+}
+
+.single-parent-content {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+
+.single-parent-content .professional-particulars-input {
+  flex: 1;
+}
+
+.single-inline-no {
+  margin-right: 6px;
+}
+
+.professional-row-actions,
+.section-heading {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.section-heading {
+  justify-content: space-between;
+}
+
+.section-title {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+
+.professional-icon-btn {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.new-professional-row td {
+  background: #fbfdff;
+}
+
+.new-professional-row td:first-child {
+  border-left: 3px solid #1976d2;
 }
 
 .section-row td {
@@ -1996,6 +2697,10 @@ onBeforeUnmount(() => {
   padding-bottom: 5px !important;
   padding-top: 5px !important;
   text-align: left !important;
+}
+
+.section-row.new-section-row td {
+  background: #eef6ff;
 }
 
 .previous-remarks {
@@ -2061,6 +2766,15 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 700px) {
+  .professional-add-panel {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .professional-add-options {
+    grid-template-columns: 1fr;
+  }
+
   .professional-rating-table :deep(th:nth-child(2)),
   .professional-rating-table :deep(td:nth-child(2)) {
     max-width: 280px;
@@ -2068,13 +2782,8 @@ onBeforeUnmount(() => {
     width: 32%;
   }
 
-  .professional-rating-table :deep(th.remarks-header),
-  .professional-rating-table :deep(td.remarks-cell) {
-    min-width: 240px;
-  }
-
   .professional-remarks-input {
-    min-width: 220px;
+    min-width: 0;
   }
 }
 </style>
