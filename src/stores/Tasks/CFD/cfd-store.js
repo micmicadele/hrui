@@ -168,6 +168,34 @@ export const useCFDStore = defineStore(storeName, () => {
     return response.data;
   };
 
+  const getEnrollmentVerifier = async () => {
+    const response = await api.get(`/api/tasks/cfd/enrollment/verifier`);
+    return response.data;
+  };
+
+  const getEnrollmentVerifierAssignments = async () => {
+    const response = await api.get(
+      `/api/tasks/cfd/enrollment/verifier/assignments`
+    );
+    return response.data;
+  };
+
+  const updateEnrollmentVerifier = async (formData) => {
+    const response = await api.patch(
+      `/api/tasks/cfd/enrollment/verifier`,
+      formData
+    );
+    return response;
+  };
+
+  const updateEnrollmentVerifierAssignmentStatus = async (id, formData) => {
+    const response = await api.patch(
+      `/api/tasks/cfd/enrollment/verifier/assignments/${id}/status`,
+      formData
+    );
+    return response;
+  };
+
   const checkIfMember = async (empid) => {
     const response = await api.get(`/api/tasks/cfd/check-if-member/${empid}`);
     return response;
@@ -223,6 +251,10 @@ export const useCFDStore = defineStore(storeName, () => {
     getEnrollmentEmployees,
     getEnrollmentEmployee,
     getEnrollmentStatus,
+    getEnrollmentVerifier,
+    getEnrollmentVerifierAssignments,
+    updateEnrollmentVerifier,
+    updateEnrollmentVerifierAssignmentStatus,
     getCFMembers,
     checkIfMember,
     getForApproval,

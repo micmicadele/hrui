@@ -188,6 +188,10 @@ const selectedPhotoPreviewLabel = ref("");
 const PHOTO_MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const getPreviewFile = (file) => {
+  if (typeof file === "string") {
+    return file;
+  }
+
   if (Array.isArray(file)) {
     return file[0];
   }
@@ -212,7 +216,7 @@ const getPhotoPreviewUrl = (path) => {
     return "";
   }
 
-  const photoPath = String(path);
+  let photoPath = String(path).trim().replace(/\\/g, "/");
 
   if (photoPath.startsWith("blob:") || photoPath.startsWith("data:")) {
     return photoPath;
@@ -222,10 +226,13 @@ const getPhotoPreviewUrl = (path) => {
     return photoPath;
   }
 
-  return `${api.defaults.baseURL}/${photoPath.replace(
-    /^public\//,
-    "storage/"
-  )}`;
+  photoPath = photoPath
+    .replace(/^\/+/, "")
+    .replace(/^storage\/app\/public\//i, "storage/")
+    .replace(/^app\/public\//i, "storage/")
+    .replace(/^public\//i, "storage/");
+
+  return `${api.defaults.baseURL}/${encodeURI(photoPath)}`;
 };
 
 const setPhotoPreview = (file, previewRef) => {

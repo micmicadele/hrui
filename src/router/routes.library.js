@@ -509,5 +509,21 @@ export const library = {
       component: () =>
         import("pages/Libraries/RetroactiveDates/RetroactiveDateEdit.vue"),
     },
+    //cfd enrollment verifier
+    {
+      path: "/libraries/calamity-fund-enrollment-verifier",
+      name: "hr-route-calamity-fund-enrollment-verifier",
+      meta: {
+        requiresAuth: true,
+        groupName: "Libraries",
+        show: true,
+        linkLabel: "CFD Verifier",
+        icon: "event_available",
+        title: "Calamity Fund Enrollment Verifier",
+        MenuCode: "600400",
+      },
+      component: () =>
+        import("pages/Libraries/VerifierAssignments/EnrollmentVerifierPage.vue"),
+    },
   ],
 };

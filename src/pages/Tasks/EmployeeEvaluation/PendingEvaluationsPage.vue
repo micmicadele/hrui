@@ -97,6 +97,21 @@ const sortByLatestPostDate = (items = []) =>
     return secondTime - firstTime;
   });
 
+const uniqueByHeaderId = (items = []) => {
+  const seen = new Set();
+
+  return items.filter((row) => {
+    const headId = getHeaderId(row);
+
+    if (!headId || seen.has(headId)) {
+      return false;
+    }
+
+    seen.add(headId);
+    return true;
+  });
+};
+
 const validateAccess = () => {
   if (
     !loggedEmployeeId.value ||
@@ -152,8 +167,8 @@ const loadPendingAssessments = async () => {
       }
     );
 
-    rows.value = sortByLatestPostDate(data).filter(
-      isPostedAssessmentForEmployee
+    rows.value = uniqueByHeaderId(
+      sortByLatestPostDate(data).filter(isPostedAssessmentForEmployee)
     );
   } catch (error) {
     notifyError(error, "Unable to load pending evaluations.");

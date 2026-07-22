@@ -27,9 +27,20 @@ const tableColumns = computed(() =>
   isEnrollment.value ? enrollmentColumns : columns
 );
 
+const getRowId = (row) =>
+  row.id ?? row.ID ?? row.enrollment_id ?? row.EnrollmentID ?? row.enrollmentId;
+
+const getRowApprover = (row) =>
+  row.approved ?? row.ApproverID ?? row.approver ?? row.Approver ?? empid;
+
 const getDetails = async () => {
   if (isEnrollment.value) {
-    return await cfdStore.getEnrollmentForApproval(empid);
+    const details = await cfdStore.getEnrollmentForApproval(empid);
+
+    return details.map((row, index) => ({
+      ...row,
+      approvalRowKey: getRowId(row) ?? `enrollment-${index}`,
+    }));
   }
 
   return await cfdStore.getForApproval(empid);
@@ -45,12 +56,21 @@ const action = async () => {
 
   const formData = {
     Data: row_val.value.Data.map((row) => ({
-      id: row.id,
+      id: getRowId(row),
       action: action.value,
-      approver: row.approved,
+      approver: getRowApprover(row),
     })),
     action: action.value,
   };
+
+  if (formData.Data.some((row) => !row.id)) {
+    $q.notify({
+      type: "negative",
+      message: "Unable to process approval. Missing request id.",
+    });
+    isLoading.value = false;
+    return;
+  }
 
   try {
     const response = isEnrollment.value
@@ -67,7 +87,11 @@ const action = async () => {
   } catch (error) {
     $q.notify({
       type: "negative",
-      message: `${error.response.data.message}`,
+      message: `${
+        error.response?.data?.message ??
+        error.response?.data?.error ??
+        "Unable to process approval."
+      }`,
     });
   }
   isLoading.value = false;
@@ -102,7 +126,7 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="tableColumns" row-key="id" :filter="filter" :loading="loading"
+    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="tableColumns" :row-key="isEnrollment ? 'approvalRowKey' : 'id'" :filter="filter" :loading="loading"
       :rows-per-page-options="[0]" selection="multiple" v-model:selected="selected"
       no-data-label="No Records Available.">
       <template v-slot:top>
