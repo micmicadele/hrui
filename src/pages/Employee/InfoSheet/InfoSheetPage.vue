@@ -59,7 +59,10 @@ const printPR = async () => {
   loading.value = true;
 
   try {
-    const response = await InfoSheetStore.printPersonnelRecord(row_val.value);
+    const response = await InfoSheetStore.printPersonnelRecord(
+      row_val.value,
+      emp_id
+    );
     openBlobUrl(response, `Personnel_Record_${row_val.value}`);
   } catch (error) {
     notifyError(error);
