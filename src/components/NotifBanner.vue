@@ -1,6 +1,6 @@
 <script setup>
 import { useNotificationStore } from "src/stores/Utilities/notification-store";
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { type } from "src/hooks/notif-types";
 import { SessionStorage, useQuasar } from "quasar";
@@ -12,12 +12,42 @@ const router = useRouter();
 const notifStore = useNotificationStore();
 const counter = ref(0);
 const emp_id = ref("");
+const is_hr = SessionStorage.getItem("is_hr");
+
+const getTodayDateString = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const syncFinalizedEvaluationNotifications = async () => {
+  if (Number(is_hr) !== 1) {
+    return;
+  }
+
+  try {
+    await notifStore.syncDailyFinalizedEvaluationNotifications({
+      date: getTodayDateString(),
+      EmpID: emp_id.value,
+    });
+  } catch {
+    // The notification list can still load if the daily sync endpoint is unavailable.
+  }
+};
 
 const getNotifications = async () => {
   const response = await notifStore.getNotifications(emp_id?.value);
   const data = countByType(response);
 
   return data;
+};
+
+const refreshNotifications = async () => {
+  rows.value = await getNotifications();
+  counter.value = rows.value.length;
 };
 
 const markAllAsRead = async () => {
@@ -29,8 +59,7 @@ const markAllAsRead = async () => {
       message: `Marked all notifications as read.`,
     });
 
-    rows.value = await getNotifications();
-    counter.value = rows.value.length;
+    await refreshNotifications();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -61,9 +90,20 @@ onMounted(async () => {
     window.location.reload();
     return;
   } else {
-    rows.value = await getNotifications();
-    counter.value = rows.value.length;
+    await syncFinalizedEvaluationNotifications();
+    await refreshNotifications();
   }
+});
+
+onMounted(() => {
+  window.addEventListener("peoplehub:notifications-refresh", refreshNotifications);
+});
+
+onUnmounted(() => {
+  window.removeEventListener(
+    "peoplehub:notifications-refresh",
+    refreshNotifications
+  );
 });
 
 const route_directory = {
@@ -84,9 +124,21 @@ const route_directory = {
   18: "hr-route-non-reporting-employee-approval-dashboard",
   19: "hr-route-calamity-enrollment-approval-dashboard",
   20: "hr-route-evaluation-delete-request-approval-dashboard",
+  21: "hr-route-evaluation-monitoring-dashboard",
 };
 
 const handleRedirect = (type) => {
+  if (Number(type) === 21) {
+    router.push({
+      name: route_directory[type],
+      query: {
+        tab: "done",
+        finalized_date: getTodayDateString(),
+      },
+    });
+    return;
+  }
+
   if (
     type == 7 ||
     type == 8 ||

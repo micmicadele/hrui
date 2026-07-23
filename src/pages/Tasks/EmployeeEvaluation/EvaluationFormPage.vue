@@ -1747,36 +1747,9 @@ onBeforeUnmount(() => {
                   <td
                     :class="{ 'single-parent-label-cell': !section.hasChildren }"
                   >
-                    <div
-                      v-if="!section.hasChildren"
-                      class="single-parent-overlay"
-                    >
-                      <span
-                        v-if="row.isNew"
-                        class="single-inline-no"
-                      >
-                        {{ row.no }}.
-                      </span>
-                      <q-input
-                        v-if="row.isNew"
-                        v-model="row.attribute"
-                        outlined
-                        dense
-                        autogrow
-                        type="textarea"
-                        class="professional-particulars-input single-parent-input"
-                        placeholder="Responsibility"
-                        :disable="isFormReadOnly"
-                        hide-bottom-space
-                        @update:model-value="
-                          queueProfessionalStructureSave(section, row)
-                        "
-                      />
-                      <span v-else>
-                        <span class="single-inline-no">{{ row.no }}.</span>
-                        {{ row.attribute }}
-                      </span>
-                    </div>
+                    <span v-if="!section.hasChildren" class="single-inline-no">
+                      {{ row.no }}.
+                    </span>
                   </td>
                   <td
                     class="text-left particulars-cell"
@@ -1788,7 +1761,7 @@ onBeforeUnmount(() => {
                       }"
                     >
                       <q-input
-                        v-if="row.isNew && section.hasChildren"
+                        v-if="row.isNew"
                         v-model="row.attribute"
                         outlined
                         dense
@@ -1813,7 +1786,7 @@ onBeforeUnmount(() => {
                           />
                         </template>
                       </q-input>
-                      <span v-else>{{ section.hasChildren ? row.attribute : "" }}</span>
+                      <span v-else>{{ row.attribute }}</span>
                     </div>
                   </td>
                   <td
@@ -2409,6 +2382,12 @@ onBeforeUnmount(() => {
   vertical-align: top;
 }
 
+.professional-rating-table :deep(.particulars-cell) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
+}
+
 .professional-rating-table :deep(.professional-no-col) {
   width: 44px;
 }
@@ -2571,7 +2550,8 @@ onBeforeUnmount(() => {
 }
 
 .professional-particulars-input {
-  min-width: 240px;
+  min-width: 0;
+  width: 100%;
 }
 
 .section-title .professional-particulars-input,
@@ -2611,44 +2591,33 @@ onBeforeUnmount(() => {
 }
 
 .single-parent-label-cell {
-  overflow: visible;
-  padding: 0 !important;
-  position: relative;
-  z-index: 1;
-}
-
-.single-parent-overlay {
-  align-items: center;
   color: #111827;
-  display: flex;
   font-weight: 800;
-  gap: 2px;
-  left: 14px;
-  max-width: 390px;
-  min-height: 32px;
-  position: absolute;
-  right: -360px;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: normal;
-  z-index: 2;
-}
-
-.single-parent-input {
-  flex: 1;
-  min-width: 220px;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+  text-align: right !important;
+  vertical-align: top !important;
 }
 
 .single-parent-row .single-parent-particulars {
-  color: transparent;
+  color: #111827;
+  font-weight: 800;
+  vertical-align: top;
 }
 
 .single-parent-content {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   gap: 2px;
   min-width: 0;
   width: 100%;
+}
+
+.single-parent-content span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .single-parent-content .professional-particulars-input {
@@ -2671,10 +2640,14 @@ onBeforeUnmount(() => {
 }
 
 .section-title {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   flex: 1;
   gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .professional-icon-btn {
