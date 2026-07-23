@@ -72,9 +72,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printPersonnelRecord = async (EmpID) => {
+  const printPersonnelRecord = async (EmpID, UserID) => {
     return requestPrintBlob({
-      url: `/api/employee/records/print/${EmpID}`,
+      url: `/api/employee/records/print/${EmpID}/${UserID}`,
     });
   };
 
