@@ -96,7 +96,10 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-  window.addEventListener("peoplehub:notifications-refresh", refreshNotifications);
+  window.addEventListener(
+    "peoplehub:notifications-refresh",
+    refreshNotifications
+  );
 });
 
 onUnmounted(() => {
@@ -125,6 +128,7 @@ const route_directory = {
   19: "hr-route-calamity-enrollment-approval-dashboard",
   20: "hr-route-evaluation-delete-request-approval-dashboard",
   21: "hr-route-evaluation-monitoring-dashboard",
+  22: "hr-route-retroactive-dates-for-approval-dashboard",
 };
 
 const handleRedirect = (type) => {
@@ -151,7 +155,8 @@ const handleRedirect = (type) => {
     type == 17 ||
     type == 18 ||
     type == 19 ||
-    type == 20
+    type == 20 ||
+    type == 22
   ) {
     router.push({
       name: route_directory[type],

@@ -28,10 +28,22 @@ export const useRetroactiveStore = defineStore(storeName, () => {
     );
   };
 
+  const getForApproval = (empid) =>
+    retroactiveService.fetchListFromPath(
+      `/api/libraries/retroactive-dates/for-approval/${empid}`
+    );
+
+  const approveRetroactiveDate = (formData) =>
+    retroactiveService.postToPath(
+      `/api/libraries/retroactive-dates/approval-of-requests`,
+      formData
+    );
   return {
+    getForApproval,
     getDashboard,
     saveEntry,
     cancelEntry,
     showDetails,
+    approveRetroactiveDate,
   };
 });

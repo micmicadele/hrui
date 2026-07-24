@@ -20,6 +20,7 @@ const initialValue = {
   date_from: "",
   date_to: "",
   until: "",
+  status: 3,
   UserID: utils.UserID,
 };
 

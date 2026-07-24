@@ -18,6 +18,7 @@ export const type = {
   19: "Calamity Fund Enrollment",
   20: "Evaluation Delete Request for Approval",
   21: "Finalized Evaluation",
+  22: "Retroactive Dates for Approval",
 };
 
 export const features = {

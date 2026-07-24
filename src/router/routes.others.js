@@ -162,5 +162,17 @@ export const others = {
       },
       component: () => import("pages/Others/LVOBOTWFH/MonitoringPage.vue"),
     },
+
+    {
+      path: "/others/retroactive-dates-for-approval/:type/:empid",
+      name: "hr-route-retroactive-dates-for-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Retroactive Dates for Approval",
+      },
+      component: () =>
+        import("pages/Others/RetroactiveDatesApproval/PendingApprovals.vue"),
+    },
   ],
 };
