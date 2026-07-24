@@ -333,7 +333,8 @@ const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
 
 const canPostEvaluation = (row) =>
   hasHrAccess &&
-  !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
+  !normalizeDateString(getRowPostDate(row)) &&
+  getPostedStatus(row) === 0;
 
 const canViewEvaluation = () => hasHrAccess;
 
@@ -496,7 +497,9 @@ const getEmployees = async () => {
       ]);
 
     const employees =
-      employeeResult.status === "fulfilled" ? toArray(employeeResult.value) : [];
+      employeeResult.status === "fulfilled"
+        ? toArray(employeeResult.value)
+        : [];
     const evaluatorRows =
       evaluatorResult.status === "fulfilled"
         ? toArray(evaluatorResult.value.data)
@@ -643,7 +646,10 @@ const clearFinalizedEvaluationNotification = async (row) => {
     return;
   }
 
-  if (notificationEmpId && unreadFinalizedEvaluationIds.value.has(evaluationId)) {
+  if (
+    notificationEmpId &&
+    unreadFinalizedEvaluationIds.value.has(evaluationId)
+  ) {
     try {
       await notificationStore.markNotificationTransactionAsRead({
         EmpID: notificationEmpId,
@@ -1097,12 +1103,16 @@ const setReassignFormValue = (field, value) => {
 };
 
 const firstAssignedEvaluatorId = (...evaluatorIds) =>
-  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) || 0;
+  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) ||
+  0;
 
 const ensureEvaluatorOption = (optionsRef, dumpRef, evaluatorId) => {
   const value = Number(evaluatorId || 0);
 
-  if (!value || optionsRef.value.some((option) => Number(option.value) === value)) {
+  if (
+    !value ||
+    optionsRef.value.some((option) => Number(option.value) === value)
+  ) {
     return;
   }
 
@@ -1169,7 +1179,8 @@ const openReassignEvaluatorsDialog = async (row) => {
     Object.assign(reassignForm, {
       HeadID: evaluationId,
       employeeName: getEmployeeName(row),
-      evaluationType: row?.Type || row?.type || payload.head?.evaluation_type || "",
+      evaluationType:
+        row?.Type || row?.type || payload.head?.evaluation_type || "",
       evaluationPeriod:
         row?.EvaluationPeriod ||
         [payload.head?.start_period, payload.head?.end_period]
@@ -1201,8 +1212,8 @@ const saveReassignedEvaluators = async () => {
     return;
   }
 
-  if (!reassignForm.secondEvaluator || !reassignForm.finalEvaluator) {
-    notifyError(null, "Second and Final Evaluator are required.");
+  if (!reassignForm.finalEvaluator) {
+    notifyError(null, "Final Evaluator is required.");
     return;
   }
 
@@ -1614,7 +1625,9 @@ const openManualEvaluation = (row) => {
         <template v-slot:body="props">
           <q-tr
             :props="props"
-            :class="{ 'recently-finalized-row': isRecentlyFinalizedRow(props.row) }"
+            :class="{
+              'recently-finalized-row': isRecentlyFinalizedRow(props.row),
+            }"
           >
             <q-td v-for="col in props.cols" :key="col.name" :props="props">
               <template v-if="col.name === 'status'">
@@ -1873,5 +1886,4 @@ const openManualEvaluation = (row) => {
   font-size: 0.72rem;
   margin: 0;
 }
-
 </style>
