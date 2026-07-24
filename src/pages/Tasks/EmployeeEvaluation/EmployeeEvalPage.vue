@@ -1201,8 +1201,8 @@ const saveReassignedEvaluators = async () => {
     return;
   }
 
-  if (!reassignForm.secondEvaluator || !reassignForm.finalEvaluator) {
-    notifyError(null, "Second and Final Evaluator are required.");
+  if (!reassignForm.finalEvaluator) {
+    notifyError(null, "Final Evaluator is required.");
     return;
   }
 
@@ -1250,15 +1250,17 @@ const saveReassignedEvaluators = async () => {
   savingReassign.value = true;
 
   try {
+    const secondEvaluator = Number(reassignForm.secondEvaluator || 0);
+
     const payload = {
       HeadID: reassignForm.HeadID,
       head_id: reassignForm.HeadID,
       first: Number(reassignForm.firstEvaluator || 0),
-      second: Number(reassignForm.secondEvaluator || 0),
+      second: secondEvaluator,
       third: Number(reassignForm.finalEvaluator || 0),
       final: Number(reassignForm.finalEvaluator || 0),
       first_evaluator: Number(reassignForm.firstEvaluator || 0),
-      second_evaluator: Number(reassignForm.secondEvaluator || 0),
+      second_evaluator: secondEvaluator,
       final_evaluator: Number(reassignForm.finalEvaluator || 0),
       forwardto,
       forward_to: forwardto,
@@ -1270,7 +1272,7 @@ const saveReassignedEvaluators = async () => {
         old_forwardto: Number(reassignForm.currentForwardTo || 0),
         new_forwardto: forwardto,
         first_evaluator: Number(reassignForm.firstEvaluator || 0),
-        second_evaluator: Number(reassignForm.secondEvaluator || 0),
+        second_evaluator: secondEvaluator,
         final_evaluator: Number(reassignForm.finalEvaluator || 0),
         reason: String(reassignForm.reason || "").trim(),
         UserID: emp_id,

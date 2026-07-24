@@ -142,7 +142,7 @@ const emit = defineEmits([
           option-value="value"
           emit-value
           map-options
-          label="Final Evaluator"
+          label="Final Evaluator *"
           :disable="form.finalEvaluatorLocked"
           :hint="
             form.finalEvaluatorLocked ? 'Final evaluation is already completed.' : ''
