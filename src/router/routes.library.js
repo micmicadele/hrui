@@ -520,10 +520,12 @@ export const library = {
         linkLabel: "CFD Verifier",
         icon: "event_available",
         title: "Calamity Fund Enrollment Verifier",
-        MenuCode: "600400",
+        MenuCode: "901500",
       },
       component: () =>
-        import("pages/Libraries/VerifierAssignments/EnrollmentVerifierPage.vue"),
+        import(
+          "pages/Libraries/VerifierAssignments/EnrollmentVerifierPage.vue"
+        ),
     },
   ],
 };
