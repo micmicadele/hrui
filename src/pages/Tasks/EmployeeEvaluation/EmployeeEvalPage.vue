@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, watch, onMounted } from "vue";
-import { SessionStorage, useQuasar } from "quasar";
-import { useRouter } from "vue-router";
+import { LocalStorage, SessionStorage, useQuasar } from "quasar";
+import { useRoute, useRouter } from "vue-router";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { columns } from "./constants/columns";
 import ChipStatus from "./components/ChipStatus.vue";
@@ -15,18 +15,22 @@ import ExtractReportDialog from "./components/ExtractReportDialog.vue";
 import PostEvaluationDialog from "./components/PostEvaluationDialog.vue";
 import ReassignEvaluatorsDialog from "./components/ReassignEvaluatorsDialog.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useNotificationStore } from "src/stores/Utilities/notification-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { api } from "src/boot/axios";
 
 const $q = useQuasar();
+const route = useRoute();
 const router = useRouter();
 
 const evaluationMonitoringStore = useEvaluationMonitoringStore();
 const utilityStore = useUtilityStore();
+const notificationStore = useNotificationStore();
 const { notifyError, notifySuccess } = useAsyncAction();
 const { openBlobUrl } = usePrintBlob();
 
 const emp_id = SessionStorage.getItem("auth-store");
+const notificationEmpId = SessionStorage.getItem("hr_emp_id") || emp_id;
 const is_hr = SessionStorage.getItem("is_hr");
 const hasHrAccess = Number(is_hr) === 1;
 const loading = ref(true);
@@ -105,6 +109,9 @@ const rows_from_api = reactive({
   main_values: [],
   secondary_values: [],
 });
+const highlightedFinalizedDate = ref("");
+const unreadFinalizedEvaluationIds = ref(new Set());
+const viewedFinalizedEvaluationIds = ref(new Set());
 let detailsRequestId = 0;
 let detailsAbortController = null;
 
@@ -181,6 +188,21 @@ const isDuePostDate = (row) => {
 };
 
 const getFinalStatus = (row) => Number(row?.Final ?? row?.final ?? 0);
+
+const getThirdEvaluateDate = (row) =>
+  row?.Thirdevaluatedate ||
+  row?.ThirdEvaluateDate ||
+  row?.thirdEvaluateDate ||
+  row?.third_evaluate_date ||
+  row?.third_evaluated_at ||
+  "";
+
+const isRecentlyFinalizedRow = (row) =>
+  Boolean(highlightedFinalizedDate.value) &&
+  !viewedFinalizedEvaluationIds.value.has(Number(getEvaluationId(row) || 0)) &&
+  getFinalStatus(row) === 1 &&
+  normalizeDateString(getThirdEvaluateDate(row)) ===
+    highlightedFinalizedDate.value;
 
 const getPendingStatus = (row) => {
   const pending =
@@ -527,12 +549,132 @@ const applyTabFilters = () => {
     }
   }
 
+  if (tabState.main === "done" && highlightedFinalizedDate.value) {
+    filtered = [...filtered].sort((first, second) => {
+      const firstHighlighted = isRecentlyFinalizedRow(first) ? 1 : 0;
+      const secondHighlighted = isRecentlyFinalizedRow(second) ? 1 : 0;
+
+      return secondHighlighted - firstHighlighted;
+    });
+  }
+
   rows_from_api.main_values = filtered;
+};
+
+const applyNotificationRouteState = () => {
+  const query = route.query || {};
+  const tab = Array.isArray(query.tab) ? query.tab[0] : query.tab;
+  const finalizedDate = Array.isArray(query.finalized_date)
+    ? query.finalized_date[0]
+    : query.finalized_date;
+
+  if (tab === "done") {
+    tabState.main = "done";
+    tabState.secondary = "";
+  }
+
+  highlightedFinalizedDate.value =
+    finalizedDate && /^\d{4}-\d{2}-\d{2}$/.test(finalizedDate)
+      ? finalizedDate
+      : "";
+
+  loadViewedFinalizedEvaluationIds();
+};
+
+function getViewedFinalizedStorageKey() {
+  return `evaluation-finalized-viewed-${notificationEmpId || "hr"}-${
+    highlightedFinalizedDate.value || "none"
+  }`;
+}
+
+function loadViewedFinalizedEvaluationIds() {
+  if (!highlightedFinalizedDate.value) {
+    viewedFinalizedEvaluationIds.value = new Set();
+    return;
+  }
+
+  const viewedIds = LocalStorage.getItem(getViewedFinalizedStorageKey());
+
+  viewedFinalizedEvaluationIds.value = new Set(
+    Array.isArray(viewedIds) ? viewedIds.map(Number).filter(Boolean) : []
+  );
+}
+
+function rememberViewedFinalizedEvaluation(evaluationId) {
+  if (!evaluationId || !highlightedFinalizedDate.value) {
+    return;
+  }
+
+  const viewedIds = new Set(viewedFinalizedEvaluationIds.value);
+  viewedIds.add(evaluationId);
+  viewedFinalizedEvaluationIds.value = viewedIds;
+  LocalStorage.set(getViewedFinalizedStorageKey(), [...viewedIds]);
+  applyTabFilters();
+}
+
+const loadUnreadFinalizedEvaluationNotifications = async () => {
+  if (!hasHrAccess || !highlightedFinalizedDate.value || !notificationEmpId) {
+    unreadFinalizedEvaluationIds.value = new Set();
+    return;
+  }
+
+  try {
+    const notifications = await notificationStore.getNotifications(
+      notificationEmpId
+    );
+    const unreadIds = notifications
+      .filter(
+        (notification) => Number(notification.transaction_type || 0) === 21
+      )
+      .map((notification) => Number(notification.transaction_id || 0))
+      .filter(Boolean);
+
+    unreadFinalizedEvaluationIds.value = new Set(unreadIds);
+    applyTabFilters();
+  } catch {
+    unreadFinalizedEvaluationIds.value = new Set();
+  }
+};
+
+const clearFinalizedEvaluationNotification = async (row) => {
+  const evaluationId = Number(getEvaluationId(row) || 0);
+
+  if (!evaluationId) {
+    return;
+  }
+
+  if (notificationEmpId && unreadFinalizedEvaluationIds.value.has(evaluationId)) {
+    try {
+      await notificationStore.markNotificationTransactionAsRead({
+        EmpID: notificationEmpId,
+        transaction_id: evaluationId,
+        transaction_type: 21,
+      });
+
+      const unreadIds = new Set(unreadFinalizedEvaluationIds.value);
+      unreadIds.delete(evaluationId);
+      unreadFinalizedEvaluationIds.value = unreadIds;
+      window.dispatchEvent(new CustomEvent("peoplehub:notifications-refresh"));
+    } catch {
+      // Opening the evaluation should not be blocked if notification cleanup fails.
+    }
+  }
+
+  rememberViewedFinalizedEvaluation(evaluationId);
 };
 
 watch(
   () => [tabState.main, tabState.secondary],
   () => {
+    applyTabFilters();
+  }
+);
+
+watch(
+  () => route.query,
+  async () => {
+    applyNotificationRouteState();
+    await loadUnreadFinalizedEvaluationNotifications();
     applyTabFilters();
   }
 );
@@ -547,7 +689,13 @@ watch(
 watch(() => filter.value, applyTabFilters);
 
 onMounted(async () => {
-  await Promise.all([getDetails(), getBranches(), getEmployees()]);
+  applyNotificationRouteState();
+  await Promise.all([
+    getDetails(),
+    getBranches(),
+    getEmployees(),
+    loadUnreadFinalizedEvaluationNotifications(),
+  ]);
 });
 
 const deleteEvaluation = async (id) => {
@@ -1260,7 +1408,7 @@ const isHistoryRowOpen = (row) =>
   historyDrawerOpen.value &&
   getHistoryRowKey(historyEmployee.value) === getHistoryRowKey(row);
 
-const viewEvaluation = (row) => {
+const viewEvaluation = async (row) => {
   if (!canViewEvaluation(row)) {
     notifyError(null, "Viewing evaluations is for HR access only.");
     return;
@@ -1272,6 +1420,8 @@ const viewEvaluation = (row) => {
     notifyError(null, "Please choose valid evaluation ID!");
     return;
   }
+
+  await clearFinalizedEvaluationNotification(row);
 
   router.push({
     name: "hr-route-evaluation-monitoring-form-view",
@@ -1462,10 +1612,30 @@ const openManualEvaluation = (row) => {
         </template>
 
         <template v-slot:body="props">
-          <q-tr :props="props">
+          <q-tr
+            :props="props"
+            :class="{ 'recently-finalized-row': isRecentlyFinalizedRow(props.row) }"
+          >
             <q-td v-for="col in props.cols" :key="col.name" :props="props">
               <template v-if="col.name === 'status'">
                 <ChipStatus :status="getFinalStatus(props.row)" />
+              </template>
+
+              <template v-else-if="col.name === 'Wname'">
+                <div class="employee-name-cell">
+                  <span>{{ col.value }}</span>
+                  <q-chip
+                    v-if="isRecentlyFinalizedRow(props.row)"
+                    dense
+                    square
+                    color="green-1"
+                    text-color="green-9"
+                    icon="task_alt"
+                    class="recently-finalized-chip"
+                  >
+                    Recently finalized
+                  </q-chip>
+                </div>
               </template>
 
               <template v-else-if="col.name === 'action'">
@@ -1686,6 +1856,22 @@ const openManualEvaluation = (row) => {
   align-items: center;
   display: inline-flex;
   gap: 8px;
+}
+
+.recently-finalized-row :deep(td) {
+  background: #ecfdf3;
+}
+
+.employee-name-cell {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recently-finalized-chip {
+  font-size: 0.72rem;
+  margin: 0;
 }
 
 </style>

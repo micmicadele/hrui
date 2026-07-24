@@ -46,9 +46,20 @@ export const useNotificationStore = defineStore(storeName, () => {
     return response;
   };
 
+  const markNotificationTransactionAsRead = async (formData) =>
+    api.post(`/api/utility/libraries/notifications/read-transaction`, formData);
+
+  const syncDailyFinalizedEvaluationNotifications = async ({ date, EmpID }) =>
+    api.post(`/api/utility/libraries/notifications/finalized-evaluations`, {
+      date,
+      EmpID,
+    });
+
   return {
     getNotifications,
     // getNotifDetails,
     markNotificationsAsRead,
+    markNotificationTransactionAsRead,
+    syncDailyFinalizedEvaluationNotifications,
   };
 });
