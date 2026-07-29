@@ -1,4 +1,5 @@
 <script setup>
+import { useQuasar } from "quasar";
 import moment from "moment";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { ref, toRefs, watch } from "vue";
@@ -10,6 +11,7 @@ const props = defineProps({
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const message = ref("");
+const $q = useQuasar();
 
 const checkIfForDA = async () => {
   const formData = {
@@ -23,6 +25,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -45,6 +51,8 @@ watch(
         moment(newValStart).format("YYYY/MM/DD");
 
       if (newValType) {
+        message.value = "";
+
         checkIfForDA();
       }
       return;
@@ -75,6 +83,7 @@ watch(
         { type: 'Bereavement Leave', val: 'BL' },
         { type: 'Paternity Leave', val: 'PL' },
         { type: 'Maternity Leave', val: 'ML' },
+        { type: 'Magna Carta Leave', val: 'MCL' },
       ]"
       label="Select Leave Type"
       v-model="data[data.type].LeaveType"
@@ -128,9 +137,16 @@ watch(
       outlined
       label="No of Days"
       class="col-xs-12 col-md-3 q-pa-md"
-      v-model="data[data.type].NoOfDays"
-    >
-    </q-input>
+      v-model.number="data[data.type].NoOfDays"
+      min="0"
+      type="number"
+      step="0.5"
+      @update:model-value="
+        (val) => {
+          if (val < 0) data[data.type].NoOfDays = 0;
+        }
+      "
+    />
   </div>
   <div class="row">
     <q-input

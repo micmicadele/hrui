@@ -1,49 +1,34 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  createLibraryCrudService,
+  mapRowsWithSequence,
+} from "src/services/library/libraryCrudService";
 
 const storeName = "time-schedule-store";
+const timeScheduleService = createLibraryCrudService({
+  resourcePath: "time-schedule",
+  mapRows: (rows) =>
+    mapRowsWithSequence(rows).map((time) => ({
+      ...time,
+      NDLogOut: time.NextDayLogOut == 1 ? "Yes" : "No",
+      FlexiStatus: time.isFlexi == 1 ? "Yes" : "No",
+    })),
+});
 
 export const useTimeScheduleStore = defineStore(storeName, () => {
-  const saveTimeSchedule = async (formData) => {
-    const response = await api.post(`/api/libraries/time-schedule`, formData);
-    return response;
-  };
+  const saveTimeSchedule = (formData) => timeScheduleService.save(formData);
 
-  const getAllTimeSchedule = async () => {
-    const response = await api.get(`/api/libraries/time-schedule`);
-    const { data } = response;
+  const getAllTimeSchedule = () => timeScheduleService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((time) => ({
-        ...time,
-        NDLogOut: time.NextDayLogOut == 1 ? "Yes" : "No",
-        FlexiStatus: time.isFlexi == 1 ? "Yes" : "No",
-      }));
+  const updateTimeSchedule = (formData, id) =>
+    timeScheduleService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
+  const getTimeSchedule = (id) => timeScheduleService.fetchOne(id);
 
-  const updateTimeSchedule = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/time-schedule/${id}`,
-      formData
+  const updateStatus = (id) =>
+    timeScheduleService.patchToPath(
+      `/api/libraries/time-schedule/change-status/${id}`,
     );
-    return response;
-  };
-
-  const getTimeSchedule = async (id) => {
-    const response = await api.get(`/api/libraries/time-schedule/${id}`);
-    return response;
-  };
-
-  const updateStatus = async (id) => {
-    const response = await api.patch(
-      `api/libraries/time-schedule/change-status/${id}`
-    );
-    return response;
-  };
 
   return {
     saveTimeSchedule,

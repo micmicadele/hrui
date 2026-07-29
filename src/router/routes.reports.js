@@ -277,5 +277,69 @@ export const reports = {
       component: () =>
         import("pages/Reports/WAIR/Feedback/FeedbackAssessment.vue"),
     },
+
+    //Health Dec
+    {
+      path: "/reports/health-dec",
+      name: "hr-route-health-dec-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Health Declaration",
+        icon: "inventory_2",
+        title: "Health Declaration Monitoring",
+        MenuCode: "501300",
+      },
+      component: () =>
+        import("pages/Reports/HealthDeclaration/HealthDecPage.vue"),
+    },
+
+    //Payroll Adjustment
+    {
+      path: "/reports/payroll-adjustment",
+      name: "hr-route-reports-payroll-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Payroll Adjustment",
+        icon: "inventory_2",
+        title: "Payroll Adjustment Report",
+        MenuCode: "501400",
+      },
+      component: () =>
+        import("pages/Reports/PayrollAdjustments/PayrollAdjustmentPage.vue"),
+    },
+
+    //Time Adjustment
+    {
+      path: "/reports/time-adjustment",
+      name: "hr-route-reports-time-adjustment-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        show: true,
+        linkLabel: "Time Adjustment",
+        icon: "inventory_2",
+        title: "Time Adjustment Monitoring",
+        MenuCode: "501500",
+      },
+      component: () =>
+        import(
+          "pages/Reports/TimeAdjustmentMonitoring/TimeAdjustmentMonitoringPage.vue"
+        ),
+    },
+    {
+      path: "/reports/time-adjustment/:empid",
+      name: "hr-route-time-adjustment-new",
+      meta: {
+        requiresAuth: true,
+        groupName: "Reports",
+        title: "Time Adjustment Entry",
+      },
+      component: () =>
+        import("pages/Reports/TimeAdjustmentMonitoring/AdjustmentEntry.vue"),
+    },
   ],
 };

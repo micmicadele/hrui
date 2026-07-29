@@ -26,7 +26,15 @@ export const columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
-
+  {
+    name: "reason",
+    required: true,
+    label: "Reason",
+    align: "left",
+    field: "reason",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
   {
     name: "OldTimeID_Desc",
     required: true,

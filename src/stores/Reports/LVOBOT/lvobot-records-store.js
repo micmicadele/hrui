@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "lvobotwfh";
 
@@ -34,14 +35,11 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
   };
 
   const printAll = async (formData) => {
-    const response = await api.get(
-      `/api/reports/lvobotwfh-monitoring/print-filed-lvobotwfh/${JSON.stringify(
+    return requestPrintBlob({
+      url: `/api/reports/lvobotwfh-monitoring/print-filed-lvobotwfh/${JSON.stringify(
         formData
       )}`,
-      formData
-    );
-
-    return response;
+    });
   };
 
   const deleteLVOBOTWFH = async (formData) => {
@@ -98,10 +96,16 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
   };
 
   const printOBTForm = async (RecordNo, UserID) => {
-    const response = await api.get(
-      `/api/reports/lvobotwfh-monitoring/print-filed-obt/${RecordNo}/${UserID}`
-    );
+    return requestPrintBlob({
+      url: `/api/reports/lvobotwfh-monitoring/print-filed-obt/${RecordNo}/${UserID}`,
+    });
+  };
 
+  const forwardFiling = async (formData) => {
+    const response = await api.post(
+      `/api/reports/lvobotwfh-monitoring/forward-filing`,
+      formData
+    );
     return response;
   };
 
@@ -116,5 +120,6 @@ export const useLVOBOTWFHStore = defineStore(storeName, () => {
     reviewManualFiling,
     checkIfForDA,
     printOBTForm,
+    forwardFiling,
   };
 });

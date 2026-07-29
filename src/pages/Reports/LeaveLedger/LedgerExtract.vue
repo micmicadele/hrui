@@ -3,7 +3,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import LedgerForm from "./LedgerForm.vue";
 import { useLeaveLedgerStore } from "src/stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
@@ -15,6 +15,7 @@ const link = redirect();
 const ledgerStore = useLeaveLedgerStore();
 const isSubmitting = ref(false);
 const radioSelection = ref("Ledger");
+const user = SessionStorage.getItem("auth-store");
 
 const dialog = reactive({
   show: false,
@@ -47,6 +48,7 @@ const storeData = async () => {
 
   const formData = {
     ...details,
+    UserID: user,
   };
 
   try {
@@ -56,7 +58,9 @@ const storeData = async () => {
     exportDataToCSV(
       data,
       (formData.type == 1 ? "NEW-EMPLOYEES" : "ALL-EMPLOYEES") +
-        `${formData.pay_freq}-${formData.Branches}-LEAVE-CREDITS-EXCEL-FOR-YEAR` +
+        `${formData.pay_freq}-${
+          formData.Branches ?? "ALL_BRANCHES"
+        }-LEAVE-CREDITS-EXCEL-FOR-YEAR` +
         formData.year
     );
     $q.notify({
@@ -78,6 +82,7 @@ const generateLeaveInformation = async () => {
 
   const formData = {
     ...extraction_details,
+    UserID: user,
   };
 
   try {

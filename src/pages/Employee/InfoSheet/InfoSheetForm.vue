@@ -35,8 +35,9 @@ const showDialog = () => {
           color="primary"
           @click="showDialog"
           :loading="isSubmitting"
-        /></div
-    ></CardContainer>
+        />
+      </div>
+    </CardContainer>
     <PersonalInfo :data="data" />
     <EmploymentInfo :data="data" />
     <EducationInfo :data="data" />

@@ -13,6 +13,11 @@ import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { truncateData } from "src/hooks/dataManipulation";
 import ForPool from "./components/ForPool.vue";
+import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
+import CardContainer from "src/components/CardContainer.vue";
+import GraphComponent from "./components/GraphComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,9 +29,10 @@ const row_id = ref();
 const emp_id = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 const isLoading = ref(false);
-
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const initialVal = {
   branch: "",
@@ -55,18 +61,9 @@ const printMRF = async () => {
   isLoading.value = true;
   try {
     const response = await mrfStore.printMRF(row_id.value);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(responseURL, "mrf", "status=1,toolbar=1,menubar=1");
-    }
+    openBlobUrl(response, "mrf");
   } catch (error) {
-    console.log(error);
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -123,18 +120,12 @@ const approveMRF = async () => {
   try {
     const response = await mrfStore.approveMRF(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   isLoading.value = false;
@@ -145,18 +136,12 @@ const tagMRFasInactive = async () => {
   try {
     const response = await mrfStore.tagMRFasInactive(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails();
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isLoading.value = false;
 };
@@ -210,10 +195,99 @@ watch(
   (newVal, oldVal) => {
     rows.value = dump_val.value;
     if (newVal != "") {
+      if (newVal == 6) {
+        rows.value = rows.value.filter((row) => row.active == 0);
+        return;
+      }
+
       rows.value = rows.value.filter((row) => row.status == newVal);
+      return;
     }
   }
 );
+
+const uploadExcel = async () => {
+  loading.value = true;
+
+  const formData = new FormData();
+
+  formData.append("file", excel_upload_dialog.data.file);
+  formData.append("UserID", emp_id);
+  formData.append("action", excel_upload_dialog.callType);
+
+  if (excel_upload_dialog.data.file == null) {
+    $q.notify({
+      type: "negative",
+      message: `Please upload a file!`,
+    });
+    loading.value = false;
+    return;
+  }
+
+  try {
+    const response = await mrfStore.uploadExcelFile(
+      formData,
+      excel_upload_dialog.type
+    );
+
+    $q.notify({
+      type: "positive",
+      message: `${
+        response?.data?.message || "Excel file uploaded successfully"
+      }`,
+    });
+
+    excel_upload_dialog.data.file = null;
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || "An error occurred"}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+};
+
+const headers = {
+  mrf: [
+    "MRF # : 'rsno'",
+    "Branch Code : 'brcode'",
+    "Request Date : 'rsdate'",
+    "Department : 'department'",
+    "Position : 'position'",
+    "Purpose : 'purpose'",
+    "Nature : 'nature'",
+    "No. of Personnel : 'noofpersonnel'",
+  ],
+  applicants: [
+    "MRF # : 'rsno'",
+    "First Name: 'firstname'",
+    "Middle Name (Optional): 'middlename'",
+    "Last Name: 'lastname'",
+    "Employement Status (Probationary etc): 'status'",
+    "Applicant Source: 'source'",
+  ],
+};
+
+const excel_upload_dialog = reactive({
+  show: false,
+  header: [],
+  type: "mrf",
+  action: uploadExcel,
+  data: { file: null },
+  callType: "preview",
+  icon: "upload_file",
+  title: "Upload excel file!",
+  label: "Upload",
+});
+
+const openExcelUploadDialog = (type) => {
+  excel_upload_dialog.header = headers[type];
+  excel_upload_dialog.type = type;
+  excel_upload_dialog.show = true;
+  return;
+};
 
 onMounted(async () => {
   rows.value = await getDetails();
@@ -223,7 +297,12 @@ onMounted(async () => {
 </script>
 <template>
   <PageWrapper>
+    <ExcelUploadDialog :dialog="excel_upload_dialog" />
     <PageTitle />
+    <CardContainer v-if="is_hr == 1">
+      <GraphComponent />
+    </CardContainer>
+
     <q-table
       :dense="$q.screen.lt.md"
       :rows="rows"
@@ -235,18 +314,45 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
+        <q-btn-dropdown color="primary" label="Actions">
+          <q-list>
+            <q-item clickable v-close-popup @click="link.add_page()">
+              <q-item-section avatar>
+                <q-avatar icon="save" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>New</q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item
+              v-if="is_hr == 1"
+              clickable
+              v-close-popup
+              @click="openExcelUploadDialog('mrf')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="upload" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Upload MRF (Excel)</q-item-label>
+              </q-item-section>
+            </q-item>
+
+            <q-item
+              v-if="is_hr == 1"
+              clickable
+              v-close-popup
+              @click="openExcelUploadDialog('applicants')"
+            >
+              <q-item-section avatar>
+                <q-avatar icon="upload" color="primary" text-color="white" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>Upload Applicants (Excel)</q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
         <q-space />
         <q-tabs
           v-model="tab"
@@ -265,6 +371,11 @@ onMounted(async () => {
           />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Hired" />
           <q-tab :ripple="{ color: 'primary' }" name="5" label="For Approval" />
+          <q-tab
+            :ripple="{ color: 'primary' }"
+            name="6"
+            label="Inactive Requests"
+          />
         </q-tabs>
         <q-space />
         <q-btn
@@ -372,7 +483,9 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="+props.row.status === 5 || is_hr == 1"
+            v-if="
+              (+props.row.status === 5 || is_hr == 1) && props.row.active == 1
+            "
             dense
             round
             flat
@@ -386,7 +499,9 @@ onMounted(async () => {
           </q-btn>
 
           <q-btn
-            v-if="+props.row.status === 5 && is_hr == 1"
+            v-if="
+              +props.row.status === 5 && is_hr == 1 && props.row.active == 1
+            "
             dense
             round
             flat
@@ -399,7 +514,9 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="+props.row.status !== 5 && is_hr == 1"
+            v-if="
+              +props.row.status !== 5 && is_hr == 1 && props.row.active == 1
+            "
             dense
             round
             flat
@@ -423,3 +540,19 @@ onMounted(async () => {
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>
+
+<style lang="css" scoped>
+.chart-container {
+  width: 100%;
+  max-width: 720px;
+  /* same size for both */
+  height: 420px;
+  /* force square */
+  position: relative;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+</style>

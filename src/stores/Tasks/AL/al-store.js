@@ -1,35 +1,43 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "AL-profiling-store";
 
 export const useALStore = defineStore(storeName, () => {
   const printLetter = async (formData) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/print/${formData.empid}/${
-        formData.interview_type
-      }/${formData.interview_date}/${
-        formData.meeting_id ? formData.meeting_id : "none"
-      }/${formData.meeting_passcode ? formData.meeting_passcode : "none"}/${
-        formData.language
-      }/${formData.notice}/${formData.resignation_date}/${formData.UserID}`,
-      formData
-    );
-    return response;
+    if (formData.meeting_id != "" && formData.meeting_passcode != "") {
+      const encodedPasscode = btoa(formData.meeting_passcode);
+
+      formData.zoom_link = `https://zoom.us/j/${formData.meeting_id}?pwd=${encodedPasscode}`;
+    }
+
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/print`,
+      data: formData,
+    });
   };
 
   const printClearance = async (empid) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/generate-clearance-forms/${empid}`
-    );
-    return response;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/generate-clearance-forms`,
+      data: {
+        empid,
+      },
+    });
   };
 
   const printAccountability = async (empid, type) => {
-    const response = await api.get(
-      `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms/${empid}/${type}`
-    );
-    return response;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/tasks/acknowledgement-letter/generate-summary-of-accountability-forms`,
+      data: {
+        empid,
+        type,
+      },
+    });
   };
 
   const getResignedEmployees = async () => {

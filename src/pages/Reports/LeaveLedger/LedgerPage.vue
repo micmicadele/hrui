@@ -2,160 +2,136 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { onMounted, ref, reactive, watch } from "vue";
-import { columns, expandedColumn, usedLeaveCol } from "./constants/columns";
+import { computed, onMounted, reactive } from "vue";
+import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useLeaveLedgerStore } from "../../../stores/Reports/LeaveLedger/leave-ledger-store";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
-import LoadingComponent from "src/components/LoadingComponent.vue";
+import DialogWrapper from "src/components/CustomDialogs/DialogWrapper.vue";
 import ExcelUploadDialog from "src/components/CustomDialogs/ExcelUploadDialog.vue";
-import LedgerDetailsDialog from "src/components/CustomDialogs/LedgerDetailsDialog.vue";
-import { paymonth } from "./constants/utils";
 import LeaveLedgerFilter from "src/components/CustomDialogs/LeaveLedgerFilter.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import CardContainer from "src/components/CardContainer.vue";
+import { formatAdjustments, toLeaveNumber } from "src/hooks/dataManipulation";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
-const rows = ref([]);
+const to2dp = (val) => Math.round((Number(val) || 0) * 100) / 100;
+
 const $q = useQuasar();
-const loading = ref(false);
-const filter = ref("");
 const link = redirect();
 const is_hr = SessionStorage.getItem("is_hr");
 const emp_id = SessionStorage.getItem("auth-store");
 const useLedgerStore = useLeaveLedgerStore();
-const tab = ref("");
-const year = ref(new Date().getFullYear());
+const { notifyError, notifySuccess } = useAsyncAction();
+const currentYear = new Date().getFullYear();
 
-const dump_val = ref([]);
+const util = reactive({
+  data: { dump: [] },
+  loading: false,
+  filter: "",
+  tab: "",
+});
 
-watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
-    if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.PayFreq == newVal);
-    }
+const tableRows = computed(() => {
+  if (util.tab === "") {
+    return util.data.dump;
   }
-);
+
+  return util.data.dump.filter((row) => row.PayFreq == util.tab);
+});
 
 const getDetails = async () => {
-  loading.value = true;
-  let response = [];
+  util.loading = true;
 
-  if (+is_hr == 0) {
-    response = await useLedgerStore.getEmployeeLeave(
-      emp_id,
-      filterDialog.data.year
-    );
-  } else if (+is_hr == 1) {
-    const formData = {
-      year: filterDialog.data.year,
-      division: filterDialog.data.division,
-    };
-    response = await useLedgerStore.getAllLeave(formData);
+  try {
+    if (+is_hr == 0) {
+      util.data.dump = await useLedgerStore.getEmployeeLeave(
+        emp_id,
+        filterDialog.data.year
+      );
+      return;
+    }
+
+    if (+is_hr == 1) {
+      util.data.dump = await useLedgerStore.getAllLeave({
+        year: filterDialog.data.year,
+        division: filterDialog.data.division,
+      });
+    }
+  } finally {
+    util.loading = false;
   }
-
-  dump_val.value = rows.value = response;
-  loading.value = false;
-  return;
 };
 
 const filterDialog = reactive({
   show: false,
   action: getDetails,
-  data: { division: "", year: new Date().getFullYear() },
+  data: { division: "", year: currentYear },
   icon: "filter_alt",
   title: "Filter Data",
   label: "Filter",
 });
 
-// for year filter
-watch(
-  () => filterDialog.data.year,
-  async (newVal, oldVal) => {
-    if (newVal != "") {
-      rows.value = [];
-      tab.value = "";
-      await getDetails();
-    }
-  }
-);
-
 const generateExcel = async () => {
-  if (rows.value.length > 0) {
-    let row_val = rows.value;
-    let data_for_csv = row_val.map((element) => {
-      let concatenatedAdj = "";
-      if (element.adj && element.adj.length > 0) {
-        concatenatedAdj = element.adj
-          .map((adj, index) => {
-            return `${adj.total} - ${adj.adjid == 6 ? "VL" : "SL"} ${
-              adj.descript
-            } - (${adj.date})${index < element.adj.length - 1 ? " |" : ""}`;
-          })
-          .join(" ");
-      }
-
-      // Return a new object with modified `adj` or preserve other properties as is
-      return {
-        ...element,
-        adj: concatenatedAdj,
-      };
-    });
-
-    // Export the updated rows to CSV
-    exportDataToCSV(data_for_csv, "LEAVE-CREDITS-OF-EMPLOYEES");
-
-    $q.notify({
-      type: "positive",
-      message: `Downloading excel file please wait...`,
-    });
-    return;
-  } else {
+  if (tableRows.value.length === 0) {
     $q.notify({
       type: "negative",
       message: `No Leave data for the selected year!`,
     });
+
     return;
   }
+
+  const dataForCsv = tableRows.value.map((element) => ({
+    ...element,
+    adj: formatAdjustments(element.adj),
+  }));
+
+  exportDataToCSV(dataForCsv, "LEAVE-CREDITS-OF-EMPLOYEES");
+
+  $q.notify({
+    type: "positive",
+    message: `Downloading excel file please wait...`,
+  });
+};
+
+const resetUploadDialog = () => {
+  dialog.data.file = null;
+  dialog.callType = "preview";
+  dialog.show = false;
+};
+
+const openUploadDialog = () => {
+  dialog.data.year = filterDialog.data.year;
+  dialog.show = true;
 };
 
 const uploadExcel = async () => {
-  loading.value = true;
+  util.loading = true;
 
   const formData = new FormData();
 
   formData.append("file", dialog.data.file);
   formData.append("UserID", emp_id);
+  formData.append("action", "save");
   formData.append("year", dialog.data.year);
 
   if (dialog.data.file == null) {
-    $q.notify({
-      type: "negative",
-      message: `Please upload a file!`,
-    });
-    loading.value = false;
+    notifyError(null, "Please upload a file!");
+    util.loading = false;
     return;
   }
 
   try {
-    const response = await useLedgerStore.uploadExcelFile(formData);
+    await useLedgerStore.uploadExcelFile(formData, dialog.callType);
 
-    $q.notify({
-      type: "positive",
-      message: `${
-        response?.data?.message || "Excel file uploaded successfully"
-      }`,
-    });
-
-    dialog.data.file = null;
+    notifySuccess("Excel file uploaded successfully");
+    resetUploadDialog();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An error occurred"}`,
-    });
+    notifyError(error, "An error occurred");
+  } finally {
+    util.loading = false;
   }
-
-  loading.value = false;
-  return;
 };
 
 const dialog = reactive({
@@ -169,226 +145,333 @@ const dialog = reactive({
     "Remaining Sick Leave : 'remaining_sl'",
     "Remaining Vacation Leave : 'remaining_vl'",
   ],
+  callType: "preview",
   type: "leave credits",
   action: uploadExcel,
-  data: { file: null, year: filterDialog.data.year },
+  data: { file: null, year: currentYear },
   icon: "upload_file",
   title: "Upload Leave Credits",
   label: "Upload",
 });
 
-const ledgerDetailsDialog = reactive({
+const resetLeaveEditDialog = () => {
+  leaveEditingDialog.main.empid = "";
+  leaveEditingDialog.main.name = "";
+  leaveEditingDialog.data.vlearned = 0;
+  leaveEditingDialog.data.slearned = 0;
+  leaveEditingDialog.data.slused = 0;
+  leaveEditingDialog.data.vlused = 0;
+  leaveEditingDialog.data.comments = "";
+};
+
+function saveEditRequest() {
+  return submitLeaveEditRequest();
+}
+
+const leaveEditingDialog = reactive({
   show: false,
-  data: {},
-  type: "",
-  title: "Leave Ledger Details",
+  main: {
+    name: "",
+    empid: "",
+  },
+  data: {
+    vlearned: 0,
+    slearned: 0,
+    slused: 0,
+    vlused: 0,
+    comments: "",
+  },
+  action: saveEditRequest,
+  title: "Running Leave Balances",
   icon: "info",
+  label: "Edit",
 });
 
-const fetchDateDetails = async (row) => {
-  $q.dialog({
-    title: "Leave Ledger Details",
-    message: `Are you sure you want to view the details for the month of ${paymonth(
-      row.val
-    )}?`,
-    cancel: true,
-    persistent: true,
-  }).onOk(async () => {
-    loading.value = true;
+const leaveBalances = computed(() => ({
+  vlbalance: to2dp(
+    toLeaveNumber(leaveEditingDialog.data.vlearned) -
+      toLeaveNumber(leaveEditingDialog.data.vlused)
+  ),
+  slbalance: to2dp(
+    toLeaveNumber(leaveEditingDialog.data.slearned) -
+      toLeaveNumber(leaveEditingDialog.data.slused)
+  ),
+}));
 
-    const response = await useLedgerStore.getFiledLeave({
-      EmpID: row.empid,
-      month: row.val,
-      year: filterDialog.data.year,
-    });
+const buildLeaveEditPayload = () => ({
+  empid: leaveEditingDialog.main.empid,
+  slbalance: leaveBalances.value.slbalance,
+  vlbalance: leaveBalances.value.vlbalance,
+  vlearned: toLeaveNumber(leaveEditingDialog.data.vlearned),
+  slearned: toLeaveNumber(leaveEditingDialog.data.slearned),
+  slused: toLeaveNumber(leaveEditingDialog.data.slused),
+  vlused: toLeaveNumber(leaveEditingDialog.data.vlused),
+  comments: leaveEditingDialog.data.comments?.trim() ?? "",
+  requested_by: emp_id,
+  UserID: emp_id,
+});
 
-    ledgerDetailsDialog.data = response;
-    ledgerDetailsDialog.type = paymonth(row.val);
-    ledgerDetailsDialog.show = true;
-    loading.value = false;
-  });
+const openLeaveEditDialog = (props) => {
+  leaveEditingDialog.show = true;
+  leaveEditingDialog.main.empid = props.EmpID;
+  leaveEditingDialog.main.name = props.wname;
 
-  return;
+  leaveEditingDialog.data.slused = to2dp(props.Used_SL);
+  leaveEditingDialog.data.vlused = to2dp(props.Used_VL);
+  leaveEditingDialog.data.slearned = to2dp(props.Earned_SL);
+  leaveEditingDialog.data.vlearned = to2dp(props.Earned_VL);
+
+  leaveEditingDialog.data.comments = props.remarks ?? "";
 };
+
+const submitLeaveEditRequest = async () => {
+  util.loading = true;
+  const formData = buildLeaveEditPayload();
+
+  try {
+    await useLedgerStore.saveEditRequest(formData);
+
+    notifySuccess("Leave credit modification has been sent for approval!");
+    leaveEditingDialog.show = false;
+    resetLeaveEditDialog();
+    await getDetails();
+  } catch (error) {
+    notifyError(error, "An error occurred");
+  } finally {
+    util.loading = false;
+  }
+};
+
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table
-      :dense="$q.screen.lt.md"
-      :rows="rows"
-      :columns="columns"
-      row-key="EmpID"
-      :filter="filter"
-      :loading="loading"
-      :rows-per-page-options="[10, 20]"
-      no-data-label="No Records Available."
-    >
-      <template v-slot:top>
-        <q-btn
-          v-if="is_hr == 1"
-          dense
-          flat
-          icon="cached"
-          label="Extract Data"
-          color="primary"
-          @click="link.extract_page()"
-        />
-        <q-space />
-        <q-tabs
-          v-if="is_hr == 1"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Monthly"
-            label="Monthly"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Semi-Monthly"
-            label="Semi-Monthly"
-          />
-        </q-tabs>
-        <q-space />
-        <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
-          <q-list>
-            <q-item clickable v-close-popup>
-              <q-item-section>
-                <q-btn
-                  class="bg-primary text-white"
-                  flat
-                  align="center"
-                  @click="generateExcel"
-                >
-                  Generate Excel
-                  <q-tooltip
-                    content-class="bg-grey-9 text-white"
-                    :offset="[5, 5]"
+    <CardContainer>
+      <q-table
+        flat
+        :dense="$q.screen.lt.md"
+        :rows="tableRows"
+        :columns="columns"
+        row-key="EmpID"
+        :filter="util.filter"
+        :loading="util.loading"
+        :rows-per-page-options="[10, 20]"
+        no-data-label="No Records Available."
+      >
+        <template v-slot:top>
+          <q-btn-dropdown v-if="is_hr == 1" color="primary" label="Actions">
+            <q-list>
+              <q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    dense
+                    icon="cached"
+                    label="Extract Data"
+                    color="primary"
+                    @click="link.extract_page()"
+                  />
+                </q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    icon="download"
+                    class="bg-primary text-white"
+                    flat
+                    align="center"
+                    @click="generateExcel"
                   >
                     Generate Excel
-                  </q-tooltip>
-                </q-btn>
-              </q-item-section> </q-item
-            ><q-item clickable v-close-popup>
-              <q-item-section>
-                <q-btn
-                  class="bg-primary text-white"
-                  flat
-                  align="center"
-                  @click="
-                    () => {
-                      dialog.show = true;
-                    }
-                  "
-                >
-                  Upload Excel
-                  <q-tooltip
-                    content-class="bg-grey-9 text-white"
-                    :offset="[5, 5]"
+                    <q-tooltip
+                      content-class="bg-grey-9 text-white"
+                      :offset="[5, 5]"
+                    >
+                      Generate Excel
+                    </q-tooltip>
+                  </q-btn>
+                </q-item-section> </q-item
+              ><q-item clickable v-close-popup>
+                <q-item-section>
+                  <q-btn
+                    icon="upload"
+                    class="bg-primary text-white"
+                    flat
+                    align="center"
+                    @click="openUploadDialog"
                   >
                     Upload Excel
-                  </q-tooltip>
-                </q-btn>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
+                    <q-tooltip
+                      content-class="bg-grey-9 text-white"
+                      :offset="[5, 5]"
+                    >
+                      Upload Excel
+                    </q-tooltip>
+                  </q-btn>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
 
-        <q-space />
-        <q-btn
-          flat
-          class="q-pa-md"
-          icon="filter_alt"
-          @click="filterDialog.show = true"
+          <q-space />
+          <q-tabs
+            v-if="is_hr == 1"
+            v-model="util.tab"
+            narrow-indicator
+            dense
+            align="justify"
+            class="text-secondary"
+          >
+            <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+            <q-tab
+              :ripple="{ color: 'primary' }"
+              name="Monthly"
+              label="Monthly"
+            />
+            <q-tab
+              :ripple="{ color: 'primary' }"
+              name="Semi-Monthly"
+              label="Semi-Monthly"
+            />
+          </q-tabs>
+          <q-space />
+          <q-btn
+            dense
+            color="primary"
+            label="Filter"
+            flat
+            class="q-pa-md"
+            icon="filter_alt"
+            @click="filterDialog.show = true"
+          />
+
+          <q-input
+            v-if="is_hr == 1"
+            class="q-pl-md"
+            outlined
+            dense
+            debounce="300"
+            v-model="util.filter"
+            placeholder="Search"
+          >
+            <template v-slot:append>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+        </template>
+
+        <template v-slot:body-cell-action="props">
+          <q-td>
+            <q-btn
+              v-if="is_hr == 1"
+              dense
+              round
+              flat
+              icon="edit"
+              align="center"
+              @click="openLeaveEditDialog(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "Edit Leave" }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              dense
+              round
+              disable
+              flat
+              icon="visibility"
+              align="center"
+              @click="console.log(props.row)"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "View Details" }}
+              </q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+      </q-table>
+    </CardContainer>
+    <DialogWrapper :dialog="leaveEditingDialog">
+      <div class="row">
+        <q-input
+          outlined
+          class="col-12 q-pa-md"
+          type="text"
+          label="Name"
+          v-model="leaveEditingDialog.main.name"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Earned VL"
+          v-model="leaveEditingDialog.data.vlearned"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Used VL"
+          v-model="leaveEditingDialog.data.vlused"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Remaining VL"
+          :model-value="leaveBalances.vlbalance"
+          step="0.5"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Earned SL"
+          v-model="leaveEditingDialog.data.slearned"
+          step="0.5"
         />
 
         <q-input
-          v-if="is_hr == 1"
-          class="q-pl-md"
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-      </template>
-      <template v-slot:header="props">
-        <q-tr :props="props">
-          <q-th auto-width />
-          <q-th v-for="col in props.cols" :key="col.name" :props="props">
-            {{ col.label }}
-          </q-th>
-        </q-tr>
-      </template>
-
-      <template v-slot:body="props">
-        <q-tr :props="props">
-          <q-td auto-width>
-            <q-btn
-              size="sm"
-              color="primary"
-              round
-              dense
-              @click="
-                () => {
-                  props.expand = !props.expand;
-                }
-              "
-              :icon="props.expand ? 'remove' : 'add'"
-            />
-          </q-td>
-          <q-td v-for="col in props.cols" :key="col.name" :props="props">
-            {{ col.value }}
-          </q-td>
-        </q-tr>
-        <q-tr v-show="props.expand" :props="props">
-          <q-td colspan="100%">
-            <div class="text-left">
-              <q-table
-                class="q-mt-sm"
-                title="Used Leave"
-                :dense="$q.screen.lt.md"
-                :rows="props.row.used_leave ? props.row.used_leave : []"
-                :columns="usedLeaveCol"
-                row-key="month_order"
-                :hide-pagination="true"
-                :rows-per-page-options="[0]"
-                no-data-label="No Records Available."
-              >
-                <template v-slot:body-cell-action="props">
-                  <q-td auto-width>
-                    <q-btn
-                      color="black"
-                      round
-                      flat
-                      icon="visibility"
-                      @click="
-                        () => {
-                          fetchDateDetails(props.row);
-                        }
-                      "
-                    />
-                  </q-td>
-                </template>
-              </q-table>
-            </div>
-          </q-td>
-        </q-tr>
-      </template>
-    </q-table>
-    <LoadingComponent :isSubmitting="loading" />
-    <LedgerDetailsDialog :dialog="ledgerDetailsDialog" />
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Used SL"
+          v-model="leaveEditingDialog.data.slused"
+          step="0.5"
+        />
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          type="number"
+          label="Remaining SL"
+          :model-value="leaveBalances.slbalance"
+          step="0.5"
+          readonly
+        />
+      </div>
+      <div class="row">
+        <q-input
+          outlined
+          class="col-12 q-pa-md"
+          type="textarea"
+          label="Remarks"
+          v-model="leaveEditingDialog.data.comments"
+        />
+      </div>
+    </DialogWrapper>
     <LeaveLedgerFilter :dialog="filterDialog" />
     <ExcelUploadDialog :dialog="dialog" />
+    <LoadingComponent :isSubmitting="util.loading" />
   </PageWrapper>
 </template>

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "summary-of-attendance-profiling-store";
 
@@ -7,6 +8,21 @@ export const useAttendanceStore = defineStore(storeName, () => {
   const extractDTR = async (formData) => {
     const response = await api.post(`/api/utility/dtr/finalize`, formData);
     return response;
+  };
+
+  const getOvertimeCutoffs = async () => {
+    const response = await api.get(`/api/utility/dtr/overtime-cutoff`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((cutoffs) => ({
+        label: `${cutoffs?.month} - ${cutoffs?.year}`,
+        value: { pmonth: cutoffs?.month, pyear: cutoffs?.year },
+      }));
+
+      return result;
+    }
+    return [];
   };
 
   const getCutoffs = async (year) => {
@@ -24,18 +40,26 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return [];
   };
 
-  const printAttendanceSummary = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/${formData.pay_freq}`
+  const generateOvertimeSummary = async (formData) => {
+    const response = await api.post(
+      `/api/utility/dtr/get-overtime-summary`,
+      formData
     );
     return response;
   };
 
+  const printAttendanceSummary = async (formData) => {
+    return requestPrintBlob({
+      url: `/api/utility/print/generate-attendance/${formData.pay_month}/${formData.pay_year}/${formData.division}/${formData.pay_freq}`,
+    });
+  };
+
   const printTMANEReport = async (formData) => {
-    const response = await api.get(
-      `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`
-    );
-    return response;
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/utility/dtr/print-tmane-report/${formData.pay_month}/${formData.pay_year}/${formData.UserID}`,
+      data: {},
+    });
   };
 
   const getRequests = async (formData) => {
@@ -81,5 +105,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
     requestForRefinalization,
     approveRefinalization,
     getForApproval,
+    getOvertimeCutoffs,
+    generateOvertimeSummary,
   };
 });

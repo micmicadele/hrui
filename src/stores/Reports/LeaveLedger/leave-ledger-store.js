@@ -99,13 +99,48 @@ export const useLeaveLedgerStore = defineStore(storeName, () => {
     return response;
   };
 
+  const getForApproval = async (EmpID) => {
+    const response = await api.get(
+      `/api/reports/leave-ledger/for-approval/${EmpID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((data) => ({
+        ...data,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
+  const approveLeaveEdit = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/approve`,
+      formData
+    );
+    return response;
+  };
+
+  const saveEditRequest = async (formData) => {
+    const response = await api.post(
+      `/api/reports/leave-ledger/edit-leave-credits`,
+      formData
+    );
+    return response;
+  };
+
   return {
     getFiledLeave,
+    saveEditRequest,
     getAllLeave,
     editLeave,
     uploadExcelFile,
     extractLeave,
     getEmployeeLeave,
+    getForApproval,
     generateLeaveDetails,
+    approveLeaveEdit,
   };
 });

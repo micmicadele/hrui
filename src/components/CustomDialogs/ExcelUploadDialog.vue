@@ -1,15 +1,15 @@
 <script setup>
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import CardContainer from "../CardContainer.vue";
 import { reactive, toRefs, watch } from "vue";
 import LoadingComponent from "../LoadingComponent.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
+const emp_id = SessionStorage.getItem("auth-store");
 const $q = useQuasar();
 const data = reactive({
   rows: [],
@@ -24,17 +24,43 @@ const extractFile = async () => {
   const formData = new FormData();
 
   formData.append("file", dialog.value.data.file);
+  formData.append("type", dialog.value.type);
+  formData.append("action", dialog.value?.callType);
+  formData.append("UserID", emp_id);
+
+  if (
+    typeof dialog.value.data.file == "undefined" ||
+    dialog.value.data.file == null
+  ) {
+    data.loading = false;
+    return;
+  }
 
   try {
-    const response = await utilitiesStore.extractExcelFile(formData);
+    const response = await utilitiesStore.extractExcelFile(
+      formData,
+      dialog.value.type
+    );
+
+    if (dialog.value?.callType == "save") {
+      $q.notify({
+        type: "positive",
+        message: "The data has been successfully uploaded.",
+      });
+
+      dialog.value.callType = "preview";
+    }
+
     data.rows = response.data;
   } catch (error) {
+    console.error("Error extracting file:", error);
     $q.notify({
       type: "negative",
       message: `${error?.response?.data?.message || "An Error Occured"}`,
     });
   }
   data.loading = false;
+  return;
 };
 
 const closePopup = () => {
@@ -87,6 +113,21 @@ watch(
             <template v-slot:prepend>
               <q-icon name="attach_file" />
             </template>
+
+            <template v-slot:append>
+              <q-btn
+                v-if="dialog.data.file"
+                icon="close"
+                flat
+                dense
+                @click="
+                  () => {
+                    dialog.data.file = null;
+                    data.rows = [];
+                  }
+                "
+              />
+            </template>
           </q-file>
         </div>
         <q-table
@@ -109,14 +150,20 @@ watch(
               @click="closePopup"
             />
             <q-btn
-              :disable="data.rows.length === 0"
+              :disable="
+                dialog.data.file != null || data.rows.length > 0 ? false : true
+              "
               dense
               flat
               :label="dialog.label"
               color="primary"
-              @click="dialog.action"
-              v-close-popup
-              ><q-tooltip v-if="data.rows.length === 0"
+              @click="
+                () => {
+                  dialog.callType = 'save';
+                  dialog.action();
+                }
+              "
+              ><q-tooltip v-if="dialog.data.file == null"
                 >No File Uploaded yet.</q-tooltip
               ></q-btn
             >

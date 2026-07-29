@@ -128,6 +128,7 @@ const excel_upload_dialog = reactive({
   show: false,
   header: ["Employee ID : 'empid'", "Basic Salary : 'salary'"],
   type: "salary",
+  callType: "preview",
   action: uploadExcel,
   data: { file: null },
   icon: "upload_file",

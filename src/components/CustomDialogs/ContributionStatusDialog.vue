@@ -1,12 +1,32 @@
 <script setup>
 import CardContainer from "../CardContainer.vue";
-import { toRefs, reactive } from "vue";
+import { toRefs, reactive, watch } from "vue";
 
 const props = defineProps({
   dialog: Object,
 });
 
 const { dialog } = toRefs(props);
+
+const util = reactive({
+  pag: null,
+  sss: null,
+});
+
+watch(
+  () => [util.pag, util.sss],
+  (newVal) => {
+    //set value if one only is selected but combined with & if both
+    if (newVal[0] && newVal[1]) {
+      dialog.value.details.sect = `${newVal[0]} & ${newVal[1]}`;
+    } else if (newVal[0] || newVal[1]) {
+      dialog.value.details.sect = newVal[0] || newVal[1];
+    } else {
+      dialog.value.details.sect = null;
+    }
+  },
+  { deep: true }
+);
 </script>
 <template>
   <!--Confirmation Dialog-->
@@ -40,12 +60,16 @@ const { dialog } = toRefs(props);
             <div
               class="q-px-md col-12 q-gutter-sm items-center justify-center text-center"
             >
-              <q-radio
-                v-model="dialog.details.sect"
-                val="PAGIBIG"
-                label="Yes"
-              />
-              <q-radio v-model="dialog.details.sect" val="" label="No" />
+              <q-radio v-model="util.pag" val="PAGIBIG" label="Yes" />
+              <q-radio v-model="util.pag" val="" label="No" />
+            </div>
+            <!-- sss -->
+            <b class="q-px-md col-12">Continue SSS?</b>
+            <div
+              class="q-px-md col-12 q-gutter-sm items-center justify-center text-center"
+            >
+              <q-radio v-model="util.sss" val="SSS" label="Yes" />
+              <q-radio v-model="util.sss" val="" label="No" />
             </div>
           </div>
         </div>

@@ -10,8 +10,12 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useExitInterviewStore } from "src/stores/Employee/ExitInterview/exit-interview-store";
 import InterviewDialog from "src/components/CustomDialogs/InterviewDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
-import { copyText } from "src/hooks/dataManipulation";
+import { copyText, truncateData } from "src/hooks/dataManipulation";
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import ExitInterviewTableToolbar from "./components/ExitInterviewTableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -26,6 +30,12 @@ const isLoading = ref(false);
 const tab = ref("0");
 const dump_val = ref([]);
 const year = ref(new Date().getFullYear());
+const { openBlobUrl } = usePrintBlob();
+const {
+  dateDialog: summary_dialog,
+  openDateRangeDialog,
+  resetDateRangeDialog,
+} = useDateRangeDialog();
 
 const getDetails = async (yr) => {
   return await exitInterviewStore.getAllExitInterview(yr);
@@ -41,13 +51,10 @@ const printAssessment = async () => {
       print_type.value
     );
 
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value,
-        "status=1,toolbar=1,menubar=1"
+    if (response) {
+      openBlobUrl(
+        response,
+        "exit_interview_printing_" + row_emp_id.value + "_" + print_type.value
       );
     }
   } catch (error) {
@@ -86,36 +93,23 @@ const zoom_dialog = reactive({
   label: "Confirm",
 });
 
-const summary_dialog = reactive({
-  show: false,
-  action: null,
-  data: data,
-  icon: "",
-  title: "",
-  label: "Confirm",
-  state: false,
-});
-
 const generateSummary = async () => {
   isLoading.value = true;
   summary_dialog.show = false;
   summary_dialog.state = true;
   try {
     const response = await exitInterviewStore.generateSummaryReport(
-      data.start_date,
-      data.end_date
+      summary_dialog.data.start_date,
+      summary_dialog.data.end_date
     );
 
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
+    if (response) {
+      openBlobUrl(
+        response,
         "exit_interview_printing_summary_report_" +
-          data.start_date +
+          summary_dialog.data.start_date +
           "_" +
-          data.end_date,
-        "status=1,toolbar=1,menubar=1"
+          summary_dialog.data.end_date
       );
     }
   } catch (error) {
@@ -126,6 +120,7 @@ const generateSummary = async () => {
   }
 
   summary_dialog.state = false;
+  resetDateRangeDialog();
   isLoading.value = false;
 };
 
@@ -250,15 +245,55 @@ const confirmAction = (id, empid, type) => {
       break;
     case "summary":
       print_type.value = type;
-      summary_dialog.show = true;
-      summary_dialog.action = generateSummary;
-      summary_dialog.icon = "info";
-      summary_dialog.title = "Print Exit Interview Summary?";
+      openDateRangeDialog({
+        action: generateSummary,
+        title: "Print Exit Interview Summary?",
+      });
       break;
   }
 
   if (type != "zoom" && type != "summary") {
     dialog.show = true;
+  }
+};
+
+const getRowActions = (row) => [
+  {
+    key: "print",
+    icon: "print",
+    disable: row.done == 0,
+    tooltip: row.done == 0 ? "Exit Interview not yet posted" : "Print Answers",
+  },
+  {
+    key: "manual",
+    icon: "edit_note",
+    tooltip: "Manual Exit Interview",
+    show: row.final == 0 || row.final == null,
+  },
+  {
+    key: "zoom",
+    icon: "schedule",
+    tooltip: "Set Meeting Date",
+    show: row.done == 1 && (row.final == 0 || row.final == null),
+  },
+  {
+    key: "tagging",
+    icon: "done",
+    tooltip: "Tag as Done",
+    show:
+      (row.final == 0 || row.final == null) &&
+      (row.interview_status == 1 || row.interview_status == 2),
+  },
+];
+
+const handleTableAction = (action, row) => {
+  switch (action) {
+    case "manual":
+      link.set_manual_interview(row.uid, row.Empid);
+      break;
+    default:
+      confirmAction(row.uid, row.Empid, action);
+      break;
   }
 };
 
@@ -309,78 +344,16 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn-dropdown color="primary" label="Print">
-          <q-list>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction('ENGLISH', 9999, 'blank')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Blank Form </q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction('ENGLISH', 9999, 'summary')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Summary Report </q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Pending" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Done" />
-        </q-tabs>
-        <q-space />
-        <q-select
-          borderless
-          dense
-          class="col-2 q-pr-xl"
-          :options="[
-            { label: +year - 1, value: +year - 1 },
-            { label: +year, value: +year },
-            { label: +year + 1, value: +year + 1 },
-          ]"
-          label="Filter by Year"
-          v-model="year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
-        >
-          <template v-slot:append>
-            <q-icon name="filter_alt" />
-          </template>
-        </q-select>
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <ExitInterviewTableToolbar
+          :filter="filter"
+          :tab="tab"
+          :year="year"
+          @print-blank="confirmAction('ENGLISH', 9999, 'blank')"
+          @print-summary="confirmAction('ENGLISH', 9999, 'summary')"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @update:year="year = $event"
+        />
       </template>
 
       <template v-slot:body-cell-zoom_link="props">
@@ -421,69 +394,10 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            :disable="props.row.done == 0 ? true : false"
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.uid, props.row.Empid, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.done == 0
-                  ? "Exit Interview not yet posted"
-                  : "Print Answers"
-              }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="props.row.final == 0 || props.row.final == null"
-            dense
-            round
-            flat
-            icon="edit_note"
-            align="center"
-            @click="link.set_manual_interview(props.row.uid, props.row.Empid)"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Manual Exit Interview
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="
-              props.row.done == 1 &&
-              (props.row.final == 0 || props.row.final == null)
-            "
-            dense
-            round
-            flat
-            icon="schedule"
-            align="center"
-            @click="confirmAction(props.row.uid, props.row.Empid, 'zoom')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Set Meeting Date
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            v-if="
-              (props.row.final == 0 || props.row.final == null) &&
-              (props.row.interview_status == 1 ||
-                props.row.interview_status == 2)
-            "
-            dense
-            round
-            flat
-            icon="done"
-            align="center"
-            @click="confirmAction(props.row.uid, props.row.Empid, 'tagging')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Tag as Done
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

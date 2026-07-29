@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "awardees-extractor-store";
 
@@ -21,12 +22,9 @@ export const useAwardeeExtractor = defineStore(storeName, () => {
         break;
     }
 
-    const response = await api.get(
-      `/api/reports/awards/${route}/${formData.UserID}`,
-      formData
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/reports/awards/${route}/${formData.UserID}`,
+    });
   };
   return { extractDetails };
 });

@@ -6,10 +6,10 @@ export const typesOptions = [
   { label: "Official Business Lunch", value: "OBL" },
   { label: "Change Rest Day", value: "CRD" },
   { label: "Work From Home", value: "WFH" },
-  {
-    label: "Late Arrival Consideration (Waiver from Disciplinary Action)",
-    value: "LTCONSIDERATION",
-  },
+  // {
+  //   label: "Late Arrival Consideration",
+  //   value: "LTCONSIDERATION",
+  // },
 ];
 
 export const checkTypeVal = (type) => {
@@ -44,7 +44,7 @@ export const checkTypeVal = (type) => {
       type_val = "Work From Home";
       break;
     case "LTCONSIDERATION":
-      type_val = "Late Arrival Consideration (Waiver from Disciplinary Action)";
+      type_val = "Late Arrival Consideration";
       break;
   }
 

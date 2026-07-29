@@ -8,6 +8,8 @@ import { redirect } from "./constants/route-names";
 import { useChartStore } from "src/stores/Tasks/OrgChart/org-chart-store";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -19,6 +21,8 @@ const tab = ref("");
 const dump_val = ref([]);
 const row_id = ref("");
 const UserID = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const getDetails = async () => {
   loading.value = true;
@@ -48,21 +52,9 @@ const printOrgchart = async (headuid) => {
 
   try {
     const response = await chartStore.printOrgChart(headuid);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `ORGANIZATIONAL_CHART_ID#_${headuid}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, `ORGANIZATIONAL_CHART_ID#_${headuid}`);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
 
   loading.value = false;
@@ -80,15 +72,9 @@ const removeRow = async () => {
     const response = await chartStore.deleteOrgChart(formData);
     await getDetails();
 
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message}`,
-    });
+    notifySuccess(response?.data?.message);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   loading.value = false;
   return;

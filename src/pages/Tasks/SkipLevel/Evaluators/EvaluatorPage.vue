@@ -11,6 +11,10 @@ import { useRouter } from "vue-router";
 import PrintForm from "src/components/PrintForm.vue";
 import ChipStatus from "./components/ChipStatus.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
+import SkipLevelEvaluatorToolbar from "./SkipLevelEvaluatorToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -25,6 +29,8 @@ const headid = router.currentRoute.value.params.headid;
 
 const tab = ref("");
 const dump_val = ref([]);
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const getDetails = async () => {
   return await skipLevelStore.getEvaluators(headid);
@@ -35,18 +41,9 @@ const printAssessment = async () => {
 
   try {
     const response = await skipLevelStore.printAssessment(row_id.value);
-    const { responseURL } = response?.request;
-
-    window.open(
-      responseURL,
-      "skip-level-individual-" + row_id.value,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, "skip-level-individual-" + row_id.value);
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -62,6 +59,22 @@ const dialog = reactive({
 const confirmPrinting = (id) => {
   dialog.show = true;
   row_id.value = id;
+};
+
+const getRowActions = (row) => [
+  {
+    key: "print",
+    icon: "print",
+    disable: row.posted == 0,
+    tooltip:
+      row.posted == 0 ? "Assessment not yet posted" : "Print Assessment",
+  },
+];
+
+const handleTableAction = (action, row) => {
+  if (action === "print") {
+    confirmPrinting(row.id);
+  }
 };
 
 watch(
@@ -88,13 +101,10 @@ onMounted(async () => {
     <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
       :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
       <template v-slot:top>
-        <q-space />
-
-        <q-input borderless dense debounce="300" v-model="filter" placeholder="Search">
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <SkipLevelEvaluatorToolbar
+          :filter="filter"
+          @update:filter="filter = $event"
+        />
       </template>
 
       <template v-slot:body-cell-status="props">
@@ -104,16 +114,10 @@ onMounted(async () => {
       </template>
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn :disable="props.row.posted == 0 ? true : false" dense round flat icon="print" align="center"
-            @click="confirmPrinting(props.row.id)">
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              {{
-                props.row.posted == 0
-                  ? "Assessment not yet posted"
-                  : "Print Assessment"
-              }}
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>

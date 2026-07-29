@@ -1,173 +1,61 @@
-import moment from "moment";
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  approveCrdEditRequest,
+  fetchAttendanceBranchEmployeeOptions,
+  fetchAttendanceBranchOptions,
+  fetchAttendanceEmployeeInformation,
+  fetchAttendanceEmployeeOptions,
+  fetchAttendanceTimeIdOptions,
+  fetchCrdEditApprovals,
+  fetchPendingLeaveApplications,
+  fetchPendingOfficialBusiness,
+  fetchTotalEmergencyLeave,
+  fetchUneditedOfficialBusiness,
+} from "src/services/utility/attendanceDataService";
 
-const storeName = "evaluation-data-fetching-store";
+const storeName = "attendance-evaluator-data-store";
 
-export const useEvalDataFetch = defineStore(storeName, () => {
-  const getAllBranches = async () => {
-    const employee_id = sessionStorage.getItem("hr_emp_id");
+export const useAttendanceEvaluatorDataStore = defineStore(storeName, () => {
+  const getAllBranches = async (scope = "all") =>
+    fetchAttendanceBranchOptions({ scope });
 
-    const response = await api.get(
-      `/api/utility/libraries/branches/${employee_id}/all`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((br) => ({
-        value: br.brloc.trim(),
-        label: br.brloc.trim(),
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getAllTimeIds = async () => {
-    const response = await api.get(`/api/utility/libraries/time-schedules`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((tid) => ({
-        value: tid.timeid,
-        label: tid.timeid + " - " + tid.description,
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getAllTimeIds = async () => fetchAttendanceTimeIdOptions();
 
   // Employee Info
-  const getEmployeeInformation = async (EmpID) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-employee-information/${EmpID}`
-    );
+  const getEmployeeInformation = async (EmpID) =>
+    fetchAttendanceEmployeeInformation(EmpID);
 
-    return response;
-  };
-
-  const getAllEmployees = async (eRem) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-all-employees/${eRem}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
-        value: ee.EmpID,
-        label: ee.Wname.trim(),
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getAllEmployees = async (eRem) => fetchAttendanceEmployeeOptions(eRem);
 
   const getBranchEmployees = async (eRem, Div, Freq, EmpID) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-branch-employees/${Div}/${Freq}/${eRem}/${EmpID}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
-        value: ee.EmpID,
-        label: ee.Wname.trim(),
-      }));
-
-      return result;
-    }
-    return [];
+    return fetchAttendanceBranchEmployeeOptions({
+      eRem,
+      division: Div,
+      frequency: Freq,
+      empId: EmpID,
+    });
   };
 
   //Pending Applications
   const getPendingOBT = async (EmpID, month, year) => {
-    const response = await api.get(
-      `/api/utility/pending-applications/get-pending-ob/${EmpID}/${month}/${year}`
-    );
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt) => ({
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    return fetchPendingOfficialBusiness(EmpID, month, year);
   };
 
   const getUneditedOBT = async (EmpID, month, year) => {
-    const response = await api.get(
-      `/api/utility/pending-applications/get-unedited-ob/${EmpID}/${month}/${year}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt) => ({
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    return fetchUneditedOfficialBusiness(EmpID, month, year);
   };
 
   const getPendingLV = async (EmpID, month, year, type) => {
-    const response = await api.get(
-      `/api/utility/pending-applications/get-pending-leave/${EmpID}/${month}/${year}/${type}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt) => ({
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    return fetchPendingLeaveApplications(EmpID, month, year, type);
   };
 
   const getTotalEL = async (EmpID, month, year, Division) => {
-    let formattedDate = moment(year + "-" + month + "-01").format("YYYY-MM-DD");
-
-    const response = await api.get(
-      `/api/utility/dtr-extraction/getTotalEL/${EmpID}/${formattedDate}/${Division}`
-    );
-
-    const { data } = response;
-    return data;
+    return fetchTotalEmergencyLeave(EmpID, month, year, Division);
   };
 
-  const getCRDEditForApproval = async (EmpID) => {
-    const response = await api.get(
-      `/api/utility/pending-applications/get-crd-edit-for-approval/${EmpID}`
-    );
-    const { data } = response;
+  const getCRDEditForApproval = async (EmpID) => fetchCrdEditApprovals(EmpID);
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const approveCRDEdit = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/approve-crd-edit`,
-      formData
-    );
-
-    return response;
-  };
+  const approveCRDEdit = async (formData) => approveCrdEditRequest(formData);
 
   return {
     getAllEmployees,

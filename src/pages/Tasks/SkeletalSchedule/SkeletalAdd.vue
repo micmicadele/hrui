@@ -6,16 +6,19 @@ import { reactive, onMounted, ref } from "vue";
 import { useQuasar, SessionStorage } from "quasar";
 import { useSkeletalScheduleStore } from "src/stores/Tasks/SkeletalSchedule/skeletal-schedule-store";
 import SkeletalForm from "./SkeletalForm.vue";
+import { useRouter } from "vue-router";
 
 const link = redirect();
+const route = useRouter();
 const skeletalStore = useSkeletalScheduleStore();
 const isSubmitting = ref(false);
 const empid = SessionStorage.getItem("auth-store");
+const brcode = route.currentRoute.value.params.brcode;
 const $q = useQuasar();
 
 const initialValue = {
   headuid: "",
-  BrCode: "",
+  BrCode: brcode,
   headuid: "",
   Holiday: "",
   HCalID: "",

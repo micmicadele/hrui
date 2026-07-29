@@ -1,88 +1,54 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  checkAttendanceDtr,
+  extractAttendanceEvaluatorDtr,
+  finalizeAttendanceDtr,
+  printAttendanceEvaluatorSheet,
+  updateAttendanceLogs,
+  updateAttendanceMassLogs,
+  updateAttendanceRangeTimeId,
+  updateAttendanceRemarks,
+  updateAttendanceSingleTimeId,
+} from "src/services/utility/attendanceWorkflowService";
 
-const storeName = "extraction-dtr-fetching-store";
+const storeName = "attendance-evaluator-extraction-store";
 
-export const useExtractDtrFetch = defineStore(storeName, () => {
+export const useAttendanceEvaluatorExtractionStore = defineStore(
+  storeName,
+  () => {
   const extractDtr = async (EmpID, month, year, UserID) => {
-    const response = await api.get(
-      `/api/utility/dtr-extraction/calculate/${EmpID}/${month}/${year}/${UserID}`
-    );
-    const { data } = response;
-
-    if (data.rows.length > 0) {
-      const result = data.rows.map((dt) => ({
-        ...dt,
-        pml: dt.pl + dt.ml,
-      }));
-
-      return { rows: result, is_finalized: data.is_finalized };
-    }
-    return { rows: [], is_finalized: 0 };
+    return extractAttendanceEvaluatorDtr({
+      empId: EmpID,
+      month,
+      year,
+      userId: UserID,
+    });
   };
 
-  const updateRemarks = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/update-remarks`,
-      formData
-    );
-    return response;
-  };
+  const updateRemarks = async (formData) => updateAttendanceRemarks(formData);
 
-  const updateLogs = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/update-logs`,
-      formData
-    );
-    return response;
-  };
-  const updateMassLogs = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/update-mass-logs`,
-      formData
-    );
-    return response;
-  };
+  const updateLogs = async (formData) => updateAttendanceLogs(formData);
+  const updateMassLogs = async (formData) => updateAttendanceMassLogs(formData);
 
   const updateSingleTimeID = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/update-single-time-id`,
-      formData
-    );
-    return response;
+    return updateAttendanceSingleTimeId(formData);
   };
 
   const updateRangeTimeID = async (formData) => {
-    const response = await api.post(
-      `/api/utility/libraries/update-range-time-id`,
-      formData
-    );
-    return response;
+    return updateAttendanceRangeTimeId(formData);
   };
 
-  const finalizeDTR = async (formData) => {
-    const response = await api.post(
-      `/api/utility/dtr-extraction/finalize-dtr`,
-      formData
-    );
-    return response;
-  };
+  const finalizeDTR = async (formData) => finalizeAttendanceDtr(formData);
 
   const printAttendanceSheet = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-timekeeper/${formData.empid}/${formData.month}/${formData.year}`
-    );
-
-    return response;
+    return printAttendanceEvaluatorSheet({
+      empId: formData.empid,
+      month: formData.month,
+      year: formData.year,
+    });
   };
 
-  const checkDTR = async (formData) => {
-    const response = await api.post(
-      `/api/utility/dtr-extraction/check-unextracted-dtr`,
-      formData
-    );
-    return response;
-  };
+  const checkDTR = async (formData) => checkAttendanceDtr(formData);
 
   return {
     printAttendanceSheet,

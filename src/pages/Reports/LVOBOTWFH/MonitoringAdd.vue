@@ -4,11 +4,12 @@ import PageTitle from "src/components/PageTitle.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import { ref, reactive } from "vue";
 import { redirect } from "./constants/route-names";
-import { useInfoExtractor } from "../../../stores/Reports/InfoExtractor/info-extractor-store";
 import MonitoringForm from "./MonitoringForm.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useRouter } from "vue-router";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const $q = useQuasar();
 const link = redirect();
@@ -18,6 +19,8 @@ const route = useRouter();
 const userid = SessionStorage.getItem("hr_emp_id");
 const empid = route.currentRoute.value.params.empid;
 const type = route.currentRoute.value.params.type;
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
 
 const initialValues = {
   EmpId: empid,
@@ -96,28 +99,19 @@ const saveDetails = async () => {
   try {
     const response = await lvobotwfhStore.saveManualFiling(formData);
 
-    $q.notify({
-      type: "positive",
-      message: `${response?.data?.message || "Details saved successfully!"}`,
-    });
+    notifySuccess(response?.data?.message || "Details saved successfully!");
 
     if (data.type == "OBT") {
       const obt_response = await lvobotwfhStore.printOBTForm(
         response?.data?.RecordNo,
         userid
       );
-
-      const { responseURL } = obt_response?.request;
-
-      window.open(responseURL, "OBT_FORM_PRINT_" + response?.data?.RecordNo);
+      openBlobUrl(obt_response, `OBT_FORM_PRINT_${response?.data?.RecordNo}`);
     }
 
     link.dashboard_page();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: "Failed to save details. Please try again.",
-    });
+    notifyError(error, "Failed to save details. Please try again.");
   } finally {
     isSubmitting.value = false;
   }

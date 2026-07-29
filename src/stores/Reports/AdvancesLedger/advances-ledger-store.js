@@ -1,12 +1,13 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "advances";
 
 export const useAdvancesLedgerStore = defineStore(storeName, () => {
-  const getAdvances = async (empid) => {
+  const getAdvances = async (empid, userID) => {
     const response = await api.get(
-      `/api/reports/advances/get-advances/${empid}`
+      `/api/reports/advances/get-advances/${empid}/${userID}`
     );
 
     const { data } = response;
@@ -23,10 +24,9 @@ export const useAdvancesLedgerStore = defineStore(storeName, () => {
   };
 
   const print = async (formData) => {
-    const response = await api.get(
-      `/api/reports/advances/print-advances/${formData.id}/${formData.empid}/${formData.UserID}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/reports/advances/print-advances/${formData.id}/${formData.empid}/${formData.UserID}`,
+    });
   };
 
   return { getAdvances, print };

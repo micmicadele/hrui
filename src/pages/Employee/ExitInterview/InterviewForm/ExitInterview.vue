@@ -125,7 +125,7 @@ const dialog = reactive({
   action: null,
   icon: "save",
   title: "Save Interview?",
-  label: "Save",
+  label: "Save as Draft",
   posting_label: "Post",
   posting_title: "Post Interview?",
   posting_icon: "publish",

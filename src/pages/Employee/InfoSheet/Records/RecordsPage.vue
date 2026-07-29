@@ -26,7 +26,7 @@ const recordStore = useRecordsStore();
 const Employee = router.currentRoute.value.params.empid;
 
 const getDetails = async () => {
-  return await recordStore.getRecords(Employee);
+  return await recordStore.getRecords(Employee, emp_id);
 };
 
 const removeRow = async () => {
@@ -114,7 +114,7 @@ onMounted(async () => {
         />
         <q-space />
         <q-input
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"

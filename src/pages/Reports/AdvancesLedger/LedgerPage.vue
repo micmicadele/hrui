@@ -11,6 +11,8 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { useAdvancesLedgerStore } from "src/stores/Reports/AdvancesLedger/advances-ledger-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
 const InitialValues = {
   Employee: "",
@@ -22,6 +24,7 @@ const $q = useQuasar();
 const advancesStore = useAdvancesLedgerStore();
 const rows = ref([]);
 const EmpID = SessionStorage.getItem("auth-store");
+const { openBlobUrl } = usePrintBlob();
 
 const ledger = reactive(InitialValues);
 const show = reactive({
@@ -33,7 +36,7 @@ const show = reactive({
 
 const extract = async () => {
   fetching.value = true;
-  rows.value = await advancesStore.getAdvances(ledger.Employee);
+  rows.value = await advancesStore.getAdvances(ledger.Employee, EmpID);
 
   if (rows.value.length == 0) {
     $q.notify({
@@ -75,13 +78,9 @@ const printDetails = async (row) => {
   try {
     const response = await advancesStore.print(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      "advances-ledger" + formData.empid + "-" + formData.id,
-      "status=1,toolbar=1,menubar=1"
+    openBlobUrl(
+      response,
+      "advances-ledger" + formData.empid + "-" + formData.id
     );
   } catch (error) {
     $q.notify({
@@ -128,20 +127,7 @@ const printDetails = async (row) => {
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <h5>Advances</h5>
-          <q-space />
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
+          <TableSearchToolbar v-model="filter" title="Advances" />
         </template>
         <template v-slot:body-cell-done="props">
           <q-td :props="props">

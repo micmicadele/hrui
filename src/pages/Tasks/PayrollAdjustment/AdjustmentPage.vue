@@ -221,7 +221,11 @@ const validator = () => {
               "
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "EDIT" }}
+                {{
+                  props.row.status != 0
+                    ? "Already approved, editing is disabled"
+                    : "EDIT"
+                }}
               </q-tooltip>
             </q-btn>
 
@@ -235,7 +239,11 @@ const validator = () => {
               @click="showDialog(deleteAdjustment, 'delete', props.row.adjid)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "DELETE" }}
+                {{
+                  props.row.status != 0
+                    ? "Already approved, removal of filed adjustment is disabled"
+                    : "DELETE"
+                }}
               </q-tooltip>
             </q-btn>
           </q-td>

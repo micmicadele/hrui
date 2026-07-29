@@ -24,16 +24,35 @@ const showDialog = () => {
       <div class="row">
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Branch Code"
           v-model="data.BrCode"
         />
+
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-py-md q-px-md"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
           label="Branch Name"
           v-model="data.BrLoc"
         />
+
+        <q-input
+          outlined
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          label="Branch Location"
+          v-model="data.BrName"
+        >
+          <template v-slot:append>
+            <q-icon flat round color="primary" name="help" class="q-ml-sm">
+              <q-tooltip
+                style="border: 1px solid black"
+                class="bg-white text-black q-pa-md font-italic text-subtitle2 q-mr-md"
+              >
+                Location of Branch. Example: "Binan", "Sta. Rosa"
+              </q-tooltip>
+            </q-icon>
+          </template>
+        </q-input>
       </div>
       <div class="row">
         <q-input
@@ -91,6 +110,27 @@ const showDialog = () => {
           label="Landline Number"
           v-model="data.Landline"
         />
+      </div>
+
+      <div class="row">
+        <q-input
+          outlined
+          class="col-12 q-py-md q-px-md"
+          label="Report Details"
+          v-model="data.report_details"
+        >
+          <template v-slot:append>
+            <q-icon flat round color="primary" name="help" class="q-ml-sm">
+              <q-tooltip
+                style="border: 1px solid black"
+                class="bg-white text-black q-pa-md font-italic text-subtitle2 q-mr-md"
+              >
+                This will be shown on the footer of all the reports under the
+                company.
+              </q-tooltip>
+            </q-icon>
+          </template>
+        </q-input>
       </div>
 
       <div align="right">

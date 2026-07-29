@@ -1,54 +1,24 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  fetchManagersDtrCutoffs,
+  fetchManagersDtrSummary,
+  printAllManagersDtr,
+  printManagersDtrDetail,
+  printManagersDtrRange,
+} from "src/services/reports/finalizedDtrReportService";
 
 const storeName = "managers-dtr";
 
 export const useManagersDTRStore = defineStore(storeName, () => {
-  const getCutoff = async (empid) => {
-    const response = await api.get(
-      `/api/utility/managers-attendance/get-cutoff/${empid}`
-    );
+  const getCutoff = async (empid) => fetchManagersDtrCutoffs(empid);
 
-    const { data } = response;
+  const print = async (formData) => printManagersDtrDetail(formData);
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
+  const printAll = async (formData) => printAllManagersDtr(formData);
 
-      return result;
-    }
-    return [];
-  };
+  const printRange = async (formData) => printManagersDtrRange(formData);
 
-  const print = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance/${formData.empid}/${formData.month}/${formData.year}`
-    );
-    return response;
-  };
+  const fetchExcelData = async (formData) => fetchManagersDtrSummary(formData);
 
-  const printAll = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance-range/${formData.empid}`
-    );
-    return response;
-  };
-
-  const printRange = async (formData) => {
-    const response = await api.get(
-      `/api/utility/print/generate-managers-attendance-date-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
-    );
-    return response;
-  };
-
-  const fetchExcelData = async (formData) => {
-    const response = await api.post(
-      `/api/utility/managers-attendance/extract-summary`,
-      formData
-    );
-    return response;
-  };
   return { getCutoff, print, printAll, printRange, fetchExcelData };
 });

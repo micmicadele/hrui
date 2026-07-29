@@ -1,34 +1,20 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  fetchManagersLogsManagers,
+  initializeManagersLogsForm,
+  saveManagersLogs,
+} from "src/services/utility/attendanceWorkflowService";
 
 const storeName = "managers-logs-encoding-store";
 
 export const useManagersLogsEncodingStore = defineStore(storeName, () => {
-  const getManagers = async (empid, is_hr) => {
-    const response = await api.get(
-      `/api/utility/managers-logs/get-listed-managers/${empid}/${is_hr}`
-    );
+  const getManagers = async (empid, is_hr) =>
+    fetchManagersLogsManagers(empid, is_hr);
 
-    return response;
-  };
+  const initializeForm = async (formData) =>
+    initializeManagersLogsForm(formData);
 
-  const initializeForm = async (formData) => {
-    const response = await api.post(
-      `/api/utility/managers-logs/initialize-form`,
-      formData
-    );
-
-    return response;
-  };
-
-  const saveData = async (formData) => {
-    const response = await api.post(
-      `/api/utility/managers-logs/save-logs`,
-      formData
-    );
-
-    return response;
-  };
+  const saveData = async (formData) => saveManagersLogs(formData);
 
   return {
     getManagers,

@@ -2,6 +2,7 @@
 import moment from "moment";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
+import { useQuasar } from "quasar";
 import { onMounted, reactive, toRefs, watch } from "vue";
 
 const props = defineProps({
@@ -11,6 +12,7 @@ const props = defineProps({
 const { data } = toRefs(props);
 const utilityStore = useUtilityStore();
 const lvobotwfhStore = useLVOBOTWFHStore();
+const $q = useQuasar();
 
 const utilities = reactive({
   loading: false,
@@ -69,6 +71,10 @@ const checkIfForDA = async () => {
     utilities.message = "";
   } catch (error) {
     utilities.message = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -78,6 +84,8 @@ watch(
   () => [data.value[data.value.type].DepDate],
   ([newValStart]) => {
     if (newValStart) {
+      utilities.message = "";
+
       checkIfForDA();
       return;
     }
@@ -172,13 +180,20 @@ onMounted(() => {
         </q-icon>
       </template>
     </q-input>
+
     <q-input
-      v-model="data[data.type].EstNoDays"
+      outlined
       label="Estimated No. of Days"
+      class="col-xs-12 col-md-6 q-pa-md"
+      v-model.number="data[data.type].EstNoDays"
+      min="0"
       type="number"
       step="0.5"
-      outlined
-      class="col-xs-12 col-md-6 q-pa-md"
+      @update:model-value="
+        (val) => {
+          if (val < 0) data[data.type].EstNoDays = 0;
+        }
+      "
     />
 
     <q-input
@@ -262,6 +277,7 @@ onMounted(() => {
       outlined
       class="col-xs-12 col-md-4 q-pa-md"
     />
+
     <q-input
       list="employees"
       id="employees"

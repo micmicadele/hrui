@@ -1,46 +1,22 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  fetchFinalizedDtrCutoffs,
+  printAllFinalizedDtr,
+  printFinalizedDtrDetail,
+  printFinalizedDtrRange,
+} from "src/services/reports/finalizedDtrReportService";
 
 const storeName = "finalized-dtr-store";
 
 export const useFinalizedDTRStore = defineStore(storeName, () => {
-  const getCutoff = async (empid) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/get-cutoff/${empid}`
-    );
+  const getCutoff = async (particulars, type) =>
+    fetchFinalizedDtrCutoffs({ particulars, type });
 
-    const { data } = response;
+  const print = async (formData) => printFinalizedDtrDetail(formData);
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
+  const printAll = async (formData) => printAllFinalizedDtr(formData);
 
-      return result;
-    }
-    return [];
-  };
+  const printRange = async (formData) => printFinalizedDtrRange(formData);
 
-  const print = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print/${formData.empid}/${formData.month}/${formData.year}`
-    );
-    return response;
-  };
-
-  const printAll = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print-all/${formData.empid}`
-    );
-    return response;
-  };
-
-  const printRange = async (formData) => {
-    const response = await api.get(
-      `/api/reports/finalized-dtr/print-range/${formData.empid}/${formData.start_period}/${formData.end_period}`
-    );
-    return response;
-  };
   return { getCutoff, print, printAll, printRange };
 });

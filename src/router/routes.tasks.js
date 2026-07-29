@@ -146,9 +146,9 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "CFD",
+        linkLabel: "Calamity Fund",
         icon: "assignment_ind",
-        title: "Calamity Fund Dismemberment",
+        title: "Employee Calamity Fund",
         MenuCode: "600400",
       },
       component: () => import("pages/Tasks/CFD/CFDPage.vue"),
@@ -162,6 +162,26 @@ export const tasks = {
         title: "Calamity Fund Dismemberment",
       },
       component: () => import("pages/Tasks/CFD/CFDAdd.vue"),
+    },
+    {
+      path: "/tasks/calamity-fund/enrollment/add",
+      name: "hr-route-calamity-fund-enrollment-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Calamity Fund Enrollment",
+      },
+      component: () => import("pages/Tasks/CFD/EnrollmentAdd.vue"),
+    },
+    {
+      path: "/tasks/calamity-fund/enrollment/view/:id",
+      name: "hr-route-calamity-fund-enrollment-view",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Calamity Fund Enrollment",
+      },
+      component: () => import("pages/Tasks/CFD/EnrollmentView.vue"),
     },
     //APE
     {
@@ -474,7 +494,7 @@ export const tasks = {
       component: () => import("pages/Tasks/SkeletalSchedule/SkeletalPage.vue"),
     },
     {
-      path: "/tasks/skeletal-schedule/add",
+      path: "/tasks/skeletal-schedule/add/:brcode",
       name: "hr-route-skeletal-schedule-add",
       meta: {
         requiresAuth: true,
@@ -654,8 +674,55 @@ export const tasks = {
       component: () =>
         import("pages/Tasks/EmployeeEvaluation/EmployeeEvalPage.vue"),
     },
+    {
+      path: "/tasks/evaluation-monitoring/recopy",
+      name: "hr-route-evaluation-monitoring-recopy",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Performance Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/RecopyEvaluationPage.vue"),
+    },
+    {
+      path: "/tasks/evaluation-monitoring/page/:empid",
+      name: "hr-route-evaluation-monitoring-form",
+      meta: {
+        requiresAuth: false,
+        groupName: "Tasks",
+        show: false,
+        title: "Pending Evaluations for Assessment",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EvaluationAssessmentList.vue"),
+    },
+    {
+      path: "/tasks/evaluation-monitoring/form/:id",
+      name: "hr-route-evaluation-monitoring-form-view",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Performance Evaluation Form",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+    },
+    {
+      path: "/tasks/evaluation-monitoring/manual/:id",
+      name: "hr-route-manual-evaluation-form",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: false,
+        title: "Manual Evaluation",
+      },
+      component: () =>
+        import("pages/Tasks/EmployeeEvaluation/EvaluationFormPage.vue"),
+    },
     //early dismissal
-
     {
       path: "/tasks/early-dismissal",
       name: "hr-route-early-dismissal-dashboard",
@@ -748,6 +815,32 @@ export const tasks = {
       },
       component: () =>
         import("pages/Tasks/TimeLogsExtraction/TLExtractionPage.vue"),
+    },
+
+    //Late Arrival Consideration
+    {
+      path: "/tasks/late-arrival-consideration",
+      name: "hr-route-late-arrival-consideration-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Late Arrival",
+        icon: "assignment_ind",
+        title: "Late Arrival Consideration",
+        MenuCode: "602200",
+      },
+      component: () => import("pages/Tasks/LateArrival/LateArrivalPage.vue"),
+    },
+    {
+      path: "/tasks/late-arrival-consideration/add",
+      name: "hr-route-late-arrival-consideration-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Late Arrival Consideration",
+      },
+      component: () => import("pages/Tasks/LateArrival/LateArrivalAdd.vue"),
     },
   ],
 };

@@ -11,6 +11,16 @@ export const others = {
       component: () => import("pages/Others/Approval/PendingApprovals.vue"),
     },
     {
+      path: "/others/calamity-enrollment-approval/:type/:empid",
+      name: "hr-route-calamity-enrollment-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Pending Calamity Fund Enrollment for Approval",
+      },
+      component: () => import("pages/Others/Approval/PendingApprovals.vue"),
+    },
+    {
       path: "/others/scheduled-leave-approval/:type/:empid",
       name: "hr-route-scheduled-leave-approval-dashboard",
       meta: {
@@ -92,6 +102,77 @@ export const others = {
       },
       component: () =>
         import("pages/Tasks/MRF/TechAssessment/PendingRequests.vue"),
+    },
+
+    {
+      path: "/others/new-suspensions/:type/:empid",
+      name: "hr-route-new-suspensions-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Filed Suspension for Approval",
+      },
+      component: () =>
+        import("pages/Others/SuspensionEntryApproval/ForApprovals.vue"),
+    },
+    {
+      path: "/others/leave-edit-requests-approval/:type/:empid",
+      name: "hr-route-leave-edit-requests-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Leave Credit Modification for Approval",
+      },
+      component: () =>
+        import("pages/Others/LeaveEditApproval/PendingApprovals.vue"),
+    },
+    {
+      path: "/others/evaluation-delete-request-approval/:type/:empid",
+      name: "hr-route-evaluation-delete-request-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Evaluation Delete Requests for Approval",
+      },
+      component: () =>
+        import(
+          "pages/Others/EvaluationDeleteRequestApproval/PendingApprovals.vue"
+        ),
+    },
+    {
+      path: "/others/non-reporting-employee-approval/:type/:empid",
+      name: "hr-route-non-reporting-employee-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Non Reporting Employees for Approval",
+      },
+      component: () =>
+        import("pages/Others/NonReportingApproval/PendingApprovals.vue"),
+    },
+
+    //for filing
+    {
+      path: "/others/hr-filing-requests/:empid",
+      name: "hr-route-hr-filing-requests-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "HR Filing Requests",
+      },
+      component: () => import("pages/Others/LVOBOTWFH/MonitoringPage.vue"),
+    },
+
+    {
+      path: "/others/retroactive-dates-for-approval/:type/:empid",
+      name: "hr-route-retroactive-dates-for-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Retroactive Dates for Approval",
+      },
+      component: () =>
+        import("pages/Others/RetroactiveDatesApproval/PendingApprovals.vue"),
     },
   ],
 };

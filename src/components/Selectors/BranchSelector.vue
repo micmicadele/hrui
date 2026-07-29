@@ -7,16 +7,21 @@ const props = defineProps({
   data: Object,
   isRange: Boolean,
   css: String,
+  model: {
+    type: String,
+    default: "Branches",
+  },
 });
 
 const branches = ref([]);
 const options = ref([]);
 
 const utilityStore = useUtilityStore();
-const { data, isRange, css } = toRefs(props);
+const { data, isRange, css, model } = toRefs(props);
 
 const getDetails = async () => {
   const response = await utilityStore.getAllBranches("all");
+
   return response;
 };
 
@@ -38,26 +43,32 @@ onMounted(async () => {
 <template>
   <q-select
     outlined
-    fill-input
+    use-chips
     use-input
+    fill-input
+    emit-value
+    map-options
+    stack-label
     hide-selected
     :multiple="isRange"
     v-bind:class="css"
-    class="q-pa-md"
     @filter="filterFn"
     :options="branches"
     label="Select Branch"
-    v-model="data.Branches"
+    v-model="data[model]"
     option-label="brloc"
     option-value="brloc"
-    emit-value
-    map-options
   >
-    <template v-if="data.Branches" v-slot:append>
+    <template v-if="data[model]" v-slot:append>
       <q-icon
         name="cancel"
-        @click.stop.prevent="data.Branches = null"
+        @click.stop.prevent="data[model] = null"
         class="cursor-pointer"
-      /> </template
-  ></q-select>
+      />
+    </template>
+
+    <template v-slot:prepend>
+      <q-icon name="location_on" class="cursor-pointer" />
+    </template>
+  </q-select>
 </template>

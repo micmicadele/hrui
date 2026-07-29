@@ -16,6 +16,7 @@ const $q = useQuasar();
 const empid = SessionStorage.getItem("auth-store");
 
 const initialValue = {
+  soloParentStatus: false,
   EmpID: null,
   Fname: "",
   Mname: "",
@@ -168,51 +169,51 @@ const storeData = async () => {
     return;
   }
 
-  if (
-    checkTypeOf(details.hregion) == "" ||
-    checkTypeOf(details.pregion) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Region is required.`,
-    });
-    isSubmitting.value = false;
+  // if (
+  //   checkTypeOf(details.hregion) == "" ||
+  //   checkTypeOf(details.pregion) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Region is required.`,
+  //   });
+  //   isSubmitting.value = false;
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (
-    checkTypeOf(details.hprovince) == "" ||
-    checkTypeOf(details.pprovince) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Province is required.`,
-    });
-    isSubmitting.value = false;
+  // if (
+  //   checkTypeOf(details.hprovince) == "" ||
+  //   checkTypeOf(details.pprovince) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Province is required.`,
+  //   });
+  //   isSubmitting.value = false;
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
-    $q.notify({
-      type: "negative",
-      message: `City is required.`,
-    });
-    isSubmitting.value = false;
+  // if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `City is required.`,
+  //   });
+  //   isSubmitting.value = false;
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
-    $q.notify({
-      type: "negative",
-      message: `Barangay is required.`,
-    });
-    isSubmitting.value = false;
+  // if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Barangay is required.`,
+  //   });
+  //   isSubmitting.value = false;
 
-    return;
-  }
+  //   return;
+  // }
 
   //check dependents
   let allDependents = true;

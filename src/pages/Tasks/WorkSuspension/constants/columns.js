@@ -41,7 +41,7 @@ export const columns = [
   {
     name: "added",
     required: true,
-    label: "Added By",
+    label: "Encoded By",
     align: "left",
     field: "added",
     format: (val) => `${val}`,

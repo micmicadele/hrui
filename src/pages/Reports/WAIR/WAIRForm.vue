@@ -3,6 +3,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import { reactive, toRefs, ref } from "vue";
 import { steps } from "./constants/constants";
 import { computed } from "vue";
+import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 
 const props = defineProps({
   data: Object,
@@ -23,8 +24,11 @@ const activeStep = computed(() =>
 
 const nextForm = () => {
   if (currentTab.value < steps.length) currentTab.value += 1;
-  console.log(activeStep.value);
-  console.log(currentTab.value);
+
+  if (steps.length == currentTab.value) {
+    dialog.value.show = true;
+    dialog.value.action = action;
+  }
 };
 
 const previousForm = () => {
@@ -73,4 +77,5 @@ const previousForm = () => {
       />
     </div>
   </CardContainer>
+  <FormDialog :dialog="dialog" :isSubmitting="submitting" />
 </template>

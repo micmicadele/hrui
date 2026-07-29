@@ -12,6 +12,9 @@ import EmployeeSelectorManager from "src/components/Selectors/EmployeeSelectorMa
 import DatePeriodDialog from "src/components/CustomDialogs/DatePeriodDialog.vue";
 import PayPeriodDialog from "src/components/CustomDialogs/PayPeriodDialog.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
+import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import FinalizedDtrCutoffTable from "src/components/reports/FinalizedDtrCutoffTable.vue";
 
 const InitialValues = {
   Employee: "",
@@ -25,21 +28,19 @@ const finalizedDtrStore = useManagersDTRStore();
 const rows = ref([]);
 const row_data = ref(null);
 const data = reactive(InitialValues);
+const { openBlobUrl } = usePrintBlob();
+const {
+  dateDialog: date_dialog,
+  hasDateRange,
+  openDateRangeDialog,
+  resetDateRangeDialog,
+} = useDateRangeDialog();
 
 const show = reactive({
   show: false,
   action: null,
   icon: "archive",
   title: "",
-});
-
-const date_dialog = reactive({
-  show: false,
-  action: null,
-  icon: "archive",
-  title: "",
-  data: { start_date: "", end_date: "" },
-  state: false,
 });
 
 const pay_dialog = reactive({
@@ -78,11 +79,9 @@ const generateExcel = async () => {
   try {
     const response = await finalizedDtrStore.fetchExcelData(formData);
 
-    const { data } = response;
-
-    if (data) {
+    if (response) {
       exportDataToCSV(
-        data,
+        response,
         `Summary_Report_Manager's_Attendance_${pay_dialog.data.start_period}_${pay_dialog.data.end_period}`
       );
     }
@@ -133,9 +132,10 @@ const showDialog = (action, type, row) => {
     show.action = action;
     show.title = "Print all finalized DTR for this Employee?";
   } else if (type == "range") {
-    date_dialog.show = true;
-    date_dialog.action = action;
-    date_dialog.title = "Extract DTR for this Employee?";
+    openDateRangeDialog({
+      action,
+      title: "Extract DTR for this Employee?",
+    });
   }
 };
 
@@ -162,13 +162,9 @@ const printDetails = async () => {
   try {
     const response = await finalizedDtrStore.print(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      `finalized_managers_dtr_for_${formData.empid}_${formData.month}_${formData.year}`,
-      "status=1,toolbar=1,menubar=1"
+    openBlobUrl(
+      response,
+      `finalized_managers_dtr_for_${formData.empid}_${formData.month}_${formData.year}`
     );
   } catch (error) {
     $q.notify({
@@ -189,14 +185,7 @@ const printAll = async () => {
   try {
     const response = await finalizedDtrStore.printAll(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      `finalized_managers_dtr_for_${formData.empid}`,
-      "status=1,toolbar=1,menubar=1"
-    );
+    openBlobUrl(response, `finalized_managers_dtr_for_${formData.empid}`);
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -210,7 +199,7 @@ const printRange = async () => {
   fetching.value = true;
   date_dialog.state = true;
 
-  if (date_dialog.data.start_date == "" || date_dialog.data.end_date == "") {
+  if (!hasDateRange()) {
     $q.notify({
       type: "negative",
       message: `Please indicate date period.`,
@@ -228,18 +217,12 @@ const printRange = async () => {
   try {
     const response = await finalizedDtrStore.printRange(formData);
 
-    const { responseURL } = response?.request;
-
-    // forms
-    window.open(
-      responseURL,
-      `finalized_managers_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`,
-      "status=1,toolbar=1,menubar=1"
+    openBlobUrl(
+      response,
+      `finalized_managers_dtr_for_${formData.empid}_${formData.start_period}_${formData.end_period}`
     );
 
-    date_dialog.show = false;
-    date_dialog.data.start_date = "";
-    date_dialog.data.end_date = "";
+    resetDateRangeDialog();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -279,94 +262,18 @@ const printRange = async () => {
     </CardContainer>
 
     <CardContainer v-if="rows.length > 0">
-      <q-table
-        flat
-        bordered
-        dense
+      <FinalizedDtrCutoffTable
         :rows="rows"
         :columns="columns"
-        row-key="id"
         :filter="filter"
         :loading="fetching"
-        :rows-per-page-options="[10, 20]"
-        no-data-label="No Records available."
-      >
-        <template v-slot:top>
-          <h5>Payroll Cutoffs</h5>
-          <q-space />
-          <q-btn-dropdown
-            class="q-mr-md"
-            split
-            color="primary"
-            push
-            glossy
-            no-caps
-            icon="print"
-            label="Print"
-          >
-            <q-list>
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printAll, 'all', null)"
-              >
-                <q-item-section>
-                  <q-item-label>All Finalized DTR</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print all finalized DTR</q-tooltip
-                >
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                @click="showDialog(printRange, 'range', null)"
-              >
-                <q-item-section>
-                  <q-item-label>Finalized DTR by date</q-item-label>
-                </q-item-section>
-
-                <q-tooltip class="bg-primary"
-                  >Print finalized DTR by date</q-tooltip
-                >
-              </q-item>
-            </q-list>
-          </q-btn-dropdown>
-
-          <q-input
-            borderless
-            dense
-            debounce="300"
-            class="col-xs-12 col-md-2 q-mr-md"
-            v-model="filter"
-            placeholder="Search"
-          >
-            <template v-slot:append>
-              <q-icon name="search" />
-            </template>
-          </q-input>
-        </template>
-
-        <template v-slot:body-cell-action="props">
-          <q-td>
-            <q-btn
-              dense
-              round
-              flat
-              icon="print"
-              align="center"
-              @click="showDialog(printDetails, 'print', props.row)"
-            >
-              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{ "PRINT DTR" }}
-              </q-tooltip>
-            </q-btn>
-          </q-td>
-        </template></q-table
-      ></CardContainer
-    >
+        :search-appearance="'outlined'"
+        @update:filter="filter = $event"
+        @print-all="showDialog(printAll, 'all', null)"
+        @print-range="showDialog(printRange, 'range', null)"
+        @print-row="showDialog(printDetails, 'print', $event)"
+      />
+    </CardContainer>
     <DatePeriodDialog :dialog="date_dialog" />
     <PayPeriodDialog :dialog="pay_dialog" />
     <FormDialog :dialog="show" />

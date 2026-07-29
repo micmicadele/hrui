@@ -3,7 +3,7 @@ import { useRoute } from "vue-router";
 import { ref, onMounted } from "vue";
 import routes from "src/router/routes";
 
-import hr_logo from "src/assets/hrv2_logo.png";
+import hr_logo from "src/assets/PeopleHub.jpg";
 import { useAuthStore } from "src/stores/auth/auth-store";
 import LoadingComponent from "./LoadingComponent.vue";
 

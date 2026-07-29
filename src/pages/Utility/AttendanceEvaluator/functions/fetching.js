@@ -1,10 +1,10 @@
 import { SessionStorage } from "quasar";
-import { useEvalDataFetch } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
-import { useExtractDtrFetch } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
+import { useAttendanceEvaluatorDataStore } from "src/stores/Utility/Evaluator/DataFetching/evaluation-data-fetch-store";
+import { useAttendanceEvaluatorExtractionStore } from "src/stores/Utility/Evaluator/Extraction/extraction-dtr-store";
 import { reactive, onMounted } from "vue";
 
-const utilityStore = useEvalDataFetch();
-const extractStore = useExtractDtrFetch();
+const utilityStore = useAttendanceEvaluatorDataStore();
+const extractStore = useAttendanceEvaluatorExtractionStore();
 const currentLoggedUser = SessionStorage.getItem("auth-store");
 
 export const fetchData = () => {

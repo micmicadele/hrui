@@ -213,7 +213,7 @@ onMounted(fetchBranches);
           label="Extract"
           color="primary"
           :loading="extracting"
-          @click="showDialog"
+          @click="Extract"
         />
       </div>
     </CardContainer>

@@ -104,7 +104,7 @@ watch(
         break;
       default:
         data.value.recapp = "RODRIN, NUMERIANO BOBADILLA";
-        data.value.approveby = "CABANGON, D. EDGARD A.";
+        data.value.approveby = "CABANGON, DANNICA NICOLE A.";
         break;
     }
   }
@@ -405,7 +405,7 @@ onMounted(async () => {
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
           :options="[
-            { wname: 'CABANGON, D. EDGARD A.' },
+            { wname: 'CABANGON, DANNICA NICOLE A.' },
             { wname: 'CABANGON, D. EDWARD A.' },
           ]"
           label="Approved By"

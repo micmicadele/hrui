@@ -5,11 +5,15 @@ import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
-import ChipStatus from "./components/ChipStatus.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import TableActionButtons from "src/components/tables/TableActionButtons.vue";
 import { useDisciplinaryActionStore } from "src/stores/Employee/DisciplinaryAction/disciplinary-action-store";
 import DADialog from "./components/DADialog.vue";
+import DAExtractionDialog from "./components/DAExtractionDialog.vue";
+import DATableToolbar from "./components/DATableToolbar.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const disciplinaryActionStore = useDisciplinaryActionStore();
 
@@ -27,6 +31,14 @@ const details = reactive({
   is_hr: SessionStorage.getItem("is_hr"),
   UserID: SessionStorage.getItem("hr_emp_id"),
 });
+const { openBlobUrl } = usePrintBlob();
+const { notifyError, notifySuccess } = useAsyncAction();
+
+const getRowActions = () => [
+  { key: "edit", icon: "edit", tooltip: "Edit" },
+  { key: "cancel", icon: "cancel", tooltip: "Cancel" },
+  { key: "print", icon: "print", tooltip: "Print" },
+];
 
 const getDetails = async () => {
   const response = await disciplinaryActionStore.getDA(details.year);
@@ -44,23 +56,11 @@ const printDA = async () => {
       details.row_id,
       details.UserID
     );
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "disciplinary_action_report_id#_" + details.row_id,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, "disciplinary_action_report_id#_" + details.row_id);
 
     //
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   loading.value = false;
 };
@@ -78,52 +78,11 @@ const cancelDA = async () => {
       formData,
       details.row_id
     );
-
-    $q.notify({
-      type: "positive",
-      message: response.data.message,
-    });
+    notifySuccess(response.data.message);
 
     await getDetails();
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occured"}`,
-    });
-  }
-  loading.value = false;
-};
-
-const extractDA = async () => {
-  loading.value = true;
-
-  const formData = {
-    pay_year: "",
-    pay_month: "",
-    pay_freq: "",
-    type: "",
-    type_meaning: "",
-    days_param: "",
-    query_mode: "",
-    category: "",
-  };
-
-  try {
-    const response = await disciplinaryActionStore.extractDA(formData);
-
-    const { data, message } = response?.data;
-
-    $q.notify({
-      type: "positive",
-      message: message,
-    });
-
-    exportDataToCSV(data, "");
-  } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "An Error Occured");
   }
   loading.value = false;
 };
@@ -143,23 +102,20 @@ const extractSummaryOfDA = async () => {
     ...summaryDialog.data,
   };
 
+  const employeeId = formData.Employee ?? 0;
+
   try {
-    const response = await disciplinaryActionStore.extractSummaryOfDA(formData);
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "disciplinary_action_report_summary_" + formData.Employee,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
-  } catch (error) {
-    $q.dialog({
-      type: "negative",
-      message: `${error?.response?.data?.message || "An Error Occured"}`,
+    const response = await disciplinaryActionStore.extractSummaryOfDA({
+      ...formData,
+      Employee: employeeId,
     });
+    openBlobUrl(
+      response,
+      "disciplinary_action_report_summary_" +
+        (employeeId === 0 ? "all" : employeeId)
+    );
+  } catch (error) {
+    notifyError(error, "An Error Occured");
   }
 
   loading.value = false;
@@ -168,10 +124,29 @@ const extractSummaryOfDA = async () => {
 
 const summaryDialog = reactive({
   show: false,
-  data: { Employee: null, date_from: "", date_to: "" },
+  data: { Employee: null },
+  employeeLabel: "Employee (Optional)",
+  requireEmployee: false,
   action: extractSummaryOfDA,
-  title: "Extract all DA for a specific period",
+  title: "Summary Report of Violations",
 });
+
+const handleTableAction = (action, row) => {
+  confirmAction(row.UniqueId, action);
+};
+
+const extractionDialog = reactive({
+  show: false,
+  title: "Extract employees subject for disciplinary action.",
+});
+
+const openSummaryDialog = ({ title, requireEmployee = false }) => {
+  summaryDialog.show = true;
+  summaryDialog.title = title;
+  summaryDialog.requireEmployee = requireEmployee;
+  summaryDialog.employeeLabel = "Employee";
+  summaryDialog.data.Employee = null;
+};
 
 const confirmAction = (id, type) => {
   dialog.title = "Are you sure you want to " + type + " this DA?";
@@ -194,13 +169,15 @@ const confirmAction = (id, type) => {
       };
       break;
     case "summary_report":
-      dialog.title = "You are about to generate summary of violations.";
-      dialog.action = () => {
-        console.log("hit");
-      };
+      openSummaryDialog({
+        title: "Summary Report of Violations",
+      });
       break;
     case "per_employee_summary":
-      summaryDialog.show = true;
+      openSummaryDialog({
+        title: "DA Report per Employee",
+        requireEmployee: true,
+      });
       break;
   }
 };
@@ -245,99 +222,20 @@ onMounted(async () => {
     >
       <!-- :disable="details.is_hr == 1 ? false : true" -->
       <template v-slot:top>
-        <q-btn-dropdown color="primary" label="Disciplinary Actions">
-          <q-list>
-            <q-item clickable v-close-popup @click="link.add_page()">
-              <q-item-section avatar>
-                <q-avatar icon="save" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>New</q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction(null, 'summary_report')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="print" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Summary Report of Violations </q-item-label>
-              </q-item-section>
-            </q-item>
-            <!-- extract DA -->
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction(null, 'extract')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="list_alt" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>Extraction of Employees for DA</q-item-label>
-              </q-item-section>
-            </q-item>
-            <!-- extract DA per emp-->
-            <q-item
-              clickable
-              v-close-popup
-              @click="confirmAction(null, 'per_employee_summary')"
-            >
-              <q-item-section avatar>
-                <q-avatar icon="list_alt" color="primary" text-color="white" />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label>DA Report per Employee</q-item-label>
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-
-        <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="1" label="Cancelled" />
-        </q-tabs>
-        <q-space />
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-2 q-pa-sm"
-          :options="[
-            { label: +details.year - 2, value: +details.year - 2 },
-            { label: +details.year - 1, value: +details.year - 1 },
-            { label: +details.year, value: +details.year },
-            { label: +details.year + 1, value: +details.year + 1 },
-            { label: +details.year + 2, value: +details.year + 2 },
-          ]"
-          label="Year"
-          v-model="details.year"
-          option-label="label"
-          option-value="value"
-          emit-value
-          map-options
+        <DATableToolbar
+          :filter="filter"
+          :tab="tab"
+          :year="details.year"
+          @add="link.add_page()"
+          @open-extraction="extractionDialog.show = true"
+          @open-per-employee-summary="
+            confirmAction(null, 'per_employee_summary')
+          "
+          @open-summary-report="confirmAction(null, 'summary_report')"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+          @update:year="details.year = $event"
         />
-        <q-input
-          class="col-xs-12 col-md-2 q-pa-sm"
-          outlined
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
       </template>
 
       <template v-slot:body-cell-Wname="props">
@@ -353,46 +251,15 @@ onMounted(async () => {
       <!-- btns -->
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
-            flat
-            icon="edit"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'edit')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Edit
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="cancel"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'cancel')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Cancel
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            dense
-            round
-            flat
-            icon="print"
-            align="center"
-            @click="confirmAction(props.row.UniqueId, 'print')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print
-            </q-tooltip>
-          </q-btn>
+          <TableActionButtons
+            :actions="getRowActions(props.row)"
+            @action="handleTableAction($event, props.row)"
+          />
         </q-td>
       </template>
     </q-table>
 
+    <DAExtractionDialog :dialog="extractionDialog" />
     <DADialog :dialog="summaryDialog" />
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="loading" />

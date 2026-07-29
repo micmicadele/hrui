@@ -1,6 +1,7 @@
 import {
   makeDateReadable,
   makeDateReadableBasic,
+  makeDateTimeReadable,
 } from "src/hooks/dateTimeFormatter";
 
 export const columns = [
@@ -182,5 +183,89 @@ export const da_details_columns = [
     required: true,
     label: "Action",
     align: "left",
+  },
+];
+
+export const daExtraction_columns = [
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Division",
+    required: true,
+    label: "Division",
+    align: "left",
+    field: "Division",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "particulars",
+    required: true,
+    label: "Particulars",
+    align: "left",
+    field: "particulars",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const filingRequests = [
+  {
+    name: "typeOfFiling",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "typeOfFiling",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "date_filed",
+    required: true,
+    label: "Application Date",
+    align: "left",
+    field: "date_filed",
+    format: (val) => `${makeDateTimeReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "dates",
+    required: true,
+    label: "Date From | To",
+    align: "left",
+    field: "dates",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "particulars",
+    required: true,
+    label: "Particulars",
+    align: "left",
+    field: "particulars",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "status",
+    required: true,
+    label: "Status",
+    align: "left",
+    field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
   },
 ];

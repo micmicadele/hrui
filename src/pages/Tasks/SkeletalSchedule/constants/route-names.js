@@ -7,8 +7,11 @@ export const redirect = () => {
     return router.push({ name: "hr-route-skeletal-schedule-dashboard" });
   };
 
-  const add_page = () => {
-    return router.push({ name: "hr-route-skeletal-schedule-add" });
+  const add_page = (brcode) => {
+    return router.push({
+      name: "hr-route-skeletal-schedule-add",
+      params: { brcode: brcode },
+    });
   };
 
   return { dashboard_page, add_page };

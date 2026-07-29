@@ -1,53 +1,25 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "questionnaire-profiling-store";
+const questionnaireService = createLibraryCrudService({
+  resourcePath: "questionnaire-profiling",
+});
 
 export const useQuestionnaireStore = defineStore(storeName, () => {
-  const saveQuestionnaires = async (formData) => {
-    const response = await api.post(
-      `/api/libraries/questionnaire-profiling`,
-      formData
-    );
-    return response;
-  };
+  const saveQuestionnaires = (formData) => questionnaireService.save(formData);
 
-  const getAllQuestionnaires = async () => {
-    const response = await api.get(`/api/libraries/questionnaire-profiling`);
-    const { data } = response;
+  const getAllQuestionnaires = () => questionnaireService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
+  const updateQuestionnaire = (formData, id) =>
+    questionnaireService.update(formData, id);
 
-      return result;
-    }
-    return [];
-  };
+  const getQuestionnaire = (id) => questionnaireService.fetchOne(id);
 
-  const updateQuestionnaire = async (formData, id) => {
-    const response = await api.patch(
-      `api/libraries/questionnaire-profiling/${id}`,
-      formData
-    );
-    return response;
-  };
-
-  const getQuestionnaire = async (id) => {
-    const response = await api.get(
-      `/api/libraries/questionnaire-profiling/${id}`
-    );
-    return response;
-  };
-
-  const changeQuestionnaireStatus = async (id) => {
-    const response = await api.patch(
+  const changeQuestionnaireStatus = (id) =>
+    questionnaireService.patchToPath(
       `/api/libraries/questionnaire-profiling/change-status/${id}`
     );
-    return response;
-  };
 
   return {
     saveQuestionnaires,

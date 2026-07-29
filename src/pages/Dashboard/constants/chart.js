@@ -1,1 +1,3 @@
-export const retention_labels = [""];
+export const retentionLabels = [""];
+
+export const retention_labels = retentionLabels;

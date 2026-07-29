@@ -1,63 +1,21 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { salaryEntryService } from "src/services/employee/employeeCompensationService";
 
 const storeName = "salary-entry";
 
 export const useSalaryEntryStore = defineStore(storeName, () => {
-  const getEmployees = async () => {
-    const response = await api.get(`api/employee/salary-information`);
+  const getEmployees = () => salaryEntryService.fetchEmployees();
 
-    const { data } = response;
+  const getSalaryInfo = (EmpID) => salaryEntryService.fetchSalaryInfo(EmpID);
 
-    if (data.length > 0) {
-      const result = data.map((data, index) => ({
-        ...data,
-      }));
+  const getEmployeeSalaryInfo = (EmpID) =>
+    salaryEntryService.fetchEditableSalaryInfo(EmpID);
 
-      return result;
-    }
+  const saveSalary = (formData, EmpID) =>
+    salaryEntryService.saveSalary(formData, EmpID);
 
-    return [];
-  };
-
-  const getSalaryInfo = async (EmpID) => {
-    const response = await api.get(
-      `api/employee/salary-information/view/${EmpID}`
-    );
-
-    const { data } = response;
-
-    return data;
-  };
-
-  const getEmployeeSalaryInfo = async (EmpID) => {
-    const response = await api.get(
-      `api/employee/salary-information/edit/${EmpID}`
-    );
-
-    const { data } = response;
-
-    return data;
-  };
-
-  const saveSalary = async (formData, EmpID) => {
-    const response = await api.patch(
-      `api/employee/salary-information/update/${EmpID}`,
-      formData
-    );
-
-    const { data } = response;
-
-    return data;
-  };
-
-  const uploadExcelFile = async (formData) => {
-    const response = await api.post(
-      `/api/employee/salary-information/upload-excel-file`,
-      formData
-    );
-    return response;
-  };
+  const uploadExcelFile = (formData) =>
+    salaryEntryService.uploadExcelFile(formData);
 
   return {
     getEmployees,

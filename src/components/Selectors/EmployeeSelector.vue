@@ -69,6 +69,7 @@ onMounted(async () => {
     option-value="EmpID"
     emit-value
     map-options
+    clearable
   >
     <template v-slot:no-option>
       <q-item>

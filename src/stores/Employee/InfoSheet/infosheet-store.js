@@ -1,5 +1,7 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
+import { fetchLibraryItems } from "src/services/utility/referenceDataService";
 
 const storeName = "infosheet-store";
 
@@ -28,9 +30,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getEmployeeInformation = async (id) => {
+  const getEmployeeInformation = async (id, hrid) => {
     const response = await api.get(
-      `/api/employee/information-sheet/show/${id}`
+      `/api/employee/information-sheet/show/${id}/${hrid}`
     );
     return response;
   };
@@ -39,7 +41,9 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     const API_URL_NON_HR = `/api/employee/information-sheet/fetch-non-hr-data/${EmpID}`;
     const API_URL_HR = `/api/employee/information-sheet`;
 
-    const response = await api.get(is_hr == 1 ? API_URL_HR : API_URL_NON_HR);
+    const response = await api.get(
+      is_hr == 1 || is_hr == 2 ? API_URL_HR : API_URL_NON_HR
+    );
 
     const { data } = response;
 
@@ -53,27 +57,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getLibraries = async (type) => {
-    const employee_id = sessionStorage.getItem("hr_emp_id");
-
-    let url = `/api/utility/libraries/branches/${employee_id}/all`;
-
-    if (type !== "branches") {
-      url = `/api/utility/libraries/${type}`;
-    }
-
-    const response = await api.get(url);
-
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((lib, index) => ({
-        ...lib,
-      }));
-      return result;
-    }
-    return [];
-  };
+  const getLibraries = async (type) => fetchLibraryItems(type);
 
   const saveImage = async (formData) => {
     const response = await api.post(
@@ -88,10 +72,10 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
-  const printPersonnelRecord = async (EmpID) => {
-    const response = await api.get(`/api/employee/records/print/${EmpID}`);
-
-    return response;
+  const printPersonnelRecord = async (EmpID, UserID) => {
+    return requestPrintBlob({
+      url: `/api/employee/records/print/${EmpID}/${UserID}`,
+    });
   };
 
   const updateContriStatus = async (formData, empid) => {
@@ -172,8 +156,31 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     return response;
   };
 
+  //for extraction of info
+  const getExtractColumns = async () => fetchLibraryItems("extract-columns");
+
+  const extractInfosheet = async (formData) => {
+    if (formData.type == "print") {
+      return requestPrintBlob({
+        method: "post",
+        url: `/api/employee/information-sheet/extract-information-sheet`,
+        data: formData,
+      });
+    }
+
+    const response = await api.post(
+      `/api/employee/information-sheet/extract-information-sheet`,
+      formData
+    );
+
+    const { data } = response;
+    return data;
+  };
+
   return {
+    extractInfosheet,
     saveImage,
+    getExtractColumns,
     uploadExcelFile,
     fetchGeneratedVCard,
     getContributionStatus,

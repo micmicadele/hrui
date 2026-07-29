@@ -1,5 +1,11 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
+import {
+  fetchLoanSubTypes,
+  fetchReferenceData,
+} from "src/services/utility/referenceDataService";
+import { addRowNumbers } from "src/utils/listTransformers";
 
 const storeName = "loan";
 
@@ -49,42 +55,19 @@ export const useLoanLedgerStore = defineStore(storeName, () => {
   };
 
   const print = async (formData) => {
-    const response = await api.get(
-      `/api/reports/loans/print-loan/${formData.id}/${formData.empid}/${formData.UserID}`
-    );
-    return response;
+    return requestPrintBlob({
+      url: `/api/reports/loans/print-loan/${formData.id}/${formData.empid}/${formData.UserID}`,
+    });
   };
 
   const getLoanTypes = async () => {
-    const response = await api.get(`/api/utility/libraries/loan-types`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    const loanTypes = await fetchReferenceData("loan-types");
+    return addRowNumbers(loanTypes);
   };
 
   const getLoanSubTypes = async (type) => {
-    const response = await api.get(
-      `/api/utility/libraries/loan-sub-types/${type}`
-    );
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((dt, index) => ({
-        no: index + 1,
-        ...dt,
-      }));
-
-      return result;
-    }
-    return [];
+    const loanSubTypes = await fetchLoanSubTypes(type);
+    return addRowNumbers(loanSubTypes);
   };
 
   return {

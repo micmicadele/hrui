@@ -251,7 +251,7 @@ onMounted(async () => {
         </q-tabs>
         <q-space />
         <q-input
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"

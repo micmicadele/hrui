@@ -1,8 +1,25 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "skeletal-schedule-store";
 export const useSkeletalScheduleStore = defineStore(storeName, () => {
+  const getBranchAccess = async (UserID) => {
+    const response = await api.get(
+      `/api/tasks/skeletal-schedule/branch-access/${UserID}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((branches, index) => ({
+        ...branches,
+      }));
+
+      return result;
+    }
+    return [];
+  };
+
   const getSkeletalSched = async (year, UserID) => {
     const response = await api.get(
       `/api/tasks/skeletal-schedule/get-details/${year}/${UserID}`
@@ -20,9 +37,9 @@ export const useSkeletalScheduleStore = defineStore(storeName, () => {
     return [];
   };
 
-  const getFormDetails = async (UserID) => {
+  const getFormDetails = async (UserID, BrCode) => {
     const response = await api.get(
-      `/api/tasks/skeletal-schedule/get-form-details/${UserID}`
+      `/api/tasks/skeletal-schedule/get-form-details/${UserID}/${BrCode}`
     );
     return response;
   };
@@ -36,11 +53,15 @@ export const useSkeletalScheduleStore = defineStore(storeName, () => {
   };
 
   const printSchedule = async (headuid) => {
-    const response = await api.get(
-      `/api/tasks/skeletal-schedule/print-schedule/${headuid}`
-    );
-
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/skeletal-schedule/print-schedule/${headuid}`,
+    });
   };
-  return { getSkeletalSched, getFormDetails, saveDetails, printSchedule };
+  return {
+    getSkeletalSched,
+    getFormDetails,
+    saveDetails,
+    printSchedule,
+    getBranchAccess,
+  };
 });

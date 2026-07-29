@@ -39,7 +39,7 @@ const showDialog = () => {
 };
 
 const getDetails = async () => {
-  const response = await skeletalStore.getFormDetails(empid);
+  const response = await skeletalStore.getFormDetails(empid, data.value.BrCode);
 
   if (response?.data) {
     const { branch_details, form_no, employees, holidays, signatories } =
@@ -136,6 +136,7 @@ onMounted(async () => {
         <q-input
           class="col-xs-12 col-md-4 q-pa-md"
           outlined
+          label="Holiday Date"
           v-model="data.Holdate"
         >
           <template v-slot:append>
@@ -230,6 +231,7 @@ onMounted(async () => {
           :rows="formDetails.employee_list"
           :columns="skeletal_form_employees"
           row-key="EmpID"
+          :filter="filter"
           :rows-per-page-options="[0]"
           no-data-label="No Records Available."
         >

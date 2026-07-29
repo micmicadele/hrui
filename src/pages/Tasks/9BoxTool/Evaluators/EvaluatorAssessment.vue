@@ -124,6 +124,7 @@ const getDetails = async () => {
       details.G1Q6 = G1Q6;
       details.G1Q6P2 = G1Q6P2;
       details.G1Q7 = G1Q7;
+      details.G1Q8 = G1Q8;
       details.G1Q8P2 = G1Q8P2;
       details.G1Q9 = G1Q9;
       details.G1Q10 = G1Q10;
@@ -182,12 +183,7 @@ onMounted(async () => {
     <div class="flex">
       <PageTitle />
     </div>
-    <AssessmentForm
-      :data="details"
-      :action="storeData"
-      :dialog="dialog"
-      :isSubmitting="isSubmitting"
-    />
+    <AssessmentForm :data="details" :action="storeData" :dialog="dialog" :isSubmitting="isSubmitting" />
     <LoadingComponent :isSubmitting="isSubmitting" />
   </PageWrapper>
 </template>

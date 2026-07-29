@@ -1,33 +1,17 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
 const storeName = "division-profiling-store";
+const divisionService = createLibraryCrudService({
+  resourcePath: "division",
+});
 
 export const useDivisionStore = defineStore(storeName, () => {
-  const saveDivision = async (formData) => {
-    const response = await api.post(`/api/libraries/division`, formData);
-    return response;
-  };
+  const saveDivision = (formData) => divisionService.save(formData);
 
-  const getAllDivision = async () => {
-    const response = await api.get(`/api/libraries/division`);
-    const { data } = response;
+  const getAllDivision = () => divisionService.fetchList();
 
-    if (data.length > 0) {
-      const result = data.map((div, index) => ({
-        no: index + 1,
-        ...div,
-      }));
-
-      return result;
-    }
-    return [];
-  };
-
-  const getDivision = async (id) => {
-    const response = await api.get(`/api/libraries/division/${id}`);
-    return response;
-  };
+  const getDivision = (id) => divisionService.fetchOne(id);
 
   return {
     saveDivision,

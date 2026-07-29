@@ -117,7 +117,7 @@ export const records_columns = [
     label: "Date",
     align: "left",
     field: "dFrom",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
     sortable: true,
   },
   {
@@ -190,7 +190,7 @@ export const awards_columns = [
     label: "Date",
     align: "left",
     field: "Date",
-    format: (val) => `${val}`,
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
     sortable: true,
   },
   {

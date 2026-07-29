@@ -7,13 +7,18 @@ import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ChipStatus from "./components/ChipStatus.vue";
+import DialogWrapper from "src/components/CustomDialogs/DialogWrapper.vue";
 import BadgePercent from "./components/BadgePercent.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useSkeletalScheduleStore } from "src/stores/Tasks/SkeletalSchedule/skeletal-schedule-store";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import { useNotify } from "src/pages/Others/QrCode/components/useNotify";
 
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
+const info = reactive({ main: [], dump: [] });
 const skeletalStore = useSkeletalScheduleStore();
 const link = redirect();
 const emp_id = SessionStorage.getItem("auth-store");
@@ -26,11 +31,20 @@ const details = reactive({
 const rows = ref([]);
 const dump_val = ref([]);
 const row_val = ref();
+const brcode = ref("");
+
+const { openBlobUrl } = usePrintBlob();
+const { notifyError } = useAsyncAction();
 
 const getDetails = async () => {
   const response = await skeletalStore.getSkeletalSched(details.year, emp_id);
   rows.value = response;
   dump_val.value = response;
+
+  //branches
+  const branchAccess = await skeletalStore.getBranchAccess(emp_id);
+
+  info.main = info.dump = branchAccess;
 
   loading.value = false;
 };
@@ -40,28 +54,13 @@ const action = async () => {
 
   try {
     const response = await skeletalStore.printSchedule(row_val.value);
-
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
-
-    const { responseURL } = response?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        "print-skeletal-schedule",
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
+    openBlobUrl(response, "print-skeletal-schedule");
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
+
   loading.value = false;
+  return;
 };
 
 const dialog = reactive({
@@ -69,6 +68,23 @@ const dialog = reactive({
   action: action,
   icon: "help",
   title: "Are you sure you want to print this schedule?.",
+  label: "Confirm",
+});
+
+const newPage = () => {
+  if (!brcode.value) {
+    notifyError(null, "Please select a branch!");
+    return;
+  }
+
+  link.add_page(brcode.value);
+};
+
+const BrDialog = reactive({
+  show: false,
+  action: newPage,
+  icon: "help",
+  title: "Create a new skeletal schedule.",
   label: "Confirm",
 });
 
@@ -86,6 +102,16 @@ watch(
     }
   }
 );
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    info.main = info.dump.filter(
+      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
 
 onMounted(async () => {
   await getDetails();
@@ -106,12 +132,10 @@ onMounted(async () => {
     >
       <template v-slot:top>
         <q-btn
-          dense
-          flat
           icon="add"
           label="New"
           color="primary"
-          @click="link.add_page()"
+          @click="BrDialog.show = true"
         />
         <q-space />
         <q-tabs
@@ -171,6 +195,32 @@ onMounted(async () => {
     </q-table>
 
     <!-- dialog -->
+    <DialogWrapper :dialog="BrDialog">
+      <div class="row">
+        <q-select
+          use-input
+          label="Select Branch"
+          dense
+          outlined
+          class="col-12 q-pa-md"
+          :options="info.main"
+          hide-selected
+          fill-input
+          v-model="brcode"
+          @filter="filterFn"
+          option-label="label"
+          option-value="value"
+          emit-value
+          map-options
+        >
+          <template #no-option>
+            <q-item>
+              <q-item-section class="text-black"> No results </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+      </div>
+    </DialogWrapper>
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="loading" />
   </PageWrapper>

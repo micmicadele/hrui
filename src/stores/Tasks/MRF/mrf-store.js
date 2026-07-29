@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
+import { requestPrintBlob } from "src/services/print/printService";
 
 const storeName = "mrf-store";
 
@@ -35,8 +36,9 @@ export const useMRFStore = defineStore(storeName, () => {
   };
 
   const printMRF = async (id) => {
-    const response = await api.get(`/api/tasks/mrf/print/${id}`);
-    return response;
+    return requestPrintBlob({
+      url: `/api/tasks/mrf/print/${id}`,
+    });
   };
 
   const getAllMRF = async () => {
@@ -119,6 +121,114 @@ export const useMRFStore = defineStore(storeName, () => {
     return response;
   };
 
+  const uploadExcelFile = async (formData, type) => {
+    let url = "mrf/extract-excel";
+
+    switch (type) {
+      case "applicants":
+        url = "mrf/extract-application-excel";
+        break;
+      default:
+        url = "mrf/extract-excel";
+        break;
+    }
+
+    const response = await api.post(`/api/tasks/${url}`, formData);
+    return response;
+  };
+
+  //fetch graph data
+  const fetchCompanies = async () => {
+    const response = await api.get(`/api/tasks/mrf/company-list`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((company) => ({
+        label: company.Company,
+        value: company.Company,
+      }));
+
+      return [
+        {
+          label: "All",
+          value: "all",
+        },
+        ...result,
+      ];
+    }
+
+    return [
+      {
+        label: "All",
+        value: "all",
+      },
+    ];
+  };
+
+  const fetchDivisions = async (company) => {
+    const response = await api.get(`/api/tasks/mrf/branch-list/${company}`);
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((division) => ({
+        label: division.BrLoc,
+        value: division.BrLoc,
+      }));
+
+      return [
+        {
+          label: "All",
+          value: "all",
+        },
+        ...result,
+      ];
+    }
+
+    return [
+      {
+        label: "All",
+        value: "all",
+      },
+    ];
+  };
+
+  const fetchDepartments = async (divisions) => {
+    const response = await api.get(
+      `/api/tasks/mrf/department-list/${divisions}`
+    );
+    const { data } = response;
+
+    if (data.length > 0) {
+      const result = data.map((department) => ({
+        label: department.department,
+        value: department.department,
+      }));
+
+      return [
+        {
+          label: "All",
+          value: "all",
+        },
+        ...result,
+      ];
+    }
+
+    return [
+      {
+        label: "All",
+        value: "all",
+      },
+    ];
+  };
+
+  const extractGraphData = async (formData) => {
+    const response = await api.post(
+      `/api/tasks/mrf/extract-charts-and-graph-data`,
+      formData
+    );
+    return response;
+  };
+
   return {
     saveMRF,
     getAllMRF,
@@ -133,5 +243,11 @@ export const useMRFStore = defineStore(storeName, () => {
     tagMRFasInactive,
     getAllForPool,
     moveToDiffMRF,
+    uploadExcelFile,
+    // for graphs
+    fetchCompanies,
+    fetchDivisions,
+    fetchDepartments,
+    extractGraphData,
   };
 });

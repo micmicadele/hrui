@@ -13,6 +13,9 @@ import APEFilter from "src/components/CustomDialogs/APEFilter.vue";
 import APEExcel from "src/components/CustomDialogs/APEExcel.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import { useApeNoticePrinting } from "src/composables/useApeNoticePrinting";
+import APETableToolbar from "./components/APETableToolbar.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,6 +27,8 @@ const row_id = ref();
 const isLoading = ref(false);
 const tab = ref("");
 const dump_val = ref([]);
+const { notifyError, notifySuccess } = useAsyncAction();
+const { printNotice } = useApeNoticePrinting();
 
 const filter_val = {
   type: "year",
@@ -69,10 +74,7 @@ const filterTable = async () => {
     }
 
     if (response.length > 0) {
-      $q.notify({
-        type: "positive",
-        message: `Loading Data now....`,
-      });
+      notifySuccess("Loading Data now....");
 
       rows.value = response;
       dump_val.value = response;
@@ -83,16 +85,10 @@ const filterTable = async () => {
     } else {
       rows.value = [];
       dump_val.value = [];
-      $q.notify({
-        type: "negative",
-        message: `No Data`,
-      });
+      notifyError(null, "No Data");
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
   isLoading.value = false;
 };
@@ -103,18 +99,12 @@ const tagAPEasDone = async () => {
   try {
     const response = await apeStore.tagAPEasDone(row_id.value);
 
-    $q.notify({
-      type: "positive",
-      message: `${response.data.message}`,
-    });
+    notifySuccess(response.data.message);
 
     rows.value = await getDetails(filterVal.year);
     dump_val.value = await rows.value;
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `${error.response.data.message}`,
-    });
+    notifyError(error);
   }
   isLoading.value = false;
 };
@@ -123,28 +113,19 @@ const generateExcel = async () => {
   isLoading.value = true;
 
   if (data.type == "Individual" && data.empId == "") {
-    $q.notify({
-      type: "negative",
-      message: "Oops, you forgot to select an employee.",
-    });
+    notifyError(null, "Oops, you forgot to select an employee.");
     isLoading.value = false;
     return;
   }
 
   if (data.type == "Division" && data.division == "") {
-    $q.notify({
-      type: "negative",
-      message: "Oops, you forgot to select a division.",
-    });
+    notifyError(null, "Oops, you forgot to select a division.");
     isLoading.value = false;
     return;
   }
 
   if (data.type == "Class" && data.class == "") {
-    $q.notify({
-      type: "negative",
-      message: "Oops, you forgot to select a class.",
-    });
+    notifyError(null, "Oops, you forgot to select a class.");
     isLoading.value = false;
     return;
   }
@@ -152,10 +133,7 @@ const generateExcel = async () => {
     const response = await apeStore.generateExcel(data);
 
     if (response.length > 0) {
-      $q.notify({
-        type: "positive",
-        message: `Downloading Excel now....`,
-      });
+      notifySuccess("Downloading Excel now....");
 
       exportDataToCSV(response, `APE-${data.type}-EXCEL`);
       data.class = "";
@@ -163,49 +141,11 @@ const generateExcel = async () => {
       data.empId = "";
       data.type = "Individual";
     } else {
-      $q.notify({
-        type: "negative",
-        message: `No Data`,
-      });
+      notifyError(null, "No Data");
     }
   } catch (error) {
-    $q.notify({
-      type: "negative",
-      message: `No Data`,
-    });
+    notifyError(error, "No Data");
   }
-  isLoading.value = false;
-};
-
-const printNotice = async (EmpID, year) => {
-  isLoading.value = true;
-  const formData = {
-    empId: EmpID,
-    year: year,
-  };
-
-  try {
-    const print = await apeStore.printNoticeForAPE({
-      EmpID: formData.empId,
-      year: formData.year,
-    });
-
-    const { responseURL } = print?.request;
-
-    if (responseURL) {
-      window.open(
-        responseURL,
-        `NOTICE_OF_FOLLOW_UP_${formData.empId}_${formData.year}`,
-        "status=1,toolbar=1,menubar=1"
-      );
-    }
-  } catch (e) {
-    $q.notify({
-      type: "negative",
-      message: `${e.response.data.message}`,
-    });
-  }
-
   isLoading.value = false;
 };
 
@@ -281,94 +221,15 @@ onMounted(async () => {
       no-data-label="No Records Available."
     >
       <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          icon="add"
-          label="New"
-          color="primary"
-          @click="link.add_page()"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            New Entry
-          </q-tooltip>
-        </q-btn>
-
-        <q-space />
-        <q-tabs
-          v-if="!$q.screen.lt.md"
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Pending"
-            label="Pending"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Class A"
-            label="Class A"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Class B"
-            label="Class B"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Class C"
-            label="Class C"
-          />
-          <q-tab
-            :ripple="{ color: 'primary' }"
-            name="Class D"
-            label="Class D"
-          />
-        </q-tabs>
-
-        <q-space />
-        <q-btn
-          color="primary"
-          dense
-          flat
-          icon="archive"
-          align="center"
-          @click="confirmAction('excel', null)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Generate Excel
-          </q-tooltip>
-        </q-btn>
-        <q-btn
-          color="primary"
-          dense
-          flat
-          icon="filter_alt"
-          align="center"
-          @click="confirmAction('filter', null)"
-        >
-          <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-            Filter Table
-          </q-tooltip>
-        </q-btn>
-        <!-- Search -->
-        <q-input
-          class="col-xs-12 col-md-2 q-pa-md"
-          outlined
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+        <APETableToolbar
+          :filter="filter"
+          :tab="tab"
+          @add="link.add_page()"
+          @excel="confirmAction('excel', null)"
+          @filter="confirmAction('filter', null)"
+          @update:filter="filter = $event"
+          @update:tab="tab = $event"
+        />
       </template>
 
       <template v-slot:body-cell-medical="props">
@@ -414,7 +275,14 @@ onMounted(async () => {
             flat
             icon="print"
             align="center"
-            @click="printNotice(props.row.empId, props.row.year)"
+            @click="
+              printNotice({
+                empId: props.row.empId,
+                year: props.row.year,
+                loadingRef: isLoading,
+                errorMessage: 'Failed to generate notice.',
+              })
+            "
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Print Notice

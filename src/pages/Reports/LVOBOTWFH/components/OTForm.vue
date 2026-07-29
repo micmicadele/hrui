@@ -1,5 +1,6 @@
 <script setup>
 import moment from "moment";
+import { useQuasar } from "quasar";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { ref, toRefs, watch } from "vue";
 
@@ -9,6 +10,7 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
+const $q = useQuasar();
 const message = ref("");
 
 const dateLimiter = (date, type) => {
@@ -43,6 +45,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -55,6 +61,8 @@ watch(
   ],
   ([newValStart, newValEnd]) => {
     if (newValStart) {
+      message.value = "";
+
       data.value[data.value.type].trdate = data.value[data.value.type].OtDate =
         moment(newValStart).format("YYYY/MM/DD");
 
@@ -89,7 +97,6 @@ watch(
                 <q-date
                   flat
                   v-model="data[data.type].StartTime"
-                  :options="(date) => dateLimiter(date, 'start')"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time
@@ -123,7 +130,6 @@ watch(
                 <q-date
                   flat
                   v-model="data[data.type].EndTime"
-                  :options="(date) => dateLimiter(date, 'start')"
                   mask="YYYY/MM/DD HH:mm"
                 />
                 <q-time

@@ -64,6 +64,15 @@ export const columns = [
     sortable: false,
   },
   {
+    name: "awop",
+    required: true,
+    label: "ABSENT",
+    align: "left",
+    field: "awop",
+    format: (val) => `${val}`,
+    sortable: false,
+  },
+  {
     name: "el",
     required: true,
     label: "EL",

@@ -3,6 +3,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs, computed, watch } from "vue";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   data: Object,
@@ -13,6 +14,7 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
+const $q = useQuasar();
 // Computed property for separation-related reasons
 const isSeparated = computed(() => {
   return [
@@ -26,6 +28,29 @@ const isSeparated = computed(() => {
   ].includes(data.value.reason);
 });
 
+const isExcluded = computed(() => {
+  return [
+    "SICK LEAVE",
+    "SUSPENSION",
+    "MATERNITY LEAVE",
+    "EXHAUSTED VL/SL CREDIT",
+    "TEMPORARY PAYROLL EXCLUSION",
+    "RETIRED",
+    "DECEASED",
+    "RESIGNED",
+    "TERMINATED",
+    "RETRENCHED",
+    "END OF CONTRACT",
+    "AWOL",
+  ].includes(data.value.reason);
+});
+
+const isIncluded = computed(() => {
+  return ["NEW HIRED", "RETURN TO WORK", "RESUME PAYROLL"].includes(
+    data.value.reason
+  );
+});
+
 // Watchers to handle input dependencies and clear conflicting values
 watch(
   () => data.value.reason,
@@ -33,37 +58,82 @@ watch(
     if (!isSeparated.value) {
       data.value.separation = null; // Clear separation if reason doesn't require it
     }
-  }
-);
 
-watch(
-  () => data.value.include,
-  (newValue) => {
-    if (newValue) {
-      data.value.exclude = null;
-      data.value.separation = null;
+    if (isIncluded.value) {
+      data.value.include = null; // Clear exclude if reason requires inclusion
+    }
+
+    if (isExcluded.value) {
+      data.value.exclude = null; // Clear include if reason requires exclusion
     }
   }
 );
 
-watch(
-  () => data.value.exclude,
-  (newValue) => {
-    if (newValue) {
-      data.value.include = null;
-    }
-  }
-);
+// watch(
+//   () => data.value.include,
+//   (newValue) => {
+//     if (newValue) {
+//       data.value.exclude = null;
+//       data.value.separation = null;
+//     }
+//   }
+// );
 
-// Computed properties for enabling/disabling fields
-const isSeparationDisabled = computed(
-  () => !isSeparated.value || !!data.value.include
-);
-
-const isIncludeDisabled = computed(() => !!data.value.exclude);
-const isExcludeDisabled = computed(() => !!data.value.include);
+// watch(
+//   () => data.value.exclude,
+//   (newValue) => {
+//     if (newValue) {
+//       data.value.include = null;
+//     }
+//   }
+// );
 
 const showDialog = () => {
+  if (isIncluded.value) {
+    if (!data.value.include) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate inclusion date!",
+      });
+      return;
+    }
+  }
+
+  if (isSeparated.value) {
+    if (!data.value.separation && !data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate separation and exclusion date!",
+      });
+      return;
+    }
+
+    if (!data.value.separation) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate separation date!",
+      });
+    }
+
+    if (!data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate exclusion date!",
+      });
+      return;
+    }
+  }
+
+  if (isExcluded.value) {
+    if (!data.value.exclude) {
+      $q.notify({
+        type: "negative",
+        message: "Please indicate exclusion date!",
+      });
+      return;
+    }
+  }
+
   dialog.value.show = true;
   dialog.value.action = action;
 };
@@ -101,19 +171,20 @@ const showDialog = () => {
           v-model="data.reason"
         />
       </div>
+
       <div class="row">
         <q-input
           class="col-xs-12 col-md-4 q-pa-md"
           label="Separation Date"
           outlined
           readonly
-          :disable="isSeparationDisabled"
+          :disable="!isSeparated"
           v-model="data.separation"
         >
           <template v-slot:append>
             <q-icon name="event">
               <q-popup-proxy
-                v-if="!isSeparationDisabled"
+                v-if="isSeparated"
                 cover
                 transition-show="scale"
                 transition-hide="scale"
@@ -129,13 +200,13 @@ const showDialog = () => {
           label="Include to payroll"
           outlined
           readonly
-          :disable="isIncludeDisabled || !isSeparationDisabled"
+          :disable="!isIncluded"
           v-model="data.include"
         >
           <template v-slot:append>
             <q-icon name="event">
               <q-popup-proxy
-                v-if="!isIncludeDisabled || !isSeparationDisabled"
+                v-if="isIncluded"
                 cover
                 transition-show="scale"
                 transition-hide="scale"
@@ -151,13 +222,13 @@ const showDialog = () => {
           label="Exclude to payroll"
           outlined
           readonly
-          :disable="isExcludeDisabled"
+          :disable="!isExcluded"
           v-model="data.exclude"
         >
           <template v-slot:append>
             <q-icon name="event">
               <q-popup-proxy
-                v-if="!isExcludeDisabled"
+                v-if="isExcluded"
                 cover
                 transition-show="scale"
                 transition-hide="scale"

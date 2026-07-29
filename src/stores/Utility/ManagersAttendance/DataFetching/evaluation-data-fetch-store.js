@@ -1,32 +1,17 @@
 import { defineStore } from "pinia";
-import { api } from "src/boot/axios";
+import {
+  fetchAttendanceEmployeeInformation,
+  fetchManagersAttendanceOptions,
+} from "src/services/utility/attendanceDataService";
 
-const storeName = "evaluation-data-fetching-store";
+const storeName = "managers-attendance-data-store";
 
-export const useEvalDataFetch = defineStore(storeName, () => {
+export const useManagersAttendanceDataStore = defineStore(storeName, () => {
   // Employee Info
-  const getEmployeeInformation = async (EmpID) => {
-    const response = await api.get(
-      `/api/utility/employee-information/get-employee-information/${EmpID}`
-    );
+  const getEmployeeInformation = async (EmpID) =>
+    fetchAttendanceEmployeeInformation(EmpID);
 
-    return response;
-  };
-
-  const getAllManagers = async () => {
-    const response = await api.get(`/api/utility/libraries/managers`);
-    const { data } = response;
-
-    if (data.length > 0) {
-      const result = data.map((ee) => ({
-        value: ee.EmpID,
-        label: ee.wname.trim(),
-      }));
-
-      return result;
-    }
-    return [];
-  };
+  const getAllManagers = async () => fetchManagersAttendanceOptions();
 
   return {
     getAllManagers,

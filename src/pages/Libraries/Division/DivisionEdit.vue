@@ -23,6 +23,8 @@ let initialValue = {
   Landline: "",
   BrAddress: "",
   BranchID: "",
+  BrName: "",
+  report_details: "",
 };
 
 const dialog = reactive({

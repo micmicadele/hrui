@@ -1,6 +1,7 @@
 <script setup>
 import moment from "moment";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
+import { useQuasar } from "quasar";
 import { ref, toRefs, watch } from "vue";
 
 const props = defineProps({
@@ -9,6 +10,7 @@ const props = defineProps({
 
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
+const $q = useQuasar();
 const message = ref("");
 
 const checkIfForDA = async () => {
@@ -23,6 +25,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -32,6 +38,8 @@ watch(
   () => [data.value[data.value.type].UtTime],
   ([newValStart]) => {
     if (newValStart) {
+      message.value = "";
+
       data.value[data.value.type].UtDate =
         moment(newValStart).format("YYYY/MM/DD");
 

@@ -20,6 +20,7 @@ const is_hr = SessionStorage.getItem("is_hr");
 const Employee = router.currentRoute.value.params.empid;
 
 const initialValue = {
+  soloParentStatus: false,
   EmpID: Employee,
   Fname: "",
   Mname: "",
@@ -118,7 +119,7 @@ const details = reactive(initialValue);
 
 const getDetails = async () => {
   isSubmitting.value = true;
-  const response = await infoSheetStore.getEmployeeInformation(Employee);
+  const response = await infoSheetStore.getEmployeeInformation(Employee, empid);
 
   const { data } = response;
 
@@ -151,47 +152,47 @@ const storeData = async () => {
     return;
   }
 
-  if (
-    checkTypeOf(details.hregion) == "" ||
-    checkTypeOf(details.pregion) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Region is required.`,
-    });
+  // if (
+  //   checkTypeOf(details.hregion) == "" ||
+  //   checkTypeOf(details.pregion) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Region is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (
-    checkTypeOf(details.hprovince) == "" ||
-    checkTypeOf(details.pprovince) == ""
-  ) {
-    $q.notify({
-      type: "negative",
-      message: `Province is required.`,
-    });
+  // if (
+  //   checkTypeOf(details.hprovince) == "" ||
+  //   checkTypeOf(details.pprovince) == ""
+  // ) {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Province is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
-    $q.notify({
-      type: "negative",
-      message: `City is required.`,
-    });
+  // if (checkTypeOf(details.hcity) == "" || checkTypeOf(details.pcity) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `City is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
-  if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
-    $q.notify({
-      type: "negative",
-      message: `Barangay is required.`,
-    });
+  // if (checkTypeOf(details.hbrgy) == "" || checkTypeOf(details.pbrgy) == "") {
+  //   $q.notify({
+  //     type: "negative",
+  //     message: `Barangay is required.`,
+  //   });
 
-    return;
-  }
+  //   return;
+  // }
 
   const formData = {
     ...details,
@@ -259,6 +260,7 @@ const storeData = async () => {
 
     link.dashboard_page();
   } catch (error) {
+    console.log(error);
     if (error?.response?.data?.override == 0) {
       //ask if they want to override then re submit with override = 1
       $q.dialog({

@@ -1,4 +1,5 @@
 <script setup>
+import { useQuasar } from "quasar";
 import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 import { ref, toRefs, watch } from "vue";
 
@@ -9,6 +10,7 @@ const props = defineProps({
 const { data } = toRefs(props);
 const lvobotwfhStore = useLVOBOTWFHStore();
 const message = ref("");
+const $q = useQuasar();
 
 const checkIfForDA = async () => {
   const formData = {
@@ -22,6 +24,10 @@ const checkIfForDA = async () => {
     message.value = "";
   } catch (error) {
     message.value = `${error?.response?.data?.message || ""}`;
+    $q.notify({
+      type: "negative",
+      message: `${error?.response?.data?.message || ""}`,
+    });
   } finally {
     return;
   }
@@ -31,6 +37,7 @@ watch(
   () => [data.value[data.value.type].Date2],
   ([newValStart]) => {
     if (newValStart) {
+      message.value = "";
       checkIfForDA();
       return;
     }
@@ -45,7 +52,8 @@ watch(
     <q-input
       outlined
       label="Scheduled Rest Day"
-      class="col-xs-12 col-md-4 q-pa-md"
+      readonly
+      class="col-xs-12 col-md-6 q-pa-md"
       v-model="data[data.type].Date1"
       mask="date"
       :rules="['date']"
@@ -66,7 +74,8 @@ watch(
     <q-input
       outlined
       label="New Rest Day"
-      class="col-xs-12 col-md-4 q-pa-md"
+      readonly
+      class="col-xs-12 col-md-6 q-pa-md"
       v-model="data[data.type].Date2"
       mask="date"
       :rules="['date']"
@@ -82,13 +91,6 @@ watch(
           </q-popup-proxy>
         </q-icon>
       </template>
-    </q-input>
-    <q-input
-      outlined
-      label="No of Days"
-      class="col-xs-12 col-md-4 q-pa-md"
-      v-model="data[data.type].numdays"
-    >
     </q-input>
   </div>
   <div class="row">

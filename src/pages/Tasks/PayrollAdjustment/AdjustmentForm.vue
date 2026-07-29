@@ -130,14 +130,15 @@ const totalAmount = computed(() => {
       computed = data.value.computed_amt;
     }
 
-    data.value.computed_amt = computed;
-    data.value.excess_amt = excess;
-    data.value.amt = computed + excess;
-
     //indicate if deduction or not
     let multiplier = data.value.is_deduction == true ? -1 : 1;
 
-    const total = data.value.amt * multiplier;
+    data.value.computed_amt = computed.toFixed(4) * multiplier;
+    data.value.excess_amt = excess.toFixed(4) * multiplier;
+    data.value.amt = (computed + excess).toFixed(4) * multiplier;
+
+    const total = (computed + excess) * multiplier;
+
     return total.toFixed(2);
   };
 
@@ -431,6 +432,7 @@ onMounted(async () => {
           outlined
           readonly
           type="number"
+          step="any"
           class="col-xs-12 col-md-3 q-pa-md"
           label="Excess"
           v-model="data.excess_amt"
@@ -439,6 +441,7 @@ onMounted(async () => {
         <q-input
           outlined
           readonly
+          step="any"
           class="col-xs-12 col-md-3 q-pa-md"
           label="Total"
           v-model="totalAmount"
