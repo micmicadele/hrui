@@ -9,6 +9,7 @@ import { useQuasar } from "quasar";
 import { columns } from "./constants/columns";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import moment from "moment";
 
 const rows = ref([]);
 const utilityStore = useUtilityStore();
@@ -59,7 +60,7 @@ watch(dateFrom, (newVal) => {
   const mm = String(lastDay.getMonth() + 1).padStart(2, "0");
   const dd = String(lastDay.getDate()).padStart(2, "0");
 
-  dateTo.value = `${yyyy}-${mm}-${dd}`;
+  dateTo.value = newVal;
 });
 const filterBranch = (val, update) => {
   if (val === "") {
@@ -108,8 +109,8 @@ const Extract = async () => {
   try {
     const response = await tlExtractStore.extract(
       selectedBranch.value,
-      dateFrom.value,
-      dateTo.value
+      moment(dateFrom.value).format("YYYY-MM-DD"),
+      moment(dateTo.value).format("YYYY-MM-DD")
     );
 
     if (response.status == 200) {
@@ -156,13 +157,14 @@ onMounted(fetchBranches);
           clearable
           @filter="filterBranch"
           :options="filtredBranch"
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
         />
 
         <q-input
           outlined
-          label="Date From"
-          class="col-xs-12 col-md-4 q-pa-md"
+          label="From"
+          readonly
+          class="col-xs-12 col-md-3 q-pa-md"
           v-model="dateFrom"
           clearable
         >
@@ -173,7 +175,15 @@ onMounted(fetchBranches);
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="dateFrom" mask="YYYY-MM-DD">
+                <q-date
+                  v-model="dateFrom"
+                  mask="YYYY-MM-DD"
+                  :default-year-month="
+                    dateFrom
+                      ? moment(dateFrom).format('YYYY/MM')
+                      : moment().format('YYYY/MM')
+                  "
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -185,8 +195,9 @@ onMounted(fetchBranches);
 
         <q-input
           outlined
-          label="Date To"
-          class="col-xs-12 col-md-4 q-pa-md"
+          label="To"
+          readonly
+          class="col-xs-12 col-md-3 q-pa-md"
           v-model="dateTo"
           clearable
         >
@@ -197,7 +208,15 @@ onMounted(fetchBranches);
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date v-model="dateTo" mask="YYYY-MM-DD">
+                <q-date
+                  v-model="dateTo"
+                  mask="YYYY-MM-DD"
+                  :default-year-month="
+                    dateTo
+                      ? moment(dateTo).format('YYYY/MM')
+                      : moment().format('YYYY/MM')
+                  "
+                >
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -227,8 +246,9 @@ onMounted(fetchBranches);
         :rows-per-page-options="[10, 20]"
         no-data-label="No Records Available."
       >
-        <template v-slot:top>
+        <template v-slot:top-right>
           <q-input
+            outlined
             borderless
             dense
             debounce="300"

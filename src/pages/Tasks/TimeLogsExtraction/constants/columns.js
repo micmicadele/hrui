@@ -1,13 +1,13 @@
 export const columns = [
-  {
-    name: "no",
-    required: true,
-    label: "#",
-    align: "left",
-    field: "no",
-    format: (val) => `${val}`,
-    sortable: true,
-  },
+  // {
+  //   name: "no",
+  //   required: true,
+  //   label: "#",
+  //   align: "left",
+  //   field: "no",
+  //   format: (val) => `${val}`,
+  //   sortable: true,
+  // },
   {
     name: "UserID",
     required: true,
