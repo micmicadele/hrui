@@ -40,6 +40,7 @@ const batchJdReviews = reactive({});
 const sourcePeriodEvaluationCache = new Map();
 const evaluationFormPayloadCache = new Map();
 const evaluationFormResponsibilitiesCache = new Map();
+const resolvedPositionJobDescriptionCache = new Map();
 const newPeriodFromPopup = ref(null);
 const newPeriodToPopup = ref(null);
 const recopySourceFromPopup = ref(null);
@@ -264,12 +265,16 @@ const normalizeJobDescriptionPayload = (payload) => {
     ];
   }
 
-  const hasNestedRows = rows.some((row) => Array.isArray(row?.children));
+  const hasNestedRows = rows.some(
+    (row) => Array.isArray(row?.children) || Array.isArray(row?.subDescription)
+  );
 
   if (hasNestedRows) {
     return sortJobDescriptionRows(rows).map((parent) => ({
       ...parent,
-      children: sortJobDescriptionRows(parent.children || []),
+      children: sortJobDescriptionRows(
+        parent.children || parent.subDescription || []
+      ),
     }));
   }
 
@@ -322,6 +327,10 @@ const getEmployeePosition = (employee) =>
   "-";
 
 const getEmployeePositionId = (employee) =>
+  employee?.current_position_id ||
+  employee?.CurrentPositionID ||
+  employee?.currentPositionID ||
+  employee?.currentPositionId ||
   employee?.position_uid ||
   employee?.PositionUID ||
   employee?.positionUID ||
@@ -339,6 +348,17 @@ const getEmployeePositionId = (employee) =>
   employee?.PosID ||
   "";
 
+const getEvaluationPositionId = (evaluation) =>
+  evaluation?.previous_position_id ||
+  evaluation?.PreviousPositionID ||
+  evaluation?.position_id ||
+  evaluation?.PositionID ||
+  evaluation?.positionID ||
+  evaluation?.positionId ||
+  evaluation?.posid ||
+  evaluation?.PosID ||
+  "";
+
 const normalizePositionName = (position) =>
   String(position || "")
     .normalize("NFKD")
@@ -346,6 +366,30 @@ const normalizePositionName = (position) =>
     .replace(/[‐‑‒–—―]/g, "-")
     .replace(/\s+/g, " ")
     .toLowerCase();
+
+const stripActingDesignation = (position) =>
+  normalizePositionName(position).replace(/^acting(?:\s*[-/]\s*|\s+)/, "");
+
+const hasActingDesignation = (position) =>
+  /^acting(?:\s*[-/]\s*|\s+)/.test(normalizePositionName(position));
+
+const isActingDesignationOnlyPositionChange = (
+  currentPosition,
+  previousPosition
+) => {
+  const normalizedCurrentPosition = normalizePositionName(currentPosition);
+  const normalizedPreviousPosition = normalizePositionName(previousPosition);
+
+  return (
+    normalizedCurrentPosition &&
+    normalizedPreviousPosition &&
+    normalizedCurrentPosition !== normalizedPreviousPosition &&
+    hasActingDesignation(currentPosition) !==
+      hasActingDesignation(previousPosition) &&
+    stripActingDesignation(currentPosition) ===
+      stripActingDesignation(previousPosition)
+  );
+};
 
 const normalizePositionMatchValue = (position) =>
   String(position || "")
@@ -377,9 +421,15 @@ const getEmployeeReviewKey = (employee) => String(getEmployeeId(employee) || "")
 const getResponsibilityText = (responsibility) =>
   typeof responsibility === "object"
     ? responsibility.text ||
+      responsibility.Text ||
       responsibility.description ||
+      responsibility.Description ||
       responsibility.attribute ||
+      responsibility.Attribute ||
       responsibility.title ||
+      responsibility.Title ||
+      responsibility.desc ||
+      responsibility.Desc ||
       ""
     : responsibility;
 
@@ -529,7 +579,7 @@ const isSelectedSourcePeriodEvaluation = (evaluation) => {
 };
 
 const getEvaluationPeriodPosition = (evaluation) => ({
-  id: getEmployeePositionId(evaluation),
+  id: getEvaluationPositionId(evaluation),
   name:
     getReviewPositionValue(evaluation, [
       "Position",
@@ -639,7 +689,7 @@ const mapJobDescriptionHierarchyToResponsibilities = (hierarchy = []) =>
       text: getJobDescriptionText(parent),
       uid: parent?.uid || parent?.id || parent?.UID || parent?.ID || null,
       ordinal: parent?.ordinal || parent?.order || parent?.Ordinal || parent?.Order,
-      children: toArray(parent.children).map((child) => ({
+      children: toArray(parent.children || parent.subDescription).map((child) => ({
         text: getJobDescriptionText(child),
         uid: child?.uid || child?.id || child?.UID || child?.ID || null,
         ordinal:
@@ -724,6 +774,89 @@ const getPreviousEvaluationFormResponsibilities = (payload) =>
       };
     })
     .filter((responsibility) => responsibility.text);
+
+const normalizeResponsibilityFingerprintText = (value) =>
+  String(value || "")
+    .normalize("NFKD")
+    .trim()
+    .replace(/[\u2010-\u2015]/g, "-")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+
+const buildResponsibilitiesFingerprint = (responsibilities = []) =>
+  responsibilities
+    .map((responsibility) => {
+      const parentText = normalizeResponsibilityFingerprintText(
+        getResponsibilityText(responsibility)
+      );
+      const childText = toArray(responsibility?.children)
+        .map((child) =>
+          normalizeResponsibilityFingerprintText(getResponsibilityText(child))
+        )
+        .filter(Boolean)
+        .join(">");
+
+      return [parentText, childText].filter(Boolean).join(">");
+    })
+    .filter(Boolean)
+    .join("|");
+
+const flattenResponsibilityText = (responsibilities = []) =>
+  responsibilities
+    .flatMap((responsibility) => [
+      normalizeResponsibilityFingerprintText(getResponsibilityText(responsibility)),
+      ...toArray(responsibility?.children).map((child) =>
+        normalizeResponsibilityFingerprintText(getResponsibilityText(child))
+      ),
+    ])
+    .filter(Boolean)
+    .join("|");
+
+const hasSameJobDescriptionResponsibilities = (
+  previousResponsibilities = [],
+  currentResponsibilities = []
+) => {
+  const previousFingerprint = buildResponsibilitiesFingerprint(
+    previousResponsibilities
+  );
+  const currentFingerprint = buildResponsibilitiesFingerprint(
+    currentResponsibilities
+  );
+  const previousFlatText = flattenResponsibilityText(previousResponsibilities);
+  const currentFlatText = flattenResponsibilityText(currentResponsibilities);
+
+  return (
+    (Boolean(previousFingerprint && currentFingerprint) &&
+      previousFingerprint === currentFingerprint) ||
+    (Boolean(previousFlatText && currentFlatText) &&
+      previousFlatText === currentFlatText)
+  );
+};
+
+const getResolvedPositionResponsibilities = async ({ positionId, position }) => {
+  const cacheKey = [
+    normalizePositionId(positionId),
+    normalizePositionMatchValue(position),
+  ].join("|");
+
+  if (resolvedPositionJobDescriptionCache.has(cacheKey)) {
+    return resolvedPositionJobDescriptionCache.get(cacheKey);
+  }
+
+  const response = await api.get("/api/evaluation/position-job-description", {
+    params: {
+      position_id: positionId || undefined,
+      position: position || undefined,
+    },
+  });
+  const responsibilities = mapJobDescriptionHierarchyToResponsibilities(
+    normalizeJobDescriptionPayload(response.data?.data || [])
+  );
+
+  resolvedPositionJobDescriptionCache.set(cacheKey, responsibilities);
+
+  return responsibilities;
+};
 
 const ensureBatchJdReview = (employee) => {
   const key = getEmployeeReviewKey(employee);
@@ -1871,6 +2004,9 @@ const loadPreviousEvaluationReview = async (employee) => {
       ]) || getEmployeePosition(employee);
     const normalizedCurrentPosition = normalizePositionName(currentPosition);
     const normalizedPreviousPosition = normalizePositionName(previousPosition);
+    const currentPositionId =
+      getEmployeePositionId(employee) || getEmployeePositionId(latestEvaluation);
+    const previousPositionId = getEvaluationPositionId(latestEvaluation);
 
     review.previousPosition = previousPosition;
     review.positionVerified = Boolean(
@@ -1879,6 +2015,32 @@ const loadPreviousEvaluationReview = async (employee) => {
     review.positionMismatch =
       !review.positionVerified ||
       normalizedCurrentPosition !== normalizedPreviousPosition;
+
+    if (
+      review.positionMismatch &&
+      isActingDesignationOnlyPositionChange(currentPosition, previousPosition)
+    ) {
+      try {
+        const [currentResponsibilities, previousResponsibilities] =
+          await Promise.all([
+            getResolvedPositionResponsibilities({
+              positionId: currentPositionId,
+              position: currentPosition,
+            }),
+            getResolvedPositionResponsibilities({
+              positionId: previousPositionId,
+              position: previousPosition,
+            }),
+          ]);
+
+        review.positionMismatch = !hasSameJobDescriptionResponsibilities(
+          previousResponsibilities,
+          currentResponsibilities
+        );
+      } catch (error) {
+        review.positionMismatch = true;
+      }
+    }
 
     if (review.positionMismatch) {
       loadSamePositionJdSources(employee);
