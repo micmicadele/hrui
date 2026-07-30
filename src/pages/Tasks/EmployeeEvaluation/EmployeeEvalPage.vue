@@ -860,7 +860,12 @@ const printEvaluation = async (row) => {
 };
 
 const getPositionId = (row) =>
-  row?.position_id || row?.PosID || row?.positionId || row?.pos_id;
+  row?.position_id ||
+  row?.PosID ||
+  row?.positionId ||
+  row?.pos_id ||
+  row?.PositionID ||
+  row?.positionID;
 
 const getEmployeeName = (row) =>
   row?.Wname || row?.wname || row?.employee_name || row?.EmployeeName || "";
