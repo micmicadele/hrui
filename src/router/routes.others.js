@@ -174,5 +174,17 @@ export const others = {
       component: () =>
         import("pages/Others/RetroactiveDatesApproval/PendingApprovals.vue"),
     },
+
+    {
+      path: "/others/posted-exit-interviews",
+      name: "hr-route-posted-exit-interview-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Posted Exit Interviews",
+      },
+      component: () =>
+        import("pages/Others/PostedExitInterview/PostedInterviews.vue"),
+    },
   ],
 };

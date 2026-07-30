@@ -85,7 +85,7 @@ const confirmAction = (val) => {
     "Are you sure you want to " +
     val.action +
     (itemCount > 1 ? " these" : " this") +
-    "  leave credit modification" +
+    "  request" +
     (itemCount > 1 ? "s?" : "?");
   row_val.value = val;
 };

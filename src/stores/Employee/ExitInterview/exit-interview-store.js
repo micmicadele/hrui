@@ -23,12 +23,20 @@ export const useExitInterviewStore = defineStore(storeName, () => {
   const generateSummaryReport = (start_date, end_date) =>
     exitInterviewService.generateSummaryReport(start_date, end_date);
 
+  const markNotificationAsRead = (formData) =>
+    exitInterviewService.markNotificationAsRead(formData);
+
+  const getNotifications = (EmpID) =>
+    exitInterviewService.getNotifications(EmpID);
+
   return {
     getAllExitInterview,
     getAssessmentDetails,
     generateSummaryReport,
     updateAssessment,
     setInterview,
+    markNotificationAsRead,
+    getNotifications,
     tagAsDone,
     printExitInterviewDetails,
   };

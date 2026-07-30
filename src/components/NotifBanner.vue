@@ -115,6 +115,7 @@ const route_directory = {
   3: "hr-route-manpower-request-dashboard",
   4: "hr-route-coe-dashboard",
   5: "hr-route-entry-interview-dashboard",
+  6: "hr-route-posted-exit-interview-dashboard",
   7: "hr-route-approval-dashboard",
   8: "hr-route-scheduled-leave-approval-dashboard",
   9: "hr-route-suspension-entry-approval-dashboard",

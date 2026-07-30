@@ -21,8 +21,7 @@ const createInterviewService = ({
   fetchDetails: (headId, employeeId) =>
     apiClient.get(detailsPath(headId, employeeId)),
 
-  updateAssessment: (formData, id) =>
-    apiClient.patch(updatePath(id), formData),
+  updateAssessment: (formData, id) => apiClient.patch(updatePath(id), formData),
 
   setInterview: (formData, id) =>
     apiClient.patch(setInterviewPath(id), formData),
@@ -36,13 +35,15 @@ export const entryInterviewService = {
     listPath: () => `/api/employee/entry-interview`,
     detailsPath: (headId, employeeId) =>
       `/api/employee/entry-interview/show/${headId}/${employeeId}`,
+
     updatePath: (id) => `api/employee/entry-interview/update/${id}`,
     setInterviewPath: (id) => `api/employee/entry-interview/setInterview/${id}`,
     tagAsDonePath: (headId, employeeId) =>
       `api/employee/entry-interview/tagInterviewAsFinished/${headId}/${employeeId}`,
   }),
 
-  save: (formData) => apiClient.post(`/api/employee/entry-interview/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/entry-interview/save`, formData),
 
   print: (id) => apiClient.get(`/api/employee/entry-interview/print/${id}`),
 };
@@ -56,6 +57,7 @@ export const exitInterviewService = {
     }),
     detailsPath: (headId, employeeId) =>
       `/api/employee/exit-interview/show/${headId}/${employeeId}`,
+
     updatePath: (id) => `api/employee/exit-interview/update/${id}`,
     setInterviewPath: (id) => `api/employee/exit-interview/setInterview/${id}`,
     tagAsDonePath: (headId, employeeId) =>
@@ -74,6 +76,15 @@ export const exitInterviewService = {
       },
     });
   },
+
+  markNotificationAsRead: (formData) =>
+    apiClient.post(
+      `/api/employee/exit-interview/mark-interviews-as-read`,
+      formData
+    ),
+
+  getNotifications: (EmpID) =>
+    apiClient.get(`/api/employee/exit-interview/posted-interviews/${EmpID}`),
 
   generateSummaryReport: (startDate, endDate) =>
     requestPrintBlob({
