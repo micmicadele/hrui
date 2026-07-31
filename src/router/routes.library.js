@@ -276,21 +276,21 @@ export const library = {
         groupName: "Libraries",
         show: true,
         icon: "event_available",
-        linkLabel: "Contractuals",
-        title: "Contractuals Profiling",
+        linkLabel: "Non-Regular Personnel",
+        title: "Non-Regular Personnel Profiling",
         MenuCode: "900800",
       },
       component: () =>
         import("pages/Libraries/Contractuals/ContractualsPage.vue"),
     },
     {
-      path: "/libraries/contractuals-profiling",
+      path: "/libraries/contractuals-profiling-add",
       name: "hr-route-contractuals-add",
       meta: {
         requiresAuth: true,
         show: false,
-        linkLabel: "Contractuals",
-        title: "Contractuals Profiling",
+        linkLabel: "Non-Regular Personnel",
+        title: "New Non-Regular Personnel",
       },
       component: () =>
         import("pages/Libraries/Contractuals/ContractualsAdd.vue"),

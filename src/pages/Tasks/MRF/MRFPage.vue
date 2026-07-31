@@ -214,13 +214,18 @@ watch(
   () => tab.value,
   (newVal, oldVal) => {
     rows.value = dump_val.value;
-    if (newVal != "") {
+    if (newVal != "" && newVal != "active") {
       if (newVal == 6) {
         rows.value = rows.value.filter((row) => row.active == 0);
         return;
       }
 
       rows.value = rows.value.filter((row) => row.status == newVal);
+      return;
+    }
+
+    if (newVal == "active") {
+      rows.value = rows.value.filter((row) => row.status != 6);
       return;
     }
   }
@@ -285,8 +290,8 @@ const headers = {
     "First Name: 'firstname'",
     "Middle Name (Optional): 'middlename'",
     "Last Name: 'lastname'",
-    "Employement Status (Probationary etc): 'status'",
-    "Applicant Source: 'source'",
+    "Applicant Source (optional) : 'source'",
+    "Applicant Status : 'status'",
   ],
 };
 
@@ -382,7 +387,8 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Active" />
+          <q-tab :ripple="{ color: 'primary' }" name="active" label="Active" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
           <q-tab
             :ripple="{ color: 'primary' }"

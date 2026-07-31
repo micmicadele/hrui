@@ -7,6 +7,7 @@ import { useRouter } from "vue-router";
 import ContractualsForm from "./ContractualsForm.vue";
 import { useQuasar } from "quasar";
 import { useContractualsStore } from "src/stores/Libraries/Contractuals/contractuals-store.js";
+import moment from "moment";
 
 const link = redirect();
 const contractualStore = useContractualsStore();
@@ -15,6 +16,15 @@ const isSubmitting = ref(false);
 const initialValue = {
   empid: null,
   fullname: "",
+  added_on: moment().format("YYYY-MM-DD"),
+  firstname: "",
+  middlename: "",
+  lastname: "",
+  suffix: "",
+  birthdate: "",
+  contactnumber: "",
+  email: "",
+  address: "",
   type: "",
 };
 

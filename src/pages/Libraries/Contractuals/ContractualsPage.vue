@@ -143,10 +143,7 @@ const extractLogs = async (type) => {
     });
 
     if (type == "print") {
-      openBlobUrl(
-        response,
-        "contractual_logs_" + formData.Employee
-      );
+      openBlobUrl(response, "contractual_logs_" + formData.Employee);
     } else {
       //csv
       exportDataToCSV(response, "contractual_logs_" + formData.Employee);
@@ -201,6 +198,7 @@ const extractLogs = async (type) => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab :ripple="{ color: 'primary' }" name="intern" label="INTERN" />
           <q-tab :ripple="{ color: 'primary' }" name="sec" label="SEC" />
           <q-tab :ripple="{ color: 'primary' }" name="fav" label="FAV" />
         </q-tabs>
