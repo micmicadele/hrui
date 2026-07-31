@@ -7,9 +7,15 @@ import { useQuasar, SessionStorage } from "quasar";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import { useRouter } from "vue-router";
 import MRFForm from "./MRFForm.vue";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { usePositionStore } from "src/stores/Libraries/Positions/position-store";
 
 const link = redirect();
+const { openBlobUrl } = usePrintBlob();
 const mrfStore = useMRFStore();
+const { notifyError, notifySuccess } = useAsyncAction();
+const positionStore = usePositionStore();
 const isSubmitting = ref(false);
 const router = useRouter();
 const name = SessionStorage.getItem("user_name");
@@ -17,6 +23,7 @@ const empid = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {
+  PosID: null,
   jobDescriptionId: "",
   rsNo: "",
   branch: "",
@@ -53,6 +60,29 @@ const dialog = reactive({
 
 const data = reactive(initialValue);
 const $q = useQuasar();
+
+const printMRF = async (id) => {
+  try {
+    const response = await mrfStore.printMRF(id);
+    openBlobUrl(response, "mrf_" + id);
+  } catch (error) {
+    notifyError(
+      error,
+      "Failed to print mrf, please try printing on the dashboard."
+    );
+  }
+};
+
+const printPositionDetails = async (position_id) => {
+  try {
+    const response = await positionStore.printPositionDetails(position_id);
+    openBlobUrl(response, `job_description_${position_id}`);
+  } catch (error) {
+    notifyError(error, "Error printing position details.");
+  }
+
+  return;
+};
 
 const storeData = async () => {
   isSubmitting.value = true;
@@ -135,6 +165,11 @@ const storeData = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    //add print
+    await printMRF(response?.data?.rsno);
+    //print jd
+    await printPositionDetails(formData.PosID);
 
     link.dashboard_page();
   } catch (error) {

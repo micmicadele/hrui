@@ -41,6 +41,12 @@ export const useMRFStore = defineStore(storeName, () => {
     });
   };
 
+  const printJobDescription = async (id, posid) => {
+    return requestPrintBlob({
+      url: `/api/tasks/mrf/print-jd/${id}/${posid ?? 0}`,
+    });
+  };
+
   const getAllMRF = async () => {
     const response = await api.get(`/api/tasks/mrf`);
     const { data } = response;
@@ -249,5 +255,6 @@ export const useMRFStore = defineStore(storeName, () => {
     fetchDivisions,
     fetchDepartments,
     extractGraphData,
+    printJobDescription,
   };
 });

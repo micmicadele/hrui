@@ -61,7 +61,21 @@ const printMRF = async () => {
   isLoading.value = true;
   try {
     const response = await mrfStore.printMRF(row_id.value);
-    openBlobUrl(response, "mrf");
+    openBlobUrl(response, "mrf_" + row_id.value);
+  } catch (error) {
+    notifyError(error, "No Data");
+  }
+  isLoading.value = false;
+};
+
+const printJobDescription = async () => {
+  isLoading.value = true;
+  try {
+    const response = await mrfStore.printJobDescription(
+      row_id.value?.rsno,
+      row_id.value?.PosID
+    );
+    openBlobUrl(response, "jd_" + row_id.value?.rsno);
   } catch (error) {
     notifyError(error, "No Data");
   }
@@ -150,7 +164,7 @@ const dialog = reactive({
   show: false,
   action: printMRF,
   icon: "print",
-  title: "Print this MRF?",
+  title: "Are you sure?",
   label: "Confirm",
   data: data,
   type: "",
@@ -170,6 +184,12 @@ const confirmAction = (id, type) => {
     case "print":
       dialog.action = printMRF;
       dialog.title = "Print this MRF?";
+      break;
+
+    case "print jd":
+      dialog.icon = "print";
+      dialog.action = printJobDescription;
+      dialog.title = "Print job description?";
       break;
     case "recommend":
       dialog.action = approveMRF;
@@ -362,7 +382,7 @@ onMounted(async () => {
           class="text-secondary"
         >
           <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="0" label="Sourcing" />
+          <q-tab :ripple="{ color: 'primary' }" name="0" label="Active" />
           <q-tab :ripple="{ color: 'primary' }" name="1" label="Interview" />
           <q-tab
             :ripple="{ color: 'primary' }"
@@ -457,18 +477,63 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn
-            dense
-            round
+          <q-btn-dropdown
+            color="black"
+            push
             flat
+            no-caps
             icon="print"
-            align="center"
-            @click="confirmAction(props.row.rsno, 'print')"
+            label="Print"
           >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Print MRF
-            </q-tooltip>
-          </q-btn>
+            <q-list>
+              <q-item
+                clickable
+                v-close-popup
+                @click="confirmAction(props.row.rsno, 'print')"
+              >
+                <q-item-section avatar>
+                  <q-avatar
+                    icon="edit_document"
+                    color="black"
+                    text-color="white"
+                  />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Request Form</q-item-label>
+                </q-item-section>
+
+                <q-tooltip
+                  content-class="bg-grey-9 text-white"
+                  :offset="[5, 5]"
+                >
+                  Print MRF
+                </q-tooltip>
+              </q-item>
+
+              <q-item
+                clickable
+                v-close-popup
+                @click="
+                  confirmAction(
+                    { PosID: props.row.PosID, rsno: props.row.rsno },
+                    'print jd'
+                  )
+                "
+              >
+                <q-item-section avatar>
+                  <q-avatar
+                    icon="assignment"
+                    color="black"
+                    text-color="white"
+                  />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Job Description</q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+
           <q-btn
             v-if="+props.row.status !== 5"
             dense

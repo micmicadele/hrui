@@ -8,11 +8,19 @@ import { reactive, onMounted, ref } from "vue";
 import MRFForm from "./MRFForm.vue";
 import { useMRFStore } from "src/stores/Tasks/MRF/mrf-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import { usePrintBlob } from "src/composables/usePrintBlob";
+import { useAsyncAction } from "src/composables/useAsyncAction";
+import { usePositionStore } from "src/stores/Libraries/Positions/position-store";
 
 const link = redirect();
+const { openBlobUrl } = usePrintBlob();
+const router = useRouter();
 const is_hr = SessionStorage.getItem("is_hr");
-
+const { notifyError, notifySuccess } = useAsyncAction();
+const positionStore = usePositionStore();
+const rsNumber = router.currentRoute.value.params.id;
 const initialValue = {
+  PosID: null,
   jobDescriptionId: "",
   rsNo: "",
   branch: "",
@@ -47,7 +55,6 @@ const dialog = reactive({
   label: "Update",
 });
 
-const router = useRouter();
 const details = reactive(initialValue);
 const id = ref("");
 const mrfStore = useMRFStore();
@@ -56,7 +63,7 @@ const isSubmitting = ref(false);
 const $q = useQuasar();
 
 const getDetails = async () => {
-  id.value = router.currentRoute.value.params.id;
+  id.value = rsNumber;
   const response = await mrfStore.getMRFDetails(id.value);
   const { data } = response.data;
 
@@ -128,6 +135,29 @@ const getDetails = async () => {
 onMounted(async () => {
   await getDetails();
 });
+
+const printMRF = async () => {
+  try {
+    const response = await mrfStore.printMRF(rsNumber);
+    openBlobUrl(response, "mrf_" + rsNumber);
+  } catch (error) {
+    notifyError(
+      error,
+      "Failed to print mrf, please try printing on the dashboard."
+    );
+  }
+};
+
+const printPositionDetails = async (position_id) => {
+  try {
+    const response = await positionStore.printPositionDetails(position_id);
+    openBlobUrl(response, `job_description_${position_id}`);
+  } catch (error) {
+    notifyError(error, "Error printing position details.");
+  }
+
+  return;
+};
 
 const update = async () => {
   isSubmitting.value = true;
@@ -210,6 +240,11 @@ const update = async () => {
       type: "positive",
       message: `${response.data.message}`,
     });
+
+    //add print
+    await printMRF(response?.data?.rsno);
+    //print jd
+    await printPositionDetails(formData.PosID);
 
     link.dashboard_page();
   } catch (error) {

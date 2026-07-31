@@ -10,6 +10,7 @@ import {
 } from "./constants/options";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import JDPopUp from "./components/JDPopUp.vue";
+import JDAddPopup from "./components/JDAddPopup.vue";
 
 const props = defineProps({
   data: Object,
@@ -85,10 +86,10 @@ watch(
         data.value.chkby = "RIVERA, JOSE ANTONIO VICENCIO";
         break;
       case "Operations":
-        data.value.chkby = "SAYCO, NINO SORIANO";
+        data.value.chkby = "SAYCO, NIÑ0 SORIANO";
         break;
       case "Engineering and Park Operations":
-        data.value.chkby = "SAYCO, NINO SORIANO";
+        data.value.chkby = "SAYCO, NIÑO SORIANO";
         break;
     }
   }
@@ -118,6 +119,18 @@ const jdDialogDetails = reactive({
   label: "Close",
 });
 
+const jdModifyDialog = reactive({
+  show: false,
+  data: {
+    PosID: "",
+    Positn: "",
+    Division: "",
+  },
+  title: "Modification of Job Description",
+  icon: "info",
+  label: "Close",
+});
+
 const handlePositionChange = async (e) => {
   const selectedPosition = options["pos"].dup.find((pos) => pos.Positn === e);
 
@@ -126,11 +139,16 @@ const handlePositionChange = async (e) => {
       const response = await utilityStore.getJobDescription(
         selectedPosition.PosID
       );
-
       //add data to dialog
       jdDialogDetails.data = response.data;
+      data.value.PosID = response?.data?.position?.PosID;
+      jdModifyDialog.data.PosID = response?.data?.position?.PosID;
+      jdModifyDialog.data.Positn = response?.data?.position?.Positn;
     } catch (error) {
       jdDialogDetails.data = [];
+      data.value.PosID = null;
+      jdModifyDialog.data.PosID = "";
+      jdModifyDialog.data.Positn = "";
       console.error("Error fetching job description:", error);
     }
   }
@@ -220,6 +238,19 @@ onMounted(async () => {
               @click.stop="jdDialogDetails.show = true"
             >
               <q-tooltip>See Job Description</q-tooltip></q-btn
+            >
+          </template>
+
+          <template v-if="data.position != ''" v-slot:append>
+            <q-btn
+              class="q-mr-xs"
+              round
+              dense
+              color="primary"
+              icon="add"
+              @click.stop="jdModifyDialog.show = true"
+            >
+              <q-tooltip>Modify Job Description</q-tooltip></q-btn
             >
           </template>
         </q-select>
@@ -428,6 +459,7 @@ onMounted(async () => {
     </CardContainer>
     <!--Dialog Component-->
     <JDPopUp :dialog="jdDialogDetails" />
+    <JDAddPopup :dialog="jdModifyDialog" />
     <FormDialog :dialog="dialog" />
   </q-form>
 </template>
