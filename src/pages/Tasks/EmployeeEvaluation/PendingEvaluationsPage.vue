@@ -19,6 +19,57 @@ const loading = ref(false);
 const rows = ref([]);
 const filter = ref("");
 
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const formatPeriodCover = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  const [year, month] = String(value).split("-");
+  const monthIndex = Number(month) - 1;
+
+  if (!year || monthIndex < 0 || monthIndex > 11) {
+    return value;
+  }
+
+  return `${monthNames[monthIndex]} ${year}`;
+};
+
+const getEvaluationPeriod = (row) => {
+  const period =
+    row.EvaluationPeriod ||
+    row.evaluation_period ||
+    row.period_covered ||
+    "";
+
+  if (period) {
+    return period;
+  }
+
+  const startPeriod =
+    row.StartPeriod || row.Startperiod || row.start_period || row.startperiod;
+  const endPeriod =
+    row.EndPeriod || row.Endperiod || row.end_period || row.endperiod;
+
+  return [formatPeriodCover(startPeriod), formatPeriodCover(endPeriod)]
+    .filter(Boolean)
+    .join(" - ");
+};
+
 const columns = [
   {
     name: "employeeName",
@@ -52,6 +103,13 @@ const columns = [
     label: "Evaluation Type",
     field: (row) =>
       row.Type || row.type || row.evaluation_type || row.EvaluationType || "",
+    align: "left",
+    sortable: true,
+  },
+  {
+    name: "evaluationPeriod",
+    label: "Evaluation Period",
+    field: getEvaluationPeriod,
     align: "left",
     sortable: true,
   },

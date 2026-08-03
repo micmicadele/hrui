@@ -367,13 +367,13 @@ const normalizePositionName = (position) =>
     .replace(/\s+/g, " ")
     .toLowerCase();
 
-const stripActingDesignation = (position) =>
+const removeActingTitle = (position) =>
   normalizePositionName(position).replace(/^acting(?:\s*[-/]\s*|\s+)/, "");
 
-const hasActingDesignation = (position) =>
+const hasActingTitle = (position) =>
   /^acting(?:\s*[-/]\s*|\s+)/.test(normalizePositionName(position));
 
-const isActingDesignationOnlyPositionChange = (
+const isOnlyActingChange = (
   currentPosition,
   previousPosition
 ) => {
@@ -384,10 +384,10 @@ const isActingDesignationOnlyPositionChange = (
     normalizedCurrentPosition &&
     normalizedPreviousPosition &&
     normalizedCurrentPosition !== normalizedPreviousPosition &&
-    hasActingDesignation(currentPosition) !==
-      hasActingDesignation(previousPosition) &&
-    stripActingDesignation(currentPosition) ===
-      stripActingDesignation(previousPosition)
+    hasActingTitle(currentPosition) !==
+      hasActingTitle(previousPosition) &&
+    removeActingTitle(currentPosition) ===
+      removeActingTitle(previousPosition)
   );
 };
 
@@ -775,7 +775,7 @@ const getPreviousEvaluationFormResponsibilities = (payload) =>
     })
     .filter((responsibility) => responsibility.text);
 
-const normalizeResponsibilityFingerprintText = (value) =>
+const cleanJdText = (value) =>
   String(value || "")
     .normalize("NFKD")
     .trim()
@@ -783,15 +783,15 @@ const normalizeResponsibilityFingerprintText = (value) =>
     .replace(/\s+/g, " ")
     .toLowerCase();
 
-const buildResponsibilitiesFingerprint = (responsibilities = []) =>
+const makeJdKey = (responsibilities = []) =>
   responsibilities
     .map((responsibility) => {
-      const parentText = normalizeResponsibilityFingerprintText(
+      const parentText = cleanJdText(
         getResponsibilityText(responsibility)
       );
       const childText = toArray(responsibility?.children)
         .map((child) =>
-          normalizeResponsibilityFingerprintText(getResponsibilityText(child))
+          cleanJdText(getResponsibilityText(child))
         )
         .filter(Boolean)
         .join(">");
@@ -801,29 +801,29 @@ const buildResponsibilitiesFingerprint = (responsibilities = []) =>
     .filter(Boolean)
     .join("|");
 
-const flattenResponsibilityText = (responsibilities = []) =>
+const listJdText = (responsibilities = []) =>
   responsibilities
     .flatMap((responsibility) => [
-      normalizeResponsibilityFingerprintText(getResponsibilityText(responsibility)),
+      cleanJdText(getResponsibilityText(responsibility)),
       ...toArray(responsibility?.children).map((child) =>
-        normalizeResponsibilityFingerprintText(getResponsibilityText(child))
+        cleanJdText(getResponsibilityText(child))
       ),
     ])
     .filter(Boolean)
     .join("|");
 
-const hasSameJobDescriptionResponsibilities = (
+const isSameJd = (
   previousResponsibilities = [],
   currentResponsibilities = []
 ) => {
-  const previousFingerprint = buildResponsibilitiesFingerprint(
+  const previousFingerprint = makeJdKey(
     previousResponsibilities
   );
-  const currentFingerprint = buildResponsibilitiesFingerprint(
+  const currentFingerprint = makeJdKey(
     currentResponsibilities
   );
-  const previousFlatText = flattenResponsibilityText(previousResponsibilities);
-  const currentFlatText = flattenResponsibilityText(currentResponsibilities);
+  const previousFlatText = listJdText(previousResponsibilities);
+  const currentFlatText = listJdText(currentResponsibilities);
 
   return (
     (Boolean(previousFingerprint && currentFingerprint) &&
@@ -833,7 +833,7 @@ const hasSameJobDescriptionResponsibilities = (
   );
 };
 
-const getResolvedPositionResponsibilities = async ({ positionId, position }) => {
+const fetchPositionJd = async ({ positionId, position }) => {
   const cacheKey = [
     normalizePositionId(positionId),
     normalizePositionMatchValue(position),
@@ -2018,22 +2018,22 @@ const loadPreviousEvaluationReview = async (employee) => {
 
     if (
       review.positionMismatch &&
-      isActingDesignationOnlyPositionChange(currentPosition, previousPosition)
+      isOnlyActingChange(currentPosition, previousPosition)
     ) {
       try {
         const [currentResponsibilities, previousResponsibilities] =
           await Promise.all([
-            getResolvedPositionResponsibilities({
+            fetchPositionJd({
               positionId: currentPositionId,
               position: currentPosition,
             }),
-            getResolvedPositionResponsibilities({
+            fetchPositionJd({
               positionId: previousPositionId,
               position: previousPosition,
             }),
           ]);
 
-        review.positionMismatch = !hasSameJobDescriptionResponsibilities(
+        review.positionMismatch = !isSameJd(
           previousResponsibilities,
           currentResponsibilities
         );
@@ -4256,3 +4256,4 @@ onMounted(() => {
   text-align: left;
 }
 </style>
+
