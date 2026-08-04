@@ -220,7 +220,9 @@ watch(
         return;
       }
 
-      rows.value = rows.value.filter((row) => row.status == newVal);
+      rows.value = rows.value.filter(
+        (row) => row.status == newVal && row.active != 0
+      );
       return;
     }
 
