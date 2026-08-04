@@ -10,7 +10,7 @@ const { fetchCompanies, fetchDepartments, fetchDivisions, extractGraphData } =
   useMRFStore();
 
 const loading = ref(false);
-const toggleCharts = ref(true);
+const toggleCharts = ref(false);
 
 /* ================= DROPDOWN OPTIONS ================= */
 const options = reactive({
@@ -171,6 +171,7 @@ watch(
   () => filters.company,
   (val) => {
     fetchData("branch", val || "all");
+    fetchDashboardData();
   }
 );
 
@@ -178,6 +179,7 @@ watch(
   () => filters.branch,
   (val) => {
     fetchData("department", val || "all");
+    fetchDashboardData();
   }
 );
 
