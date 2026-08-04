@@ -4,6 +4,14 @@ defineProps({ status: String });
 
 <template>
   <q-chip
+    color="orange"
+    size="12px"
+    text-color="white"
+    v-show="status === 'intern' || status === 'INTERN'"
+  >
+    Intern (OJT)
+  </q-chip>
+  <q-chip
     color="green"
     size="12px"
     text-color="white"

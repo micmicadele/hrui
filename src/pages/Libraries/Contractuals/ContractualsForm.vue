@@ -66,8 +66,25 @@ const showDialog = () => {
           outlined
           class="col-xs-12 col-md-3 q-py-md q-px-md"
           label="Birth Date"
+          readonly
           v-model="data.birthdate"
-        />
+        >
+          <template v-slot:append>
+            <q-icon name="event" class="cursor-pointer">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
+                <q-date v-model="data.birthdate" mask="YYYY-MM-DD">
+                  <div class="row items-center justify-end">
+                    <q-btn v-close-popup label="Close" color="primary" flat />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+            </q-icon>
+          </template>
+        </q-input>
         <q-input
           outlined
           class="col-xs-12 col-md-3 q-py-md q-px-md"

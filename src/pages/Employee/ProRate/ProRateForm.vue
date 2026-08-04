@@ -141,10 +141,7 @@ const confirmAction = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date
-                  v-model="data.EffectiveDate"
-                  mask="YYYY-MM-DD"
-                >
+                <q-date v-model="data.EffectiveDate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -168,10 +165,7 @@ const confirmAction = () => {
                 transition-show="scale"
                 transition-hide="scale"
               >
-                <q-date
-                  v-model="data.CutoffDate"
-                  mask="YYYY-MM-DD"
-                >
+                <q-date v-model="data.CutoffDate" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
                   </div>
@@ -180,6 +174,17 @@ const confirmAction = () => {
             </q-icon>
           </template>
         </q-input>
+      </div>
+
+      <div class="row">
+        <q-input
+          outlined
+          prefix="₱"
+          class="col-12 q-py-md q-px-md"
+          type="textarea"
+          label="Remarks (To be recorded in employee records)"
+          v-model="data.Remarks"
+        />
       </div>
 
       <div align="right">

@@ -32,6 +32,8 @@ const options = reactive({
 const utilityStore = useUtilityStore();
 
 const showDialog = () => {
+  dialog.value.title =
+    "Before you proceed, have you reviewed the job description for this position? Please make sure you double checked the role requirements and responsibilities before submitting.";
   dialog.value.show = true;
   dialog.value.action = action;
 };
@@ -144,6 +146,8 @@ const handlePositionChange = async (e) => {
       data.value.PosID = response?.data?.position?.PosID;
       jdModifyDialog.data.PosID = response?.data?.position?.PosID;
       jdModifyDialog.data.Positn = response?.data?.position?.Positn;
+
+      jdModifyDialog.show = true;
     } catch (error) {
       jdDialogDetails.data = [];
       data.value.PosID = null;

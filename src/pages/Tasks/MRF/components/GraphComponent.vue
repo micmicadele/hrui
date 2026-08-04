@@ -34,6 +34,7 @@ const chartTypes = reactive({
   applicantStatus: "pie",
   applicantSource: "pie",
   hireRate: "pie",
+  requestRate: "pie",
 });
 
 const monthlyChartTypes = [
@@ -48,6 +49,7 @@ const graphData = reactive({
   appStat: { pieChart: [], barChart: { labels: [], values: [] } },
   appSrc: { pieChart: [], barChart: { labels: [], values: [] } },
   hireRate: { pieChart: [], barChart: { labels: [], values: [] } },
+  requestRate: { pieChart: [], barChart: { labels: [], values: [] } },
 });
 
 /* ================= FETCH DASHBOARD ================= */
@@ -71,15 +73,23 @@ const fetchDashboardData = async () => {
       pieChart: [],
       barChart: { labels: [], values: [] },
     };
+
     graphData.appStat = response?.data?.appStat || {
       pieChart: [],
       barChart: { labels: [], values: [] },
     };
+
     graphData.appSrc = response?.data?.appSrc || {
       pieChart: [],
       barChart: { labels: [], values: [] },
     };
+
     graphData.hireRate = response?.data?.hireRate || {
+      pieChart: [],
+      barChart: { labels: [], values: [] },
+    };
+
+    graphData.requestRate = response?.data?.requestRate || {
       pieChart: [],
       barChart: { labels: [], values: [] },
     };
@@ -189,13 +199,17 @@ const buildChartOption = (data, type = "bar", title = "") => {
   if (type === "pie") {
     return {
       title: {
-        text: title,
+        text: "",
         left: "center",
       },
       tooltip: { trigger: "item" },
-      legend: { bottom: 0 },
+
       series: [
         {
+          radius: ["45%", "60%"],
+          labelLine: {
+            length: 30,
+          },
           name: title,
           type: "pie",
           radius: "60%",
@@ -203,6 +217,38 @@ const buildChartOption = (data, type = "bar", title = "") => {
             value: d.count ?? d.value ?? 0,
             name: d.label ?? d.name ?? "",
           })),
+          label: {
+            formatter: "{a|{a}}{abg|}\n{hr|}\n  {b|{b}：}{c}  {per|{d}%}  ",
+            backgroundColor: "#F6F8FC",
+            borderColor: "#8C8D8E",
+            borderWidth: 1,
+            borderRadius: 4,
+            rich: {
+              a: {
+                color: "#6E7079",
+                lineHeight: 22,
+                align: "center",
+              },
+              hr: {
+                borderColor: "#8C8D8E",
+                width: "100%",
+                borderWidth: 1,
+                height: 0,
+              },
+              b: {
+                color: "#4C5058",
+                fontSize: 14,
+                fontWeight: "bold",
+                lineHeight: 33,
+              },
+              per: {
+                color: "#fff",
+                backgroundColor: "#4C5058",
+                padding: [3, 4],
+                borderRadius: 4,
+              },
+            },
+          },
           emphasis: {
             itemStyle: {
               shadowBlur: 10,
@@ -250,6 +296,7 @@ const buildChartOption = (data, type = "bar", title = "") => {
 const mrfOption = computed(() =>
   buildChartOption(graphData.mrf, chartTypes.mrf, "MRF Status")
 );
+
 const applicantStatusOption = computed(() =>
   buildChartOption(
     graphData.appStat,
@@ -257,6 +304,7 @@ const applicantStatusOption = computed(() =>
     "Applicant Status"
   )
 );
+
 const applicantSourceOption = computed(() =>
   buildChartOption(
     graphData.appSrc,
@@ -264,8 +312,17 @@ const applicantSourceOption = computed(() =>
     "Applicant Source"
   )
 );
+
 const hireRateOption = computed(() =>
   buildChartOption(graphData.hireRate, chartTypes.hireRate, "Hire Rate")
+);
+
+const requestRateOption = computed(() =>
+  buildChartOption(
+    graphData.requestRate,
+    chartTypes.requestRate,
+    "Request Rate"
+  )
 );
 
 /* ================= EXPORT ================= */
@@ -289,6 +346,7 @@ const mrfChartRef = ref(null);
 const appStatusChartRef = ref(null);
 const appSourceChartRef = ref(null);
 const hireRateChartRef = ref(null);
+const requestRateChartRef = ref(null);
 
 /* ================= INIT ================= */
 onMounted(async () => {
@@ -612,6 +670,47 @@ onMounted(async () => {
                       v-else
                       ref="hireRateChartRef"
                       :option="hireRateOption"
+                      autoresize
+                      style="height: 300px"
+                    />
+                  </q-card-section>
+                </q-card>
+              </div>
+
+              <!-- mrf request grouped by month-->
+              <div class="col-xs-12 col-md-6">
+                <q-card flat bordered>
+                  <q-card-section class="row items-center justify-between">
+                    <div class="text-subtitle1 text-weight-medium">
+                      MRF Request Rate
+                    </div>
+                    <div class="row q-gutter-sm">
+                      <q-select
+                        dense
+                        outlined
+                        v-model="chartTypes.requestRate"
+                        :options="monthlyChartTypes"
+                        emit-value
+                        map-options
+                        style="width: 120px"
+                      />
+                      <q-btn
+                        flat
+                        dense
+                        icon="download"
+                        @click="
+                          exportChart(requestRateChartRef, 'request-rate')
+                        "
+                      />
+                    </div>
+                  </q-card-section>
+                  <q-separator />
+                  <q-card-section>
+                    <q-skeleton v-if="loading" height="300px" />
+                    <VChart
+                      v-else
+                      ref="requestRateChartRef"
+                      :option="requestRateOption"
                       autoresize
                       style="height: 300px"
                     />

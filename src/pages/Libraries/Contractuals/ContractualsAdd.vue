@@ -3,7 +3,6 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
-import { useRouter } from "vue-router";
 import ContractualsForm from "./ContractualsForm.vue";
 import { useQuasar } from "quasar";
 import { useContractualsStore } from "src/stores/Libraries/Contractuals/contractuals-store.js";
@@ -44,6 +43,7 @@ const storeData = async () => {
   isSubmitting.value = true;
   const formData = {
     ...data,
+    fullname: `${data.lastname}, ${data.firstname} ${data.middlename} ${data.suffix}`,
   };
 
   try {

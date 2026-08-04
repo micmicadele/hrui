@@ -225,7 +225,9 @@ watch(
     }
 
     if (newVal == "active") {
-      rows.value = rows.value.filter((row) => row.status != 6);
+      rows.value = rows.value.filter(
+        (row) => row.status != 6 && row.active != 0
+      );
       return;
     }
   }
