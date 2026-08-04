@@ -15,7 +15,7 @@ export const employees = {
       component: () => import("pages/Employee/InfoSheet/InfoSheetPage.vue"),
     },
     {
-      path: "/employee/information",
+      path: "/employee/information-new",
       name: "hr-route-employee-info-add",
       meta: {
         requiresAuth: false,
@@ -25,7 +25,7 @@ export const employees = {
       component: () => import("pages/Employee/InfoSheet/InfoSheetAdd.vue"),
     },
     {
-      path: "/employee/information/:empid",
+      path: "/employee/information-edit/:empid",
       name: "hr-route-employee-info-edit",
       meta: {
         requiresAuth: false,

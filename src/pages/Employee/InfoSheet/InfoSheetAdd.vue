@@ -73,6 +73,7 @@ const initialValue = {
   Email: "xxx@eternalgardens.ph",
   EMailAddress: "",
   job_classification: "",
+  sourceOfRecruitment: "",
   pagIBIGMP2acctno: "",
   PagIBIGMP2: "",
   payslippin: "123456",

@@ -100,6 +100,17 @@ const filterFn = (val, update, abort, type) => {
 onMounted(async () => {
   await getDetails();
 });
+
+const sourceOfRecruitment = [
+  "Indeed",
+  "LinkedIn",
+  "Jobstreet",
+  "Facebook",
+  "Job Fair",
+  "Absorbed",
+  "Referral",
+  "Walk-in",
+];
 </script>
 
 <template>
@@ -278,11 +289,24 @@ onMounted(async () => {
             </q-popup-proxy>
           </q-icon> </template
       ></q-input>
-
       <q-input
         dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-xs"
+        list="sources"
+        v-model="data.sourceOfRecruitment"
+        class="col-xs-12 col-md-2 q-pa-xs"
+        label="Source of Recruitment"
+      />
+
+      <datalist id="sources">
+        <option v-for="item in sourceOfRecruitment" :key="item" :value="item">
+          {{ item }}
+        </option>
+      </datalist>
+      <q-input
+        dense
+        outlined
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Date of Separation"
         v-model="data.separatedate"
         mask="date"
@@ -306,7 +330,7 @@ onMounted(async () => {
       <q-select
         dense
         outlined
-        class="col-xs-12 col-md-3 q-pa-xs"
+        class="col-xs-12 col-md-2 q-pa-xs"
         label="Reason of Separation"
         readonly
         v-model="data.separatereason"

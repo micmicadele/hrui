@@ -71,6 +71,7 @@ const initialValue = {
   job_classification: "",
   dateMe: "",
   Spouse: "",
+  sourceOfRecruitment: "",
   permanency: "",
   separatedate: "",
   separatereason: "",
