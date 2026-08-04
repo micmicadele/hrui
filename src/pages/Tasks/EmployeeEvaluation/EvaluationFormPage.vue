@@ -29,7 +29,9 @@ const isManualEvaluationRoute = computed(
     route.meta?.title === "Manual Evaluation"
 );
 
-const manualEvaluationUserId = computed(() => String(loggedEmployeeId.value || ""));
+const manualEvaluationUserId = computed(() =>
+  String(loggedEmployeeId.value || "")
+);
 
 const manualEvaluationRequestConfig = computed(() =>
   isManualEvaluationRoute.value
@@ -128,11 +130,19 @@ const employmentActionOptionsByEvaluationType = [
 ];
 
 const baseTabItems = [
-  { name: "professional", label: "Professional Skills" },
-  { name: "work", label: "Work Attributes" },
-  { name: "personal", label: "Personal Attributes" },
-  { name: "evaluation", label: "Evaluation Remarks" },
-  { name: "employee", label: "Employee Remarks" },
+  {
+    name: "professional",
+    label: "Professional Skills",
+    icon: "engineering",
+  },
+  { name: "work", label: "Work Attributes", icon: "work" },
+  { name: "personal", label: "Personal Attributes", icon: "person_search" },
+  {
+    name: "evaluation",
+    label: "Evaluation Remarks",
+    icon: "rate_review",
+  },
+  { name: "employee", label: "Employee Remarks", icon: "record_voice_over" },
 ];
 
 const ratingGuide = [
@@ -408,6 +418,9 @@ const tabItems = computed(() =>
   )
 );
 
+const getTabIndex = (tabName) =>
+  tabItems.value.findIndex((tab) => tab.name === tabName);
+
 const isEvaluationPosted = computed(() => {
   const value = form.head.is_posted ?? form.head.status ?? form.head.final ?? 0;
 
@@ -513,7 +526,10 @@ const makeProfessionalClientKey = () =>
 
 const buildProfessionalRow = (row = {}, { no = "", isParent = false } = {}) => {
   const uid = row.uid ? Number(row.uid) : null;
-  const clientKey = row.client_key || row.clientKey || (!uid ? makeProfessionalClientKey() : "");
+  const clientKey =
+    row.client_key ||
+    row.clientKey ||
+    (!uid ? makeProfessionalClientKey() : "");
 
   return {
     uid,
@@ -596,7 +612,8 @@ const professionalRowPayload = (row, ordinal, parent = null) => ({
   evaluatorremarks: row.remarks || "",
 });
 
-const hasProfessionalText = (row) => Boolean(String(row?.attribute || "").trim());
+const hasProfessionalText = (row) =>
+  Boolean(String(row?.attribute || "").trim());
 
 const isProfessionalSectionReadyToSave = (section) => {
   if (!hasProfessionalText(section.parent || section.rows[0])) {
@@ -646,7 +663,8 @@ const applySavedProfessionalSkills = (professionalSkills = []) => {
     return false;
   }
 
-  form.professionalSkillSections = buildProfessionalSections(professionalSkills);
+  form.professionalSkillSections =
+    buildProfessionalSections(professionalSkills);
   return true;
 };
 
@@ -768,7 +786,9 @@ const runAutoSave = async () => {
     );
 
     if (shouldRefreshProfessionalSkills) {
-      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+      const applied = applySavedProfessionalSkills(
+        response.data?.professionalSkills
+      );
 
       if (!applied) {
         await syncSavedProfessionalSkills();
@@ -865,7 +885,9 @@ const loadEvaluation = async () => {
     form.evaluationRemarks.recommendations =
       evaluatorRemarks.recommendations || "";
     form.evaluationRemarks.employmentAction = normalizeEmploymentAction(
-      evaluatorRemarks.employmentAction || payload.remarks?.employmentAction || ""
+      evaluatorRemarks.employmentAction ||
+        payload.remarks?.employmentAction ||
+        ""
     );
     form.employeeRemarks.comments = payload.remarks?.employee_comments || "";
     form.employeeRemarks.suggestion =
@@ -1026,6 +1048,10 @@ const validateCurrentTabRequiredQuestions = () => {
 };
 
 const handleTabChange = (nextTab) => {
+  if (isTabDisabled(nextTab)) {
+    return;
+  }
+
   const currentIndex = tabItems.value.findIndex(
     (tab) => tab.name === activeTab.value
   );
@@ -1053,6 +1079,75 @@ const remarksMinimumRule = (value) =>
 
 const hasIncompleteRemarks = (...values) =>
   values.some((value) => !hasMinimumWords(value));
+
+const isTabComplete = (tabName) => {
+  if (isFormReadOnly.value) {
+    return true;
+  }
+
+  if (tabName === "professional") {
+    return !missingProfessionalRating();
+  }
+
+  if (tabName === "work") {
+    return !missingAttributeRating(form.workAttributes);
+  }
+
+  if (tabName === "personal") {
+    return !missingAttributeRating(form.personalAttributes);
+  }
+
+  if (tabName === "evaluation") {
+    return (
+      !hasIncompleteRemarks(
+        form.evaluationRemarks.strengths,
+        form.evaluationRemarks.weaknesses,
+        form.evaluationRemarks.recommendations
+      ) &&
+      (!shouldShowEmploymentAction.value ||
+        Boolean(form.evaluationRemarks.employmentAction))
+    );
+  }
+
+  if (tabName === "employee") {
+    return (
+      !canEditEmployeeRemarks.value ||
+      (!hasIncompleteRemarks(
+        form.employeeRemarks.comments,
+        form.employeeRemarks.suggestion
+      ) &&
+        Boolean(form.employeeRemarks.transfer))
+    );
+  }
+
+  return true;
+};
+
+const isTabDisabled = (tabName) => {
+  const targetIndex = getTabIndex(tabName);
+
+  if (targetIndex <= 0) {
+    return false;
+  }
+
+  const firstIncompleteIndex = tabItems.value.findIndex(
+    (tab) => !isTabComplete(tab.name)
+  );
+
+  return firstIncompleteIndex >= 0 && targetIndex > firstIncompleteIndex;
+};
+
+const firstAvailableTabName = computed(() => {
+  const firstDisabledIndex = tabItems.value.findIndex((tab) =>
+    isTabDisabled(tab.name)
+  );
+
+  if (firstDisabledIndex <= 0) {
+    return tabItems.value[0]?.name || "professional";
+  }
+
+  return tabItems.value[firstDisabledIndex - 1]?.name || "professional";
+});
 
 const hasPendingAssessments = async () => {
   if (isManualEvaluationRoute.value) {
@@ -1232,7 +1327,9 @@ const saveManualEvaluation = async () => {
     );
 
     if (shouldRefreshProfessionalSkills) {
-      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+      const applied = applySavedProfessionalSkills(
+        response.data?.professionalSkills
+      );
 
       if (!applied) {
         await syncSavedProfessionalSkills();
@@ -1280,7 +1377,9 @@ const saveEvaluation = async () => {
     );
 
     if (shouldRefreshProfessionalSkills) {
-      const applied = applySavedProfessionalSkills(response.data?.professionalSkills);
+      const applied = applySavedProfessionalSkills(
+        response.data?.professionalSkills
+      );
 
       if (!applied) {
         await syncSavedProfessionalSkills();
@@ -1406,6 +1505,16 @@ watch(canViewEmployeeRemarks, (value) => {
   }
 });
 
+watch(
+  [tabItems, firstAvailableTabName],
+  () => {
+    if (isTabDisabled(activeTab.value)) {
+      activeTab.value = firstAvailableTabName.value;
+    }
+  },
+  { flush: "post" }
+);
+
 watch(isManualEvaluationRoute, (value) => {
   if (value) {
     passwordDialog.value = false;
@@ -1519,22 +1628,40 @@ onBeforeUnmount(() => {
 
       <q-separator />
 
-      <q-tabs
-        :model-value="activeTab"
-        dense
-        align="left"
-        class="text-primary evaluation-tabs"
-        indicator-color="primary"
-        narrow-indicator
-        @update:model-value="handleTabChange"
-      >
-        <q-tab
-          v-for="tab in tabItems"
-          :key="tab.name"
-          :name="tab.name"
-          :label="tab.label"
-        />
-      </q-tabs>
+      <div class="evaluation-tabs-header">
+        <div
+          class="evaluation-tabs"
+          role="tablist"
+          aria-label="Evaluation form sections"
+        >
+          <button
+            v-for="tab in tabItems"
+            :key="tab.name"
+            type="button"
+            class="evaluation-tab-button"
+            :class="{ 'evaluation-tab-button--active': activeTab === tab.name }"
+            role="tab"
+            :aria-selected="activeTab === tab.name"
+            :aria-disabled="isTabDisabled(tab.name)"
+            :disabled="isTabDisabled(tab.name)"
+            @click.prevent="handleTabChange(tab.name)"
+          >
+            <span class="evaluation-tab-accent"></span>
+            <span class="evaluation-tab-icon">
+              <q-icon :name="tab.icon" size="18px" />
+            </span>
+            <span class="evaluation-tab-copy">
+              <span class="evaluation-tab-label">{{ tab.label }}</span>
+            </span>
+            <q-icon
+              v-if="isTabDisabled(tab.name)"
+              class="evaluation-tab-lock"
+              name="lock"
+              size="16px"
+            />
+          </button>
+        </div>
+      </div>
 
       <q-separator />
 
@@ -1564,43 +1691,6 @@ onBeforeUnmount(() => {
               </q-chip>
             </div>
           </div>
-          <div v-if="canEditProfessionalStructure" class="professional-actions">
-            <div class="professional-add-panel">
-              <div>
-                <div class="professional-add-title">Add to Professional Skills</div>
-                <div class="professional-add-caption">
-                  Choose the type of row to add to this evaluation.
-                </div>
-              </div>
-              <div class="professional-add-options">
-                <button
-                  type="button"
-                  class="professional-add-option"
-                  @click="addProfessionalResponsibility('standalone')"
-                >
-                  <q-icon name="subject" size="22px" />
-                  <span>
-                    <strong>Add Single Responsibility</strong>
-                    <small>Creates one rating row.</small>
-                  </span>
-                  <q-icon name="add_circle" size="20px" class="add-option-plus" />
-                </button>
-                <button
-                  type="button"
-                  class="professional-add-option"
-                  @click="addProfessionalResponsibility('with_sub')"
-                >
-                  <q-icon name="account_tree" size="22px" />
-                  <span>
-                    <strong>Add Responsibility Group</strong>
-                    <small>Creates a heading with sub-responsibilities.</small>
-                  </span>
-                  <q-icon name="add_circle" size="20px" class="add-option-plus" />
-                </button>
-              </div>
-            </div>
-          </div>
-
           <q-markup-table
             flat
             bordered
@@ -1703,7 +1793,7 @@ onBeforeUnmount(() => {
                             <q-icon name="assignment" size="18px" />
                           </template>
                         </q-input>
-                      <span v-else>{{ section.title }}</span>
+                        <span v-else>{{ section.title }}</span>
                       </div>
                       <div
                         v-if="canEditProfessionalStructure"
@@ -1745,7 +1835,9 @@ onBeforeUnmount(() => {
                   }"
                 >
                   <td
-                    :class="{ 'single-parent-label-cell': !section.hasChildren }"
+                    :class="{
+                      'single-parent-label-cell': !section.hasChildren,
+                    }"
                   >
                     <span v-if="!section.hasChildren" class="single-inline-no">
                       {{ row.no }}.
@@ -1753,7 +1845,9 @@ onBeforeUnmount(() => {
                   </td>
                   <td
                     class="text-left particulars-cell"
-                    :class="{ 'single-parent-particulars': !section.hasChildren }"
+                    :class="{
+                      'single-parent-particulars': !section.hasChildren,
+                    }"
                   >
                     <div
                       :class="{
@@ -1780,10 +1874,7 @@ onBeforeUnmount(() => {
                         "
                       >
                         <template v-if="section.hasChildren" #prepend>
-                          <q-icon
-                            name="subdirectory_arrow_right"
-                            size="18px"
-                          />
+                          <q-icon name="subdirectory_arrow_right" size="18px" />
                         </template>
                       </q-input>
                       <span v-else>{{ row.attribute }}</span>
@@ -1908,6 +1999,53 @@ onBeforeUnmount(() => {
               </template>
             </tbody>
           </q-markup-table>
+
+          <div v-if="canEditProfessionalStructure" class="professional-actions">
+            <div class="professional-add-panel">
+              <div>
+                <div class="professional-add-title">
+                  Add to Professional Skills
+                </div>
+                <div class="professional-add-caption">
+                  Choose the type of row to add to this evaluation.
+                </div>
+              </div>
+              <div class="professional-add-options">
+                <button
+                  type="button"
+                  class="professional-add-option"
+                  @click="addProfessionalResponsibility('standalone')"
+                >
+                  <q-icon name="subject" size="22px" />
+                  <span>
+                    <strong>Add Single Responsibility</strong>
+                    <small>Creates one rating row.</small>
+                  </span>
+                  <q-icon
+                    name="add_circle"
+                    size="20px"
+                    class="add-option-plus"
+                  />
+                </button>
+                <button
+                  type="button"
+                  class="professional-add-option"
+                  @click="addProfessionalResponsibility('with_sub')"
+                >
+                  <q-icon name="account_tree" size="22px" />
+                  <span>
+                    <strong>Add Responsibility Group</strong>
+                    <small>Creates a heading with sub-responsibilities.</small>
+                  </span>
+                  <q-icon
+                    name="add_circle"
+                    size="20px"
+                    class="add-option-plus"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
         </q-tab-panel>
 
         <q-tab-panel name="work">
@@ -2138,10 +2276,13 @@ onBeforeUnmount(() => {
                   menu-self="top left"
                   :menu-offset="[0, 4]"
                   popup-content-class="employment-action-menu"
-                  :popup-content-style="{ maxHeight: 'min(320px, calc(100vh - 32px))' }"
+                  :popup-content-style="{
+                    maxHeight: 'min(320px, calc(100vh - 32px))',
+                  }"
                   :options="employmentActionOptions"
                   :rules="[
-                    (value) => Boolean(value) || 'Employment Action is required.',
+                    (value) =>
+                      Boolean(value) || 'Employment Action is required.',
                   ]"
                   :disable="isFormReadOnly"
                   @update:model-value="queueAutoSave(true)"
@@ -2202,7 +2343,11 @@ onBeforeUnmount(() => {
       </q-tab-panels>
     </q-card>
 
-    <q-dialog v-if="!isManualEvaluationRoute" v-model="passwordDialog" persistent>
+    <q-dialog
+      v-if="!isManualEvaluationRoute"
+      v-model="passwordDialog"
+      persistent
+    >
       <q-card style="min-width: 360px">
         <q-card-section>
           <div class="text-h6">Employee Password</div>
@@ -2245,8 +2390,129 @@ onBeforeUnmount(() => {
   border-radius: 8px;
 }
 
+.evaluation-tabs-header {
+  background: #f4f8ff;
+  border-bottom: 1px solid #cfe1ff;
+  padding: 10px;
+}
+
 .evaluation-tabs {
+  background: #eaf2ff;
+  border: 1px solid #b8d4ff;
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(128px, 1fr));
   overflow-x: auto;
+  padding: 6px;
+}
+
+.evaluation-tab-button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #1d4f8f;
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  min-height: 54px;
+  min-width: 0;
+  padding: 8px 10px 8px 12px;
+  position: relative;
+  text-align: left;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.evaluation-tab-button:hover {
+  background: #ffffff;
+  border-color: #1976d2;
+  color: #0d47a1;
+}
+
+.evaluation-tab-button:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.evaluation-tab-button:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #9ca3af;
+  transform: none;
+}
+
+.evaluation-tab-button:disabled .evaluation-tab-icon {
+  background: #e5e7eb;
+  color: #9ca3af;
+}
+
+.evaluation-tab-button:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.evaluation-tab-button--active {
+  background: #ffffff;
+  border-color: #1976d2;
+  box-shadow: 0 10px 20px rgba(25, 118, 210, 0.18);
+  color: #0d47a1;
+  transform: translateY(-1px);
+}
+
+.evaluation-tab-accent {
+  background: transparent;
+  border-radius: 999px;
+  bottom: 7px;
+  left: 7px;
+  position: absolute;
+  top: 7px;
+  width: 4px;
+}
+
+.evaluation-tab-button--active .evaluation-tab-accent {
+  background: #1976d2;
+}
+
+.evaluation-tab-icon {
+  align-items: center;
+  background: #dbeafe;
+  border-radius: 7px;
+  color: #1976d2;
+  display: inline-flex;
+  flex: 0 0 34px;
+  height: 34px;
+  justify-content: center;
+  margin-left: 3px;
+  width: 34px;
+}
+
+.evaluation-tab-button--active .evaluation-tab-icon {
+  background: #1976d2;
+  color: #ffffff;
+}
+
+.evaluation-tab-lock {
+  color: #9ca3af;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.evaluation-tab-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.evaluation-tab-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 :global(.employment-action-menu) {
@@ -2463,18 +2729,33 @@ onBeforeUnmount(() => {
 }
 
 .professional-actions {
-  margin: 10px 0;
+  border-top: 1px solid #dbeafe;
+  margin: 16px 0 0;
+  padding-top: 12px;
 }
 
 .professional-add-panel {
   align-items: stretch;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  background: #f4f8ff;
+  border: 1px solid #bfd8ff;
+  border-radius: 8px;
+  box-shadow: 0 8px 18px rgba(25, 118, 210, 0.08);
   display: grid;
   gap: 10px;
   grid-template-columns: minmax(180px, 0.7fr) minmax(360px, 1.3fr);
-  padding: 12px;
+  padding: 14px;
+}
+
+.professional-add-title {
+  color: #0d47a1;
+  font-weight: 800;
+}
+
+.professional-add-caption {
+  color: #475569;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  margin-top: 3px;
 }
 
 .professional-add-options {
@@ -2485,10 +2766,10 @@ onBeforeUnmount(() => {
 
 .professional-add-option {
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid #dbe5ef;
+  background: #ffffff;
+  border: 1px solid #cfe1ff;
   border-radius: 6px;
-  color: #334155;
+  color: #1d4f8f;
   cursor: pointer;
   display: flex;
   gap: 9px;
@@ -2501,10 +2782,10 @@ onBeforeUnmount(() => {
 }
 
 .professional-add-option:hover {
-  background: #eef6ff;
+  background: #eaf2ff;
   border-color: #1976d2;
-  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.16);
-  color: #0f4f8f;
+  box-shadow: 0 6px 14px rgba(25, 118, 210, 0.14);
+  color: #0d47a1;
   transform: translateY(-1px);
 }
 
@@ -2739,6 +3020,24 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 700px) {
+  .evaluation-tabs-header {
+    padding: 7px;
+  }
+
+  .evaluation-tabs {
+    grid-auto-columns: minmax(176px, 72vw);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .evaluation-tab-button {
+    min-height: 52px;
+  }
+
+  .evaluation-tab-label {
+    font-size: 0.84rem;
+  }
+
   .professional-add-panel {
     align-items: stretch;
     grid-template-columns: 1fr;
