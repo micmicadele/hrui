@@ -179,7 +179,6 @@ const confirmAction = () => {
       <div class="row">
         <q-input
           outlined
-          prefix="₱"
           class="col-12 q-py-md q-px-md"
           type="textarea"
           label="Remarks (To be recorded in employee records)"
