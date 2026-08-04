@@ -196,7 +196,7 @@ watch(
                 <q-item-label>New Entry</q-item-label>
               </q-item-section>
             </q-item>
-            <q-item
+            <!-- <q-item
               clickable
               v-close-popup
               @click="confirmAction('upload-excel', null)"
@@ -207,7 +207,7 @@ watch(
               <q-item-section>
                 <q-item-label>Upload Excel</q-item-label>
               </q-item-section>
-            </q-item>
+            </q-item> -->
           </q-list>
         </q-btn-dropdown>
         <q-space />
