@@ -35,6 +35,19 @@ export const useUtilityStore = defineStore(storeName, () => {
       })
     );
 
+  const getActiveEmployeesByDepartment = async (department) =>
+    mapItems(
+      addRowNumbers(
+        await fetchUtilityLibraryData("employees-active", {
+          Department: department,
+        })
+      ),
+      (employee) => ({
+        ...employee,
+        exclude_bond: false,
+      })
+    );
+
   const getAllEmployees = async () => fetchUtilityLibraryData("employees-all");
 
   const getEmployeeBranch = async (formData) =>
@@ -140,6 +153,7 @@ export const useUtilityStore = defineStore(storeName, () => {
     getAllEmployees,
     getAllBranches,
     getActiveEmployees,
+    getActiveEmployeesByDepartment,
     getCutoffs,
     getJobDescription,
     getPositions,

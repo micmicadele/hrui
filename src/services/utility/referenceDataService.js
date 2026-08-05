@@ -23,18 +23,19 @@ const REFERENCE_ENDPOINTS = {
 
 const getHrEmployeeId = () => sessionStorage.getItem("hr_emp_id");
 
-export const fetchReferenceData = async (type) => {
+export const fetchReferenceData = async (type, params = {}) => {
   const endpoint = REFERENCE_ENDPOINTS[type];
 
   if (!endpoint) {
     throw new Error(`Unsupported reference data type: ${type}`);
   }
 
-  const { data } = await apiClient.get(endpoint);
+  const { data } = await apiClient.get(endpoint, { params });
   return toArray(data);
 };
 
-export const fetchUtilityLibraryData = (type) => fetchReferenceData(type);
+export const fetchUtilityLibraryData = (type, params) =>
+  fetchReferenceData(type, params);
 
 export const fetchBranches = async ({
   employeeId = getHrEmployeeId(),
