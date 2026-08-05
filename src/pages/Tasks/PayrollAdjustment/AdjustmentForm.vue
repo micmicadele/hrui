@@ -1,5 +1,6 @@
 <script setup>
 import moment from "moment";
+import { SessionStorage } from "quasar";
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { usePayrollAdjustmentStore } from "src/stores/Tasks/PayrollAdjustment/payroll-adj-store";
@@ -16,12 +17,22 @@ const { data, action, dialog, submitting } = toRefs(props);
 
 const adjStore = usePayrollAdjustmentStore();
 const minDate = moment().format("YYYY/MM/DD");
+const userID = SessionStorage.getItem("auth-store");
 
 const select_props = reactive({
   adjustment_types: [],
   adjustment_types_copy: [],
   overtime_types: [],
   overtime_types_copy: [],
+});
+
+const displayedComputation = reactive({
+  computed_amt: 0,
+  amt: 0,
+  excess_amt: 0,
+  BSAmt: 0,
+  minute_rate: 0,
+  daily_rate: 0,
 });
 
 const emp_details = reactive({
@@ -34,15 +45,34 @@ const emp_details = reactive({
   pay_period: "",
   LevelID: 0,
   PayFreq: "",
+  UserLevel: 4,
 });
 
+const notValid = () => {
+  if (parseInt(emp_details?.LevelID) < parseInt(emp_details?.UserLevel)) {
+    return true;
+  }
+
+  return false;
+};
+
 const getEmployeeDetails = async () => {
-  const response = await adjStore.getEmployeeDetails(data.value.empid);
+  const response = await adjStore.getEmployeeDetails(data.value.empid, userID);
 
   const { data: details } = response;
 
   Object.assign(emp_details, details);
+  console.log(notValid());
   emp_details.minute_rate = details.minute_rate.toFixed(4);
+  //
+  displayedComputation.BSAmt = notValid() ? 0 : details.BSAmt;
+  displayedComputation.minute_rate = notValid()
+    ? 0
+    : details.minute_rate.toFixed(4);
+
+  displayedComputation.daily_rate = notValid() ? 0 : details.daily_rate;
+
+  //
   data.value.pay_period = emp_details.pay_period;
   data.value.month = emp_details.month;
   data.value.year = emp_details.year;
@@ -137,7 +167,17 @@ const totalAmount = computed(() => {
     data.value.excess_amt = excess.toFixed(4) * multiplier;
     data.value.amt = (computed + excess).toFixed(4) * multiplier;
 
-    const total = (computed + excess) * multiplier;
+    displayedComputation.computed_amt = notValid()
+      ? 0
+      : computed.toFixed(4) * multiplier;
+    displayedComputation.excess_amt = notValid()
+      ? 0
+      : excess.toFixed(4) * multiplier;
+    displayedComputation.amt = notValid()
+      ? 0
+      : (computed + excess).toFixed(4) * multiplier;
+
+    const total = notValid() ? 0 : (computed + excess) * multiplier;
 
     return total.toFixed(2);
   };
@@ -204,7 +244,10 @@ const computeOvertime = (particulars, rate, overtime_code) => {
   let computed = 0;
   let excess = 0;
 
-  if (emp_details.LevelID == 3 || emp_details.LevelID == 4) {
+  if (
+    parseInt(emp_details.LevelID ?? 4) == 3 ||
+    parseInt(emp_details.LevelID ?? 4) == 4
+  ) {
     //ot details
     const overtime_details = select_props.overtime_types_copy.filter(
       (obj) => obj.OvID === overtime_code
@@ -213,9 +256,13 @@ const computeOvertime = (particulars, rate, overtime_code) => {
     data.value.otdetails = overtime_details[0]?.OvDesc;
 
     let overtime_rate =
-      +emp_details.LevelID === 3 ? 1 : +overtime_details[0]?.OvRate / 100;
+      +parseInt(emp_details.LevelID ?? 4) === 3
+        ? 1
+        : +overtime_details[0]?.OvRate / 100;
     let overtime_rate_excess =
-      +emp_details.LevelID === 3 ? 1 : +overtime_details[0]?.PlusXS / 100;
+      +parseInt(emp_details.LevelID ?? 4) === 3
+        ? 1
+        : +overtime_details[0]?.PlusXS / 100;
 
     //params
     let less_8 = 0;
@@ -301,7 +348,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Basic Salary"
           type="number"
-          v-model="emp_details.BSAmt"
+          v-model="displayedComputation.BSAmt"
         />
         <q-input
           outlined
@@ -309,7 +356,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Daily Rate"
           type="number"
-          v-model="emp_details.daily_rate"
+          v-model="displayedComputation.daily_rate"
         />
         <q-input
           outlined
@@ -317,7 +364,7 @@ onMounted(async () => {
           class="col-xs-12 col-md-4 q-pa-md"
           label="Minute Rate"
           type="number"
-          v-model="emp_details.minute_rate"
+          v-model="displayedComputation.minute_rate"
         />
       </div>
 
@@ -425,7 +472,7 @@ onMounted(async () => {
           label="Amount"
           type="number"
           step="any"
-          v-model="data.computed_amt"
+          v-model="displayedComputation.computed_amt"
         />
 
         <q-input
@@ -435,7 +482,7 @@ onMounted(async () => {
           step="any"
           class="col-xs-12 col-md-3 q-pa-md"
           label="Excess"
-          v-model="data.excess_amt"
+          v-model="displayedComputation.excess_amt"
         />
 
         <q-input
