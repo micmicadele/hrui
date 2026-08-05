@@ -17,9 +17,9 @@ const checkIfMinDay = (min, day) => {
 };
 
 export const usePayrollAdjustmentStore = defineStore(storeName, () => {
-  const getEmployeeDetails = async (EmpID) => {
+  const getEmployeeDetails = async (EmpID, UserID) => {
     const response = await api.get(
-      `/api/tasks/payroll-adjustment/get-employee-details/${EmpID}`
+      `/api/tasks/payroll-adjustment/get-employee-details/${EmpID}/${UserID}`
     );
     return response;
   };
