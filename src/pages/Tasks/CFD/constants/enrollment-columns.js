@@ -1,5 +1,20 @@
 import { makeDateReadable } from "src/hooks/dateTimeFormatter";
 
+const approvalDateFields = [
+  "approved_at",
+  "approvedAt",
+  "approval_date",
+  "approvalDate",
+  "date_approved",
+  "dateApproved",
+];
+
+const getFirstAvailableField = (row, fields) =>
+  row?.[fields.find((field) => row?.[field])] ?? "";
+
+const getApprovalDate = (row) =>
+  getFirstAvailableField(row, approvalDateFields);
+
 export const enrollmentColumns = [
   {
     name: "no",
@@ -61,6 +76,15 @@ export const enrollmentColumns = [
     label: "Date Submitted",
     align: "left",
     field: "created_at",
+    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    sortable: true,
+  },
+  {
+    name: "approved_at",
+    required: true,
+    label: "Approval Date",
+    align: "left",
+    field: getApprovalDate,
     format: (val) => `${val ? makeDateReadable(val) : ""}`,
     sortable: true,
   },
