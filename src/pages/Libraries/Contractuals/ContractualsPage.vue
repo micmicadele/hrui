@@ -177,8 +177,6 @@ const extractLogs = async (type) => {
       <template v-slot:top>
         <q-btn
           class="q-pr-md"
-          dense
-          flat
           icon="add"
           label="New"
           color="primary"
