@@ -8,14 +8,18 @@ const fetchMappedRows = async (url, mapper = (row) => row) => {
 };
 
 export const scheduledLeaveService = {
-  save: (formData) => apiClient.post(`/api/employee/scheduled-leave/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/scheduled-leave/save`, formData),
   update: (formData, id) =>
     apiClient.patch(`/api/employee/scheduled-leave/update/${id}`, formData),
-  post: (formData) => apiClient.post(`/api/employee/scheduled-leave/post`, formData),
+  post: (formData) =>
+    apiClient.post(`/api/employee/scheduled-leave/post`, formData),
   compute: (formData) =>
     apiClient.post(`/api/employee/scheduled-leave/compute`, formData),
   fetchDashboard: (employeeId, year) =>
-    fetchMappedRows(`/api/employee/scheduled-leave/get-dashboard/${employeeId}/${year}`),
+    fetchMappedRows(
+      `/api/employee/scheduled-leave/get-dashboard/${employeeId}/${year}`
+    ),
   fetchDetails: (id) =>
     apiClient.get(`/api/employee/scheduled-leave/show-details/${id}`),
   fetchEmployeeDetails: (employeeId, year) =>
@@ -56,6 +60,15 @@ export const suspensionEntryService = {
 
     return toArray(data);
   },
+  fetchRemovalRequests: (employeeId) =>
+    fetchMappedRows(
+      `/api/employee/suspension-entry/removal-requests/${employeeId}`
+    ),
+  getNotifications: (employeeId) =>
+    fetchMappedRows(
+      `/api/employee/suspension-entry/unrendered-suspensions/${employeeId}`
+    ),
+
   save: (formData) =>
     apiClient.post(`/api/employee/suspension-entry/save-suspensions`, formData),
   fetchDetails: (headuid) =>
@@ -65,7 +78,8 @@ export const suspensionEntryService = {
       `/api/employee/suspension-entry/remove-suspension-date`,
       formData
     ),
-  tag: (id) => apiClient.post(`/api/employee/suspension-entry/tag-suspension/${id}`),
+  tag: (id) =>
+    apiClient.post(`/api/employee/suspension-entry/tag-suspension/${id}`),
   fetchUnrendered: async (formData) => {
     const { data } = await apiClient.post(
       `/api/employee/suspension-entry/extract-unrendered-suspensions`,
@@ -79,13 +93,23 @@ export const suspensionEntryService = {
       `/api/employee/suspension-entry/extract-rendered-suspensions/${id}`
     ),
   fetchForApproval: (employeeId) =>
-    fetchMappedRows(`/api/employee/suspension-entry/for-approval/${employeeId}`),
+    fetchMappedRows(
+      `/api/employee/suspension-entry/for-approval/${employeeId}`
+    ),
   fetchForApprovalHrStaff: (employeeId) =>
     fetchMappedRows(
       `/api/employee/suspension-entry/for-approval-staff/${employeeId}`
     ),
+
+  markNotificationAsRead: (formData) =>
+    apiClient.post(
+      `/api/utility/libraries/mark-notifications-as-read`,
+      formData
+    ),
   approve: (formData) =>
     apiClient.patch(`/api/employee/suspension-entry/approve`, formData),
+  approveRemovalRequest: (formData) =>
+    apiClient.post(`/api/employee/suspension-entry/approve-requests`, formData),
   markAsRead: (formData) =>
     apiClient.patch(`/api/employee/suspension-entry/mark-as-read`, formData),
 };

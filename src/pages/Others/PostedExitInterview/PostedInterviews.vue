@@ -19,7 +19,7 @@ const filter = ref("");
 const exitInterviewStore = useExitInterviewStore();
 const emp_id = SessionStorage.getItem("auth-store");
 const row_val = ref();
-const empid = SessionStorage.getItem("auth-store");
+const empid = router.currentRoute.value.params.empid;
 
 const getDetails = async () => {
   loading.value = true;
@@ -140,7 +140,7 @@ onMounted(async () => {
             color="primary"
             @click.stop="confirmAction({ action: 'read', Data: [props.row] })"
           >
-            <q-tooltip>Approve</q-tooltip>
+            <q-tooltip>Mark as Read</q-tooltip>
           </q-btn>
         </q-td>
       </template>

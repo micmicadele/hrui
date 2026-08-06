@@ -40,8 +40,21 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
 
   const markAsRead = (formData) => suspensionEntryService.markAsRead(formData);
 
+  // request for removal
+  const getAllRequestforRemoval = (empid) =>
+    suspensionEntryService.fetchRemovalRequests(empid);
+
+  const approveRemovalRequest = (formData) =>
+    suspensionEntryService.approveRemovalRequest(formData);
+
+  const getNotifications = (empid) =>
+    suspensionEntryService.getNotifications(empid);
+
+  const markNotificationAsRead = (formData) =>
+    suspensionEntryService.markNotificationAsRead(formData);
   return {
     getEmployeesWithViolations,
+    approveRemovalRequest,
     getViolationsWithSuspensions,
     getSuspensionsForApproval,
     deleteSuspension,
@@ -54,5 +67,8 @@ export const useSuspensionEntryStore = defineStore(storeName, () => {
     approveSuspension,
     getForApprovalsHRStaff,
     markAsRead,
+    getAllRequestforRemoval,
+    getNotifications,
+    markNotificationAsRead,
   };
 });

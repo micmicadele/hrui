@@ -19,6 +19,7 @@ export const type = {
   20: "Evaluation Delete Request for Approval",
   21: "Finalized Evaluation",
   22: "Retroactive Dates for Approval",
+  23: "Suspension Removal Request for Approval",
 };
 
 export const features = {

@@ -14,10 +14,6 @@ import { redirect } from "./constants/route-names";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import TableSearchToolbar from "src/components/tables/TableSearchToolbar.vue";
 
-const InitialValues = {
-  Employee: "",
-};
-
 const fetching = ref(false);
 const filter = ref("");
 const link = redirect();
@@ -26,8 +22,14 @@ const is_hr = SessionStorage.getItem("is_hr");
 const $q = useQuasar();
 const timeAdjustmentStore = useTimeRecordAdjustmentStore();
 const rows = ref([]);
+
 const row_data = ref(null);
+
+const InitialValues = {
+  Employee: +empid ?? "",
+};
 const formData = reactive(InitialValues);
+
 const { openBlobUrl } = usePrintBlob();
 
 const show = reactive({
@@ -166,7 +168,7 @@ watch(
       <q-table
         flat
         bordered
-        dense
+        :dense="$q.screen.lt.md"
         :rows="rows"
         :columns="columns"
         row-key="id"
@@ -176,7 +178,11 @@ watch(
         no-data-label="No Records available."
       >
         <template v-slot:top>
-          <TableSearchToolbar v-model="filter" title="Filed Adjustments" />
+          <TableSearchToolbar
+            v-model="filter"
+            :appearance="'outlined'"
+            title="Filed Adjustments"
+          />
         </template>
 
         <template v-slot:body-cell-reason="props">

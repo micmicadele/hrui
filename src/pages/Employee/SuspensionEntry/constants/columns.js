@@ -20,6 +20,24 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "violationtype",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "violationtype",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "penalty",
+    required: true,
+    label: "Penalty",
+    align: "left",
+    field: "penalty",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "status",
     required: true,
     label: "Status",
@@ -156,4 +174,10 @@ export const suspension_details_columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+  // {
+  //   name: "action",
+  //   required: true,
+  //   label: "Action",
+  //   align: "left",
+  // },
 ];

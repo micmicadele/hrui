@@ -8,6 +8,7 @@ import { onMounted, ref, toRefs, watch, reactive } from "vue";
 import { getNumbersFromString, makeid } from "src/hooks/utilities";
 import moment from "moment";
 import { SessionStorage, useQuasar } from "quasar";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const props = defineProps({
   data: Object,
@@ -16,8 +17,10 @@ const props = defineProps({
   submitting: Boolean,
 });
 
+const loading = ref(false);
 const year = ref(new Date().getFullYear());
 const minDate = moment(year.value + "/01/01").format("YYYY/MM/DD");
+const empid = SessionStorage.getItem("auth-store");
 const inputDate = ref("");
 const $q = useQuasar();
 const violations = ref([]);
@@ -44,6 +47,7 @@ const showDialog = () => {
 };
 
 const handleEmployeeChange = async (EmpID) => {
+  loading.value = true;
   fetching_violations.value = true;
   violations.value = [];
 
@@ -54,11 +58,12 @@ const handleEmployeeChange = async (EmpID) => {
   violations.value = response;
 
   fetching_violations.value = false;
-
+  loading.value = false;
   return;
 };
 
 const handleViolationSelection = async (e) => {
+  loading.value = true;
   data.value.SuspensionDates = [];
   date_picker.value = [];
   inputDate.value = "";
@@ -71,6 +76,9 @@ const handleViolationSelection = async (e) => {
   if (sus_dates.length > 0) {
     data.value.SuspensionDates = sus_dates[0]?.SuspensionDates;
   }
+
+  loading.value = false;
+  return;
 };
 
 watch(
@@ -129,6 +137,7 @@ const addSuspensionDate = async () => {
 };
 
 const removeRow = async () => {
+  loading.value = true;
   const susDates = await data.value.SuspensionDates.filter((obj) => {
     return obj.id !== row_id.value.id;
   });
@@ -136,6 +145,7 @@ const removeRow = async () => {
   const formData = {
     susDates: susDates.map((date) => moment(date.date).format("YYYY-MM-DD")),
     empid: data.value.EmpID,
+    UserID: empid,
     ...row_id.value,
   };
 
@@ -160,9 +170,13 @@ const removeRow = async () => {
       message: `${error.response?.data.message}`,
     });
   }
+
+  loading.value = false;
+  return;
 };
 
 const tagRow = async () => {
+  loading.value = true;
   try {
     const response = await suspensionEntryStore.tagSuspension(row_id.value?.id);
 
@@ -182,6 +196,9 @@ const tagRow = async () => {
       message: `${error.response?.data.message}`,
     });
   }
+
+  loading.value = false;
+  return;
 };
 
 const confirmAction = async (row, action) => {
@@ -350,5 +367,6 @@ onMounted(() => {
     <!--Dialog Component-->
     <FormDialog :dialog="dialog" />
     <FormDialog :dialog="actionDialog" />
+    <LoadingComponent :isSubmitting="loading" />
   </q-form>
 </template>

@@ -186,5 +186,31 @@ export const others = {
       component: () =>
         import("pages/Others/PostedExitInterview/PostedInterviews.vue"),
     },
+
+    //notif for removal of suspension
+    {
+      path: "/others/request-for-removal-of-filed-suspension-approval/:type/:empid",
+      name: "hr-route-request-for-removal-of-filed-suspension-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Suspension Removal Request for Approval",
+      },
+      component: () =>
+        import("pages/Others/RemovalOfSuspensionApproval/PendingApprovals.vue"),
+    },
+
+    //notif for unrendered suspensions
+    {
+      path: "/others/unrendered-suspensions/:type/:empid",
+      name: "hr-route-unrendered-suspensions-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Unrendered Suspensions",
+      },
+      component: () =>
+        import("pages/Others/UnrenderedSuspensions/UnrenderedSuspensions.vue"),
+    },
   ],
 };
