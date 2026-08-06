@@ -25,6 +25,12 @@ const initialValue = {
   email: "",
   address: "",
   type: "",
+  timeschedule: "",
+  required_hours: 0,
+  allowance: 0,
+  division: "",
+  department: "",
+  role: "",
 };
 
 const dialog = reactive({

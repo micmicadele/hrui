@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { SessionStorage, useQuasar } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -13,6 +13,7 @@ import { usePrintBlob } from "src/composables/usePrintBlob";
 const $q = useQuasar();
 const link = redirect();
 const { openBlobUrl } = usePrintBlob();
+const empid = SessionStorage.getItem("auth-store");
 const utility = reactive({
   loading: false,
   filter: "",
@@ -113,6 +114,28 @@ const print = async (id) => {
   }
 };
 
+const removeData = async (id) => {
+  try {
+    utility.loading = true;
+
+    const response = await submitForm({ uid: id, UserID: empid }, "delete");
+
+    $q.notify({
+      type: "positive",
+      message: response?.data?.message ?? "Success",
+    });
+    await getDetails();
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: "Error generating report.",
+    });
+    console.error("Error fetching data:", error);
+  } finally {
+    utility.loading = false;
+  }
+};
+
 const confirmAction = async (type, val = null) => {
   return await $q
     .dialog({
@@ -131,6 +154,9 @@ const confirmAction = async (type, val = null) => {
           break;
         case "print":
           print(val);
+          break;
+        case "delete":
+          removeData(val);
           break;
         case "add":
           link.add_page();
@@ -292,6 +318,23 @@ watch(
                 props.row.posted != 0
                   ? "Cannot Edit Posted Record"
                   : "Edit Record"
+              }}
+            </q-tooltip>
+          </q-btn>
+          <q-btn
+            dense
+            round
+            :disable="props.row.posted != 0"
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction('delete', props.row.uid)"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              {{
+                props.row.posted != 0
+                  ? "Cannot Remove Posted Record"
+                  : "Remove Record"
               }}
             </q-tooltip>
           </q-btn>

@@ -12,6 +12,7 @@ const PRO_RATE_ROUTES = {
   save: "save",
   "upload-excel": "upload-excel",
   report: "print",
+  delete: "remove-data",
 };
 
 const resolveProRateRoute = (type) => {
@@ -56,7 +57,10 @@ export const salaryEntryService = {
   },
 
   uploadExcelFile: (formData) =>
-    apiClient.post(`/api/employee/salary-information/upload-excel-file`, formData),
+    apiClient.post(
+      `/api/employee/salary-information/upload-excel-file`,
+      formData
+    ),
 };
 
 export const proRateService = {

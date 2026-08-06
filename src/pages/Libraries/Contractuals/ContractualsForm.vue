@@ -2,6 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { toRefs } from "vue";
+import InternshipForm from "./components/InternshipForm.vue";
 
 const props = defineProps({
   data: Object,
@@ -105,6 +106,9 @@ const showDialog = () => {
         />
       </div>
 
+      <InternshipForm v-if="data.type == 'intern'" :data="data" />
+
+      <!-- save button -->
       <div align="right" class="q-pa-md">
         <q-btn
           :label="dialog.label"
