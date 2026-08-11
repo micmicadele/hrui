@@ -4,7 +4,7 @@ import AttendanceSummaryCard from "./AttendanceSummaryCard.vue";
 import LeaveBalanceCard from "./LeaveBalanceCard.vue";
 import QuickActionsCard from "./QuickActionsCard.vue";
 import PresenceCard from "./PresenceCard.vue";
-import PerformanceComparisonCard from "./PerformanceComparisonCard.vue";
+// import PerformanceComparisonCard from "./PerformanceComparisonCard.vue";
 
 defineProps({
   content: {
@@ -37,11 +37,13 @@ defineProps({
       <QuickActionsCard :actions="content.quickActions" />
     </div>
 
+    <!--
     <div class="col-12 col-md-8">
       <div class="performance-row-card">
         <PerformanceComparisonCard />
       </div>
     </div>
+    -->
 
     <div class="col-12 col-md-4">
       <PresenceCard :people="content.onlinePeople" />
