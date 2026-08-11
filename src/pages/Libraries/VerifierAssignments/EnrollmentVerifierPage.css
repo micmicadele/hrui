@@ -1,0 +1,97 @@
+.verifier-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.verifier-table .q-table__top {
+  padding: 14px 16px;
+}
+
+.verifier-table th,
+.verifier-table td {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.verifier-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  row-gap: 12px;
+  min-height: 44px;
+}
+
+.verifier-picker,
+.verifier-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.verifier-picker {
+  flex: 1 1 480px;
+  min-width: 280px;
+}
+
+.verifier-picker .q-select {
+  flex: 1 1 360px;
+}
+
+.verifier-save-button {
+  min-width: 96px;
+  height: 40px;
+  padding-left: 16px;
+  padding-right: 18px;
+}
+
+.verifier-tools {
+  justify-content: flex-end;
+  flex: 1 1 360px;
+}
+
+.verifier-active-chip {
+  max-width: 260px;
+  height: 34px;
+  margin: 0;
+  padding-left: 10px;
+  padding-right: 12px;
+}
+
+.verifier-active-chip .q-chip__content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verifier-search {
+  width: 220px;
+}
+
+.verifier-status-badge {
+  min-width: 72px;
+  justify-content: center;
+  padding: 4px 10px;
+}
+
+@media (max-width: 900px) {
+  .verifier-table .q-table__top {
+    padding: 12px;
+  }
+
+  .verifier-toolbar,
+  .verifier-picker,
+  .verifier-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .verifier-picker,
+  .verifier-tools,
+  .verifier-search {
+    width: 100%;
+  }
+
+  .verifier-save-button {
+    width: 100%;
+  }
+}

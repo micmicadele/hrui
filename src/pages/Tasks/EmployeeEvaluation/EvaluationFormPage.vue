@@ -82,6 +82,7 @@ const activeEvaluatorSlot = ref(0);
 const autosaveStatus = ref("saved");
 const autosaveErrorMessage = ref("");
 const autosaveInFlight = ref(false);
+const savedFormSnapshot = ref("");
 let autosaveTimer = null;
 let autosaveQueued = false;
 
@@ -723,6 +724,73 @@ const buildEvaluationPayload = () => {
   };
 };
 
+const getFormSnapshot = () =>
+  JSON.stringify({
+    professionalSkills: form.professionalSkillSections.map((section) => ({
+      uid: section.uid || null,
+      title: String(section.title || "").trim(),
+      ordinal: Number(section.ordinal || 0),
+      hasChildren: Boolean(section.hasChildren),
+      parent: {
+        uid: section.parent?.uid || null,
+        attribute: String(section.parent?.attribute || "").trim(),
+        punctual: section.parent?.na ? 0 : section.parent?.punctual || 0,
+        accuracy: section.parent?.na ? 0 : section.parent?.accuracy || 0,
+        na: Boolean(section.parent?.na),
+        remarks: section.parent?.remarks || "",
+      },
+      rows: section.rows.map((row) => ({
+        uid: row.uid || null,
+        attribute: String(row.attribute || "").trim(),
+        punctual: row.na ? 0 : row.punctual || 0,
+        accuracy: row.na ? 0 : row.accuracy || 0,
+        na: Boolean(row.na),
+        remarks: row.remarks || "",
+      })),
+    })),
+    workAttributes: form.workAttributes.map((row) => ({
+      uid: row.uid || null,
+      accuracy: row.accuracy || 0,
+    })),
+    personalAttributes: form.personalAttributes.map((row) => ({
+      uid: row.uid || null,
+      accuracy: row.accuracy || 0,
+    })),
+    evaluationRemarks: {
+      ...form.evaluationRemarks,
+      employmentAction: shouldShowEmploymentAction.value
+        ? normalizeEmploymentAction(form.evaluationRemarks.employmentAction)
+        : "",
+    },
+    employeeRemarks: { ...form.employeeRemarks },
+    evaluatorSlot: activeEvaluatorSlot.value,
+  });
+
+const markFormSaved = () => {
+  savedFormSnapshot.value = getFormSnapshot();
+};
+
+const isFormSaved = () =>
+  Boolean(savedFormSnapshot.value) &&
+  getFormSnapshot() === savedFormSnapshot.value;
+
+const syncAutosaveStatus = () => {
+  if (autosaveInFlight.value) {
+    autosaveQueued = true;
+    return false;
+  }
+
+  if (isFormSaved()) {
+    clearPendingAutoSave();
+    autosaveErrorMessage.value = "";
+    autosaveStatus.value = "saved";
+    return true;
+  }
+
+  autosaveStatus.value = "dirty";
+  return false;
+};
+
 const buildManualEvaluationAuditPayload = (action) => {
   if (!isManualEvaluationRoute.value) {
     return {};
@@ -764,6 +832,11 @@ const runAutoSave = async () => {
     return;
   }
 
+  if (!autosaveInFlight.value && isFormSaved()) {
+    autosaveStatus.value = "saved";
+    return;
+  }
+
   if (autosaveInFlight.value) {
     autosaveQueued = true;
     return;
@@ -775,11 +848,12 @@ const runAutoSave = async () => {
 
   try {
     const shouldRefreshProfessionalSkills = hasTemporaryProfessionalSkills();
+    const payload = buildEvaluationPayload();
 
     const response = await evaluationStore.autosaveEvaluationForm(
       evaluationHeadId.value,
       {
-        ...buildEvaluationPayload(),
+        ...payload,
         ...buildManualEvaluationAuditPayload("autosave"),
       },
       manualEvaluationRequestConfig.value
@@ -793,6 +867,10 @@ const runAutoSave = async () => {
       if (!applied) {
         await syncSavedProfessionalSkills();
       }
+    }
+
+    if (!autosaveQueued) {
+      markFormSaved();
     }
 
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
@@ -814,6 +892,10 @@ const runAutoSave = async () => {
 
 const queueAutoSave = (immediate = false) => {
   if (loading.value || isFormReadOnly.value) {
+    return;
+  }
+
+  if (syncAutosaveStatus()) {
     return;
   }
 
@@ -894,6 +976,7 @@ const loadEvaluation = async () => {
       payload.remarks?.other_areas_to_explore || "";
     form.employeeRemarks.transfer = payload.remarks?.transfer || "";
     form.employeeRemarks.status = payload.remarks?.employment_status || "";
+    markFormSaved();
     autosaveStatus.value = "saved";
   } catch (error) {
     if (error?.response?.status === 403) {
@@ -1336,6 +1419,8 @@ const saveManualEvaluation = async () => {
       }
     }
 
+    markFormSaved();
+    autosaveStatus.value = "saved";
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     router.push({ name: "hr-route-evaluation-monitoring-dashboard" });
   } catch (error) {
@@ -1386,6 +1471,8 @@ const saveEvaluation = async () => {
       }
     }
 
+    markFormSaved();
+    autosaveStatus.value = "saved";
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
     passwordDialog.value = false;
 
@@ -1426,7 +1513,7 @@ const queueProfessionalStructureSave = (section, row) => {
     return;
   }
 
-  autosaveStatus.value = "dirty";
+  syncAutosaveStatus();
 };
 
 const addProfessionalResponsibility = (mode = "standalone") => {
@@ -1453,7 +1540,7 @@ const addProfessionalResponsibility = (mode = "standalone") => {
     rows: hasChildren ? [child] : [parent],
   });
   refreshProfessionalDisplayNumbers();
-  autosaveStatus.value = "dirty";
+  syncAutosaveStatus();
 };
 
 const addProfessionalSubResponsibility = (section) => {
@@ -1464,7 +1551,7 @@ const addProfessionalSubResponsibility = (section) => {
 
   section.rows.push(buildProfessionalRow());
   refreshProfessionalDisplayNumbers();
-  autosaveStatus.value = "dirty";
+  syncAutosaveStatus();
 };
 
 const removeNewProfessionalResponsibility = (section) => {
@@ -1476,7 +1563,7 @@ const removeNewProfessionalResponsibility = (section) => {
     (item) => item !== section
   );
   refreshProfessionalDisplayNumbers();
-  autosaveStatus.value = "dirty";
+  syncAutosaveStatus();
 };
 
 const removeNewProfessionalSubResponsibility = (section, row) => {
@@ -1492,7 +1579,7 @@ const removeNewProfessionalSubResponsibility = (section, row) => {
   }
 
   refreshProfessionalDisplayNumbers();
-  autosaveStatus.value = "dirty";
+  syncAutosaveStatus();
 };
 
 onMounted(async () => {
@@ -1764,7 +1851,7 @@ onBeforeUnmount(() => {
                   class="section-row"
                   :class="{ 'new-section-row': section.parent?.isNew }"
                 >
-                  <td :colspan="canEditProfessionalStructure ? 13 : 12">
+                  <td colspan="12">
                     <div class="section-heading">
                       <div class="section-title">
                         <span class="professional-section-no"
@@ -1797,34 +1884,41 @@ onBeforeUnmount(() => {
                         </q-input>
                         <span v-else>{{ section.title }}</span>
                       </div>
-                      <div
-                        v-if="canEditProfessionalStructure"
-                        class="professional-row-actions"
+                    </div>
+                  </td>
+                  <td
+                    v-if="canEditProfessionalStructure"
+                    class="professional-action-cell section-action-cell"
+                  >
+                    <div class="professional-row-actions">
+                      <q-btn
+                        dense
+                        flat
+                        icon="playlist_add"
+                        round
+                        color="primary"
+                        class="professional-icon-btn"
+                        @click="addProfessionalSubResponsibility(section)"
                       >
-                        <q-btn
-                          dense
-                          flat
-                          icon="playlist_add"
-                          round
-                          color="primary"
-                          class="professional-icon-btn"
-                          @click="addProfessionalSubResponsibility(section)"
-                        >
-                          <q-tooltip>Add sub responsibility</q-tooltip>
-                        </q-btn>
-                        <q-btn
-                          v-if="section.parent?.isNew"
-                          dense
-                          flat
-                          icon="delete"
-                          round
-                          color="negative"
-                          class="professional-icon-btn"
-                          @click="removeNewProfessionalResponsibility(section)"
-                        >
-                          <q-tooltip>Remove new responsibility</q-tooltip>
-                        </q-btn>
-                      </div>
+                        <q-tooltip>Add sub responsibility</q-tooltip>
+                      </q-btn>
+                      <q-btn
+                        v-if="section.parent?.isNew"
+                        dense
+                        flat
+                        icon="delete"
+                        round
+                        color="negative"
+                        class="professional-icon-btn"
+                        @click="removeNewProfessionalResponsibility(section)"
+                      >
+                        <q-tooltip>Remove new responsibility</q-tooltip>
+                      </q-btn>
+                      <span
+                        v-else
+                        class="professional-action-placeholder"
+                        aria-hidden="true"
+                      ></span>
                     </div>
                   </td>
                 </tr>
@@ -1969,8 +2063,13 @@ onBeforeUnmount(() => {
                       >
                         <q-tooltip>Add sub responsibility</q-tooltip>
                       </q-btn>
+                      <span
+                        v-else
+                        class="professional-action-placeholder"
+                        aria-hidden="true"
+                      ></span>
                       <q-btn
-                        v-if="row.isNew && section.hasChildren"
+                        v-if="row.isNew"
                         dense
                         flat
                         icon="delete"
@@ -1978,23 +2077,27 @@ onBeforeUnmount(() => {
                         color="negative"
                         class="professional-icon-btn"
                         @click="
-                          removeNewProfessionalSubResponsibility(section, row)
+                          section.hasChildren
+                            ? removeNewProfessionalSubResponsibility(
+                                section,
+                                row
+                              )
+                            : removeNewProfessionalResponsibility(section)
                         "
                       >
-                        <q-tooltip>Remove new sub responsibility</q-tooltip>
+                        <q-tooltip>
+                          {{
+                            section.hasChildren
+                              ? "Remove new sub responsibility"
+                              : "Remove new responsibility"
+                          }}
+                        </q-tooltip>
                       </q-btn>
-                      <q-btn
-                        v-if="row.isNew && !section.hasChildren"
-                        dense
-                        flat
-                        icon="delete"
-                        round
-                        color="negative"
-                        class="professional-icon-btn"
-                        @click="removeNewProfessionalResponsibility(section)"
-                      >
-                        <q-tooltip>Remove new responsibility</q-tooltip>
-                      </q-btn>
+                      <span
+                        v-else
+                        class="professional-action-placeholder"
+                        aria-hidden="true"
+                      ></span>
                     </div>
                   </td>
                 </tr>

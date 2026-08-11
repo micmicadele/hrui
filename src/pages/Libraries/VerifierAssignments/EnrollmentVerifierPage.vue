@@ -8,6 +8,7 @@ import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
 import { SessionStorage } from "quasar";
 import { computed, onMounted, reactive, ref } from "vue";
+import "./EnrollmentVerifierPage.css";
 
 const cfdStore = useCFDStore();
 const utilityStore = useUtilityStore();
@@ -22,6 +23,7 @@ const employees = ref([]);
 const employeeOptions = ref([]);
 const selectedVerifier = ref(null);
 const pendingStatus = ref(null);
+const verifierDepartment = "HRMD";
 
 const columns = [
   {
@@ -29,13 +31,6 @@ const columns = [
     label: "Verifier",
     align: "left",
     field: (row) => getEmployeeLabel(row.employee),
-    sortable: true,
-  },
-  {
-    name: "empid",
-    label: "EmpID",
-    align: "left",
-    field: "empid",
     sortable: true,
   },
   {
@@ -61,7 +56,7 @@ const columns = [
   },
   {
     name: "action",
-    label: "Set",
+    label: "Action",
     align: "center",
   },
 ];
@@ -78,8 +73,15 @@ const activeVerifier = computed(() =>
   rows.value.find((assignment) => assignment.active)
 );
 
+const activeVerifierName = computed(() =>
+  activeVerifier.value ? getEmployeeLabel(activeVerifier.value.employee) : ""
+);
+
 const getEmployeeLabel = (employee) =>
   employee?.wname ?? employee?.name ?? employee?.Wname ?? "";
+
+const getEmployeePosition = (employee) =>
+  employee?.position ?? employee?.Positn ?? "";
 
 const filterEmployees = (val, update) => {
   update(() => {
@@ -96,7 +98,7 @@ const loadDetails = async () => {
   try {
     const [assignmentResponse, employeeResponse] = await Promise.all([
       cfdStore.getEnrollmentVerifierAssignments(),
-      utilityStore.getActiveEmployees(),
+      utilityStore.getActiveEmployeesByDepartment(verifierDepartment),
     ]);
 
     rows.value = assignmentResponse;
@@ -173,7 +175,9 @@ const confirmStatus = (row, active) => {
 
   dialog.action = updateStatus;
   dialog.icon = active ? "check_circle" : "block";
-  dialog.title = active ? "Set this verifier as active?" : "Set this verifier as inactive?";
+  dialog.title = active
+    ? "Set this verifier as active?"
+    : "Set this verifier as inactive?";
   dialog.label = "Confirm";
   dialog.show = true;
 };
@@ -186,6 +190,9 @@ onMounted(loadDetails);
     <PageTitle />
 
     <q-table
+      flat
+      bordered
+      class="verifier-table"
       :rows="rows"
       :columns="columns"
       row-key="id"
@@ -195,59 +202,111 @@ onMounted(loadDetails);
       no-data-label="No verifier assignments available."
     >
       <template v-slot:top>
-        <q-select
-          outlined
-          dense
-          use-input
-          class="col-xs-12 col-sm-5 col-md-4 q-pr-sm"
-          :options="employeeOptions"
-          label="Enrollment Verifier"
-          v-model="selectedVerifier"
-          :option-label="getEmployeeLabel"
-          option-value="EmpID"
-          emit-value
-          map-options
-          @filter="filterEmployees"
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black">No results</q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+        <div class="verifier-toolbar full-width">
+          <div class="verifier-picker">
+            <q-select
+              outlined
+              dense
+              use-input
+              hide-selected
+              fill-input
+              :options="employeeOptions"
+              label="Enrollment Verifier"
+              v-model="selectedVerifier"
+              :option-label="getEmployeeLabel"
+              option-value="EmpID"
+              emit-value
+              map-options
+              @filter="filterEmployees"
+            >
+              <template v-slot:prepend>
+                <q-icon name="person_search" />
+              </template>
 
-        <q-btn
-          dense
-          flat
-          color="primary"
-          icon="save"
-          label="Save"
-          :loading="saving"
-          @click="confirmSave"
-        />
+              <template v-slot:option="scope">
+                <q-item v-bind="scope.itemProps">
+                  <q-item-section avatar>
+                    <q-avatar color="primary" text-color="white" size="32px">
+                      {{ getEmployeeLabel(scope.opt).charAt(0) }}
+                    </q-avatar>
+                  </q-item-section>
 
-        <q-space />
+                  <q-item-section>
+                    <q-item-label>
+                      {{ getEmployeeLabel(scope.opt) }}
+                    </q-item-label>
+                    <q-item-label caption>
+                      {{ getEmployeePosition(scope.opt) || verifierDepartment }}
+                    </q-item-label>
+                  </q-item-section>
+                </q-item>
+              </template>
 
-        <div v-if="activeVerifier" class="q-mr-md text-caption text-grey-7">
-          Active: {{ getEmployeeLabel(activeVerifier.employee) }}
+              <template v-slot:no-option>
+                <q-item>
+                  <q-item-section class="text-grey-7">
+                    No results
+                  </q-item-section>
+                </q-item>
+              </template>
+            </q-select>
+
+            <q-btn
+              unelevated
+              color="primary"
+              icon="save"
+              label="Save"
+              class="verifier-save-button"
+              :loading="saving"
+              :disable="!selectedVerifier"
+              @click="confirmSave"
+            />
+          </div>
+
+          <div class="verifier-tools">
+            <q-chip
+              v-if="activeVerifier"
+              outline
+              color="positive"
+              text-color="positive"
+              icon="verified_user"
+              class="verifier-active-chip"
+            >
+              {{ activeVerifierName }}
+            </q-chip>
+
+            <q-input
+              outlined
+              dense
+              debounce="300"
+              v-model="filter"
+              placeholder="Search"
+              class="verifier-search"
+            >
+              <template v-slot:prepend>
+                <q-icon name="search" />
+              </template>
+
+              <template v-slot:append v-if="filter">
+                <q-icon
+                  name="close"
+                  class="cursor-pointer"
+                  @click="filter = ''"
+                />
+              </template>
+            </q-input>
+          </div>
         </div>
-
-        <q-input
-          borderless
-          dense
-          debounce="300"
-          v-model="filter"
-          placeholder="Search"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
       </template>
 
       <template v-slot:body-cell-active="props">
         <q-td align="center">
-          <q-badge :color="props.row.active ? 'positive' : 'grey-6'">
+          <q-badge
+            rounded
+            :outline="!props.row.active"
+            :color="props.row.active ? 'positive' : 'grey-7'"
+            class="verifier-status-badge"
+          >
             {{ props.row.active ? "Active" : "Inactive" }}
           </q-badge>
         </q-td>
@@ -259,7 +318,7 @@ onMounted(loadDetails);
             v-if="!props.row.active"
             dense
             round
-            flat
+            unelevated
             color="positive"
             icon="check_circle"
             @click="confirmStatus(props.row, true)"
@@ -273,7 +332,7 @@ onMounted(loadDetails);
             v-else
             dense
             round
-            flat
+            outline
             color="negative"
             icon="block"
             @click="confirmStatus(props.row, false)"

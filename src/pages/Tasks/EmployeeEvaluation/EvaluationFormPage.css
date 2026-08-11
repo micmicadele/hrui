@@ -286,7 +286,7 @@
 }
 
 .professional-rating-table :deep(.professional-action-col) {
-  width: 82px;
+  width: 92px;
 }
 
 .professional-rating-table :deep(th.remarks-header),
@@ -473,11 +473,11 @@
 }
 
 .action-header {
-  min-width: 84px;
+  min-width: 92px;
 }
 
 .professional-action-cell {
-  min-width: 84px;
+  min-width: 92px;
   padding-left: 4px !important;
   padding-right: 4px !important;
 }
@@ -535,22 +535,30 @@
 }
 
 .professional-action-cell {
-  min-width: 82px;
+  min-width: 92px;
   padding-left: 4px !important;
   padding-right: 4px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
   white-space: normal !important;
 }
 
 .professional-action-cell .professional-row-actions {
-  flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, 28px);
   justify-content: center;
   margin: 0 auto;
-  max-width: 72px;
+  width: 62px;
+}
+
+.section-action-cell {
+  vertical-align: middle !important;
 }
 
 .section-heading {
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .section-title {
@@ -576,9 +584,17 @@
 
 .professional-icon-btn {
   background: rgba(255, 255, 255, 0.72);
-  flex: 0 0 28px;
+  height: 28px;
   min-height: 28px;
   min-width: 28px;
+  padding: 0;
+  width: 28px;
+}
+
+.professional-action-placeholder {
+  display: block;
+  height: 28px;
+  width: 28px;
 }
 
 .new-professional-row td {
@@ -599,6 +615,13 @@
   padding-right: 6px !important;
   padding-top: 5px !important;
   text-align: left !important;
+}
+
+.section-row td.section-action-cell {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
 }
 
 .section-row.new-section-row td {

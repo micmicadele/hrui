@@ -5,6 +5,12 @@ import LeaveBalanceCard from "./LeaveBalanceCard.vue";
 import QuickActionsCard from "./QuickActionsCard.vue";
 import PresenceCard from "./PresenceCard.vue";
 import PerformanceComparisonCard from "./PerformanceComparisonCard.vue";
+import { SessionStorage } from "quasar";
+
+const allowedPerformanceComparisonEmployeeIds = ["350", "1749"];
+const canViewPerformanceComparison = allowedPerformanceComparisonEmployeeIds.includes(
+  String(SessionStorage.getItem("auth-store"))
+);
 
 defineProps({
   content: {
@@ -37,7 +43,7 @@ defineProps({
       <QuickActionsCard :actions="content.quickActions" />
     </div>
 
-    <div class="col-12 col-md-8">
+    <div v-if="canViewPerformanceComparison" class="col-12 col-md-8">
       <div class="performance-row-card">
         <PerformanceComparisonCard />
       </div>
