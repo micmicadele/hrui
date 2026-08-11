@@ -43,8 +43,8 @@ defineProps({
       <QuickActionsCard :actions="content.quickActions" />
     </div>
 
-    <div v-if="canViewPerformanceComparison" class="col-12 col-md-8">
-      <div class="performance-row-card">
+    <div class="col-12 col-md-8">
+      <div v-if="canViewPerformanceComparison" class="performance-row-card">
         <PerformanceComparisonCard />
       </div>
     </div>
