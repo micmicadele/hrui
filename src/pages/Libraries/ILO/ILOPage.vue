@@ -66,7 +66,7 @@ const applyTabFilters = () => {
   rows.value =
     tab.value === ""
       ? dumpRows.value
-      : dumpRows.value.filter((row) => row.status == tab.value);
+      : dumpRows.value.filter((row) => row.type == tab.value);
 };
 
 watch(tab, applyTabFilters);
