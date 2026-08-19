@@ -64,7 +64,7 @@ const confirmAction = (id, type) => {
 
 const applyTabFilters = () => {
   rows.value =
-    tab.value === ""
+    tab.value == ""
       ? dumpRows.value
       : dumpRows.value.filter((row) => row.type == tab.value);
 };
@@ -113,13 +113,13 @@ onMounted(async () => {
         >
           <q-tab key="All" :ripple="{ color: 'primary' }" name="" label="All" />
           <q-tab
-            key="Accident"
+            key="0"
             :ripple="{ color: 'primary' }"
             name="0"
             label="Accident"
           />
           <q-tab
-            key="Types"
+            key="1"
             :ripple="{ color: 'primary' }"
             name="1"
             label="Types"
