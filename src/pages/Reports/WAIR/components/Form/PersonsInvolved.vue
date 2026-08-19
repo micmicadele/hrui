@@ -355,8 +355,8 @@ onMounted(async () => {
                 <div class="row q-gutter-sm">
                   <q-select
                     v-model="props.row.reportable_illness"
-                    :options="personnels.options"
-                    label="Personnel Involved"
+                    :options="accidentTypes.options"
+                    label="Accident/Illness"
                     emit-value
                     map-options
                     readonly
@@ -366,14 +366,14 @@ onMounted(async () => {
 
                   <q-input
                     v-model="props.row.date_of_illness"
-                    label="Date of Illness"
+                    label="Date of (Accident/Illness)"
                     type="date"
                     outlined
                     class="col"
                   />
                   <q-input
                     v-model="props.row.date_returned_to_work_due_to_illness"
-                    label="Date Returned to Work (Illness)"
+                    label="Date Returned to Work (Accident/Illness)"
                     type="date"
                     outlined
                     class="col"
