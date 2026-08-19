@@ -72,8 +72,7 @@ const applyTabFilters = () => {
 watch(
   () => tab.value,
   (newVal, oldVal) => {
-    console.log(newVal);
-    applyTabFilters;
+    applyTabFilters();
   }
 );
 
