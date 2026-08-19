@@ -53,7 +53,7 @@ const handleAddEntry = () => {
       ...emp_details,
       personnel: temp_data.personnel,
       reportable_illness: temp_data.accident_type,
-      description: remarks?.label,
+      description: remarks?.label ?? "",
     });
   } else {
     data.value.involvedEmployees.push({
