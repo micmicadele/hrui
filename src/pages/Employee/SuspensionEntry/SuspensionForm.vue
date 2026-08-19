@@ -305,9 +305,14 @@ onMounted(() => {
         >
           <template v-slot:body-cell-action="props">
             <q-td>
-              <q-btn
-                v-if="data.is_hr == true || props.row.is_new == true"
+              <!-- v-if="data.is_hr == true || props.row.is_new == true"
                 :disabled="props.row.done == 1 ? true : false"
+
+                   props.row.done == 1
+                      ? "Suspension is already tagged as done"
+                      :
+                      -->
+              <q-btn
                 dense
                 round
                 flat
@@ -319,11 +324,7 @@ onMounted(() => {
                   content-class="bg-grey-9 text-white"
                   :offset="[5, 5]"
                 >
-                  {{
-                    props.row.done == 1
-                      ? "Suspension is already tagged as done"
-                      : "Remove filed suspension"
-                  }}
+                  {{ "Remove filed suspension" }}
                 </q-tooltip>
               </q-btn>
               <q-btn

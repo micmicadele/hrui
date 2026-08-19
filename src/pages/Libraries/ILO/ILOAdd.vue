@@ -17,6 +17,7 @@ const initialValue = {
   code: "",
   accident_type: "",
   remarks: "",
+  type: 0,
 };
 
 const dialog = reactive({

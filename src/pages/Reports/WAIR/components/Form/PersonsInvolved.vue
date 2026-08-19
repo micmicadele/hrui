@@ -46,11 +46,14 @@ const handleAddEntry = () => {
   );
 
   if (emp_details && !is_contractor.value) {
-    console.log("emp_details", emp_details);
+    const remarks = accidentTypes.options.filter(
+      (row) => row.value == temp_data.accident_type
+    );
     data.value.involvedEmployees.push({
       ...emp_details,
       personnel: temp_data.personnel,
       reportable_illness: temp_data.accident_type,
+      description: remarks?.label,
     });
   } else {
     data.value.involvedEmployees.push({
@@ -64,7 +67,7 @@ const handleAddEntry = () => {
 };
 
 const getDetails = async () => {
-  const types = await wairStore.fetching("accident-types");
+  const types = await wairStore.fetching("accident-types", 1);
   if (types && types.data) {
     accidentTypes.options.splice(
       0,
@@ -196,8 +199,14 @@ onMounted(async () => {
         },
         {
           name: 'reportable_illness',
-          label: 'Injury / Illness Type',
+          label: 'Accident/Illness',
           field: 'reportable_illness',
+          align: 'left',
+        },
+        {
+          name: 'description',
+          label: 'Description',
+          field: 'description',
           align: 'left',
         },
         { name: 'action', label: ' ', field: 'action', align: 'left' },

@@ -1,5 +1,6 @@
 <script setup>
-import { toRefs } from "vue";
+import { useWAIRStore } from "src/stores/Reports/WAIR/wair-store";
+import { onMounted, reactive, toRefs } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -7,6 +8,45 @@ const props = defineProps({
 });
 
 const { data } = toRefs(props);
+
+const wairStore = useWAIRStore();
+const accidentTypes = reactive({
+  options: [],
+  dump: [],
+});
+
+const getDetails = async () => {
+  const types = await wairStore.fetching("accident-types", 0);
+  if (types && types.data) {
+    accidentTypes.options.splice(
+      0,
+      accidentTypes.options.length,
+      ...types.data.map((item) => ({
+        label: item.accident_type,
+        value: item.code,
+      }))
+    );
+    accidentTypes.dump = accidentTypes.options;
+  }
+};
+
+const filterSearch = (val, update, abort, type) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    switch (type) {
+      case "accident-type":
+        accidentTypes.options = accidentTypes.dump.filter(
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+        );
+        break;
+    }
+  });
+};
+
+onMounted(async () => {
+  await getDetails();
+});
 </script>
 <template>
   <div class="text-body2 text-grey q-ma-sm">{{ title }}</div>
@@ -23,11 +63,19 @@ const { data } = toRefs(props);
       v-model="data.agency_part_involved"
       label="Agency Part Involved"
     />
-    <q-input
+    <q-select
+      use-input
+      v-model="data.accident_type"
+      :options="accidentTypes.options"
+      @filter="
+        (val, update, abort) =>
+          filterSearch(val, update, abort, 'accident-type')
+      "
+      label="Accident Type"
+      emit-value
+      map-options
       class="col-xs-12 col-md-4 q-pa-md"
       outlined
-      v-model="data.accident_type"
-      label="Accident Type"
     />
   </div>
   <div class="row">

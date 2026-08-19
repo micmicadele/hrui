@@ -2,22 +2,27 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar } from "quasar";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useAccidentTypeStore } from "src/stores/Libraries/ILO/ilo-store";
 import { truncateData } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
+const dumpRows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
 const filter = ref("");
+const tab = ref("");
 const accidentStore = useAccidentTypeStore();
 const link = redirect();
 
 const getDetails = async () => {
+  loading.value = true;
   const response = await accidentStore.getAllAccidentType();
-  return response;
+  rows.value = dumpRows.value = response;
+  loading.value = false;
+  return;
 };
 
 const deleteAccidentType = async (id) => {
@@ -57,9 +62,17 @@ const confirmAction = (id, type) => {
   });
 };
 
+const applyTabFilters = () => {
+  rows.value =
+    tab.value === ""
+      ? dumpRows.value
+      : dumpRows.value.filter((row) => row.status == tab.value);
+};
+
+watch(tab, applyTabFilters);
+
 onMounted(async () => {
-  rows.value = await getDetails();
-  loading.value = false;
+  await getDetails();
 });
 </script>
 <template>
@@ -91,10 +104,33 @@ onMounted(async () => {
         </q-btn>
 
         <q-space />
+        <q-tabs
+          :model-value="tab"
+          narrow-indicator
+          dense
+          align="justify"
+          class="text-secondary"
+        >
+          <q-tab key="All" :ripple="{ color: 'primary' }" name="" label="All" />
+          <q-tab
+            key="Accident"
+            :ripple="{ color: 'primary' }"
+            name="0"
+            label="Accident"
+          />
+          <q-tab
+            key="Types"
+            :ripple="{ color: 'primary' }"
+            name="1"
+            label="Types"
+          />
+        </q-tabs>
+
+        <q-space />
 
         <q-input
           class="q-pl-md"
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"

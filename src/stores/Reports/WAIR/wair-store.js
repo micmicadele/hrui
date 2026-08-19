@@ -54,7 +54,7 @@ export const useWAIRStore = defineStore(wairStore, () => {
     const urls = {
       employees: "/api/reports/work-accident-report/employees",
       personnels: "/api/reports/work-accident-report/personnels",
-      "accident-types": "/api/reports/work-accident-report/accident-types",
+      "accident-types": `/api/reports/work-accident-report/accident-types/${id}`,
       "wair-body": `/api/reports/work-accident-report/personnel-involved-count/${id}`,
     };
 

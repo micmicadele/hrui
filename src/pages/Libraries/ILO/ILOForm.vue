@@ -22,9 +22,23 @@ const showDialog = () => {
     <CardContainer>
       <p class="text-subtitle2">ILO, Accident Types Profiling</p>
       <div class="row">
+        <q-select
+          outlined
+          class="col-xs-12 col-md-4 q-pa-md"
+          :options="[
+            { type: 'Occupational Accident/Injury', value: 0 },
+            { type: 'Accident Types', value: 0 },
+          ]"
+          label="Type"
+          v-model="data.type"
+          option-label="type"
+          option-value="value"
+          emit-value
+          map-options
+        />
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-pa-md"
+          class="col-xs-12 col-md-4 q-pa-md"
           label="Code"
           v-model="data.code"
           lazy-rules
@@ -32,12 +46,12 @@ const showDialog = () => {
         />
         <q-input
           outlined
-          class="col-xs-12 col-md-6 q-pa-md"
-          label="Accident"
+          class="col-xs-12 col-md-4 q-pa-md"
+          label="Description"
           v-model="data.accident_type"
           lazy-rules
           :rules="[
-            (val) => (val && val.length > 0) || 'Accident must be defined',
+            (val) => (val && val.length > 0) || 'Description must be defined',
           ]"
         />
       </div>
