@@ -28,6 +28,7 @@ export const levelOfEmploymentChoices = [
   { value: 2, label: "Managerial" },
   { value: 3, label: "Supervisory" },
   { value: 4, label: "Rank & File" },
+  { value: 4.1, label: "Consultant" },
 ];
 
 export const statusChoices = [

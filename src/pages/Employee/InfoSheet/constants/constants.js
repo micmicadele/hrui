@@ -16,6 +16,7 @@ export const employmentLevel = [
   { label: "Manager", value: 2 },
   { label: "Supervisor", value: 3 },
   { label: "Rank & File", value: 4 },
+  { label: "Consultant", value: 4.1 },
 ];
 
 export const employmentType = [

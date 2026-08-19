@@ -126,7 +126,9 @@ const getDetails = async () => {
         ? "Managerial"
         : levelID == 3
         ? "Supervisory"
-        : "Rank & File";
+        : levelID == 4
+        ? "Rank & File"
+        : "Consultant";
   }
 
   pageLoaded.value = true;

@@ -17,6 +17,7 @@ const levels = {
   2: "Manager",
   3: "Supervisor",
   4: "Rank & File",
+  4.1: "Consultant",
 };
 </script>
 <template>

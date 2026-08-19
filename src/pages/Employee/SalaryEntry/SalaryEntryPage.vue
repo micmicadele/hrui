@@ -175,6 +175,7 @@ onMounted(async () => {
           <q-tab :ripple="{ color: 'primary' }" name="2" label="Managers" />
           <q-tab :ripple="{ color: 'primary' }" name="3" label="Supervisors" />
           <q-tab :ripple="{ color: 'primary' }" name="4" label="Rank & File" />
+          <q-tab :ripple="{ color: 'primary' }" name="4.1" label="Consultant" />
         </q-tabs>
 
         <q-space />
