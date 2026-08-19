@@ -46,7 +46,7 @@ const handleAddEntry = () => {
   );
 
   if (emp_details && !is_contractor.value) {
-    const remarks = accidentTypes.options.filter(
+    const remarks = accidentTypes.options.find(
       (row) => row.value == temp_data.accident_type
     );
     data.value.involvedEmployees.push({
