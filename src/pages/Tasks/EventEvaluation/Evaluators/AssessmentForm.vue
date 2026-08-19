@@ -25,6 +25,7 @@ const createOptions = (string) => {
   if (string == "") {
     return [];
   }
+
   const arr = string.split(",");
   return arr.map((dt) => ({
     label: dt,

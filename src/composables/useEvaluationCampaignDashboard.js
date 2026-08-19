@@ -168,9 +168,9 @@ export const useEvaluationCampaignDashboard = ({
     {
       key: "printing",
       icon: "list_alt",
-      disable: row.status == 0,
-      tooltip:
-        row.status == 0 ? "Feedback Forms not yet posted" : "Generate Excel",
+      disable: false,
+      // disable: row.status == 0,
+      tooltip: "Generate Excel",
     },
     {
       key: "evaluators",
