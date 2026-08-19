@@ -69,7 +69,7 @@ const applyTabFilters = () => {
       : dumpRows.value.filter((row) => row.type == tab.value);
 };
 
-watch(tab, applyTabFilters);
+watch(tab.value, applyTabFilters);
 
 onMounted(async () => {
   await getDetails();
