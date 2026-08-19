@@ -105,7 +105,7 @@ onMounted(async () => {
 
         <q-space />
         <q-tabs
-          :model-value="tab"
+          :v-model="tab"
           narrow-indicator
           dense
           align="justify"
