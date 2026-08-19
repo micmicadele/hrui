@@ -69,7 +69,12 @@ const applyTabFilters = () => {
       : dumpRows.value.filter((row) => row.type == tab.value);
 };
 
-watch(tab.value, applyTabFilters);
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    applyTabFilters;
+  }
+);
 
 onMounted(async () => {
   await getDetails();
@@ -105,7 +110,7 @@ onMounted(async () => {
 
         <q-space />
         <q-tabs
-          :v-model="tab"
+          v-model="tab"
           narrow-indicator
           dense
           align="justify"
