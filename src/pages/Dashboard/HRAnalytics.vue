@@ -80,13 +80,13 @@ const getDetails = async () => {
       hrDashboardContent.leaveBalances = [
         {
           label: "Vacation Leave",
-          value: 0 + " days",
-          progress: 0,
+          value: (my_info?.vl ? my_info?.vl : 0) + " days",
+          progress: my_info?.vlrate ? my_info?.vlrate : 0,
         },
         {
           label: "Sick Leave",
-          value: 0 + " days",
-          progress: 0,
+          value: (my_info?.sl ? my_info?.sl : 0) + " days",
+          progress: my_info?.slrate ? my_info?.slrate : 0,
         },
       ];
 
