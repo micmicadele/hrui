@@ -13,6 +13,7 @@ import moment from "moment";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 
 const emp_id = SessionStorage.getItem("auth-store");
 const link = redirect();
@@ -33,8 +34,8 @@ const formData = reactive({
   dateFrom: now.clone().startOf("month").format("YYYY-MM-DD"),
   dateTo: now.clone().endOf("month").format("YYYY-MM-DD"),
   prepBy: emp_id,
-  checkedBy: 350,
-  approvedBy: 247,
+  checkedBy: +emp_id,
+  approvedBy: null,
 });
 
 const getDetails = async () => {
@@ -86,9 +87,29 @@ const tagAsInactive = async () => {
   loading.value = false;
 };
 
+const generateCertificate = async (type) => {
+  loading.value = true;
+
+  try {
+    const response = await contractualsStore.generateCertificate({
+      ...formData,
+    });
+
+    openBlobUrl(response, "intern_certificate_" + formData.Employee);
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: `${e?.response?.data?.message || "An error occurred."}`,
+    });
+  }
+
+  loading.value = false;
+  return;
+};
+
 const dialog = reactive({
   show: false,
-  action: tagAsInactive,
+  action: null,
   title: "Tag this Contractual as Inactive?",
   label: "Save",
   icon: "info",
@@ -100,6 +121,13 @@ const confirmAction = (id, type) => {
     formData.Employee = id;
     extractDialog.value = true;
   } else {
+    formData.Employee = id;
+    dialog.title =
+      type == "tagging"
+        ? "Tag this Contractual as Inactive?"
+        : "Generate Certificate?";
+    dialog.label = type == "tagging" ? "Save" : "Generate";
+    dialog.action = type == "tagging" ? tagAsInactive : generateCertificate;
     dialog.show = true;
   }
   return;
@@ -143,10 +171,13 @@ const extractLogs = async (type) => {
     });
 
     if (type == "print") {
-      openBlobUrl(response, "contractual_logs_" + formData.Employee);
+      openBlobUrl(response, "non_regular_personnel_logs_" + formData.Employee);
     } else {
       //csv
-      exportDataToCSV(response, "contractual_logs_" + formData.Employee);
+      exportDataToCSV(
+        response,
+        "non_regular_personnel_logs_" + formData.Employee
+      );
     }
   } catch (e) {
     $q.notify({
@@ -229,7 +260,7 @@ const extractLogs = async (type) => {
             dense
             flat
             round
-            color="black"
+            color="red"
             icon="change_circle"
             @click="confirmAction(props.row.empid, 'tagging')"
           >
@@ -238,18 +269,38 @@ const extractLogs = async (type) => {
             </q-tooltip>
           </q-btn>
 
-          <q-btn
-            dense
-            flat
-            round
-            color="black"
-            icon="print"
-            @click="confirmAction(props.row.empid, 'printing')"
-          >
-            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Extract Logs
-            </q-tooltip>
-          </q-btn>
+          <q-btn-dropdown split dense flat auto-close icon="print">
+            <q-list class="q-pa-sm" align="left" style="font-size: medium">
+              <q-item
+                clickable
+                @click="confirmAction(props.row.empid, 'printing')"
+              >
+                <q-item-section avatar>
+                  <q-avatar icon="print" color="black" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Extract Logs</q-item-label>
+                </q-item-section>
+              </q-item>
+
+              <q-item
+                v-if="props.row.type == 'intern'"
+                clickable
+                @click="confirmAction(props.row.empid, 'certificate')"
+              >
+                <q-item-section avatar>
+                  <q-avatar
+                    icon="assignment_add"
+                    color="black"
+                    text-color="white"
+                  />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>Generate Certificate</q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
         </q-td>
       </template>
     </q-table>
@@ -359,6 +410,7 @@ const extractLogs = async (type) => {
               }
             "
           />
+
           <q-btn
             label="Extract To PDF"
             color="primary"
@@ -374,5 +426,7 @@ const extractLogs = async (type) => {
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <LoadingComponent :loading="loading" />
   </PageWrapper>
 </template>

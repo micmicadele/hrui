@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import {
+  generateInternCertificates,
   extractContractualTimeLogs,
   fetchAllContractuals,
   fetchContractual,
@@ -20,7 +21,12 @@ export const useContractualsStore = defineStore(storeName, () => {
 
   const extractTimeLogs = (formData) => extractContractualTimeLogs(formData);
 
+  const generateCertificate = (formData) => {
+    return generateInternCertificates(formData);
+  };
+
   return {
+    generateCertificate,
     extractTimeLogs,
     getAllContractuals,
     tagAsInactive,

@@ -57,3 +57,11 @@ export const extractContractualTimeLogs = async (formData) => {
 
   return [];
 };
+
+export const generateInternCertificates = async (formData) => {
+  return requestPrintBlob({
+    method: "post",
+    url: `/api/libraries/contractuals/generate-certificates`,
+    data: formData,
+  });
+};
