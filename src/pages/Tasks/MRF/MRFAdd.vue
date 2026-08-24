@@ -102,7 +102,9 @@ const storeData = async () => {
         ? 2
         : data.levelOfEmployement == "Supervisory"
         ? 3
-        : 4,
+        : data.levelOfEmployement == "Rank and File"
+        ? 4
+        : 4.1,
     ...data,
   };
 

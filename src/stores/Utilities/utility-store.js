@@ -98,7 +98,7 @@ export const useUtilityStore = defineStore(storeName, () => {
   const getStaff = async (managers) =>
     addRowNumbers(
       await fetchStaffByLevels({
-        levelIds: [3, 4],
+        levelIds: [3, 4, 4.1],
         employeeIds: managers,
       })
     );
