@@ -9,7 +9,8 @@ const buildLogUpdatePayload = ({ row, column, userId }) => ({
   EmpID: row?.empid,
   UserID: userId,
   trdate: row?.trdate,
-  new_log: row?.[column] === "" || row?.[column] === null ? null : row?.[column],
+  new_log:
+    row?.[column] === "" || row?.[column] === null ? null : row?.[column],
   old_log:
     row?.[`old_${column}`] === "" || row?.[`old_${column}`] === null
       ? null

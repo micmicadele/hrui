@@ -104,15 +104,15 @@ export const utility = {
     },
     //////Jipi Attendance Evaluator
     {
-      path: "/utilities/managers-logs-encoding",
-      name: "tk-route-managers-logs-encoding-dashboard",
+      path: "/utilities/time-logs-management",
+      name: "tk-route-time-logs-management-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Timekeeping",
         show: true,
-        linkLabel: "Managers Logs Encoding",
+        linkLabel: "Time Log Management",
         icon: "folder_special",
-        title: "Managers Logs Encoding",
+        title: "Time Log Management",
         MenuCode: "800500",
       },
       component: () =>
