@@ -37,6 +37,11 @@ const hrDashboardContent = reactive({
       value: "0 days",
       progress: 0.0,
     },
+    {
+      label: "Emergency Leave Allowance (Deducted from VL)",
+      value: "0 days",
+      progress: 0.0,
+    },
   ],
   quickActions: [
     {
@@ -87,6 +92,11 @@ const getDetails = async () => {
           label: "Sick Leave",
           value: (my_info?.sl ? my_info?.sl : 0) + " days",
           progress: my_info?.slrate ? my_info?.slrate : 0,
+        },
+        {
+          label: "Emergency Leave Allowance (Deducted from VL)",
+          value: (my_info?.el ? my_info?.el : 0) + " days",
+          progress: my_info?.elrate ? my_info?.elrate : 0,
         },
       ];
 
