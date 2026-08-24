@@ -29,17 +29,20 @@ const hrDashboardContent = reactive({
   leaveBalances: [
     {
       label: "Vacation Leave",
-      value: "0 days",
+      value: 0,
+      used: 0,
       progress: 0.0,
     },
     {
       label: "Sick Leave",
-      value: "0 days",
+      value: 0,
+      used: 0,
       progress: 0.0,
     },
     {
-      label: "Emergency Leave Allowance (Deducted from VL)",
-      value: "0 days",
+      label: "Availed Emergency Leave (Deducted from VL)",
+      value: 0,
+      used: 0,
       progress: 0.0,
     },
   ],
@@ -84,18 +87,24 @@ const getDetails = async () => {
       hrDashboardContent.onlinePeople = whos_in;
       hrDashboardContent.leaveBalances = [
         {
+          type: "vl",
           label: "Vacation Leave",
-          value: (my_info?.vl ? my_info?.vl : 0) + " days",
+          value: my_info?.vl ? my_info?.vl : 0,
+          used: my_info?.vlused ? my_info?.vlused : 0,
           progress: my_info?.vlrate ? my_info?.vlrate : 0,
         },
         {
+          type: "sl",
           label: "Sick Leave",
-          value: (my_info?.sl ? my_info?.sl : 0) + " days",
+          used: my_info?.slused ? my_info?.slused : 0,
+          value: my_info?.sl ? my_info?.sl : 0,
           progress: my_info?.slrate ? my_info?.slrate : 0,
         },
         {
-          label: "Emergency Leave Allowance (Deducted from VL)",
-          value: (my_info?.el ? my_info?.el : 0) + " days",
+          type: "el",
+          label: "Availed Emergency Leave (Deducted from VL)",
+          value: my_info?.el ? my_info?.el : 0,
+          used: my_info?.elused ? my_info?.elused : 0,
           progress: my_info?.elrate ? my_info?.elrate : 0,
         },
       ];
