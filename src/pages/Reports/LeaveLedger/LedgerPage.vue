@@ -390,6 +390,18 @@ onMounted(async () => {
                 {{ "View Details" }}
               </q-tooltip>
             </q-btn>
+            <q-btn
+              v-if="is_hr == 1 && props.row.Sex == 'Female'"
+              dense
+              round
+              flat
+              icon="share"
+              align="center"
+            >
+              <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+                {{ "Parental Leave Sharing" }}
+              </q-tooltip>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
