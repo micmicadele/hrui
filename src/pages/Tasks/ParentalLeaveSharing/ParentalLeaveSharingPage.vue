@@ -11,6 +11,7 @@ import { truncateData } from "src/hooks/dataManipulation";
 
 const rows = ref([]);
 const $q = useQuasar();
+const tab = ref("");
 const loading = ref(true);
 const filter = ref("");
 const parentalLeaveSharingStore = useParentalLeaveSharingStore();
@@ -32,7 +33,7 @@ const cancelFiledApplication = async (id) => {
   loading.value = true;
 
   try {
-    await parentalLeaveSharingStore.cancelData({
+    const response = await parentalLeaveSharingStore.cancelData({
       UniqueID: id,
       UserID: UserID,
     });
@@ -41,8 +42,6 @@ const cancelFiledApplication = async (id) => {
       type: "positive",
       message: `${response?.data?.message}`,
     });
-
-    await getDetails();
   } catch (error) {
     $q.notify({
       type: "negative",
@@ -53,6 +52,7 @@ const cancelFiledApplication = async (id) => {
     });
   }
 
+  await getDetails();
   loading.value = false;
   return;
 };
