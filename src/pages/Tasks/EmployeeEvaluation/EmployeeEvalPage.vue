@@ -327,7 +327,7 @@ const canDeleteEvaluation = (row) =>
   hasHrAccess &&
   Boolean(getEvaluationId(row)) &&
   getPendingStatus(row) === 1 &&
-  !isCancelledEvaluation(row);
+  getFinalStatus(row) === 0;
 
 const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
 
