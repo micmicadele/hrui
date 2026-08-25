@@ -70,9 +70,9 @@ const action = async () => {
 
   const formData = {
     Data: row_val.value.Data.map((row) => ({
-      id: row.RecordNo,
+      id: row.UniqueID,
       action: action.value,
-      EmpID: row.empid,
+      EmpID: row.employee_id,
       approver: row.forwarded_to,
     })),
     action: action.value,
@@ -114,7 +114,7 @@ const confirmAction = (val) => {
     "Are you sure you want to " +
     val.action +
     (itemCount > 1 ? " these" : " this") +
-    "  leave credit modification" +
+    "  request" +
     (itemCount > 1 ? "s?" : "?");
   row_val.value = val;
 };
