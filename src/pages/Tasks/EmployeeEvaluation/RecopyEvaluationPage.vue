@@ -105,7 +105,7 @@ const jdDialog = reactive({
 const evaluationTypes = [
   "3rd Month",
   "5th Month",
-  "Promotion",
+  "For Promotion",
   "Semi Annual",
   "Annual",
   "Contractual",
