@@ -40,7 +40,7 @@ const hrDashboardContent = reactive({
       progress: 0.0,
     },
     {
-      label: "Availed Emergency Leave (Deducted from VL)",
+      label: "Availed Emergency Leave",
       value: 0,
       used: 0,
       progress: 0.0,
@@ -102,7 +102,7 @@ const getDetails = async () => {
         },
         {
           type: "el",
-          label: "Availed Emergency Leave (Deducted from VL)",
+          label: "Availed Emergency Leave",
           value: my_info?.el ? my_info?.el : 0,
           used: my_info?.elused ? my_info?.elused : 0,
           progress: my_info?.elrate ? my_info?.elrate : 0,
