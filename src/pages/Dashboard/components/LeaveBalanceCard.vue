@@ -19,15 +19,15 @@ const color = (value) => {
     return "grey-5";
   }
 
-  if (progress >= 0.7 && progress <= 1) {
+  if (progress >= 0.6 && progress <= 1) {
     return "green";
   }
 
-  if (progress >= 0.4 && progress <= 0.69) {
+  if (progress >= 0.3 && progress <= 0.59) {
     return "orange";
   }
 
-  if (progress >= 0.0 && progress <= 0.39) {
+  if (progress >= 0.0 && progress <= 0.29) {
     return "red";
   }
 
@@ -45,15 +45,15 @@ const ReverseColor = (value) => {
     return "grey-5";
   }
 
-  if (progress >= 0.7 && progress <= 1) {
+  if (progress >= 0.6 && progress <= 1) {
     return "red";
   }
 
-  if (progress >= 0.4 && progress <= 0.69) {
+  if (progress >= 0.3 && progress <= 0.59) {
     return "orange";
   }
 
-  if (progress >= 0.0 && progress <= 0.39) {
+  if (progress >= 0.0 && progress <= 0.29) {
     return "green";
   }
 
