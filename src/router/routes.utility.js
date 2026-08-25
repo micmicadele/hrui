@@ -8,9 +8,9 @@ export const utility = {
         requiresAuth: true,
         groupName: "Timekeeping",
         show: true,
-        linkLabel: "Attendance",
+        linkLabel: "Monthly Attendance Summary",
         icon: "folder_special",
-        title: "Extraction of Attendance",
+        title: "Monthly Attendance Summary",
         MenuCode: "800100",
       },
       component: () =>
@@ -22,7 +22,7 @@ export const utility = {
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Extraction of Attendance",
+        title: "Monthly Attendance Summary",
       },
       component: () =>
         import("pages/Utility/ExtractionOfAttendance/AttendanceExtract.vue"),
@@ -36,9 +36,9 @@ export const utility = {
         requiresAuth: true,
         groupName: "Timekeeping",
         show: true,
-        linkLabel: "Manager's Attendance",
+        linkLabel: "Manager Attendance Evaluation",
         icon: "folder_special",
-        title: "Manager's Attendance",
+        title: "Manager Attendance Evaluation",
         MenuCode: "800200",
       },
       component: () =>
@@ -47,27 +47,27 @@ export const utility = {
 
     //yearly attendance
     {
-      path: "/utilities/attendance-yearly-summary",
-      name: "hr-route-attendance-yearly-summary-dashboard",
+      path: "/utilities/annual-work-summary-summary",
+      name: "hr-route-annual-work-summary-summary-dashboard",
       meta: {
         requiresAuth: true,
         groupName: "Timekeeping",
         show: true,
-        linkLabel: "Yearly Attendance",
+        linkLabel: "Annual Work Summary",
         icon: "folder_special",
-        title: "Extraction of Yearly Attendance",
+        title: "Extraction of Annual Work Summary",
         MenuCode: "800300",
       },
       component: () =>
         import("pages/Utility/ThirtheenthMonthAttendance/AttendancePage.vue"),
     },
     {
-      path: "/utilities/attendance-yearly-extraction",
-      name: "hr-route-attendance-yearly-extraction",
+      path: "/utilities/annual-work-summary-extraction",
+      name: "hr-route-annual-work-summary-extraction",
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Extraction of Yearly Attendance",
+        title: "Extraction of Annual Work Summary",
       },
       component: () =>
         import(
@@ -75,12 +75,12 @@ export const utility = {
         ),
     },
     {
-      path: "/utilities/attendance-yearly-extraction/:empid",
-      name: "hr-route-attendance-yearly-breakdown",
+      path: "/utilities/annual-work-summary-extraction/:empid",
+      name: "hr-route-annual-work-summary-breakdown",
       meta: {
         requiresAuth: true,
         show: false,
-        title: "Extraction of Yearly Attendance",
+        title: "Extraction of Annual Work Summary",
       },
       component: () =>
         import("pages/Utility/ThirtheenthMonthAttendance/AttendanceEdit.vue"),

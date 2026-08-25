@@ -269,7 +269,7 @@ const extractLogs = async (type) => {
             </q-tooltip>
           </q-btn>
 
-          <q-btn-dropdown split dense flat auto-close icon="print">
+          <q-btn-dropdown dense icon="print" outline>
             <q-list class="q-pa-sm" align="left" style="font-size: medium">
               <q-item
                 clickable

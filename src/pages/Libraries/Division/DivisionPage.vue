@@ -57,7 +57,7 @@ onMounted(async () => {
 
         <q-input
           class="q-pl-md"
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"

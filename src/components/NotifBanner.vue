@@ -132,6 +132,7 @@ const route_directory = {
   22: "hr-route-retroactive-dates-for-approval-dashboard",
   23: "hr-route-removal-of-suspension-dates-for-approval-dashboard",
   24: "hr-route-unrendered-suspensions-dashboard",
+  25: "hr-route-parental-leave-sharing-requests-dashboard",
 };
 
 const handleRedirect = (type) => {
@@ -161,7 +162,8 @@ const handleRedirect = (type) => {
     type == 20 ||
     type == 22 ||
     type == 23 ||
-    type == 24
+    type == 24 ||
+    type == 25
   ) {
     router.push({
       name: route_directory[type],

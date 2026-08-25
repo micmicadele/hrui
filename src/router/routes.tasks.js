@@ -842,5 +842,45 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/LateArrival/LateArrivalAdd.vue"),
     },
+
+    // Parental Leave Sharing
+    {
+      path: "/tasks/parental-leave-sharing",
+      name: "hr-route-parental-leave-sharing-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Parental Leave Sharing",
+        icon: "assignment_ind",
+        title: "Parental Leave Sharing",
+        MenuCode: "602300",
+      },
+      component: () =>
+        import("pages/Tasks/ParentalLeaveSharing/ParentalLeaveSharingPage.vue"),
+    },
+    {
+      path: "/tasks/parental-leave-sharing-add",
+      name: "hr-route-parental-leave-sharing-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+
+        title: "Parental Leave Sharing",
+      },
+      component: () =>
+        import("pages/Tasks/ParentalLeaveSharing/ParentalLeaveSharingAdd.vue"),
+    },
+    {
+      path: "/tasks/parental-leave-sharing-edit/:id",
+      name: "hr-route-parental-leave-sharing-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Parental Leave Sharing",
+      },
+      component: () =>
+        import("pages/Tasks/ParentalLeaveSharing/ParentalLeaveSharingEdit.vue"),
+    },
   ],
 };

@@ -20,6 +20,8 @@ export const type = {
   21: "Finalized Evaluation",
   22: "Retroactive Dates for Approval",
   23: "Suspension Removal Request for Approval",
+  24: "Unrendered Suspensions",
+  25: "Parental Leave Sharing Requests for Approval",
 };
 
 export const features = {
