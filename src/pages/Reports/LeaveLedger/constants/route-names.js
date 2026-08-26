@@ -11,5 +11,9 @@ export const redirect = () => {
     return router.push({ name: "hr-route-leave-ledger-extract" });
   };
 
-  return { dashboard_page, extract_page };
+  const leave_sharing = () => {
+    return router.push({ name: "hr-route-parental-leave-sharing-add" });
+  };
+
+  return { dashboard_page, extract_page, leave_sharing };
 };

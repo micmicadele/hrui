@@ -17,11 +17,15 @@ const filter = ref("");
 const parentalLeaveSharingStore = useParentalLeaveSharingStore();
 const link = redirect();
 const UserID = SessionStorage.getItem("auth-store");
+const is_hr = SessionStorage.getItem("is_hr");
 
 const getDetails = async () => {
   loading.value = true;
 
-  const response = await parentalLeaveSharingStore.fetchAllData();
+  const response = await parentalLeaveSharingStore.fetchAllData({
+    UserID: UserID,
+    is_hr: is_hr,
+  });
 
   rows.value = response;
 

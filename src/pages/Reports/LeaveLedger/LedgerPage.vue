@@ -397,6 +397,7 @@ onMounted(async () => {
               flat
               icon="share"
               align="center"
+              @click="link.leave_sharing()"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{ "Parental Leave Sharing" }}

@@ -212,5 +212,20 @@ export const others = {
       component: () =>
         import("pages/Others/UnrenderedSuspensions/UnrenderedSuspensions.vue"),
     },
+
+    //notif for parental leave sharing
+    {
+      path: "/others/parental-leave-sharing-requests/:type/:empid",
+      name: "hr-route-parental-leave-sharing-requests-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Parental Leave Sharing Requests",
+      },
+      component: () =>
+        import(
+          "pages/Others/ParentalLeaveSharingApproval/PendingApprovals.vue"
+        ),
+    },
   ],
 };
