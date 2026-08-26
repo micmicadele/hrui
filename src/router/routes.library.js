@@ -289,11 +289,22 @@ export const library = {
       meta: {
         requiresAuth: true,
         show: false,
-        linkLabel: "Non-Regular Personnel",
         title: "New Non-Regular Personnel",
       },
       component: () =>
         import("pages/Libraries/Contractuals/ContractualsAdd.vue"),
+    },
+
+    {
+      path: "/libraries/contractuals-profiling-edit/:id",
+      name: "hr-route-contractuals-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Edit Non-Regular Personnel",
+      },
+      component: () =>
+        import("pages/Libraries/Contractuals/ContractualsEdit.vue"),
     },
     //logs-encoder
     {

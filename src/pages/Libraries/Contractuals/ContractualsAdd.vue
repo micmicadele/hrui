@@ -4,15 +4,17 @@ import PageTitle from "src/components/PageTitle.vue";
 import { redirect } from "./constants/route-names";
 import { reactive, ref } from "vue";
 import ContractualsForm from "./ContractualsForm.vue";
-import { useQuasar } from "quasar";
+import { useQuasar, SessionStorage } from "quasar";
 import { useContractualsStore } from "src/stores/Libraries/Contractuals/contractuals-store.js";
 import moment from "moment";
 
 const link = redirect();
 const contractualStore = useContractualsStore();
 const isSubmitting = ref(false);
+const UserID = SessionStorage.getItem("auth-store");
 
 const initialValue = {
+  UserID: UserID,
   empid: null,
   fullname: "",
   added_on: moment().format("YYYY-MM-DD"),

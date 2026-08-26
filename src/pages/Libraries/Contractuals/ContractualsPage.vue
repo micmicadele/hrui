@@ -120,6 +120,8 @@ const confirmAction = (id, type) => {
   if (type == "printing") {
     formData.Employee = id;
     extractDialog.value = true;
+  } else if (type == "edit") {
+    link.edit_page(id);
   } else {
     formData.Employee = id;
     dialog.title =
@@ -256,6 +258,17 @@ const extractLogs = async (type) => {
 
       <template v-slot:body-cell-action="props">
         <q-td :props="props">
+          <q-btn
+            dense
+            flat
+            round
+            icon="edit"
+            @click="confirmAction(props.row.empid, 'edit')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Edit Data
+            </q-tooltip>
+          </q-btn>
           <q-btn
             dense
             flat
