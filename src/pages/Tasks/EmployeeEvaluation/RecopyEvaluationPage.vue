@@ -6,6 +6,10 @@ import { api } from "src/boot/axios";
 import PageTitle from "src/components/PageTitle.vue";
 import PageWrapper from "src/components/PageWrapper.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
+import {
+  cleanResponsibilityText,
+  dedupeResponsibilities,
+} from "./utils/dedupeResponsibilities";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -776,12 +780,18 @@ const getPreviousEvaluationFormResponsibilities = (payload) =>
     .filter((responsibility) => responsibility.text);
 
 const cleanJdText = (value) =>
-  String(value || "")
-    .normalize("NFKD")
-    .trim()
-    .replace(/[\u2010-\u2015]/g, "-")
-    .replace(/\s+/g, " ")
-    .toLowerCase();
+  cleanResponsibilityText(value);
+
+const dedupeJdResponsibilities = (responsibilities = []) =>
+  dedupeResponsibilities(responsibilities, {
+    getParentText: getResponsibilityText,
+    getChildText: getResponsibilityText,
+    getChildren: (responsibility) => toArray(responsibility.children),
+    setParentText: (responsibility, text) => ({
+      ...responsibility,
+      text,
+    }),
+  });
 
 const makeJdKey = (responsibilities = []) =>
   responsibilities
@@ -879,6 +889,8 @@ const ensureBatchJdReview = (employee) => {
       samePositionSource: null,
       loadingSamePositionSources: false,
       samePositionSourceError: "",
+      loadingPreviousEmployeeJd: false,
+      previousEmployeeJdError: "",
       childParentId: null,
       modified: false,
       updatePositionProfile: false,
@@ -903,6 +915,8 @@ const getBatchJdReview = (employee) =>
     samePositionSource: null,
     loadingSamePositionSources: false,
     samePositionSourceError: "",
+    loadingPreviousEmployeeJd: false,
+    previousEmployeeJdError: "",
     childParentId: null,
     modified: false,
     updatePositionProfile: false,
@@ -910,7 +924,7 @@ const getBatchJdReview = (employee) =>
   };
 
 const setReviewResponsibilities = (review, responsibilities) => {
-  review.responsibilities = responsibilities
+  review.responsibilities = dedupeJdResponsibilities(responsibilities)
     .map((responsibility) =>
       typeof responsibility === "object"
         ? responsibility
@@ -927,7 +941,7 @@ const setReviewResponsibilities = (review, responsibilities) => {
 };
 
 const copyResponsibilitiesForNewEvaluation = (responsibilities = []) =>
-  responsibilities
+  dedupeJdResponsibilities(responsibilities)
     .map((responsibility) => {
       const parent = createJdResponsibility(
         String(getResponsibilityText(responsibility) || ""),
@@ -965,6 +979,8 @@ const copyResponsibilitiesForNewEvaluation = (responsibilities = []) =>
 const isPositionMismatchResolved = (review) =>
   !review.positionMismatch ||
   (review.positionMismatchResolution === "copy" &&
+    Boolean(review.responsibilities?.length)) ||
+  (review.positionMismatchResolution === "previous_employee" &&
     Boolean(review.responsibilities?.length));
 
 const getSelectedSourcePeriodEvaluation = async (employee) => {
@@ -1181,6 +1197,72 @@ const copyJdFromSamePositionSource = (employee) => {
   review.positionMismatchResolution = "copy";
   review.modified = true;
   review.updatePositionProfile = false;
+};
+
+const copyPreviousEmployeeEvaluationAnyway = async (employee) => {
+  const review = getBatchJdReview(employee);
+
+  if (!review || review.loadingPreviousEmployeeJd) {
+    return;
+  }
+
+  review.loadingPreviousEmployeeJd = true;
+  review.previousEmployeeJdError = "";
+
+  try {
+    const selectedPeriodEvaluation = await getSelectedSourcePeriodEvaluation(
+      employee
+    );
+
+    if (!selectedPeriodEvaluation?.headId) {
+      review.previousEmployeeJdError =
+        "Unable to identify this employee's evaluation for the selected period.";
+      return;
+    }
+
+    const formPayload = await getEvaluationFormPayload(
+      selectedPeriodEvaluation.headId
+    );
+    let responsibilities = getPreviousEvaluationFormResponsibilities(formPayload);
+
+    if (!responsibilities.length) {
+      const empid = getEmployeeId(employee);
+      const response = await api.get(`/api/evaluation/job-description/${empid}`, {
+        params: {
+          type: perBatch.evaluationType,
+          from: perBatch.sourceFrom,
+          to: perBatch.sourceTo,
+          prevtype: perBatch.evaluationType,
+          prevfrom: perBatch.sourceFrom,
+          prevto: perBatch.sourceTo,
+          source: "latest-previous-evaluation",
+          allow_position_mismatch_recopy: true,
+        },
+      });
+
+      responsibilities = getPreviousJobDescriptionFromPayload(response.data);
+    }
+
+    if (!responsibilities.length) {
+      review.previousEmployeeJdError =
+        "No Job Description responsibilities were found in this employee's previous evaluation.";
+      return;
+    }
+
+    review.responsibilities = copyResponsibilitiesForNewEvaluation(
+      responsibilities
+    );
+    review.removedResponsibilities = [];
+    review.positionMismatchResolution = "previous_employee";
+    review.modified = true;
+    review.updatePositionProfile = false;
+  } catch (error) {
+    review.previousEmployeeJdError =
+      error?.response?.data?.message ||
+      "Unable to copy this employee's previous evaluation.";
+  } finally {
+    review.loadingPreviousEmployeeJd = false;
+  }
 };
 
 const resetJdDialog = () => {
@@ -1431,6 +1513,10 @@ const buildModifiedJdRows = (employee, review) => {
       evaluatorremarks: " ",
       headuid,
       ordinal: index + 1,
+      no: index + 1,
+      display_no: index + 1,
+      display_number: index + 1,
+      number: index + 1,
       group: "Job Description",
       children: (responsibility.children || [])
         .map((child, childIndex) => ({
@@ -1454,6 +1540,10 @@ const buildModifiedJdRows = (employee, review) => {
           evaluatorremarks: " ",
           headuid,
           ordinal: childIndex + 1,
+          no: "",
+          display_no: "",
+          display_number: "",
+          number: "",
           group: "Job Description",
         }))
         .filter((child) => child.attribute),
@@ -1510,6 +1600,9 @@ const buildAttributeSaveRows = (rows = []) =>
   }));
 
 const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => {
+  const shouldReplaceCopiedMismatchJd = ["copy", "previous_employee"].includes(
+    review.positionMismatchResolution
+  );
   const existingSectionsByOrdinal = new Map(
     (formPayload?.professionalSkills || []).map((section, index) => {
       const source = section?.parent || section?.items?.[0] || section || {};
@@ -1522,6 +1615,8 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
     .map((responsibility, index) => {
       const section = responsibility.sourceOrdinal
         ? existingSectionsByOrdinal.get(Number(responsibility.sourceOrdinal))
+        : shouldReplaceCopiedMismatchJd
+        ? existingSectionsByOrdinal.get(index + 1)
         : null;
       const source = section?.parent || section?.items?.[0] || section || {};
       const existingChildrenByOrdinal = new Map(
@@ -1534,15 +1629,22 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
       );
       const attribute = String(responsibility.text || "").trim();
       const parentUid = source?.uid || source?.UID || source?.id || source?.ID || null;
+      const shouldUpdateParent =
+        Boolean(parentUid) &&
+        (!responsibility.isNew || shouldReplaceCopiedMismatchJd);
 
       return {
-        uid: responsibility.isNew ? null : parentUid,
+        uid: shouldUpdateParent ? parentUid : null,
         source_uid: responsibility.sourceUid || null,
         client_key: responsibility.clientKey || null,
-        action: responsibility.isNew || !parentUid ? "insert" : "update",
+        action: shouldUpdateParent ? "update" : "insert",
         attribute,
         title: attribute,
         ordinal: index + 1,
+        no: index + 1,
+        display_no: index + 1,
+        display_number: index + 1,
+        number: index + 1,
         punctual: source?.punctual || 0,
         accuracy: source?.accuracy || 0,
         na: source?.na || false,
@@ -1556,13 +1658,16 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
               child.sourceOrdinal || childIndex + 1
             );
             const existingChild = existingChildrenByOrdinal.get(childSourceOrdinal);
-            const childUid = child.isNew
-              ? null
-              : existingChild?.uid ||
-                existingChild?.UID ||
-                existingChild?.id ||
-                existingChild?.ID ||
-                null;
+            const existingChildUid =
+              existingChild?.uid ||
+              existingChild?.UID ||
+              existingChild?.id ||
+              existingChild?.ID ||
+              null;
+            const childUid =
+              shouldReplaceCopiedMismatchJd || !child.isNew
+                ? existingChildUid
+                : null;
 
             return {
               uid: childUid,
@@ -1580,6 +1685,10 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
               na: false,
               remarks: "",
               evaluatorremarks: "",
+              no: "",
+              display_no: "",
+              display_number: "",
+              number: "",
             };
           })
           .filter((child) => child.attribute),
@@ -2393,6 +2502,9 @@ const buildPayload = (employee) => {
       modified_jd: content,
       jd_responsibilities: responsibilities,
       removed_jd_responsibilities: review.removedResponsibilities || [],
+      position_mismatch_resolution: review.positionMismatchResolution || "",
+      allow_position_mismatch_recopy:
+        review.positionMismatchResolution === "previous_employee",
       professionalSkills: modifiedJdRows,
       evaluatorbody: modifiedJdRows,
       evaluator_body: modifiedJdRows,
@@ -2403,6 +2515,9 @@ const buildPayload = (employee) => {
         evaluatorbody: modifiedJdRows,
         scope: updatePositionProfile ? "position" : "employee",
         update_position_profile: updatePositionProfile,
+        position_mismatch_resolution: review.positionMismatchResolution || "",
+        allow_position_mismatch_recopy:
+          review.positionMismatchResolution === "previous_employee",
         current_position: getEmployeePosition(employee),
         previous_position: review.previousPosition,
       },
@@ -2411,6 +2526,9 @@ const buildPayload = (employee) => {
       apply_to_position_profile: updatePositionProfile,
       position: getEmployeePosition(employee),
       previous_position: review.previousPosition,
+      position_mismatch_resolution: review.positionMismatchResolution || "",
+      allow_position_mismatch_recopy:
+        review.positionMismatchResolution === "previous_employee",
     };
   }
 
@@ -3154,7 +3272,7 @@ onMounted(() => {
                             <span>{{ positionChangeMessage }}</span>
                           </div>
                           <div class="row q-col-gutter-md q-mt-md">
-                            <div class="col-12 col-md-5">
+                            <div class="col-12 col-md-4">
                               <div class="mismatch-option">
                                 <div class="mismatch-option-header">
                                   <q-icon name="note_add" color="primary" size="20px" />
@@ -3178,7 +3296,7 @@ onMounted(() => {
                                 />
                               </div>
                             </div>
-                            <div class="col-12 col-md-7">
+                            <div class="col-12 col-md-4">
                               <div class="mismatch-option">
                                 <div class="mismatch-option-header">
                                   <q-icon
@@ -3245,6 +3363,53 @@ onMounted(() => {
                                       @click="copyJdFromSamePositionSource(employee)"
                                     />
                                   </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                              <div class="mismatch-option">
+                                <div class="mismatch-option-header">
+                                  <q-icon
+                                    name="assignment_return"
+                                    color="primary"
+                                    size="20px"
+                                  />
+                                  <div>
+                                    <div class="mismatch-option-title">
+                                      Recopy Previous Evaluation
+                                    </div>
+                                    <div class="mismatch-option-subtitle">
+                                      Use this employee's previous evaluation even
+                                      though the current designation is different.
+                                    </div>
+                                  </div>
+                                </div>
+                                <q-btn
+                                  color="primary"
+                                  outline
+                                  icon="assignment_return"
+                                  label="Recopy Anyway"
+                                  no-caps
+                                  class="mismatch-option-action"
+                                  :loading="
+                                    getBatchJdReview(employee)
+                                      .loadingPreviousEmployeeJd
+                                  "
+                                  @click="
+                                    copyPreviousEmployeeEvaluationAnyway(employee)
+                                  "
+                                />
+                                <div
+                                  v-if="
+                                    getBatchJdReview(employee)
+                                      .previousEmployeeJdError
+                                  "
+                                  class="mismatch-option-error"
+                                >
+                                  {{
+                                    getBatchJdReview(employee)
+                                      .previousEmployeeJdError
+                                  }}
                                 </div>
                               </div>
                             </div>

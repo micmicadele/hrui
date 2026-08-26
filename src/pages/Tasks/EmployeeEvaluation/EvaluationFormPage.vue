@@ -14,6 +14,7 @@ import PageWrapper from "src/components/PageWrapper.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useEvaluationMonitoringStore } from "src/stores/Tasks/EmployeeEvaluation/evaluation-monitoring-store";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import { dedupeResponsibilities } from "./utils/dedupeResponsibilities";
 
 const $q = useQuasar();
 const route = useRoute();
@@ -525,6 +526,18 @@ const autosaveIndicator = computed(() => {
 const makeProfessionalClientKey = () =>
   `professional-${Date.now()}-${++professionalTempKey}`;
 
+const getProfessionalSectionTitle = (section) => {
+  const parentSource = section.parent || {};
+
+  return section.title || parentSource.attribute || parentSource.title || "";
+};
+
+const dedupeProfessionalSections = (sections = []) =>
+  dedupeResponsibilities(sections, {
+    getParentText: getProfessionalSectionTitle,
+    getChildText: (row) => row?.attribute || row?.title,
+  });
+
 const buildProfessionalRow = (row = {}, { no = "", isParent = false } = {}) => {
   const uid = row.uid ? Number(row.uid) : null;
   const clientKey =
@@ -564,7 +577,7 @@ const refreshProfessionalDisplayNumbers = () => {
 };
 
 const buildProfessionalSections = (sections = []) =>
-  sections.map((section, sectionIndex) => {
+  dedupeProfessionalSections(sections).map((section, sectionIndex) => {
     const displayNo = sectionIndex + 1;
     const parent = buildProfessionalRow(section.parent || {}, {
       no: displayNo,
@@ -606,6 +619,10 @@ const professionalRowPayload = (row, ordinal, parent = null) => ({
   attribute: String(row.attribute || "").trim(),
   title: String(row.attribute || "").trim(),
   ordinal,
+  no: parent ? "" : ordinal,
+  display_no: parent ? "" : ordinal,
+  display_number: parent ? "" : ordinal,
+  number: parent ? "" : ordinal,
   punctual: row.na ? 0 : row.punctual || 0,
   accuracy: row.na ? 0 : row.accuracy || 0,
   na: row.na,
