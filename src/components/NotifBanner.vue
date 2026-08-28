@@ -130,7 +130,7 @@ const route_directory = {
   20: "hr-route-evaluation-delete-request-approval-dashboard",
   21: "hr-route-evaluation-monitoring-dashboard",
   22: "hr-route-retroactive-dates-for-approval-dashboard",
-  23: "hr-route-removal-of-suspension-dates-for-approval-dashboard",
+  23: "hr-route-request-for-removal-of-filed-suspension-approval-dashboard",
   24: "hr-route-unrendered-suspensions-dashboard",
   25: "hr-route-parental-leave-sharing-requests-dashboard",
 };
