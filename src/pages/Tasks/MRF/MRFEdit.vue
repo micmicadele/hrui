@@ -180,7 +180,7 @@ const update = async () => {
         ? 2
         : details.levelOfEmployement == "Supervisory"
         ? 3
-        : details.levelOfEmployement == "Rank and File"
+        : details.levelOfEmployement == "Rank & File"
         ? 4
         : 4.1,
     ...details,
