@@ -89,7 +89,7 @@ const filterFn = (val, update, abort) => {
       </div>
       <div class="row q-mb-md q-gutter-md justify-center">
         <q-btn
-          class="col-xs-12 col-md-1"
+          class="col-xs-12 col-md-1 q-pa-md"
           color="green"
           :icon="isEG ? 'person_2' : 'group'"
           dense
@@ -115,7 +115,7 @@ const filterFn = (val, update, abort) => {
           use-input
           fill-input
           emit-value
-          class="col-xs-12 col-md-10"
+          class="col-xs-12 col-md-10 q-pa-md"
           map-options
           stack-label
           :disable="data.is_editing"
@@ -145,7 +145,7 @@ const filterFn = (val, update, abort) => {
           list="branches"
           id="branches"
           name="branches"
-          class="col-xs-12 col-md-10"
+          class="col-xs-12 col-md-10 q-pa-md"
           dense
           outlined
           label="Select Branch"
