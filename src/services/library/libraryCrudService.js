@@ -37,7 +37,7 @@ export const createLibraryCrudService = ({
   },
 
   update: (formData, id) =>
-    api.patch(`api/libraries/${resourcePath}/${id}`, formData),
+    api.patch(`api/libraries/${resourcePath}/update/${id}`, formData),
 
   patchToPath: (path, formData = null) => api.patch(path, formData),
 
