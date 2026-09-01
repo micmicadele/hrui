@@ -1,9 +1,11 @@
 /* eslint-disable vue/no-mutating-props */
 <script setup>
 import moment from "moment";
-import { toRef } from "vue";
+import { toRef, reactive, onMounted } from "vue";
+import { SessionStorage } from "quasar";
 import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import BranchSelector from "src/components/Selectors/BranchSelector.vue";
+import { useLVOBOTWFHStore } from "src/stores/Reports/LVOBOT/lvobot-records-store";
 
 const props = defineProps({
   currentDate: {
@@ -23,6 +25,35 @@ const props = defineProps({
 defineEmits(["submit"]);
 
 const form = toRef(props, "data");
+
+const lvobotwfhStore = useLVOBOTWFHStore();
+const EmpID = SessionStorage.getItem("auth-store");
+
+const data_dump = reactive({
+  employees: [],
+  dump_val: [],
+});
+
+const getDetails = async () => {
+  const response = await lvobotwfhStore.getEmployees(EmpID);
+  console.log(response);
+  data_dump.employees = response;
+  data_dump.dump_val = response;
+};
+
+const filterFn = (val, update, abort) => {
+  update(() => {
+    const needle = val.toLocaleLowerCase();
+
+    data_dump["dump_val"] = data_dump["employees"].filter(
+      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+    );
+  });
+};
+
+onMounted(() => {
+  getDetails();
+});
 </script>
 
 <template>
@@ -37,6 +68,28 @@ const form = toRef(props, "data");
       :css="'col-12'"
       :customLabel="'Employee'"
     />
+    <q-select
+      v-else
+      outlined
+      class="col-12 q-pa-md"
+      :options="data_dump.dump_val"
+      label="Employee *"
+      v-model="form.Employee"
+      option-label="Wname"
+      option-value="EmpID"
+      @filter="filterFn"
+      emit-value
+      use-input
+      fill-input
+      hide-selected
+      map-options
+      clearable
+    >
+      <template v-slot:prepend>
+        <q-icon name="assignment_ind" class="cursor-pointer" />
+        {{ form.Employee ? form.Employee : "" }} |
+      </template>
+    </q-select>
     <div class="col-12 row" v-if="form.type == 'division'">
       <BranchSelector
         :isRange="false"

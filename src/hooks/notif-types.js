@@ -18,7 +18,7 @@ export const type = {
   19: "Calamity Fund Enrollment",
   20: "Evaluation Delete Request for Approval",
   21: "Finalized Evaluation",
-  22: "Retroactive Dates for Approval",
+  22: "Backdated Filing Approval",
   23: "Suspension Removal Request for Approval",
   24: "Unrendered Suspensions",
   25: "Parental Leave Sharing Requests for Approval",

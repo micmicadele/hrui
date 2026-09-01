@@ -164,12 +164,12 @@ export const others = {
     },
 
     {
-      path: "/others/retroactive-dates-for-approval/:type/:empid",
-      name: "hr-route-retroactive-dates-for-approval-dashboard",
+      path: "/others/backdated-filing-approval/:type/:empid",
+      name: "hr-route-backdated-filing-approval-dashboard",
       meta: {
         requiresAuth: false,
         show: false,
-        title: "Retroactive Dates for Approval",
+        title: "Backdated Filing Approval",
       },
       component: () =>
         import("pages/Others/RetroactiveDatesApproval/PendingApprovals.vue"),

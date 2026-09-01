@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { createLibraryCrudService } from "src/services/library/libraryCrudService";
 
-const storeName = "retroactive-date-enrollment-store";
+const storeName = "backdated-filing-request-enrollment-store";
 const retroactiveService = createLibraryCrudService({
   resourcePath: "retroactive-dates",
 });
