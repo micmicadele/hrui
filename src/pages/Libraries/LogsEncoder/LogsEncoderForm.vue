@@ -15,6 +15,7 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
+const loading = ref(true);
 const manager = ref([]);
 const dump_val = ref([]);
 const filter = ref("");
@@ -25,6 +26,7 @@ const getDetails = async () => {
   const response = await utilityStore.getAllEmployees();
   manager.value = dump_val.value = response;
 
+  loading.value = false;
   return;
 };
 
@@ -67,7 +69,7 @@ onMounted(async () => {
           :columns="managers_columns"
           row-key="EmpID"
           :filter="filter"
-          :loading="submitting"
+          :loading="loading || submitting"
           :rows-per-page-options="[10, 20, 30, 40, 50]"
           no-data-label="No Items Available."
         >
