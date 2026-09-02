@@ -3,7 +3,7 @@ import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import { onMounted, toRefs, ref } from "vue";
+import { onMounted, toRefs, watch, ref } from "vue";
 import { managers_columns } from "./constants/columns";
 
 const props = defineProps({
@@ -16,12 +16,16 @@ const props = defineProps({
 const { data, action, dialog, submitting } = toRefs(props);
 
 const manager = ref([]);
+const dump_val = ref([]);
 const filter = ref("");
+const tab = ref("");
 const utilityStore = useUtilityStore();
 
-const getManagers = async () => {
-  const response = await utilityStore.getManagersAndUp();
-  return response;
+const getDetails = async () => {
+  const response = await utilityStore.getAllEmployees();
+  manager.value = dump_val.value = response;
+
+  return;
 };
 
 const showDialog = () => {
@@ -29,8 +33,18 @@ const showDialog = () => {
   dialog.value.action = action;
 };
 
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    manager.value = dump_val.value;
+    if (newVal != "") {
+      manager.value = manager.value.filter((row) => row.Level == newVal);
+    }
+  }
+);
+
 onMounted(async () => {
-  manager.value = await getManagers();
+  await getDetails();
 });
 </script>
 <template>
@@ -54,11 +68,41 @@ onMounted(async () => {
           row-key="EmpID"
           :filter="filter"
           :loading="submitting"
-          :hide-pagination="true"
-          :rows-per-page-options="[0]"
+          :rows-per-page-options="[10, 20, 30, 40, 50]"
           no-data-label="No Items Available."
         >
           <template v-slot:top>
+            <q-space />
+            <q-tabs
+              v-model="tab"
+              narrow-indicator
+              dense
+              align="justify"
+              class="text-secondary"
+            >
+              <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="1"
+                label="Executives"
+              />
+              <q-tab :ripple="{ color: 'primary' }" name="2" label="Managers" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="3"
+                label="Supervisors"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="4"
+                label="Rank & File"
+              />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="4.1"
+                label="Consultants"
+              />
+            </q-tabs>
             <q-space />
             <q-input
               outlined

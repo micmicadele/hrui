@@ -27,10 +27,26 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <PageTitle />
-    <q-table :dense="$q.screen.lt.md" :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading"
-      :rows-per-page-options="[10, 20]" no-data-label="No Records Available.">
+    <q-table
+      :dense="$q.screen.lt.md"
+      :rows="rows"
+      :columns="columns"
+      row-key="id"
+      :filter="filter"
+      :loading="loading"
+      :rows-per-page-options="[10, 20]"
+      no-data-label="No Records Available."
+    >
       <template v-slot:top>
-        <q-btn class="q-pr-md" dense flat icon="add" label="New" color="primary" @click="link.add_page()">
+        <q-btn
+          class="q-pr-md"
+          dense
+          flat
+          icon="add"
+          label="New"
+          color="primary"
+          @click="link.add_page()"
+        >
           <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
             New Encoder
           </q-tooltip>
@@ -38,7 +54,14 @@ onMounted(async () => {
 
         <q-space />
 
-        <q-input class="q-pl-md" borderless dense debounce="300" v-model="filter" placeholder="Search">
+        <q-input
+          class="q-pl-md"
+          borderless
+          dense
+          debounce="300"
+          v-model="filter"
+          placeholder="Search"
+        >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
@@ -47,7 +70,14 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
-          <q-btn dense round flat icon="edit" align="center" @click="link.edit_page(props.row.id)">
+          <q-btn
+            dense
+            round
+            flat
+            icon="edit"
+            align="center"
+            @click="link.edit_page(props.row.id)"
+          >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
             </q-tooltip>
