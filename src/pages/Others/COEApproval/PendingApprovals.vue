@@ -25,8 +25,8 @@ const empid = router.currentRoute.value.params.empid;
 const getDetails = async () => {
   loading.value = true;
   const response = await coeStore.fetchForApproval(empid);
-
-  rows.value = response;
+  console.log(response);
+  rows.value = response?.data ?? [];
   loading.value = false;
   return;
 };

@@ -2,11 +2,11 @@ import { typeMeaning } from "./options";
 
 export const columns = [
   {
-    name: "no",
+    name: "id",
     required: true,
     label: "#",
     align: "left",
-    field: "no",
+    field: "id",
     format: (val) => `${val}`,
     sortable: true,
   },
