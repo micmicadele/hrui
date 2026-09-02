@@ -9,12 +9,19 @@ const fetchMappedRows = async (url, mapRow = (row) => row) => {
 };
 
 export const coeService = {
-  save: (formData) => apiClient.post(`/api/employee/coe-application/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/coe-application/save`, formData),
+
+  approveFilings: (formData) =>
+    apiClient.post(`/api/employee/coe-application/batch-approval`, formData),
 
   update: (formData, id) =>
     apiClient.patch(`api/employee/coe-application/update/${id}`, formData),
 
   fetchDetails: (id) => apiClient.get(`/api/employee/coe-application/${id}`),
+
+  fetchForApproval: (id) =>
+    apiClient.get(`/api/employee/coe-application/for-approval/${id}`),
 
   fetchAll: () => fetchMappedRows(`/api/employee/coe-application`),
 
