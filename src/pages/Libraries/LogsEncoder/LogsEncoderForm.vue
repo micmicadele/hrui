@@ -75,7 +75,8 @@ onMounted(async () => {
           row-key="EmpID"
           :filter="filter"
           :loading="loading || submitting"
-          :rows-per-page-options="[10, 20, 30, 40, 50]"
+          hide-pagination
+          :rows-per-page-options="[0]"
           no-data-label="No Items Available."
         >
           <template v-slot:top>
