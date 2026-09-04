@@ -75,7 +75,7 @@ const monthlyAmort = computed(() => {
       amt = 0;
     }
 
-    data.value.LoanDue = amt.toFixed(1); // 2026-09-01 - pinapapalit ni maam hiyas into 1 decimal place
+    data.value.LoanDue = amt.toFixed(4); // 2026-09-01 - pinapapalit ni maam hiyas into 1 decimal place // binalik ko 2026-09-04
     return data.value.LoanDue;
   };
 

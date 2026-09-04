@@ -15,13 +15,60 @@ const LogsEncoderStore = useLogsEncoderStore();
 const link = redirect();
 
 const getDetails = async () => {
+  loading.value = true;
   const response = await LogsEncoderStore.getAllLogsEncoder();
-  return response;
+
+  rows.value = response;
+  loading.value = false;
+  return;
 };
 
-onMounted(async () => {
-  rows.value = await getDetails();
+const removeEncoder = async (id) => {
+  loading.value = true;
+
+  try {
+    const response = await LogsEncoderStore.deleteLogsEncoder(id);
+
+    $q.notify({
+      type: "positive",
+      message: response?.data.message,
+    });
+
+    await getDetails();
+  } catch (e) {
+    $q.notify({
+      type: "negative",
+      message: e?.response?.data.message,
+    });
+  }
+
   loading.value = false;
+  return;
+};
+
+function confirmAction(id, type) {
+  $q.dialog({
+    dark: false,
+    title: "Confirm",
+    message: `Would you like to ${type} this data?`,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(() => {
+      switch (type) {
+        case "delete":
+          removeEncoder(id);
+          break;
+      }
+    })
+    .onCancel(() => {})
+    .onDismiss(() => {
+      //no action
+    });
+}
+
+onMounted(async () => {
+  await getDetails();
 });
 </script>
 <template>
@@ -80,6 +127,19 @@ onMounted(async () => {
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               Edit
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            dense
+            round
+            flat
+            icon="delete"
+            align="center"
+            @click="confirmAction(props.row.id, 'delete')"
+          >
+            <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
+              Delete
             </q-tooltip>
           </q-btn>
         </q-td>
