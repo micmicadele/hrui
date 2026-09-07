@@ -643,10 +643,7 @@ onMounted(async () => {
             </q-btn>
             <q-btn
               v-if="lvobotwfh.Type === 'OBT'"
-              :disable="
-                props.row.second_date != '1900-01-01 00:00:00.000' ||
-                props.row.is_deleted == 1
-              "
+              :disable="props.row.is_deleted == 1"
               dense
               round
               flat
@@ -655,11 +652,7 @@ onMounted(async () => {
               @click="showDialog(obArrival, 'arrival', props.row)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-                {{
-                  props.row.second_date === "1900-01-01 00:00:00.000"
-                    ? "Set Arrival Date for OBT"
-                    : "Arrival date has been set."
-                }}
+                {{ "Set Arrival Date for OBT" }}
               </q-tooltip>
             </q-btn>
           </q-td>
