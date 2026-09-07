@@ -234,7 +234,8 @@ const validator = () => {
               :disable="
                 +props.row.status == 6 ||
                 +props.row.status == 5 ||
-                +props.row.status == 9
+                +props.row.status == 9 ||
+                +props.row.status == 7
               "
               round
               flat
@@ -246,7 +247,8 @@ const validator = () => {
                 {{
                   +props.row.status == 6 ||
                   +props.row.status == 5 ||
-                  +props.row.status == 9
+                  +props.row.status == 9 ||
+                  +props.row.status == 7
                     ? "Already approved, cancellation of filed adjustment is disabled"
                     : "Cancel"
                 }}
