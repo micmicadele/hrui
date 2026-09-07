@@ -518,6 +518,7 @@ onMounted(async () => {
         :columns="signatories"
         row-key="EmpID"
         :loading="fetching"
+        hide-pagination
         :rows-per-page-options="[0]"
         no-data-label="No Approving Officers Profiled."
       >

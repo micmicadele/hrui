@@ -231,7 +231,7 @@ const validator = () => {
 
             <q-btn
               dense
-              :disable="props.row.status != 0"
+              :disable="+props.row.status != 6 && +props.row.status != 5"
               round
               flat
               icon="delete"
@@ -240,7 +240,7 @@ const validator = () => {
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
-                  props.row.status != 0
+                  +props.row.status != 6 && +props.row.status != 5
                     ? "Already approved, removal of filed adjustment is disabled"
                     : "DELETE"
                 }}
