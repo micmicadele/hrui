@@ -27,7 +27,7 @@ export const useTimeScheduleStore = defineStore(storeName, () => {
 
   const updateStatus = (id) =>
     timeScheduleService.patchToPath(
-      `/api/libraries/time-schedule/change-status/${id}`,
+      `/api/libraries/time-schedule/change-status/${id}`
     );
 
   return {

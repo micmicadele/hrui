@@ -11,10 +11,7 @@ export const useRetroactiveStore = defineStore(storeName, () => {
     retroactiveService.fetchListFromPath(`/api/libraries/retroactive-dates`);
 
   const saveEntry = (formData) =>
-    retroactiveService.postToPath(
-      `/api/libraries/retroactive-dates/save`,
-      formData
-    );
+    retroactiveService.postToPath(`/api/libraries/retroactive-dates`, formData);
 
   const cancelEntry = (formData) =>
     retroactiveService.postToPath(

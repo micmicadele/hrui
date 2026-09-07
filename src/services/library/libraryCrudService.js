@@ -10,7 +10,7 @@ export const createLibraryCrudService = ({
   resourcePath,
   mapRows = mapRowsWithSequence,
 }) => ({
-  save: (formData) => api.post(`/api/libraries/${resourcePath}/save`, formData),
+  save: (formData) => api.post(`/api/libraries/${resourcePath}`, formData),
 
   postToPath: (path, formData) => api.post(path, formData),
 

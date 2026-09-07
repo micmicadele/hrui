@@ -16,6 +16,9 @@ export const useCOEStore = defineStore(storeName, () => {
 
   const getCOEByRequestor = (id) => coeService.fetchByRequestor(id);
 
+  const fetchForApproval = (empid) => coeService.fetchForApproval(empid);
+
+  const approveFilings = (formData) => coeService.approveFilings(formData);
   return {
     saveCOE,
     getAllCOE,
@@ -23,5 +26,7 @@ export const useCOEStore = defineStore(storeName, () => {
     getCOEDetails,
     printCOE,
     getCOEByRequestor,
+    fetchForApproval,
+    approveFilings,
   };
 });

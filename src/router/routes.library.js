@@ -315,8 +315,8 @@ export const library = {
         groupName: "Libraries",
         show: true,
         icon: "event_available",
-        linkLabel: "Time Log Encoder",
-        title: "Time Log Encoder",
+        linkLabel: "Employee Access Management",
+        title: "Employee Access Management",
         MenuCode: "900900",
       },
       component: () =>
@@ -328,8 +328,8 @@ export const library = {
       meta: {
         requiresAuth: true,
         show: false,
-        linkLabel: "logs-encoder",
-        title: "Time Log Encoder Add",
+        linkLabel: "Employee Access Management",
+        title: "Employee Access Management",
       },
       component: () => import("pages/Libraries/LogsEncoder/LogsEncoderAdd.vue"),
     },
@@ -339,8 +339,8 @@ export const library = {
       meta: {
         requiresAuth: true,
         show: false,
-        linkLabel: "logs-encoder",
-        title: "Time Log Encoder Edit",
+        linkLabel: "Employee Access Management",
+        title: "Employee Access Management",
       },
       component: () =>
         import("pages/Libraries/LogsEncoder/LogsEncoderEdit.vue"),

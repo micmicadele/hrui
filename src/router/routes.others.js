@@ -227,5 +227,17 @@ export const others = {
           "pages/Others/ParentalLeaveSharingApproval/PendingApprovals.vue"
         ),
     },
+
+    //coe
+    {
+      path: "/others/coe-approval/:type/:empid",
+      name: "hr-route-coe-approval-dashboard",
+      meta: {
+        requiresAuth: false,
+        show: false,
+        title: "Request for COE Approval",
+      },
+      component: () => import("pages/Others/COEApproval/PendingApprovals.vue"),
+    },
   ],
 };

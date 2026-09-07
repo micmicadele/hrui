@@ -11,6 +11,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "created_at",
+    required: true,
+    label: "Date Filed",
+    align: "left",
+    field: "created_at",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
     name: "division",
     required: true,
     label: "Division",

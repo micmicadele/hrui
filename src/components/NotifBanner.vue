@@ -113,7 +113,7 @@ const route_directory = {
   1: "hr-route-skip-level-dashboard",
   2: "hr-route-manpower-request-dashboard",
   3: "hr-route-manpower-request-dashboard",
-  4: "hr-route-coe-dashboard",
+  4: "hr-route-coe-approval-dashboard",
   5: "hr-route-entry-interview-dashboard",
   6: "hr-route-posted-exit-interview-dashboard",
   7: "hr-route-approval-dashboard",
@@ -148,6 +148,7 @@ const handleRedirect = (type) => {
   }
 
   if (
+    type == 4 ||
     type == 7 ||
     type == 8 ||
     type == 9 ||
