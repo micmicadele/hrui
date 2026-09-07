@@ -130,8 +130,8 @@ const getDetails = async () => {
     for (const key in primary) {
       details[key] = primary[key];
     }
+
     details["LevelID"] = +primary["LevelID"];
-    details["TimeID"] = +primary["TimeID"];
   }
 
   isSubmitting.value = false;
