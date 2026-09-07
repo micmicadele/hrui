@@ -217,14 +217,25 @@ const showDialog = (action, type, row = null) => {
     } else {
       arrival_dialog.data = {
         ActNoDays: 0,
-        ArvDate: moment(row.first_date).format("YYYY/MM/DD"),
-        accomplishment: "",
+        ArvDate:
+          row.second_date || row.second_date != "1900-01-01 00:00:00.000"
+            ? moment(row.second_date).format("YYYY/MM/DD HH:mm")
+            : moment(row.first_date).format("YYYY/MM/DD"),
+        accomplishment:
+          row.second_date || row.second_date != "1900-01-01 00:00:00.000"
+            ? splitAndCheck(row.particulars)
+            : "",
         ...row,
       };
       arrival_dialog.action = obArrival;
       arrival_dialog.show = true;
     }
   }
+};
+
+const splitAndCheck = (string) => {
+  const parts = string.split("|");
+  return parts.length > 1 ? parts[1] : "";
 };
 
 const validator = (type) => {
