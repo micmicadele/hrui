@@ -88,9 +88,9 @@ const showDialog = (action, type, AdjID = null) => {
       case "new":
         show.title = "Create new adjustment request for this Employee?";
         break;
-      case "delete":
+      case "cancel":
         row_id.value = AdjID;
-        show.title = "Delete Adjustment with ID# " + AdjID + "?";
+        show.title = "Cancel Adjustment with ID# " + AdjID + "?";
     }
   }
 };
@@ -224,7 +224,7 @@ const validator = () => {
                 {{
                   props.row.status != 0
                     ? "Already approved, editing is disabled"
-                    : "EDIT"
+                    : "Edit"
                 }}
               </q-tooltip>
             </q-btn>
@@ -234,15 +234,15 @@ const validator = () => {
               :disable="+props.row.status != 6 && +props.row.status != 5"
               round
               flat
-              icon="delete"
+              icon="cancel"
               align="center"
-              @click="showDialog(deleteAdjustment, 'delete', props.row.adjid)"
+              @click="showDialog(deleteAdjustment, 'cancel', props.row.adjid)"
             >
               <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
                 {{
                   +props.row.status != 6 && +props.row.status != 5
-                    ? "Already approved, removal of filed adjustment is disabled"
-                    : "DELETE"
+                    ? "Already approved, cancellation of filed adjustment is disabled"
+                    : "Cancel"
                 }}
               </q-tooltip>
             </q-btn>
