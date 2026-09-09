@@ -553,7 +553,7 @@ export const tasks = {
         requiresAuth: true,
         groupName: "Tasks",
         show: true,
-        linkLabel: "Approvers",
+        linkLabel: "Approver Enrollment",
         icon: "assignment_ind",
         title: "Enrollment of Approvers",
         MenuCode: "601500",
