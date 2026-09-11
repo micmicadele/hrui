@@ -7,6 +7,7 @@ import { ref, reactive } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { SessionStorage, useQuasar } from "quasar";
+import { redirect } from "./constants/route-name";
 import ChipStatus from "./components/ChipStatus.vue";
 import { useAdvancesLedgerStore } from "src/stores/Reports/AdvancesLedger/advances-ledger-store";
 import LoadingComponent from "src/components/LoadingComponent.vue";
@@ -25,6 +26,7 @@ const advancesStore = useAdvancesLedgerStore();
 const rows = ref([]);
 const EmpID = SessionStorage.getItem("auth-store");
 const { openBlobUrl } = usePrintBlob();
+const { new_advances_page } = redirect();
 
 const ledger = reactive(InitialValues);
 const show = reactive({
@@ -47,12 +49,20 @@ const extract = async () => {
   fetching.value = false;
 };
 
-const showDialog = (action) => {
+const showDialog = (action, type) => {
   const valid = validator();
   if (valid) {
     show.show = true;
     show.action = action;
-    show.title = "Extract Advances for this Employee?";
+    switch (type) {
+      case "extract":
+        show.title = "Extract Advances for this Employee?";
+        break;
+      // UNCOMMENT FOR CPMC
+      // case "new":
+      //   show.title = "Create new advances entry for this Employee?";
+      //   break;
+    }
   }
 };
 
@@ -103,13 +113,27 @@ const printDetails = async (row) => {
         :customLabel="'Employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">
-        <q-btn
-          class="q-mr-sm"
-          color="primary"
-          icon="room_preferences"
-          label="Extract"
-          @click="showDialog(extract)"
-        />
+        <q-btn-group outline>
+          <!-- UNCOMMENT FOR CPMC -->
+          <!-- <q-btn
+            class="q-mr-sm"
+            color="primary"
+            icon="add"
+            label="New Advances"
+            @click="
+              showDialog(() => {
+                new_advances_page(ledger.Employee);
+              }, 'new')
+            "
+          /> -->
+          <q-btn
+            class="q-mr-sm"
+            color="primary"
+            icon="room_preferences"
+            label="Extract"
+            @click="showDialog(extract, 'extract')"
+          />
+        </q-btn-group>
       </div>
     </CardContainer>
 
