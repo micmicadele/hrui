@@ -28,6 +28,13 @@ const initialValue = {
   nPort: "50001",
   Enrolled: 1,
   Area: 1,
+  states: {
+    supervisor: false,
+    manager: false,
+    executive1: false,
+    executive2: false,
+    executive3: false,
+  },
 };
 
 const dialog = reactive({
@@ -79,9 +86,9 @@ const getApproverDetails = async () => {
       Executive2,
       Executive3,
       CategDesc,
+      states,
     } = details;
 
-    data.EmpId = +data.EmpId;
     data.Executive1 = +Executive1;
     data.Executive2 = +Executive2;
     data.Executive3 = +Executive3;
@@ -96,15 +103,13 @@ const getApproverDetails = async () => {
 watch(
   () => data.EmpId,
   async (newVal, oldVal) => {
-    if (newVal != "") {
+    if (newVal != "" && newVal != oldVal) {
       await getApproverDetails();
     }
   }
 );
 
 onMounted(async () => {
-  data.EmpId = +empid;
-
   //
   await getApproverDetails();
 });

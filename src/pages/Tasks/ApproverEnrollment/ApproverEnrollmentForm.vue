@@ -2,7 +2,7 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useUtilityStore } from "src/stores/Utilities/utility-store";
-import { onMounted, ref, toRefs } from "vue";
+import { onMounted, ref, toRefs, reactive } from "vue";
 
 const props = defineProps({
   data: Object,
@@ -13,13 +13,17 @@ const props = defineProps({
 
 const { data, action, dialog, submitting } = toRefs(props);
 
-const options = ref([]);
-const employees = ref([]);
+const options = ref({
+  employees: { main: [], dump: [] },
+});
+
 const utilityStore = useUtilityStore();
 
 const getDetails = async () => {
   const response = await utilityStore.getActiveEmployees();
-  return response;
+  options.value.employees.main = options.value.employees.dump = response;
+
+  return;
 };
 
 const showDialog = () => {
@@ -31,15 +35,51 @@ const filterFn = (val, update, abort) => {
   update(() => {
     const needle = val.toLocaleLowerCase();
 
-    options.value = employees.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+    options.value.employees.main = options.value.employees.dump.filter(
+      (v) =>
+        v.wname?.toLocaleLowerCase().includes(needle) ||
+        String(v.EmpID ?? "")
+          .toLocaleLowerCase()
+          .includes(needle)
     );
   });
 };
 
+const form = reactive({
+  Supervisor: {
+    model: "Supervisor",
+    label: "First Approver",
+    disable: "",
+    state: "supervisor",
+  },
+  Manager: {
+    model: "Manager",
+    label: "Second Approver",
+    disable: "",
+    state: "manager",
+  },
+  Executive1: {
+    model: "Executive1",
+    label: "Third Approver",
+    disable: "",
+    state: "executive1",
+  },
+  Executive2: {
+    model: "Executive2",
+    label: "Fourth Approver",
+    disable: "",
+    state: "executive2",
+  },
+  Executive3: {
+    model: "Executive3",
+    label: "Fifth Approver",
+    disable: "",
+    state: "executive3",
+  },
+});
+
 onMounted(async () => {
-  employees.value = await getDetails();
-  options.value = await getDetails();
+  await getDetails();
 });
 </script>
 <template>
@@ -51,12 +91,13 @@ onMounted(async () => {
           use-input
           outlined
           class="col-12 q-pa-md"
-          :options="options"
+          :options="options.employees.main"
           label="Employee"
           v-model="data.EmpId"
           @filter="filterFn"
           option-label="wname"
           option-value="EmpID"
+          clearable
           emit-value
           map-options
         >
@@ -65,131 +106,94 @@ onMounted(async () => {
               <q-item-section class="text-black"> No results </q-item-section>
             </q-item>
           </template>
-        </q-select>
 
-        <!-- supervisor -->
+          <template v-slot:prepend>
+            <q-icon name="person" class="q-mr-sm" />
+          </template>
+        </q-select>
+      </div>
+      <!-- supervisor -->
+      <div v-if="data.EmpId" class="row row q-col-gutter-md q-pa-md">
+        <!-- Approver Type -->
+        <div class="col-12" v-for="(item, index) in form" :key="index">
+          <q-card flat bordered class="q-pa-md">
+            <div class="row items-center justify-between">
+              <div>
+                <div class="text-body1 text-weight-medium">
+                  {{ item.label }}
+                </div>
 
-        <q-select
-          use-input
-          outlined
-          clearable
-          class="col-12 q-pa-md"
-          :options="options"
-          hide-selected
-          fill-input
-          label="First Approver"
-          v-model="data.Supervisor"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+                <div class="text-caption text-grey-7">
+                  Select whether the approver is from EGMPC
+                </div>
+              </div>
 
-        <!-- Manager -->
-        <q-select
-          use-input
-          clearable
-          outlined
-          class="col-12 q-pa-md"
-          :options="options"
-          :readonly="!data.Supervisor"
-          hide-selected
-          fill-input
-          label="Second Approver"
-          v-model="data.Manager"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
+              <div class="row items-center q-gutter-sm">
+                <span class="text-body1 text-weight-medium"> Non-EGMPC </span>
 
-        <!-- Executive1 -->
-        <q-select
-          use-input
-          outlined
-          clearable
-          class="col-12 q-pa-md"
-          :options="options"
-          hide-selected
-          fill-input
-          :readonly="!data.Manager"
-          label="Third Approver"
-          v-model="data.Executive1"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
-        <!-- Executive2 -->
-        <q-select
-          use-input
-          outlined
-          clearable
-          class="col-12 q-pa-md"
-          :options="options"
-          hide-selected
-          :readonly="!data.Executive1"
-          fill-input
-          label="Fourth Approver"
-          v-model="data.Executive2"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
-        <!-- Executive3 -->
-        <q-select
-          clearable
-          use-input
-          outlined
-          class="col-12 q-pa-md"
-          :options="options"
-          hide-selected
-          fill-input
-          :readonly="!data.Executive2"
-          label="Fifth Approver"
-          v-model="data.Executive3"
-          @filter="filterFn"
-          option-label="wname"
-          option-value="EmpID"
-          emit-value
-          map-options
-        >
-          <template v-slot:no-option>
-            <q-item>
-              <q-item-section class="text-black"> No results </q-item-section>
-            </q-item>
-          </template>
-        </q-select>
-        <!-- category -->
+                <q-toggle v-model="data.states[item.state]" color="primary">
+                  <template v-slot:default>
+                    <span class="text-caption">
+                      {{ data.states[item.state] ? "Yes" : "No" }}
+                    </span>
+                  </template>
+                </q-toggle>
+              </div>
+            </div>
+
+            <q-separator class="q-my-md" />
+
+            <!-- Employee -->
+            <q-select
+              v-if="!data.states[item.state]"
+              use-input
+              :readonly="!data.EmpId"
+              outlined
+              clearable
+              :options="options.employees.main"
+              v-model="data[item.model]"
+              @filter="filterFn"
+              option-label="wname"
+              option-value="EmpID"
+              emit-value
+              map-options
+              hide-selected
+              fill-input
+              label="Select Employee"
+              hint="Search and select an approver"
+            >
+              <template v-slot:prepend>
+                <q-icon name="person" />
+              </template>
+
+              <template v-slot:no-option>
+                <q-item>
+                  <q-item-section class="text-grey-7">
+                    No employees found
+                  </q-item-section>
+                </q-item>
+              </template>
+            </q-select>
+
+            <q-input
+              v-else
+              v-model="data[item.model]"
+              outlined
+              label="Email"
+              type="email"
+              hint="Email Address of the approver"
+              :rules="[
+                (val) => !!val || 'Email is required',
+                (val) =>
+                  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ||
+                  'Enter a valid email address',
+              ]"
+            />
+          </q-card>
+        </div>
+      </div>
+      <!-- category -->
+      <div class="row">
         <q-select
           use-input
           outlined
@@ -230,6 +234,7 @@ onMounted(async () => {
 
       <div align="right">
         <q-btn
+          v-if="data.EmpId"
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
