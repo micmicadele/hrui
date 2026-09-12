@@ -126,6 +126,18 @@ export const reports = {
       },
       component: () => import("pages/Reports/AdvancesLedger/LedgerPage.vue"),
     },
+
+    // UNCOMMENT FOR CPMC
+    // {
+    //   path: "/reports/advances-ledger/entry/:empid",
+    //   name: "hr-route-advances-ledger-entry",
+    //   meta: {
+    //     requiresAuth: true,
+    //     groupName: "Reports",
+    //     title: "Advances Entry",
+    //   },
+    //   component: () => import("pages/Reports/AdvancesLedger/LedgerEntry.vue"),
+    // },
     //finalized logs
     {
       path: "/reports/finalized-dtr",

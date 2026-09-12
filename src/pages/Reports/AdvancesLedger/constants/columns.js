@@ -93,3 +93,48 @@ export const columns = [
     sortable: true,
   },
 ];
+
+export const body_columns = [
+  {
+    name: "no",
+    required: true,
+    label: "ID",
+    align: /** @type {"left"} */ ("left"),
+    field: "no",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "particulars",
+    required: true,
+    label: "Particular(s)",
+    align: /** @type {"left"} */ ("left"),
+    field: "particulars",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "monthly_due",
+    required: true,
+    label: "Monthly Due",
+    align: /** @type {"right"} */ ("right"),
+    field: "monthly_due",
+    format: (val) => `${val ? parseFloat(val).toFixed(2) : "-"}`,
+    sortable: true,
+  },
+  {
+    name: "advamount",
+    required: true,
+    label: "Amount",
+    align: /** @type {"right"} */ ("right"),
+    field: "advamount",
+    format: (val) => `${val ? parseFloat(val).toFixed(2) : "-"}`,
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: " ",
+    align: /** @type {"left"} */ ("left"),
+  },
+];
