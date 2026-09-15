@@ -2213,7 +2213,9 @@ onBeforeUnmount(() => {
             <tbody>
               <tr v-for="row in form.workAttributes" :key="row.uid">
                 <td>{{ row.no }}</td>
-                <td class="text-left">{{ row.attribute }}</td>
+                <td class="text-left" style="width: 34%">
+                  {{ row.attribute }}
+                </td>
                 <td
                   v-for="rating in ratingOptions"
                   :key="`${row.uid}-${rating}`"
@@ -2508,3 +2510,34 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped src="./EvaluationFormPage.css"></style>
+
+<style scoped>
+table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+/* No. column */
+th:first-child,
+td:first-child {
+  width: 60px;
+  text-align: center;
+}
+
+/* Particulars column */
+th:nth-child(2),
+td:nth-child(2) {
+  width: auto;
+  text-align: left;
+}
+</style>

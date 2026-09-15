@@ -226,7 +226,6 @@
 }
 
 .rating-table {
-  overflow-x: auto;
   font-size: 1rem;
 }
 
@@ -253,7 +252,7 @@
 .professional-rating-table :deep(td:nth-child(2)) {
   max-width: 360px;
   min-width: 260px;
-  overflow-wrap: anywhere;
+  overflow: anywhere;
   white-space: normal;
   width: 34%;
   word-break: break-word;
@@ -264,7 +263,7 @@
 }
 
 .professional-rating-table :deep(.particulars-cell) {
-  overflow-wrap: anywhere;
+  overflow: anywhere;
   white-space: normal;
   word-break: break-word;
 }
