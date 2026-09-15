@@ -2213,7 +2213,7 @@ onBeforeUnmount(() => {
             <tbody>
               <tr v-for="row in form.workAttributes" :key="row.uid">
                 <td>{{ row.no }}</td>
-                <td class="text-left" style="width: 34%">
+                <td class="text-left">
                   {{ row.attribute }}
                 </td>
                 <td
