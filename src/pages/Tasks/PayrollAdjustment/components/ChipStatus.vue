@@ -4,7 +4,7 @@ defineProps({ status: Number });
 
 <template>
   <q-chip color="orange" size="12px" text-color="white" v-show="status === 0">
-    For BM Approval
+    For BM/Supervisor Approval
   </q-chip>
   <q-chip color="orange" size="12px" text-color="white" v-show="status === 1">
     For HR Approval
