@@ -103,11 +103,11 @@ watch(
     switch (newVal) {
       case "KIA - Batangas":
         data.value.recapp = "RIVERA, JOSE ANTONIO VICENCIO";
-        data.value.approveby = "CABANGON, D. EDWARD A.";
+        data.value.approveby = "RODRIN, NUMERIANO BOBADILLA";
         break;
       default:
-        data.value.recapp = "RODRIN, NUMERIANO BOBADILLA";
-        data.value.approveby = "CABANGON, DANNICA NICOLE A.";
+        data.value.recapp = "CABANGON, DANNICA NICOLE A.";
+        data.value.approveby = "RODRIN, NUMERIANO BOBADILLA";
         break;
     }
   }
@@ -439,10 +439,15 @@ onMounted(async () => {
         <q-select
           outlined
           class="col-xs-12 col-md-4 q-py-md q-px-md"
-          :options="[
-            { wname: 'CABANGON, DANNICA NICOLE A.' },
-            { wname: 'CABANGON, D. EDWARD A.' },
-          ]"
+          :options="options['exec'].main"
+          use-input
+          fill-input
+          hide-selected
+          @filter="
+            (val, update, abort) => {
+              filterFn(val, update, abort, 'exec', 'wname');
+            }
+          "
           label="Approved By"
           v-model="data.approveby"
           option-label="wname"
