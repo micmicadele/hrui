@@ -138,6 +138,14 @@ watch(
             </q-icon>
           </template>
         </q-input>
+
+        <q-input
+          outlined
+          class="col-12 q-pa-md"
+          type="textarea"
+          label="Remarks"
+          v-model="data.remarks"
+        />
       </div>
 
       <div align="right">

@@ -6,6 +6,7 @@ import { onMounted, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useRetroactiveStore } from "src/stores/Libraries/RetroactiveDates/retro-store";
+import { truncateData } from "src/hooks/dataManipulation";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { util } from "echarts";
@@ -119,6 +120,23 @@ onMounted(async () => {
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <ChipStatus :status="+props.row.status" />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-remarks="props">
+        <q-td :props="props">
+          {{
+            props.row.remarks
+              ? truncateData(props.row.remarks, 24)
+              : "No Remarks"
+          }}
+          <q-tooltip
+            v-if="props.row.remarks"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.remarks }}
+          </q-tooltip>
         </q-td>
       </template>
 

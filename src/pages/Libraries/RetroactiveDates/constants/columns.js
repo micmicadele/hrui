@@ -45,6 +45,13 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "remarks",
+    align: "left",
+    label: "Remarks",
+    field: "remarks",
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",
