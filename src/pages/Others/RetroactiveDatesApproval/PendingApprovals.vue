@@ -146,6 +146,20 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-remarks="props">
+        <q-td
+          style="
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            vertical-align: top;
+          "
+          :props="props"
+        >
+          {{ props.row.remarks }}
+        </q-td>
+      </template>
+
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">
         <q-td :props="props">
           <q-btn
@@ -198,34 +212,5 @@ onMounted(async () => {
   background: #e8f1ff;
   color: #0b57d0;
   font-weight: 600;
-}
-
-table {
-  width: 100%;
-  max-width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  vertical-align: top;
-}
-
-/* No. column */
-th:first-child,
-td:first-child {
-  width: 60px;
-  text-align: center;
-}
-
-/* Particulars column */
-th:nth-child(2),
-td:nth-child(2) {
-  width: auto;
-  text-align: left;
 }
 </style>
