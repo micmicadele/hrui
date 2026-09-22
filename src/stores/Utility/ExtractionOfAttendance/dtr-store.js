@@ -95,6 +95,14 @@ export const useAttendanceStore = defineStore(storeName, () => {
     return [];
   };
 
+  const extractSummaryOfAttendance = async (formData) => {
+    return requestPrintBlob({
+      method: "post",
+      url: `/api/utility/print/generate-attendance-summary`,
+      data: formData,
+    });
+  };
+
   return {
     extractDTR,
     getCutoffs,
@@ -107,5 +115,6 @@ export const useAttendanceStore = defineStore(storeName, () => {
     getForApproval,
     getOvertimeCutoffs,
     generateOvertimeSummary,
+    extractSummaryOfAttendance,
   };
 });
