@@ -281,7 +281,8 @@ const getEnrollmentStatusValue = (row) => {
     : Number(rawStatus);
 };
 
-const shouldShowEnrollmentApprover = (row) => getEnrollmentStatusValue(row) === 0;
+const shouldShowEnrollmentApprover = (row) =>
+  getEnrollmentStatusValue(row) === 0;
 
 const getEnrollmentStatusLabel = (status) => {
   switch (Number(status)) {
@@ -463,7 +464,11 @@ onMounted(async () => {
                 name="2"
                 label="Not Yet Enrolled"
               />
-              <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="3"
+                label="Cancelled"
+              />
               <q-tab
                 :ripple="{ color: 'primary' }"
                 name="4"
