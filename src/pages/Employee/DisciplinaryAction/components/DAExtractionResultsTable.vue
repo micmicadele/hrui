@@ -1,8 +1,11 @@
 <script setup>
 import { daExtraction_columns } from "../constants/columns";
+import HabitualDialog from "./HabitualDialog.vue";
+import { reactive } from "vue";
 
-defineProps({
+const props = defineProps({
   rows: Array,
+  type: String,
   filter: String,
 });
 
@@ -13,6 +16,11 @@ const emit = defineEmits([
   "print-dtr",
   "view-filings",
 ]);
+
+const dialog = reactive({
+  show: false,
+  data: [],
+});
 </script>
 
 <template>
@@ -22,7 +30,7 @@ const emit = defineEmits([
       dense
       :rows="rows"
       :columns="daExtraction_columns"
-      row-key=""
+      row-key="EmpID"
       :filter="filter"
       :rows-per-page-options="[5, 10, 15, 20, 30, 40, 50]"
       no-data-label="No Records Available."
@@ -71,6 +79,28 @@ const emit = defineEmits([
         </q-input>
       </template>
 
+      <template #body-cell-particulars="props">
+        <q-td>
+          <q-btn
+            flat
+            dense
+            icon="visibility"
+            label="View Details"
+            v-if="type == 'ABS'"
+            @click="
+              {
+                dialog.data = props.row.particulars;
+                dialog.show = true;
+              }
+            "
+          />
+
+          <span v-else class="text-subtitle1">
+            {{ props.row.particulars }}</span
+          >
+        </q-td>
+      </template>
+
       <template #body-cell-action="props">
         <q-td>
           <q-btn dense flat icon="print" @click="emit('print-dtr', props.row)">
@@ -84,11 +114,19 @@ const emit = defineEmits([
           >
             <q-tooltip>View Filing Requests</q-tooltip>
           </q-btn>
-          <q-btn dense flat icon="arrow_outward" @click="() => console.log(props.row)">
+          <q-btn
+            dense
+            flat
+            disable
+            icon="arrow_outward"
+            @click="() => console.log('not yet available')"
+          >
             <q-tooltip>Generate Memo</q-tooltip>
           </q-btn>
         </q-td>
       </template>
     </q-table>
   </q-card-section>
+
+  <HabitualDialog :dialog="dialog" />
 </template>
