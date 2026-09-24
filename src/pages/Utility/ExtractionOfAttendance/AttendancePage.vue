@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -19,6 +19,7 @@ const attendanceStore = useAttendanceStore();
 const year = ref(new Date().getFullYear());
 const { openBlobUrl } = usePrintBlob();
 const { notifyError } = useAsyncAction();
+const emp_id = SessionStorage.getItem("auth-store");
 
 const util = reactive({
   loading: false,
@@ -163,6 +164,7 @@ const extractSummaryOfAttendance = async () => {
   // OPEN EXTRACTED
   const formData = {
     employee_id: util.Employee,
+    UserID: emp_id,
   };
 
   try {
