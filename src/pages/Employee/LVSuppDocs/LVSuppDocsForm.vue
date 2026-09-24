@@ -180,6 +180,14 @@ onMounted(() => {
             </q-icon>
           </template>
         </q-input>
+
+        <q-input
+          type="textarea"
+          outlined
+          class="col-12 q-pa-md"
+          label="Remarks"
+          v-model="data.Remarks"
+        />
       </div>
 
       <q-table

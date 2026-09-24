@@ -16,6 +16,7 @@ const initialValue = {
   EmpId: null,
   LvType: "",
   FilingPeriod: "",
+  Remarks: "",
   data: [],
 };
 
@@ -37,6 +38,7 @@ const storeData = async () => {
   formData.append("EmpId", data.EmpId);
   formData.append("LvType", data.LvType);
   formData.append("FilingPeriod", data.FilingPeriod);
+  formData.append("Remarks", data.Remarks);
 
   const details = data.data.map((element, index) => {
     if (element.attachment) {
@@ -60,9 +62,8 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    // link.dashboard_page();
+    link.dashboard_page();
   } catch (error) {
-    console.log(error);
     $q.notify({
       type: "negative",
       message: `${error?.response?.data?.message || "Something went wrong!"}`,

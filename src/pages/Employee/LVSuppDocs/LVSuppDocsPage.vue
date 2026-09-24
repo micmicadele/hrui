@@ -2,11 +2,12 @@
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, reactive } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
 import { useSupportingDocsStore } from "src/stores/Employee/LeaveSupportingDocs/supporting-docs-store.js";
 import { truncateData } from "src/hooks/dataManipulation";
+import ImageDialog from "./components/ImageDialog.vue";
 
 const rows = ref([]);
 const $q = useQuasar();
@@ -24,6 +25,12 @@ const getDetails = async () => {
   loading.value = false;
   return;
 };
+
+const dialog = reactive({
+  attachment: "",
+  DocName: "",
+  show: false,
+});
 
 onMounted(async () => {
   await getDetails();
@@ -73,6 +80,23 @@ onMounted(async () => {
         </q-input>
       </template>
 
+      <template v-slot:body-cell-Remarks="props">
+        <q-td>
+          {{
+            props.row.Remarks
+              ? truncateData(props.row.Remarks, 24)
+              : "No Remarks"
+          }}
+          <q-tooltip
+            v-if="props.row.Remarks"
+            content-class="bg-grey-9 text-white"
+            :offset="[5, 5]"
+          >
+            {{ props.row.Remarks }}
+          </q-tooltip>
+        </q-td>
+      </template>
+
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
@@ -82,6 +106,13 @@ onMounted(async () => {
             flat
             icon="visibility"
             align="center"
+            @click="
+              () => {
+                dialog.attachment = props.row.documentAttached;
+                dialog.DocName = props.row.DocName;
+                dialog.show = true;
+              }
+            "
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
               {{
@@ -95,4 +126,6 @@ onMounted(async () => {
       </template>
     </q-table>
   </PageWrapper>
+
+  <ImageDialog :dialog="dialog" />
 </template>

@@ -7,13 +7,9 @@ export const useSupportingDocsStore = defineStore(storeName, () => {
   const saveDetails = async (formData) => {
     const response = await api.post(
       `api/employee/leave-supporting-documents/save`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
+      formData
     );
+
     return response;
   };
 

@@ -38,6 +38,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "Remarks",
+    required: true,
+    label: "Remarks",
+    align: "center",
+    field: "Remarks",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",
@@ -64,6 +73,7 @@ export const document_columns = [
     format: (val) => `${val}`,
     sortable: true,
   },
+
   {
     name: "attachment",
     required: true,
