@@ -109,6 +109,15 @@ export const useCFDStore = defineStore(storeName, () => {
     }
   };
 
+  const getCurrentEnrollment = async (empid) => {
+    const response = await api.get(`/api/tasks/cfd/enrollment/current/${empid}`);
+    return response.data;
+  };
+
+  const submitEnrollmentUpdate = async (formData) => {
+    return api.post('/api/tasks/cfd/enrollment/update-request', formData);
+  };
+
   const saveEnrollment = async (formData) => {
     const response = await api.post(`/api/tasks/cfd/enrollment/save`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
@@ -246,6 +255,8 @@ export const useCFDStore = defineStore(storeName, () => {
     getEnrollmentByRequestor,
     getEnrollment,
     saveEnrollment,
+    getCurrentEnrollment,
+    submitEnrollmentUpdate,
     approveEnrollment,
     getEnrollmentForApproval,
     getEnrollmentEmployees,

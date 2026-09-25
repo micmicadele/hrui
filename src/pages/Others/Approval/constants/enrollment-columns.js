@@ -56,6 +56,11 @@ export const enrollmentColumns = [
     sortable: true,
   },
   {
+    name: "request_type", label: "Request Type", align: "left",
+    field: (row) => row.request_type === "update" ? "Address / Home Photos Update" : "Enrollment",
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",

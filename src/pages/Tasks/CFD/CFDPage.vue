@@ -1,4 +1,6 @@
 <script setup>
+import { useRouter } from "vue-router";
+const router = useRouter();
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { useQuasar, SessionStorage } from "quasar";
@@ -212,6 +214,15 @@ const canAddEnrollmentRequest = () =>
 const canAddDismembermentRequest = () =>
   isHrAccess || (isEnrolled() && is_member.value == 1);
 
+const isUpdateRequest = (row) => row?.request_type === "update";
+const canUpdateEnrollment = (row) =>
+  (isHrAccess || isOwnEmployeeRow(row)) && getBsalary(row) > 0 &&
+  Number(row.status) !== 0;
+const updateEnrollment = (row) => router.push({
+  name: "hr-route-calamity-fund-enrollment-update",
+  params: { empid: row.empId },
+});
+
 const getBsalary = (row) =>
   Number(row?.BSalary ?? row?.bsalary ?? row?.Bsalary ?? row?.bSalary ?? 0);
 
@@ -247,6 +258,10 @@ const getEnrollmentStatusValue = (row) => {
     .toLowerCase()
     .trim();
   const bsalary = getBsalary(row);
+
+  if (isUpdateRequest(row)) {
+    return Number(rawStatus) === 2 ? 4 : Number(rawStatus);
+  }
 
   if (statusText === "1" || statusText === "enrolled") {
     return 1;
@@ -320,7 +335,8 @@ const applyEnrollmentStatusFilter = () => {
   enrollmentRows.value = enrollmentRows.value.filter((row) => {
     const status = getEnrollmentStatusValue(row);
 
-    return String(status) === enrollmentStatusTab.value;
+    return (enrollmentStatusTab.value === "1" && getBsalary(row) > 0) ||
+      String(status) === enrollmentStatusTab.value;
   });
 };
 
@@ -481,7 +497,11 @@ onMounted(async () => {
 
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
-          <EnrollmentChipStatus
+          <template v-if="isUpdateRequest(props.row)">
+            <q-chip v-if="getBsalary(props.row) > 0" color="green" text-color="white" size="12px">Enrolled</q-chip>
+            <q-chip v-else color="grey" text-color="white" size="12px">Not Yet Enrolled</q-chip>
+          </template>
+          <EnrollmentChipStatus v-else
             :status="getEnrollmentStatusValue(props.row)"
             :bsalary="getBsalary(props.row)"
           />
@@ -490,6 +510,14 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props">
         <q-td>
+          <q-btn
+            v-if="canUpdateEnrollment(props.row)"
+            flat dense round color="primary" icon="edit_location_alt"
+            aria-label="Update Address / Home Photos"
+            @click="updateEnrollment(props.row)"
+          >
+            <q-tooltip>Update Address / Home Photos</q-tooltip>
+          </q-btn>
           <q-btn
             v-if="hasEnrollmentRequest(props.row)"
             dense

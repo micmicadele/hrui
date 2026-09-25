@@ -1,4 +1,6 @@
 <script setup>
+import EnrollmentComparison from "src/pages/Tasks/CFD/EnrollmentComparison.vue";
+import { normalizeEnrollment } from "src/pages/Tasks/CFD/enrollment-data";
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
 import { columns } from "./constants/columns.js";
@@ -10,6 +12,19 @@ import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { useRouter } from "vue-router";
 import LoadingComponent from "src/components/LoadingComponent.vue";
 
+const review = ref(null);
+const reviewLoading = ref(false);
+const viewRequest = async (row) => {
+  reviewLoading.value = true;
+  try {
+    const record = await cfdStore.getEnrollment(getRowId(row));
+    review.value = { ...record, proposed: normalizeEnrollment(record) };
+  } catch (error) {
+    $q.notify({ type: "negative", message: "Unable to load request details." });
+  } finally {
+    reviewLoading.value = false;
+  }
+};
 const rows = ref([]);
 const selected = ref([]);
 const $q = useQuasar();
@@ -144,6 +159,9 @@ onMounted(async () => {
 
       <template v-slot:body-cell-action="props" v-if="selected.length === 0">
         <q-td :props="props">
+          <q-btn v-if="isEnrollment" dense round flat icon="visibility" color="primary" :loading="reviewLoading" @click="viewRequest(props.row)">
+            <q-tooltip>Review addresses and photos</q-tooltip>
+          </q-btn>
           <q-btn dense round flat icon="thumb_up" color="primary"
             @click="confirmAction({ action: 'approve', Data: [props.row] })">
             <q-tooltip>Approve</q-tooltip>
@@ -156,7 +174,31 @@ onMounted(async () => {
         </q-td>
       </template>
     </q-table>
+    <q-dialog :model-value="!!review" @update:model-value="review = null" :maximized="$q.screen.lt.md">
+      <q-card v-if="review" class="approval-review-dialog">
+        <q-toolbar class="approval-review-toolbar">
+          <q-icon name="fact_check" color="primary" size="26px" class="q-mr-md" />
+          <div class="text-subtitle1 text-weight-bold">{{ review.request_type === 'update' ? 'Address / Home Photos Update' : 'Enrollment Review' }}</div>
+          <q-space /><q-btn flat round icon="close" aria-label="Close review" v-close-popup />
+        </q-toolbar>
+        <div class="approval-review-content">
+          <EnrollmentComparison :compare="review.request_type === 'update'" :current="review.previous_details" :proposed="review.proposed" />
+        </div>
+        <q-card-actions align="right" class="approval-review-footer"><q-btn flat color="primary" no-caps label="Close review" v-close-popup /></q-card-actions>
+      </q-card>
+    </q-dialog>
     <FormDialog :dialog="dialog" />
     <LoadingComponent :isSubmitting="isLoading" />
   </PageWrapper>
 </template>
+
+<style scoped>
+.approval-review-dialog { width: 1240px; max-width: 96vw; height: 92vh; display: flex; flex-direction: column; border-radius: 14px; }
+.approval-review-toolbar { flex-shrink: 0; padding: 16px 24px; border-bottom: 1px solid #e1e7ee; }
+.approval-review-content { flex: 1; min-height: 0; overflow-y: auto; background: #f5f7fa; }
+.approval-review-footer { flex-shrink: 0; padding: 10px 24px; border-top: 1px solid #e1e7ee; }
+@media (max-width: 1023px) {
+  .approval-review-dialog { max-width: 100vw; border-radius: 0; }
+  .approval-review-toolbar { padding: 12px; }
+}
+</style>
