@@ -70,6 +70,7 @@ const action = async () => {
   }
 
   const formData = {
+    UserID: emp_id || empid,
     Data: row_val.value.Data.map((row) => ({
       id: getRowId(row),
       action: action.value,
