@@ -110,9 +110,20 @@ const generateCertificate = async (type) => {
 const dialog = reactive({
   show: false,
   action: null,
-  title: "Tag this Contractual as Inactive?",
+  title: "Tag this personnel as Inactive?",
   label: "Save",
   icon: "info",
+});
+
+const overtimeDialog = reactive({
+  show: false,
+  label: "Save",
+  title: "File Overtime for this personnel",
+  icon: "info",
+  formData: {
+    Employee: null,
+    dates: [],
+  },
 });
 
 const confirmAction = (id, type) => {
@@ -122,6 +133,9 @@ const confirmAction = (id, type) => {
     extractDialog.value = true;
   } else if (type == "edit") {
     link.edit_page(id);
+  } else if (type == "overtime") {
+    overtimeDialog.show = true;
+    overtimeDialog.formData.Employee = id;
   } else {
     formData.Employee = id;
     dialog.title =
@@ -295,7 +309,18 @@ const extractLogs = async (type) => {
                   <q-item-label>Extract Logs</q-item-label>
                 </q-item-section>
               </q-item>
-
+              <q-item
+                v-if="props.row.type == 'intern'"
+                clickable
+                @click="confirmAction(props.row.empid, 'overtime')"
+              >
+                <q-item-section avatar>
+                  <q-avatar icon="more_time" color="black" text-color="white" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label>File Overtime</q-item-label>
+                </q-item-section>
+              </q-item>
               <q-item
                 v-if="props.row.type == 'intern'"
                 clickable
