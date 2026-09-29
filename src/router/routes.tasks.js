@@ -183,6 +183,16 @@ export const tasks = {
       },
       component: () => import("pages/Tasks/CFD/EnrollmentView.vue"),
     },
+    {
+      path: "/tasks/calamity-fund/enrollment/update/:empid",
+      name: "hr-route-calamity-fund-enrollment-update",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Update Address / Home Photos",
+      },
+      component: () => import("pages/Tasks/CFD/EnrollmentUpdate.vue"),
+    },
     //APE
     {
       path: "/tasks/ape-result",

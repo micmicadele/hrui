@@ -13,6 +13,7 @@ const props = defineProps({
   action: Function,
   dialog: Object,
   submitting: Boolean,
+  prefilled: Boolean,
   readonly: {
     type: Boolean,
     default: false,
@@ -435,7 +436,7 @@ const filterFn = (val, update) => {
 watch(
   () => data.value.empId,
   (empid) => {
-    if (isReadOnly.value || !isHrAccess) {
+    if (isReadOnly.value || props.prefilled || !isHrAccess) {
       return;
     }
 
@@ -483,7 +484,7 @@ onUnmounted(() => {
 });
 
 onMounted(async () => {
-  if (isReadOnly.value) {
+  if (isReadOnly.value || props.prefilled) {
     return;
   }
 
@@ -508,7 +509,7 @@ onMounted(async () => {
       <p class="text-subtitle2">Employee Information</p>
       <div class="row">
         <q-select
-          v-if="isHrAccess && !isReadOnly"
+          v-if="isHrAccess && !isReadOnly && !prefilled"
           :readonly="isReadOnly || !isHrAccess"
           :use-input="isHrAccess && !isReadOnly"
           outlined
