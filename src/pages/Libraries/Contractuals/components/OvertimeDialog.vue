@@ -1,8 +1,10 @@
 <script setup>
 import { useQuasar } from "quasar";
 import { toRefs, ref, reactive } from "vue";
-
+import { ot_dialog_cols } from "../constants/column.js";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
+import { useContractualsStore } from "src/stores/Libraries/Contractuals/contractuals-store.js";
 
 const props = defineProps({
   dialog: Object,
@@ -11,15 +13,92 @@ const props = defineProps({
 const { dialog } = toRefs(props);
 const $q = useQuasar();
 const loading = ref(false);
+const contractualStore = useContractualsStore();
 const formData = reactive({
   date: "",
 });
 
-const manipulateEntry = (params, type) => {
-  //check if existing entry
-  let isExisting = dialog.value.formData.dates.find(
-    (all) => all.menu_code == existing.code
+const manipulateEntry = (date, type) => {
+  if (!date) {
+    return;
+  }
+
+  const index = dialog.value.formData.dates.findIndex(
+    (item) => item.date == date
   );
+
+  if (type === "remove") {
+    if (index !== -1) {
+      dialog.value.formData.dates.splice(index, 1);
+    }
+
+    formData.date = "";
+    return;
+  }
+
+  if (index !== -1) {
+    formData.date = "";
+    return;
+  }
+
+  dialog.value.formData.dates.push({
+    date: date,
+  });
+
+  formData.date = "";
+};
+
+const fileOvertime = async () => {
+  loading.value = true;
+  const formData = {
+    Employee: dialog.value.formData.Employee,
+    dates: dialog.value.formData.dates,
+  };
+
+  try {
+    const response = await contractualStore.fileOvertime(formData);
+
+    $q.notify({
+      type: "positive",
+      message: "Selected dates has been tagged as overtime!",
+    });
+  } catch (error) {
+    $q.notify({
+      type: "negative",
+      message: `${
+        error?.response?.data?.message ??
+        "Something went wrong, please try again!"
+      }`,
+    });
+  }
+
+  loading.value = false;
+  dialog.value.formData.dates = [];
+};
+
+const confirmAction = (type) => {
+  $q.dialog({
+    dark: false,
+    title: "Confirm",
+    message: `Would you like to proceed?`,
+    cancel: true,
+    persistent: true,
+  })
+    .onOk(() => {
+      switch (type) {
+        case "add":
+          fileOvertime();
+          break;
+        case "close":
+          dialog.value.show = false;
+          dialog.value.formData.Employee = "";
+          dialog.value.formData.dates = [];
+      }
+    })
+    .onCancel(() => {})
+    .onDismiss(() => {
+      //no action
+    });
 };
 </script>
 
@@ -67,19 +146,51 @@ const manipulateEntry = (params, type) => {
                 label="Add"
                 icon="add"
                 color="primary"
-                @click="manipulateEntry({ date: formData.date }, 'add')"
+                @click="manipulateEntry(formData.date, 'add')"
               />
             </template>
           </q-input>
         </div>
 
         <div class="q-ma-sm row w-full">
-          <!-- table for ot -->
+          <q-table
+            class="col-md-12 col-xs-12 q-mt-sm q-mb-md"
+            :rows="dialog.formData.dates"
+            :columns="ot_dialog_cols"
+          >
+            <template v-slot:body-cell-action="props">
+              <q-td>
+                <q-btn
+                  dense
+                  flat
+                  icon="remove"
+                  color="primary"
+                  @click="manipulateEntry(props.row.date, 'remove')"
+                />
+              </q-td>
+            </template>
+          </q-table>
         </div>
       </q-card-section>
       <q-card-actions align="right" class="q-pa-md">
-        <q-btn label="Save" color="primary" @click="console.log('print')" />
+        <q-card-actions align="right" class="q-pa-md">
+          <q-btn
+            icon="close"
+            label="Close"
+            color="red"
+            @click="confirmAction('close')"
+          />
+
+          <q-btn
+            label="Save"
+            icon="add"
+            color="primary"
+            @click="confirmAction('add')"
+          />
+        </q-card-actions>
       </q-card-actions>
     </q-card>
   </q-dialog>
+
+  <LoadingComponent :isSubmitting="loading" />
 </template>

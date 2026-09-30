@@ -16,6 +16,12 @@ export const fetchAllContractuals = () => contractualService.fetchList();
 
 export const saveContractual = (formData) => contractualService.save(formData);
 
+export const saveOvertime = (formData) =>
+  contractualService.postToPath(
+    "/api/libraries/contractuals/file-overtime",
+    formData
+  );
+
 export const fetchContractual = (id) => contractualService.fetchOne(id);
 
 export const tagContractualAsInactive = (id) =>

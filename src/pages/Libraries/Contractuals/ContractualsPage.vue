@@ -136,7 +136,6 @@ const confirmAction = (id, type) => {
     link.edit_page(id);
   } else if (type == "overtime") {
     overtimeDialog.show = true;
-    console.log(id);
     overtimeDialog.formData.Employee = id;
   } else {
     formData.Employee = id;
@@ -455,13 +454,11 @@ const extractLogs = async (type) => {
             label="Extract To PDF"
             color="primary"
             @click="extractLogs('print')"
-            v-close-popup
           />
           <q-btn
             label="Extract to Excel"
             color="primary"
             @click="extractLogs('excel')"
-            v-close-popup
           />
         </q-card-actions>
       </q-card>
