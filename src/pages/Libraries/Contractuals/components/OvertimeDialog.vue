@@ -1,4 +1,7 @@
 <script setup>
+import { useQuasar } from "quasar";
+import { toRefs, ref, reactive } from "vue";
+
 import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
 
 const props = defineProps({
@@ -14,7 +17,9 @@ const formData = reactive({
 
 const manipulateEntry = (params, type) => {
   //check if existing entry
-  let isExisting = formData;
+  let isExisting = dialog.value.formData.dates.find(
+    (all) => all.menu_code == existing.code
+  );
 };
 </script>
 
@@ -30,8 +35,8 @@ const manipulateEntry = (params, type) => {
         <div class="q-ma-sm row w-full">
           <ContractualSelector
             readonly
-            :data="formData"
-            :css="'col-xs-12 col-md-4'"
+            :data="dialog.formData"
+            :css="'col-xs-12 col-md-6'"
             :customLabel="'Employee'"
           />
           <q-input
@@ -39,9 +44,9 @@ const manipulateEntry = (params, type) => {
             v-model="formData.date"
             label="Overtime Date"
             readonly
-            class="q-pa-md col-xs-12 col-md-4"
+            class="q-pa-md col-xs-12 col-md-6"
           >
-            <template v-slot:append>
+            <template v-slot:prepend>
               <q-icon name="event" class="cursor-pointer">
                 <q-popup-proxy
                   cover
@@ -55,6 +60,15 @@ const manipulateEntry = (params, type) => {
                   </q-date>
                 </q-popup-proxy>
               </q-icon>
+            </template>
+
+            <template v-slot:append>
+              <q-btn
+                label="Add"
+                icon="add"
+                color="primary"
+                @click="manipulateEntry({ date: formData.date }, 'add')"
+              />
             </template>
           </q-input>
         </div>

@@ -9,6 +9,7 @@ import ChipStatus from "./components/ChipStatus.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
+import OvertimeDialog from "./components/OvertimeDialog.vue";
 import moment from "moment";
 import EmployeeSelector from "src/components/Selectors/EmployeeSelector.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
@@ -135,6 +136,7 @@ const confirmAction = (id, type) => {
     link.edit_page(id);
   } else if (type == "overtime") {
     overtimeDialog.show = true;
+    console.log(id);
     overtimeDialog.formData.Employee = id;
   } else {
     formData.Employee = id;
@@ -466,5 +468,6 @@ const extractLogs = async (type) => {
     </q-dialog>
 
     <LoadingComponent :loading="loading" />
+    <OvertimeDialog :dialog="overtimeDialog" />
   </PageWrapper>
 </template>
