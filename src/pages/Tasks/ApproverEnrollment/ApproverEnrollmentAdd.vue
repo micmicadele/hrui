@@ -75,7 +75,7 @@ const getApproverDetails = async () => {
   isSubmitting.value = true;
 
   const response = await approverEnrollment.getApprovers(data.EmpId, empid);
-  console.log(response);
+
   const { data: details } = response;
 
   if (details) {
