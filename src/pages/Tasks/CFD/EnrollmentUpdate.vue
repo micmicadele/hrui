@@ -10,6 +10,8 @@ import { normalizeEnrollment } from "./enrollment-data";
 import { checkTypeOf } from "src/hooks/dataUtility";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 
+import { appendAddressPhotos } from "./enrollment-photos";
+
 const route = useRoute();
 const router = useRouter();
 const $q = useQuasar();
@@ -30,7 +32,7 @@ const submit = async () => {
       payload.append(field, checkTypeOf(data[field]) ?? "");
     }
     for (const field of photoFields) {
-      if (data[field] instanceof File) payload.append(field, data[field]);
+      appendAddressPhotos(payload, field, data[field]);
     }
     payload.append("addedBy", SessionStorage.getItem("auth-store"));
     const response = await store.submitEnrollmentUpdate(payload);
@@ -61,9 +63,28 @@ onMounted(async () => {
 
 <template>
   <PageWrapper>
-    <div class="flex"><q-btn flat round icon="arrow_back" @click="back" /><PageTitle /></div>
+    <div class="row items-center no-wrap q-gutter-x-sm">
+      <q-btn
+        flat
+        dense
+        icon="arrow_back"
+        class="enrollment-back-button"
+        aria-label="Back to Calamity Fund"
+        @click="back"
+      />
+      <PageTitle />
+    </div>
     <q-banner class="bg-blue-1 q-mb-md">Your membership stays enrolled. Changes take effect after the enrollment approval process is completed.</q-banner>
     <EnrollmentForm v-if="!loading" :data="data" :action="submit" :dialog="dialog" :submitting="submitting" prefilled />
     <LoadingComponent :isSubmitting="loading || submitting" />
   </PageWrapper>
 </template>
+
+<style scoped>
+.enrollment-back-button {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
+</style>

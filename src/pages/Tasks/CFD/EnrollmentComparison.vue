@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { api } from "src/boot/axios";
 import { normalizeEnrollment } from "./enrollment-data";
+import { normalizePhotos } from "./enrollment-photos";
 const props = defineProps({ current: Object, proposed: Object, compare: { type: Boolean, default: true } });
 const currentData = computed(() => normalizeEnrollment(props.current || {}));
 const proposedData = computed(() => normalizeEnrollment(props.proposed || {}));
@@ -21,7 +22,10 @@ const sections = computed(() => [
   const photoKey = section.key + "Photo";
   const photoChanged = props.compare && text(currentData.value[photoKey]) !== text(proposedData.value[photoKey]);
   return { ...section, rows: rows.filter((row) => row.before || row.after), photoChanged,
-    photos: props.compare ? [{ label: "Previous photo", path: currentData.value[photoKey] }, { label: "Submitted photo", path: proposedData.value[photoKey], submitted: true }] : [{ label: "Home photo", path: proposedData.value[photoKey] }],
+    photos: (props.compare ? [{ label: "Previous photo", path: currentData.value[photoKey] }, { label: "Submitted photo", path: proposedData.value[photoKey], submitted: true }] : [{ label: "Home photo", path: proposedData.value[photoKey] }]).flatMap((group) => {
+      const paths = normalizePhotos(group.path);
+      return paths.length ? paths.map((path, index) => ({ ...group, path, label: `${group.label} ${index + 1}` })) : [{ ...group, path: "" }];
+    }),
   };
 }));
 const photoUrl = (value) => {
