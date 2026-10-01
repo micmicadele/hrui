@@ -2,11 +2,12 @@
 import CardContainer from "src/components/CardContainer.vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { SessionStorage, useQuasar } from "quasar";
-import { computed, onMounted, onUnmounted, ref, toRefs, watch } from "vue";
+import { computed, onMounted, ref, toRefs, watch } from "vue";
 import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import { checkTypeOf, joinArrayOfStrings } from "src/hooks/dataUtility";
 import { useAddress } from "src/hooks/addressAPI";
-import { api } from "src/boot/axios";
+import AddressPhotos from "./AddressPhotos.vue";
+import { normalizePhotos } from "./enrollment-photos";
 
 const props = defineProps({
   data: Object,
@@ -90,7 +91,9 @@ const formatDateField = (value) => {
     return "";
   }
 
-  return String(value).replace(/:AM|:PM/g, "").slice(0, 10);
+  return String(value)
+    .replace(/:AM|:PM/g, "")
+    .slice(0, 10);
 };
 
 const getEmployeeDateHired = (employee) =>
@@ -176,185 +179,8 @@ const getMissingPhotoFields = () =>
       label: "Provincial Address Photo",
     },
   ]
-    .filter((field) => !field.value)
+    .filter((field) => normalizePhotos(field.value).length === 0)
     .map((field) => field.label);
-
-const presentAddressPhotoPreview = ref("");
-const provincialAddressPhotoPreview = ref("");
-const presentAddressPhotoPreviewError = ref(false);
-const provincialAddressPhotoPreviewError = ref(false);
-const photoPreviewDialog = ref(false);
-const selectedPhotoPreview = ref("");
-const selectedPhotoPreviewLabel = ref("");
-const PHOTO_MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-const getPreviewFile = (file) => {
-  if (typeof file === "string") {
-    return file;
-  }
-
-  if (Array.isArray(file)) {
-    return file[0];
-  }
-
-  if (file?.length && file[0]) {
-    return file[0];
-  }
-
-  if (file?.__file) {
-    return file.__file;
-  }
-
-  if (file?.file) {
-    return file.file;
-  }
-
-  return file;
-};
-
-const getPhotoPreviewUrl = (path) => {
-  if (!path) {
-    return "";
-  }
-
-  let photoPath = String(path).trim().replace(/\\/g, "/");
-
-  if (photoPath.startsWith("blob:") || photoPath.startsWith("data:")) {
-    return photoPath;
-  }
-
-  if (/^https?:\/\//i.test(photoPath)) {
-    return photoPath;
-  }
-
-  photoPath = photoPath
-    .replace(/^\/+/, "")
-    .replace(/^storage\/app\/public\//i, "storage/")
-    .replace(/^app\/public\//i, "storage/")
-    .replace(/^public\//i, "storage/");
-
-  return `${api.defaults.baseURL}/${encodeURI(photoPath)}`;
-};
-
-const setPhotoPreview = (file, previewRef) => {
-  if (previewRef.value?.startsWith("blob:")) {
-    URL.revokeObjectURL(previewRef.value);
-  }
-
-  previewRef.value = "";
-
-  const previewFile = getPreviewFile(file);
-
-  if (!previewFile) {
-    return;
-  }
-
-  if (typeof previewFile === "string") {
-    previewRef.value = getPhotoPreviewUrl(previewFile);
-    return;
-  }
-
-  try {
-    previewRef.value = URL.createObjectURL(previewFile);
-  } catch {
-    if (typeof FileReader === "undefined") {
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      previewRef.value = reader.result || "";
-    };
-
-    reader.readAsDataURL(previewFile);
-  }
-};
-
-const handlePresentPhotoError = () => {
-  presentAddressPhotoPreviewError.value = true;
-};
-
-const handleProvincialPhotoError = () => {
-  provincialAddressPhotoPreviewError.value = true;
-};
-
-const getPreviewFileName = (file, fallback) => {
-  const previewFile = getPreviewFile(file);
-
-  if (previewFile?.name) {
-    return previewFile.name;
-  }
-
-  if (typeof previewFile === "string") {
-    return previewFile.split(/[\\/]/).pop() || fallback;
-  }
-
-  return fallback;
-};
-
-const getPreviewFileSize = (file) => {
-  const previewFile = getPreviewFile(file);
-
-  if (!previewFile?.size) {
-    return "";
-  }
-
-  if (previewFile.size >= 1024 * 1024) {
-    return `${(previewFile.size / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
-  return `${Math.max(1, Math.round(previewFile.size / 1024))} KB`;
-};
-
-const setPresentAddressPhotoPreview = (file) => {
-  data.value.presentAddressPhoto = file;
-  setPhotoPreview(file, presentAddressPhotoPreview);
-};
-
-const setProvincialAddressPhotoPreview = (file) => {
-  data.value.provincialAddressPhoto = file;
-  setPhotoPreview(file, provincialAddressPhotoPreview);
-};
-
-const syncPresentAddressPhotoPreview = (file) => {
-  presentAddressPhotoPreviewError.value = false;
-  setPhotoPreview(file, presentAddressPhotoPreview);
-};
-
-const syncProvincialAddressPhotoPreview = (file) => {
-  provincialAddressPhotoPreviewError.value = false;
-  setPhotoPreview(file, provincialAddressPhotoPreview);
-};
-
-const openPhotoPreview = (src, label) => {
-  selectedPhotoPreview.value = src;
-  selectedPhotoPreviewLabel.value = label;
-  photoPreviewDialog.value = true;
-};
-
-const clearPresentAddressPhoto = () => {
-  data.value.presentAddressPhoto = null;
-  setPhotoPreview(null, presentAddressPhotoPreview);
-};
-
-const clearProvincialAddressPhoto = () => {
-  data.value.provincialAddressPhoto = null;
-  setPhotoPreview(null, provincialAddressPhotoPreview);
-};
-
-const notifyRejectedPhoto = (rejectedEntries = []) => {
-  const hasSizeError = rejectedEntries.some(
-    (entry) => entry.failedPropValidation === "max-file-size"
-  );
-
-  $q.notify({
-    type: "negative",
-    message: hasSizeError
-      ? "Image must be 5 MB or smaller."
-      : "Unsupported image format. Please upload JPG, JPEG, or PNG.",
-  });
-};
 
 const showDialog = () => {
   if (isReadOnly.value) {
@@ -454,34 +280,12 @@ watch(
 );
 
 watch(
-  () => data.value.presentAddressPhoto,
-  syncPresentAddressPhotoPreview,
-  { immediate: true }
-);
-
-watch(
-  () => data.value.provincialAddressPhoto,
-  syncProvincialAddressPhotoPreview,
-  { immediate: true }
-);
-
-watch(
   () => [
     ...addressFields.map((field) => data.value[`h${field}`]),
     ...addressFields.map((field) => data.value[`p${field}`]),
   ],
   syncAddressStrings
 );
-
-onUnmounted(() => {
-  if (presentAddressPhotoPreview.value?.startsWith("blob:")) {
-    URL.revokeObjectURL(presentAddressPhotoPreview.value);
-  }
-
-  if (provincialAddressPhotoPreview.value?.startsWith("blob:")) {
-    URL.revokeObjectURL(provincialAddressPhotoPreview.value);
-  }
-});
 
 onMounted(async () => {
   if (isReadOnly.value || props.prefilled) {
@@ -585,480 +389,304 @@ onMounted(async () => {
         />
       </div>
 
-      <p class="text-subtitle2 q-mt-lg">Address</p>
-      <div class="row">
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="House Number"
-          v-model="data.hunit"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Street"
-          v-model="data.hstreet"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Lot"
-          v-model="data.hlot"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Building"
-          v-model="data.hbuilding"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Subdivision"
-          v-model="data.hsubd"
-          :readonly="isReadOnly"
-        />
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.h.region"
-          label="Region"
-          v-model="data.hregion"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleRegionChange(e, data, 'h')"
-          :readonly="isReadOnly || component_states.readonly.h.region"
-          :loading="component_states.fetching.h.region"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Region is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.h.province"
-          label="Province"
-          v-model="data.hprovince"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleProvinceChange(e, data, 'h')"
-          :readonly="isReadOnly || component_states.readonly.h.province"
-          :loading="component_states.fetching.h.province"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Province is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.h.city"
-          label="City/Municipality"
-          v-model="data.hcity"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleCityChange(e, data, 'h')"
-          :readonly="isReadOnly || component_states.readonly.h.city"
-          :loading="component_states.fetching.h.city"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'City/Municipality is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.h.brgy"
-          label="Barangay"
-          v-model="data.hbrgy"
-          option-label="label"
-          option-value="value"
-          :readonly="isReadOnly || component_states.readonly.h.brgy"
-          :loading="component_states.fetching.h.brgy"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Barangay is Required',
-          ]"
-        />
-        <div class="col-xs-12 col-md-4 q-pa-xs">
-          <div class="photo-field-label">Present Address Photo *</div>
-          <div
-            v-if="isReadOnly && !presentAddressPhotoPreview"
-            class="photo-empty-card"
-          >
-            No photo uploaded.
-          </div>
-          <div v-else-if="!presentAddressPhotoPreview" class="photo-upload-card">
-            <div class="photo-upload-content">
-              <div class="photo-upload-button">
-                <q-icon name="photo_camera" size="18px" />
-                <span>Upload Photo</span>
-              </div>
-              <div class="photo-upload-helper">
-                or drag & drop your image here
-              </div>
-              <div class="photo-upload-hint">
-                JPG, JPEG, PNG &bull; Max 5 MB
-              </div>
-            </div>
-            <q-file
-              borderless
-              class="photo-upload-input"
-              :model-value="data.presentAddressPhoto"
-              accept=".jpg,.jpeg,.png,image/jpg,image/jpeg,image/png"
-              :max-file-size="PHOTO_MAX_FILE_SIZE"
-              @update:model-value="setPresentAddressPhotoPreview"
-              @rejected="notifyRejectedPhoto"
-              lazy-rules
-              :rules="[(val) => !!val || 'Present Address Photo is Required']"
+      <div class="address-sections">
+        <section class="address-section">
+          <header class="address-section-header">
+            <span class="address-icon"><q-icon name="home" size="23px" /></span>
+            <h2>Present Address</h2>
+          </header>
+          <div class="row">
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="House Number"
+              v-model="data.hunit"
+              :readonly="isReadOnly"
             />
-          </div>
-          <div v-else class="photo-preview-card">
-            <q-img
-              v-if="!presentAddressPhotoPreviewError"
-              :src="presentAddressPhotoPreview"
-              ratio="1"
-              fit="contain"
-              class="photo-preview-image"
-              @error="handlePresentPhotoError"
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Street"
+              v-model="data.hstreet"
+              :readonly="isReadOnly"
             />
-            <div v-else class="photo-empty-card">
-              Uploaded photo could not be loaded.
-            </div>
-            <div class="photo-preview-meta">
-              <div class="photo-preview-name ellipsis">
-                {{
-                  getPreviewFileName(
-                    data.presentAddressPhoto,
-                    "Present Address Photo"
-                  )
-                }}
-              </div>
-              <div v-if="getPreviewFileSize(data.presentAddressPhoto)">
-                {{ getPreviewFileSize(data.presentAddressPhoto) }}
-              </div>
-              <div class="photo-preview-actions">
-                <q-btn
-                  dense
-                  flat
-                  class="photo-action-button"
-                  icon="visibility"
-                  label="View"
-                  :disable="presentAddressPhotoPreviewError"
-                  @click="
-                    openPhotoPreview(
-                      presentAddressPhotoPreview,
-                      'Present Address Photo'
-                    )
-                  "
-                />
-                <div
-                  v-if="!isReadOnly"
-                  class="photo-action-button photo-replace-control"
-                >
-                  <q-icon name="sync" size="15px" />
-                  <span>Replace</span>
-                  <q-file
-                    borderless
-                    class="photo-replace-input"
-                    :model-value="null"
-                    accept=".jpg,.jpeg,.png,image/jpg,image/jpeg,image/png"
-                    :max-file-size="PHOTO_MAX_FILE_SIZE"
-                    @update:model-value="setPresentAddressPhotoPreview"
-                    @rejected="notifyRejectedPhoto"
-                  />
-                </div>
-                <q-btn
-                  v-if="!isReadOnly"
-                  dense
-                  flat
-                  class="photo-action-button"
-                  icon="delete"
-                  label="Remove"
-                  @click="clearPresentAddressPhoto"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="q-gutter-md row items-center q-mt-lg">
-        <p class="text-subtitle2">Provincial Address</p>
-        <q-checkbox
-          size="md"
-          class="q-pb-md q-mx-md"
-          v-model="data.is_same"
-          color="black"
-          label="Check if the same address as above."
-          :disable="isReadOnly"
-          @update:model-value="copyPresentAddressToProvincial"
-        />
-      </div>
-
-      <div class="row">
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="House Number"
-          v-model="data.punit"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Street"
-          v-model="data.pstreet"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Lot"
-          v-model="data.plot"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Building"
-          v-model="data.pbuilding"
-          :readonly="isReadOnly"
-        />
-        <q-input
-          dense
-          outlined
-          class="col-xs-12 col-md-4 q-pa-xs"
-          label="Subdivision"
-          v-model="data.psubd"
-          :readonly="isReadOnly"
-        />
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.p.region"
-          label="Region"
-          v-model="data.pregion"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleRegionChange(e, data, 'p')"
-          :readonly="isReadOnly || component_states.readonly.p.region"
-          :loading="component_states.fetching.p.region"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Region is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.p.province"
-          label="Province"
-          v-model="data.pprovince"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleProvinceChange(e, data, 'p')"
-          :readonly="isReadOnly || component_states.readonly.p.province"
-          :loading="component_states.fetching.p.province"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Province is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.p.city"
-          label="City/Municipality"
-          v-model="data.pcity"
-          option-label="label"
-          option-value="value"
-          @update:model-value="(e) => handleCityChange(e, data, 'p')"
-          :readonly="isReadOnly || component_states.readonly.p.city"
-          :loading="component_states.fetching.p.city"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'City/Municipality is Required',
-          ]"
-        />
-
-        <q-select
-          outlined
-          dense
-          class="col-xs-12 col-md-4 q-pa-xs"
-          :options="address_data.p.brgy"
-          label="Barangay"
-          v-model="data.pbrgy"
-          option-label="label"
-          option-value="value"
-          :readonly="isReadOnly || component_states.readonly.p.brgy"
-          :loading="component_states.fetching.p.brgy"
-          map-options
-          lazy-rules
-          :rules="[
-            (val) =>
-              (val !== null && val !== undefined && val !== '') ||
-              'Barangay is Required',
-          ]"
-        />
-
-        <div class="col-xs-12 col-md-4 q-pa-xs">
-          <div class="photo-field-label">Provincial Address Photo *</div>
-          <div
-            v-if="isReadOnly && !provincialAddressPhotoPreview"
-            class="photo-empty-card"
-          >
-            No photo uploaded.
-          </div>
-          <div
-            v-else-if="!provincialAddressPhotoPreview"
-            class="photo-upload-card"
-          >
-            <div class="photo-upload-content">
-              <div class="photo-upload-button">
-                <q-icon name="photo_camera" size="18px" />
-                <span>Upload Photo</span>
-              </div>
-              <div class="photo-upload-helper">
-                or drag & drop your image here
-              </div>
-              <div class="photo-upload-hint">
-                JPG, JPEG, PNG &bull; Max 5 MB
-              </div>
-            </div>
-            <q-file
-              borderless
-              class="photo-upload-input"
-              :model-value="data.provincialAddressPhoto"
-              accept=".jpg,.jpeg,.png,image/jpg,image/jpeg,image/png"
-              :max-file-size="PHOTO_MAX_FILE_SIZE"
-              @update:model-value="setProvincialAddressPhotoPreview"
-              @rejected="notifyRejectedPhoto"
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Lot"
+              v-model="data.hlot"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Building"
+              v-model="data.hbuilding"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Subdivision"
+              v-model="data.hsubd"
+              :readonly="isReadOnly"
+            />
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.h.region"
+              label="Region"
+              v-model="data.hregion"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleRegionChange(e, data, 'h')"
+              :readonly="isReadOnly || component_states.readonly.h.region"
+              :loading="component_states.fetching.h.region"
+              map-options
               lazy-rules
               :rules="[
-                (val) => !!val || 'Provincial Address Photo is Required',
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Region is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.h.province"
+              label="Province"
+              v-model="data.hprovince"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleProvinceChange(e, data, 'h')"
+              :readonly="isReadOnly || component_states.readonly.h.province"
+              :loading="component_states.fetching.h.province"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Province is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.h.city"
+              label="City/Municipality"
+              v-model="data.hcity"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleCityChange(e, data, 'h')"
+              :readonly="isReadOnly || component_states.readonly.h.city"
+              :loading="component_states.fetching.h.city"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'City/Municipality is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.h.brgy"
+              label="Barangay"
+              v-model="data.hbrgy"
+              option-label="label"
+              option-value="value"
+              :readonly="isReadOnly || component_states.readonly.h.brgy"
+              :loading="component_states.fetching.h.brgy"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Barangay is Required',
               ]"
             />
           </div>
-          <div v-else class="photo-preview-card">
-            <q-img
-              v-if="!provincialAddressPhotoPreviewError"
-              :src="provincialAddressPhotoPreview"
-              ratio="1"
-              fit="contain"
-              class="photo-preview-image"
-              @error="handleProvincialPhotoError"
+
+          <div class="address-photos-row">
+            <AddressPhotos
+              v-model="data.presentAddressPhoto"
+              label="Present Address Photos"
+              :readonly="isReadOnly"
+              class="address-photos"
             />
-            <div v-else class="photo-empty-card">
-              Uploaded photo could not be loaded.
-            </div>
-            <div class="photo-preview-meta">
-              <div class="photo-preview-name ellipsis">
-                {{
-                  getPreviewFileName(
-                    data.provincialAddressPhoto,
-                    "Provincial Address Photo"
-                  )
-                }}
-              </div>
-              <div v-if="getPreviewFileSize(data.provincialAddressPhoto)">
-                {{ getPreviewFileSize(data.provincialAddressPhoto) }}
-              </div>
-              <div class="photo-preview-actions">
-                <q-btn
-                  dense
-                  flat
-                  class="photo-action-button"
-                  icon="visibility"
-                  label="View"
-                  :disable="provincialAddressPhotoPreviewError"
-                  @click="
-                    openPhotoPreview(
-                      provincialAddressPhotoPreview,
-                      'Provincial Address Photo'
-                    )
-                  "
-                />
-                <div
-                  v-if="!isReadOnly"
-                  class="photo-action-button photo-replace-control"
-                >
-                  <q-icon name="sync" size="15px" />
-                  <span>Replace</span>
-                  <q-file
-                    borderless
-                    class="photo-replace-input"
-                    :model-value="null"
-                    accept=".jpg,.jpeg,.png,image/jpg,image/jpeg,image/png"
-                    :max-file-size="PHOTO_MAX_FILE_SIZE"
-                    @update:model-value="setProvincialAddressPhotoPreview"
-                    @rejected="notifyRejectedPhoto"
-                  />
-                </div>
-                <q-btn
-                  v-if="!isReadOnly"
-                  dense
-                  flat
-                  class="photo-action-button"
-                  icon="delete"
-                  label="Remove"
-                  @click="clearProvincialAddressPhoto"
-                />
-              </div>
-            </div>
           </div>
-        </div>
+        </section>
+        <section class="address-section">
+          <header class="address-section-header">
+            <span class="address-icon"
+              ><q-icon name="location_on" size="23px"
+            /></span>
+            <h2>Provincial Address</h2>
+            <q-checkbox
+              size="md"
+              class="same-address-toggle"
+              v-model="data.is_same"
+              color="primary"
+              label="Same as present address"
+              :disable="isReadOnly"
+              @update:model-value="copyPresentAddressToProvincial"
+            />
+          </header>
+
+          <div class="row">
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="House Number"
+              v-model="data.punit"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Street"
+              v-model="data.pstreet"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Lot"
+              v-model="data.plot"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Building"
+              v-model="data.pbuilding"
+              :readonly="isReadOnly"
+            />
+            <q-input
+              dense
+              outlined
+              class="col-xs-12 col-md-4 q-pa-xs"
+              label="Subdivision"
+              v-model="data.psubd"
+              :readonly="isReadOnly"
+            />
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.p.region"
+              label="Region"
+              v-model="data.pregion"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleRegionChange(e, data, 'p')"
+              :readonly="isReadOnly || component_states.readonly.p.region"
+              :loading="component_states.fetching.p.region"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Region is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.p.province"
+              label="Province"
+              v-model="data.pprovince"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleProvinceChange(e, data, 'p')"
+              :readonly="isReadOnly || component_states.readonly.p.province"
+              :loading="component_states.fetching.p.province"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Province is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.p.city"
+              label="City/Municipality"
+              v-model="data.pcity"
+              option-label="label"
+              option-value="value"
+              @update:model-value="(e) => handleCityChange(e, data, 'p')"
+              :readonly="isReadOnly || component_states.readonly.p.city"
+              :loading="component_states.fetching.p.city"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'City/Municipality is Required',
+              ]"
+            />
+
+            <q-select
+              outlined
+              dense
+              class="col-xs-12 col-md-4 q-pa-xs"
+              :options="address_data.p.brgy"
+              label="Barangay"
+              v-model="data.pbrgy"
+              option-label="label"
+              option-value="value"
+              :readonly="isReadOnly || component_states.readonly.p.brgy"
+              :loading="component_states.fetching.p.brgy"
+              map-options
+              lazy-rules
+              :rules="[
+                (val) =>
+                  (val !== null && val !== undefined && val !== '') ||
+                  'Barangay is Required',
+              ]"
+            />
+          </div>
+
+          <div class="address-photos-row">
+            <AddressPhotos
+              v-model="data.provincialAddressPhoto"
+              label="Provincial Address Photos"
+              :readonly="isReadOnly"
+              class="address-photos"
+            />
+          </div>
+        </section>
       </div>
 
-      <div v-if="!isReadOnly" align="right">
+      <div v-if="!isReadOnly" class="enrollment-actions">
         <q-btn
+          unelevated
+          no-caps
+          class="submit-enrollment"
           :label="dialog.label"
           :icon="dialog.icon"
           color="primary"
@@ -1068,258 +696,108 @@ onMounted(async () => {
       </div>
     </CardContainer>
     <FormDialog v-if="!isReadOnly" :dialog="dialog" />
-
-    <q-dialog v-model="photoPreviewDialog">
-      <q-card style="width: 720px; max-width: 92vw">
-        <q-card-section class="row items-center q-pb-sm">
-          <div class="text-subtitle2">{{ selectedPhotoPreviewLabel }}</div>
-          <q-space />
-          <q-btn v-close-popup flat round dense icon="close" />
-        </q-card-section>
-
-        <q-card-section class="q-pt-none">
-          <q-img
-            :src="selectedPhotoPreview"
-            fit="contain"
-            style="max-height: 72vh"
-          />
-        </q-card-section>
-      </q-card>
-    </q-dialog>
   </q-form>
 </template>
 
 <style scoped>
-.calamity-enrollment-form :deep(.q-field.q-pa-xs:not(.photo-upload-input)) {
+.calamity-enrollment-form :deep(.q-field.q-pa-xs) {
   padding: 4px 4px 24px !important;
 }
-
-.photo-upload-card,
-.photo-preview-card,
-.photo-empty-card {
-  box-sizing: border-box;
-  min-height: 126px;
-  border: 1px solid #d8dde6;
-  border-radius: 8px;
-  background: #f8fafc;
+.address-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
 }
-
-.photo-field-label {
-  color: #1f2937;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  margin-bottom: 6px;
-}
-
-.photo-upload-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 126px;
-  border-style: dashed;
-  cursor: pointer;
-  overflow: hidden;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.photo-empty-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #667085;
-  font-size: 12px;
-}
-
-.photo-upload-card:hover,
-.photo-upload-card:focus-within,
-.photo-preview-card:hover {
-  border-color: #1976d2;
-  background: #f1f7ff;
-  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.18);
-}
-
-.photo-upload-input {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  opacity: 0;
-}
-
-.photo-upload-input :deep(.q-field__inner),
-.photo-upload-input :deep(.q-field__control),
-.photo-upload-input :deep(.q-field__control-container),
-.photo-upload-input :deep(.q-field__native) {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  cursor: pointer;
-}
-
-.photo-upload-input :deep(.q-field__bottom) {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  right: 0;
-  min-height: 0;
-  padding: 0;
-}
-
-.photo-upload-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin: 0 auto;
-  min-height: 92px;
-  line-height: 1.25;
-  text-align: center;
-  pointer-events: none;
-}
-
-.photo-upload-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: 6px;
-  background: var(--q-primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  margin: 0 auto;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
-}
-
-.photo-upload-helper {
-  color: #475467;
-  font-size: 12px;
-  margin-top: 9px;
-}
-
-.photo-upload-hint {
-  color: #667085;
-  font-size: 11px;
-  line-height: 1.35;
-  margin-top: 5px;
-}
-
-.photo-preview-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 12px;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.photo-preview-image {
-  flex: 0 0 100px;
-  width: 100px;
-  height: 100px;
-  overflow: hidden;
-  border: 1px solid #e6e9ef;
-  border-radius: 6px;
-  background: #eef1f5;
-  cursor: default;
-}
-
-.photo-preview-meta {
+.address-section {
   min-width: 0;
-  flex: 1;
-  color: #667085;
-  font-size: 12px;
-  line-height: 1.2;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
 }
-
-.photo-preview-name {
-  color: #1f2937;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.photo-preview-actions {
+.address-section-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
-
-.photo-action-button {
-  display: inline-flex;
+.address-icon {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 0 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: #475467;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  transition: background-color 0.15s ease;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #edf4fd;
+  color: #346ba8;
 }
-
-.photo-action-button:hover {
-  background: rgba(71, 84, 103, 0.08);
+.address-section-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #243b55;
 }
-
-.photo-action-button :deep(.q-icon),
-.photo-action-button .q-icon {
-  font-size: 15px;
+.same-address-toggle {
+  margin-left: auto;
+  color: #65758a;
+  font-size: 13px;
 }
-
-.photo-action-button :deep(.q-btn__content) {
-  gap: 5px;
-  min-height: 30px;
-  font-size: 12px;
-  line-height: 1;
+.address-section :deep(.q-field__control) {
+  border-radius: 7px;
+  background: #fff;
 }
-
-.photo-replace-control {
-  position: relative;
-  width: auto;
-  min-width: 0;
-  color: #475467;
-  overflow: hidden;
+.address-section :deep(.q-field__control:before) {
+  border-color: #d9e1ea;
 }
-
-.photo-replace-control:hover {
-  background: rgba(71, 84, 103, 0.08);
+.address-section :deep(.q-field__label) {
+  color: #6c7e92;
 }
-
-.photo-replace-input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
+.address-photos-row {
+  border-top: 1px solid #edf1f5;
+  margin-top: 4px;
+  padding-top: 18px;
 }
-
-.photo-replace-input :deep(.q-field__inner),
-.photo-replace-input :deep(.q-field__control),
-.photo-replace-input :deep(.q-field__control-container),
-.photo-replace-input :deep(.q-field__native) {
+.address-photos {
   width: 100%;
-  height: 100%;
-  min-height: 0;
-  cursor: pointer;
 }
-
-@media (max-width: 599px) {
-  .photo-preview-card {
-    align-items: center;
+.enrollment-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 24px;
+}
+.submit-enrollment {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 8px;
+}
+@media (min-width: 1024px) and (max-width: 1500px) {
+  .address-section :deep(.q-field.col-md-4) {
+    width: 50%;
   }
-
-  .photo-preview-image {
-    flex-basis: 88px;
-    width: 88px;
-    height: 88px;
+}
+@media (max-width: 1023px) {
+  .address-sections {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .address-section {
+    padding: 16px;
+  }
+  .address-section-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .same-address-toggle {
+    margin-left: 0;
+    width: 100%;
+  }
+  .address-section-header h2 {
+    font-size: 16px;
   }
 }
 </style>
