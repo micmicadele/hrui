@@ -95,6 +95,15 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "curr_approver",
+    required: true,
+    label: "Current Approver",
+    align: "center",
+    field: "curr_approver",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Actions",
