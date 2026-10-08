@@ -54,6 +54,7 @@ export const columns = [
     align: "left",
     field: "Evaluator",
     sortable: true,
+    format: (val) => (val ? `${val}` : " - "),
   },
   {
     name: "status",
