@@ -18,7 +18,7 @@ defineProps({
     Enrolled
   </q-chip>
   <q-chip
-    color="grey"
+    color="grey-9"
     size="12px"
     text-color="white"
     v-show="status === 2"
