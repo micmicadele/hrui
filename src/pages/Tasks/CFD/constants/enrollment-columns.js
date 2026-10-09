@@ -67,7 +67,7 @@ export const enrollmentColumns = [
     label: "Pending Approver",
     align: "left",
     field: "Pending_Approver",
-    format: (val) => `${val ?? ""}`,
+    format: (val) => String(val ?? "").trim() || "-",
     sortable: true,
   },
   {
@@ -76,7 +76,7 @@ export const enrollmentColumns = [
     label: "Date Submitted",
     align: "left",
     field: "created_at",
-    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    format: (val) => String(val ?? "").trim() ? makeDateReadable(val) : "-",
     sortable: true,
   },
   {
@@ -85,7 +85,7 @@ export const enrollmentColumns = [
     label: "Approval Date",
     align: "left",
     field: getApprovalDate,
-    format: (val) => `${val ? makeDateReadable(val) : ""}`,
+    format: (val) => String(val ?? "").trim() ? makeDateReadable(val) : "-",
     sortable: true,
   },
   {

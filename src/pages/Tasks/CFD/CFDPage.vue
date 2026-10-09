@@ -500,7 +500,7 @@ onMounted(async () => {
         <q-td :props="props">
           <template v-if="isUpdateRequest(props.row)">
             <q-chip v-if="getBsalary(props.row) > 0" color="green" text-color="white" size="12px">Enrolled</q-chip>
-            <q-chip v-else color="grey" text-color="white" size="12px">Not Yet Enrolled</q-chip>
+            <q-chip v-else color="grey-9" text-color="white" size="12px">Not Yet Enrolled</q-chip>
           </template>
           <EnrollmentChipStatus v-else
             :status="getEnrollmentStatusValue(props.row)"
@@ -512,20 +512,22 @@ onMounted(async () => {
       <template v-slot:body-cell-action="props">
         <q-td>
           <q-btn
-            v-if="canUpdateEnrollment(props.row)"
-            flat dense round color="primary" icon="edit_location_alt"
+            :disable="!canUpdateEnrollment(props.row)"
+            flat dense round
+            :color="canUpdateEnrollment(props.row) ? 'black' : 'grey-6'"
+            icon="edit_location_alt"
             aria-label="Update Address / Home Photos"
             @click="updateEnrollment(props.row)"
           >
             <q-tooltip>Update Address / Home Photos</q-tooltip>
           </q-btn>
           <q-btn
-            v-if="hasEnrollmentRequest(props.row)"
+            :disable="!hasEnrollmentRequest(props.row)"
             dense
             round
             flat
             icon="visibility"
-            color="primary"
+            color="blue-10"
             align="center"
             @click="viewEnrollment(props.row)"
           >
@@ -534,13 +536,14 @@ onMounted(async () => {
             </q-tooltip>
           </q-btn>
           <q-btn
-            v-if="
-              (props.row.empId == emp_id || isHrAccess) && props.row.status == 0
+            :disable="
+              !((props.row.empId == emp_id || isHrAccess) && props.row.status == 0)
             "
             dense
             round
             flat
             icon="cancel"
+            color="red-10"
             align="center"
             @click="
               confirmAction('enrollmentCancel', {
