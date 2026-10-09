@@ -7,39 +7,47 @@ const props = defineProps({
 });
 
 const currentBaseUrl = api.defaults.baseURL;
-
 const { dialog } = toRefs(props);
 </script>
+
 <template>
   <q-dialog v-model="dialog.show" :maximized="$q.screen.lt.md">
     <q-card
-      class="no-scroll"
+      class="column no-wrap"
       style="
+        width: 75vw;
+        max-width: 1050px;
+        height: 75vh;
+        max-height: 800px;
+        min-width: 0;
+        min-height: 0;
         background: white;
-        min-width: 80vw;
-        min-height: 80vh;
-        width: 100%;
-        height: 100%;
+        overflow: hidden;
       "
     >
-      <q-bar class="bg-gray q-px-md q-py-sm flex items-center justify-between">
-        <h5 class="text-brand-text m-0">
+      <q-bar class="bg-gray q-px-md q-py-sm">
+        <div class="text-brand-text text-subtitle1 ellipsis">
           File attachment - {{ dialog.DocName }}
-        </h5>
+        </div>
+
+        <q-space />
+
         <q-btn
-          @click="
-            () => {
-              dialog.show = !dialog.show;
-            }
-          "
+          @click="dialog.show = false"
           color="black"
           flat
+          round
+          dense
           icon="close"
-        ></q-btn>
+        />
       </q-bar>
 
-      <div class="fit">
+      <div
+        class="col relative-position"
+        style="min-height: 0; overflow: hidden"
+      >
         <q-pdfviewer
+          class="fit"
           error-string="Download the file to view it"
           type="html5"
           :src="`${currentBaseUrl}/storage/documents/${dialog.attachment}`"
