@@ -43,7 +43,13 @@ const columns = [
     align: "left",
     sortable: true,
   },
-  { name: "actions", label: "Actions", align: "right" },
+  {
+    name: "actions",
+    label: "Actions",
+    align: "center",
+    style: "width: 140px; white-space: nowrap",
+    headerStyle: "width: 140px",
+  },
 ];
 function errorMessage(error, fallback) {
   $q.notify({
@@ -165,18 +171,6 @@ onMounted(loadCharts);
             flat
             dense
             color="primary"
-            icon="print"
-            aria-label="Print"
-            round
-            :disable="actionId !== null"
-            @click="printSavedChart(props.row)"
-          >
-            <q-tooltip>Print</q-tooltip>
-          </q-btn>
-          <q-btn
-            flat
-            dense
-            color="primary"
             icon="edit"
             aria-label="Edit"
             round
@@ -187,6 +181,18 @@ onMounted(loadCharts);
             }"
           >
             <q-tooltip>Edit</q-tooltip>
+          </q-btn>
+          <q-btn
+            flat
+            dense
+            color="primary"
+            icon="print"
+            aria-label="Print"
+            round
+            :disable="actionId !== null"
+            @click="printSavedChart(props.row)"
+          >
+            <q-tooltip>Print</q-tooltip>
           </q-btn>
           <q-btn
             flat

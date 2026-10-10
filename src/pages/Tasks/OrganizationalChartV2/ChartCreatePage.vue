@@ -1,5 +1,13 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { SessionStorage, useQuasar } from "quasar";
 import PageWrapper from "src/components/PageWrapper.vue";
@@ -81,7 +89,60 @@ const busy = computed(
 const required = (value) =>
   !!String(value ?? "").trim() || "This field is required";
 const directory = ref([]);
-const zoom = ref(100);
+const zoom = ref(60);
+const chartViewport = ref(null);
+const chartTree = ref(null);
+const fitZoom = ref(60);
+const autoFit = ref(true);
+const displayZoom = computed(() =>
+  autoFit.value ? Math.min(zoom.value, fitZoom.value) : zoom.value
+);
+function setZoom(value) {
+  autoFit.value = false;
+  zoom.value = Math.max(10, Math.min(150, value));
+}
+let dragStart = null;
+function startPan(event) {
+  if (
+    event.pointerType !== "mouse" ||
+    event.button !== 0 ||
+    event.target.closest(".person-card, button")
+  )
+    return;
+  dragStart = { x: event.clientX, left: chartViewport.value.scrollLeft };
+  chartViewport.value.setPointerCapture(event.pointerId);
+  event.preventDefault();
+}
+function panChart(event) {
+  if (dragStart)
+    chartViewport.value.scrollLeft =
+      dragStart.left + dragStart.x - event.clientX;
+}
+function stopPan() {
+  dragStart = null;
+}
+let chartObserver;
+function measureChart() {
+  if (!chartViewport.value || !chartTree.value) return;
+  const available = Math.max(1, chartViewport.value.clientWidth - 48);
+  fitZoom.value = Math.min(
+    150,
+    (available / Math.max(1, chartTree.value.scrollWidth)) * 100
+  );
+}
+watch(
+  [chartViewport, chartTree],
+  () => {
+    chartObserver?.disconnect();
+    if (!chartViewport.value || !chartTree.value) return;
+    chartObserver = new ResizeObserver(measureChart);
+    chartObserver.observe(chartViewport.value);
+    chartObserver.observe(chartTree.value);
+    measureChart();
+  },
+  { flush: "post" }
+);
+onBeforeUnmount(() => chartObserver?.disconnect());
 const tree = computed(() => buildHierarchy(cols.value));
 const addDialog = ref(false);
 const selectedEmployee = ref(null);
@@ -349,7 +410,7 @@ onMounted(async () => {
 
 <template>
   <PageWrapper>
-    <div class="row items-center q-gutter-x-sm q-mb-md">
+    <div class="editor-heading row items-center q-gutter-x-sm q-mb-md">
       <q-btn
         flat
         round
@@ -367,9 +428,9 @@ onMounted(async () => {
     </q-banner>
     <q-inner-loading :showing="loadingChart" />
     <q-form ref="form" @submit="generateChart">
-      <q-card flat bordered class="q-mb-lg">
-        <q-card-section>
-          <div class="text-h6">Organization details</div>
+      <q-card flat bordered class="editor-card q-mb-md">
+        <q-card-section class="details-section">
+          <div class="section-title q-mb-md">Organization details</div>
           <q-banner v-if="optionsError" class="bg-red-1 q-mb-md" rounded>
             Branches and departments could not be loaded.
             <template #action
@@ -379,8 +440,10 @@ onMounted(async () => {
           <div class="row q-col-gutter-md">
             <q-input
               v-model="data.org_name"
-              class="col-12"
+              class="col-12 col-md-4"
               outlined
+              dense
+              hide-bottom-space
               label="Organization Name"
               :rules="[required]"
               :disable="busy || saved"
@@ -388,8 +451,10 @@ onMounted(async () => {
             />
             <q-select
               v-model="data.Branches"
-              class="col-12 col-md-6"
+              class="col-12 col-sm-6 col-md-4"
               outlined
+              dense
+              hide-bottom-space
               label="Branch"
               :options="filteredBranches"
               use-input
@@ -417,8 +482,10 @@ onMounted(async () => {
             </q-select>
             <q-select
               v-model="data.Department"
-              class="col-12 col-md-6"
+              class="col-12 col-sm-6 col-md-4"
               outlined
+              dense
+              hide-bottom-space
               label="Department (optional)"
               :options="filteredDepartments"
               use-input
@@ -450,16 +517,19 @@ onMounted(async () => {
             </q-select>
           </div>
         </q-card-section>
-        <q-card-actions align="right" class="q-pa-md q-gutter-sm">
+        <q-card-actions align="right" class="form-actions">
           <q-btn
             v-if="!editingId"
             flat
+            no-caps
+            color="grey-7"
             label="Reset"
             :disable="busy"
             @click="reset"
           />
           <q-btn
             outline
+            no-caps
             color="primary"
             icon="account_tree"
             label="Generate chart"
@@ -469,6 +539,8 @@ onMounted(async () => {
           />
           <q-btn
             color="primary"
+            unelevated
+            no-caps
             icon="save"
             :label="editingId ? 'Save changes' : 'Save chart'"
             :loading="saving"
@@ -488,10 +560,12 @@ onMounted(async () => {
           :to="{ name: 'hr-route-organizational-chart-v2' }"
       /></template>
     </q-banner>
-    <q-card flat bordered>
-      <q-card-section>
-        <div class="text-h6">{{ data.org_name.trim() || "Chart preview" }}</div>
-        <div v-if="generated" class="text-grey-7">
+    <q-card flat bordered class="editor-card">
+      <q-card-section class="preview-heading">
+        <div class="section-title">
+          {{ data.org_name.trim() || "Chart preview" }}
+        </div>
+        <div v-if="generated" class="text-grey-7 text-body2 q-mt-xs">
           {{ data.Branches }} · {{ data.Department || "All departments" }}
         </div>
         <q-banner
@@ -507,7 +581,7 @@ onMounted(async () => {
       <q-separator />
       <q-card-section
         v-if="!generated || !cols.length"
-        class="text-center text-grey-7 q-pa-xl"
+        class="preview-empty text-center text-grey-7"
         role="status"
       >
         {{
@@ -538,15 +612,15 @@ onMounted(async () => {
             dense
             icon="remove"
             aria-label="Zoom out"
-            :disable="zoom <= 40"
-            @click="zoom -= 10"
+            :disable="displayZoom <= 10"
+            @click="setZoom(displayZoom - 10)"
           />
           <q-btn
             flat
             dense
-            :label="`${zoom}%`"
-            aria-label="Reset zoom to 100 percent"
-            @click="zoom = 100"
+            :label="`${Math.round(displayZoom)}%`"
+            aria-label="Reset zoom to 60 percent"
+            @click="setZoom(60)"
           />
           <q-btn
             flat
@@ -554,20 +628,26 @@ onMounted(async () => {
             dense
             icon="add"
             aria-label="Zoom in"
-            :disable="zoom >= 150"
-            @click="zoom += 10"
+            :disable="displayZoom >= 150"
+            @click="setZoom(displayZoom + 10)"
           />
         </div>
       </q-card-section>
       <div
         v-if="generated && cols.length"
+        ref="chartViewport"
         class="chart-tree-scroll"
         tabindex="0"
         role="region"
         aria-label="Organizational chart"
+        @pointerdown="startPan"
+        @pointermove="panChart"
+        @pointerup="stopPan"
+        @pointercancel="stopPan"
+        @lostpointercapture="stopPan"
       >
-        <div :style="{ zoom: zoom / 100 }">
-          <ul class="chart-tree-roots">
+        <div class="chart-scale" :style="{ zoom: displayZoom / 100 }">
+          <ul ref="chartTree" class="chart-tree-roots">
             <ChartTreeNode
               v-for="node in tree.roots"
               :key="node.empid"
@@ -623,6 +703,51 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.editor-heading {
+  color: #1e3347;
+}
+.editor-card {
+  border-color: #dfe5eb;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px #24313c05;
+}
+.details-section {
+  padding: 20px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #24384b;
+  overflow-wrap: anywhere;
+}
+.form-actions {
+  padding: 12px 20px;
+  gap: 8px;
+  border-top: 1px solid #edf0f3;
+  background: #f8fafc;
+}
+.form-actions :deep(.q-btn) {
+  border-radius: 6px;
+  min-height: 36px;
+}
+.preview-heading {
+  padding: 16px 20px;
+}
+.preview-empty {
+  padding: 40px 20px;
+  background: #fafbfc;
+  font-size: 13px;
+}
+@media (max-width: 599px) {
+  .details-section,
+  .preview-heading {
+    padding: 16px;
+  }
+  .form-actions {
+    padding: 12px;
+  }
+}
 .chart-toolbar {
   padding: 12px 20px;
 }
@@ -634,17 +759,27 @@ onMounted(async () => {
 }
 
 .chart-tree-scroll {
-  overflow: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
   padding: 32px 24px 48px;
   min-height: 400px;
-  max-height: 75vh;
   background: #fff;
   border-top: 1px solid #e5ebf0;
+}
+.chart-tree-scroll::-webkit-scrollbar {
+  display: none;
+}
+.chart-tree-scroll:active {
+  cursor: grabbing;
+}
+.chart-scale {
+  width: max-content;
+  margin-inline: auto;
 }
 .chart-tree-roots {
   display: flex;
   width: max-content;
-  min-width: 100%;
   justify-content: center;
   padding: 0;
   margin: 0;

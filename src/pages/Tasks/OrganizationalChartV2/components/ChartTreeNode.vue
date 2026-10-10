@@ -166,27 +166,27 @@ function photoError(event) {
   overflow: visible;
 }
 .person-details {
-  padding: 8px 24px 8px 36px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 20px 10px 10px;
   height: 100%;
 }
 .person-copy {
+  flex: 1;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   min-width: 0;
+  overflow: hidden;
 }
 .person-photo {
-  position: absolute;
-  left: -18px;
-  top: -12px;
+  flex-shrink: 0;
   border: 2px solid white;
   background: white;
 }
 .person-name {
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.25;
   color: #24313c;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -195,10 +195,12 @@ function photoError(event) {
   overflow: hidden;
 }
 .person-position {
+  width: 100%;
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: #3e4d59;
   margin-top: 2px;
-  line-height: 1.4;
+  line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -249,7 +251,7 @@ function photoError(event) {
   top: 0;
   left: 50%;
   height: 32px;
-  border-left: 1px solid #c8cdd1;
+  border-left: 1px solid #687681;
 }
 .tree-node::before,
 .tree-node::after {
@@ -258,14 +260,14 @@ function photoError(event) {
   top: 0;
   width: 50%;
   height: 32px;
-  border-top: 1px solid #c8cdd1;
+  border-top: 1px solid #687681;
 }
 .tree-node::before {
   right: 50%;
 }
 .tree-node::after {
   left: 50%;
-  border-left: 1px solid #c8cdd1;
+  border-left: 1px solid #687681;
 }
 .tree-node:first-child::before,
 .tree-node:last-child::after {
@@ -298,7 +300,7 @@ function photoError(event) {
   width: 0;
   height: auto;
   border: 0;
-  border-left: 1px solid #c8cdd1;
+  border-left: 1px solid #687681;
 }
 .group-stack > :deep(.tree-node)::after {
   top: 86px;
@@ -306,7 +308,7 @@ function photoError(event) {
   width: calc(50% - 105px);
   height: 0;
   border: 0;
-  border-top: 1px solid #c8cdd1;
+  border-top: 1px solid #687681;
   border-radius: 0;
 }
 .group-stack > :deep(.tree-node):last-child::before {
@@ -322,6 +324,6 @@ function photoError(event) {
   top: 0;
   left: 0;
   width: 50%;
-  border-top: 1px solid #c8cdd1;
+  border-top: 1px solid #687681;
 }
 </style>

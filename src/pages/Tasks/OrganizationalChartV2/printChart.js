@@ -37,16 +37,20 @@ export async function printChart(element, { title }) {
       @page { size: letter landscape; margin: 0; }
       html, body { margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .print-heading { text-align: center; margin-bottom: 10px; font-family: Arial, sans-serif; }
+      .print-heading { text-align: center; font-family: Arial, sans-serif; flex-shrink: 0; }
       .print-heading h1 { font-size: 22px; margin: 0; }
       .print-page { position: relative; width: 1056px; height: 815px; overflow: hidden; break-inside: avoid; }
       .letterhead-background { position: absolute; inset: 0; width: 100%; height: 100%; }
       .letterhead-logos { position: absolute; left: 28px; top: 12px; width: 1000px; height: 70px; object-fit: contain; }
-      .chart-area { position: absolute; left: 28px; top: 96px; width: 1000px; height: 558px; }
-      .print-content { padding: 12px 18px; width: max-content; box-sizing: border-box; }
+      .chart-area { position: absolute; left: 18px; top: 90px; width: 1020px; height: 564px; display: flex; flex-direction: column; gap: 8px; }
+      .chart-fit-area { position: relative; flex: 1; min-height: 0; }
+      .print-content { position: absolute; padding: 4px; width: max-content; box-sizing: border-box; transform-origin: top left; }
       .person-menu, .collapse-button, .person-classification, .group-label { display: none !important; }
       .person-card { width: 220px !important; height: 108px !important; }
-      .person-details { padding: 7px 10px 7px 32px !important; }
+      .person-details { padding: 8px !important; gap: 7px !important; }
+      .person-photo { font-size: 40px !important; }
+      .person-copy { display: block !important; min-width: 0 !important; overflow: hidden !important; }
+      .person-name, .person-position { max-width: 100% !important; overflow-wrap: anywhere !important; }
       .person-name { font-size: 14px !important; line-height: 1.25 !important; }
       .person-position { font-size: 12.5px !important; line-height: 1.25 !important; color: #26343f !important; }
       .tree-node { padding: 24px 16px 0 !important; }
@@ -82,8 +86,11 @@ export async function printChart(element, { title }) {
     content.className = "print-content";
     const chart = element.cloneNode(true);
     chart.style.zoom = "1";
-    content.append(heading, chart);
-    chartArea.appendChild(content);
+    content.appendChild(chart);
+    const fitArea = printDocument.createElement("div");
+    fitArea.className = "chart-fit-area";
+    fitArea.appendChild(content);
+    chartArea.append(heading, fitArea);
     const letterheadReady = [background, logos].map((img) =>
       img.decode().catch(() => {
         throw new Error(
@@ -118,17 +125,19 @@ export async function printChart(element, { title }) {
     } finally {
       clearTimeout(timeout);
     }
-    // Use the available letterhead area, enlarging smaller charts as well.
+    // Fit the chart itself to the full safe letterhead area. Keep the title
+    // at a readable fixed size and do not cap enlargement of smaller charts.
+    const width = content.scrollWidth;
+    const height = content.scrollHeight;
     const scale = Math.min(
-      1.6,
-      1000 / content.scrollWidth,
-      558 / content.scrollHeight
+      fitArea.clientWidth / width,
+      fitArea.clientHeight / height
     );
-    content.style.minWidth = "0";
-    content.style.zoom = String(scale);
-    content.style.marginInline = "auto";
-    printWindow.addEventListener("afterprint", cleanup, { once: true });
+    content.style.transform = `scale(${scale})`;
+    content.style.left = `${(fitArea.clientWidth - width * scale) / 2}px`;
+    content.style.top = `${(fitArea.clientHeight - height * scale) / 2}px`;
     await new Promise((resolve) => printWindow.requestAnimationFrame(resolve));
+    printWindow.addEventListener("afterprint", cleanup, { once: true });
     printWindow.focus();
     printWindow.print();
   } catch (error) {

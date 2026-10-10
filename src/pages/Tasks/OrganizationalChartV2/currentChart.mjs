@@ -36,10 +36,13 @@ export async function fetchCurrentEmployees(store, branch, department) {
 
 async function fetchFilteredEmployees(store, branch, department) {
   try {
-    const result = await store.getOrganizationalChart({
-      Branches: branch,
-      Department: department || "",
-    });
+    const result = await store.getOrganizationalChart(
+      {
+        Branches: branch,
+        Department: department || "",
+      },
+      { resolveApprovers: true }
+    );
     if (!Array.isArray(result?.cols))
       throw new Error("Invalid employee response.");
     return result.cols;
