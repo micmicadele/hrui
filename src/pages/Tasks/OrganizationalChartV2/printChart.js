@@ -38,30 +38,28 @@ export async function printChart(element, { title }) {
       html, body { margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .print-heading { text-align: center; font-family: Arial, sans-serif; flex-shrink: 0; }
-      .print-heading h1 { font-size: 22px; line-height: 1.2; margin: 0; }
+      .print-heading h1 { font-size: 22px; margin: 0; }
       .print-page { position: relative; width: 1056px; height: 815px; overflow: hidden; break-inside: avoid; }
       .letterhead-background { position: absolute; inset: 0; width: 100%; height: 100%; }
       .letterhead-logos { position: absolute; left: 28px; top: 12px; width: 1000px; height: 70px; object-fit: contain; }
-      .chart-area { position: absolute; left: 8px; top: 84px; width: 1040px; height: 640px; display: flex; flex-direction: column; gap: 4px; }
+      .chart-area { position: absolute; left: 18px; top: 90px; width: 1020px; height: 564px; display: flex; flex-direction: column; gap: 8px; }
       .chart-fit-area { position: relative; flex: 1; min-height: 0; }
       .print-content { position: absolute; padding: 4px; width: max-content; box-sizing: border-box; transform-origin: top left; }
-      .person-menu, .collapse-button, .group-label { display: none !important; }
-      .person-card { width: 260px !important; height: 168px !important; }
-      .person-details { padding: 8px !important; gap: 6px !important; }
-      .person-photo { font-size: 32px !important; }
+      .person-menu, .collapse-button, .person-classification, .group-label { display: none !important; }
+      .person-card { width: 220px !important; height: 108px !important; }
+      .person-details { padding: 8px !important; gap: 7px !important; }
+      .person-photo { font-size: 40px !important; }
       .person-copy { display: block !important; min-width: 0 !important; overflow: hidden !important; }
       .person-name, .person-position { max-width: 100% !important; overflow-wrap: anywhere !important; }
-      .person-name { font-size: 22px !important; line-height: 1.15 !important; font-weight: 700 !important; }
-      .person-position { font-size: 18px !important; line-height: 1.2 !important; font-weight: 500 !important; color: #16212a !important; }
-      .person-classification { display: block !important; margin-top: 4px !important; font-size: 18px !important; line-height: 1.2 !important; font-weight: 700 !important; color: #16212a !important; }
-      .tree-node { padding: calc(24px + var(--class-offset, 0px)) 8px 0 !important; }
+      .person-name { font-size: 14px !important; line-height: 1.25 !important; }
+      .person-position { font-size: 12.5px !important; line-height: 1.25 !important; color: #26343f !important; }
+      .tree-node { padding: 24px 16px 0 !important; }
       .tree-children { padding-top: 24px !important; }
-      .tree-children::before { height: 24px !important; }
-      .tree-node::before, .tree-node::after { height: calc(24px + var(--class-offset, 0px)) !important; }
+      .tree-children::before, .tree-node::before, .tree-node::after { height: 24px !important; }
       .group-stack > .tree-node { padding: 18px 0 0 28px !important; }
       .group-stack > .tree-node::before { height: auto !important; }
-      .group-stack > .tree-node::after { top: 102px !important; height: 0 !important; width: calc(50% - 116px) !important; }
-      .group-stack > .tree-node:last-child::before { height: 102px !important; }
+      .group-stack > .tree-node::after { top: 72px !important; height: 0 !important; width: calc(50% - 96px) !important; }
+      .group-stack > .tree-node:last-child::before { height: 72px !important; }
       .chart-tree-roots { min-width: 0 !important; }
     `;
     printDocument.head.appendChild(style);
