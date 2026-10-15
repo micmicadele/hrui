@@ -16,10 +16,14 @@ const parser_api = axios.create({
   baseURL: `http://172.28.1.199:8010`,
 });
 
+const onlineApi = axios.create({
+  baseURL: `https://webhook.eternalpawcrematory.ph`,
+});
+
 export default boot(({ app }) => {
   app.config.globalProperties.$axios = axios;
 
   app.config.globalProperties.$api = api;
 });
 
-export { api, parser_api };
+export { api, parser_api, onlineApi };

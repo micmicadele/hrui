@@ -124,7 +124,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="text-caption text-grey-7">
-                  Select whether the approver is from EGMPC
+                  Select whether the approver is from Eternal Group
                 </div>
               </div>
 
@@ -175,20 +175,29 @@ onMounted(async () => {
               </template>
             </q-select>
 
-            <q-input
-              v-else
-              v-model="data[item.model]"
-              outlined
-              label="Email"
-              type="email"
-              hint="Email Address of the approver"
-              :rules="[
-                (val) => !!val || 'Email is required',
-                (val) =>
-                  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ||
-                  'Enter a valid email address',
-              ]"
-            />
+            <div v-else>
+              <q-input
+                class="q-mb-md"
+                v-model="data[item.model]"
+                outlined
+                label="Name"
+                hint="Name of the approver"
+                :rules="[(val) => !!val || 'Name is required']"
+              />
+              <q-input
+                v-model="data[item.model]"
+                outlined
+                label="Email"
+                type="email"
+                hint="Email Address of the approver"
+                :rules="[
+                  (val) => !!val || 'Email is required',
+                  (val) =>
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ||
+                    'Enter a valid email address',
+                ]"
+              />
+            </div>
           </q-card>
         </div>
       </div>

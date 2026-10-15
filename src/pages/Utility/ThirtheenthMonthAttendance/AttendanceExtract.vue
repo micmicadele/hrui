@@ -19,9 +19,7 @@ const emp_id = SessionStorage.getItem("auth-store");
 const isLoading = ref(false);
 
 const initialValue = {
-  pay_from: moment().format("YYYY/MM/DD"),
-  pay_to: moment().format("YYYY/MM/DD"),
-  PayFreq: "",
+  year: moment().format("YYYY"),
   updated_by: emp_id,
 };
 
@@ -42,33 +40,6 @@ const extractDTR = async () => {
   const formData = {
     ...data,
   };
-
-  if (data.pay_from == "") {
-    $q.notify({
-      type: "negative",
-      message: `Pay From is Required`,
-    });
-
-    return;
-  }
-
-  if (data.pay_to == "") {
-    $q.notify({
-      type: "negative",
-      message: `Pay To is Required`,
-    });
-
-    return;
-  }
-
-  if (data.pay_freq == "") {
-    $q.notify({
-      type: "negative",
-      message: `Pay Frequency is Required`,
-    });
-
-    return;
-  }
 
   isLoading.value = true;
 

@@ -5,7 +5,7 @@ export const redirect = () => {
 
   const dashboard_page = () => {
     return router.push({
-      name: "hr-route-annual-work-summary-summary-dashboar",
+      name: "hr-route-annual-work-summary-summary-dashboard",
     });
   };
 
