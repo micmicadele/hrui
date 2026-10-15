@@ -5,19 +5,19 @@ export const redirect = () => {
 
   const dashboard_page = () => {
     return router.push({
-      name: "hr-route-attendance-yearly-summary-dashboard",
+      name: "hr-route-annual-work-summary-summary-dashboar",
     });
   };
 
   const extract_page = () => {
     return router.push({
-      name: "hr-route-annual-work-summary-summary-dashboard",
+      name: "hr-route-annual-work-summary-extraction",
     });
   };
 
   const edit_data = (empid) => {
     return router.push({
-      name: "hr-route-attendance-yearly-breakdown",
+      name: "hr-route-annual-work-summary-breakdown",
       params: { empid: empid },
     });
   };
