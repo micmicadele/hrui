@@ -157,7 +157,7 @@ function photoError(event) {
 <style scoped>
 .tree-node {
   position: relative;
-  padding: calc(24px + var(--class-offset, 0px)) 8px 0;
+  padding: calc(32px + var(--class-offset, 0px)) 20px 0;
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -267,7 +267,7 @@ function photoError(event) {
   position: absolute;
   top: 0;
   width: 50%;
-  height: calc(24px + var(--class-offset, 0px));
+  height: calc(32px + var(--class-offset, 0px));
   border-top: 1px solid #687681;
 }
 .tree-node::before {

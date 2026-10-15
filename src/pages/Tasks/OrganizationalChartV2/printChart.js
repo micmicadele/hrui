@@ -45,23 +45,22 @@ export async function printChart(element, { title }) {
       .chart-area { position: absolute; left: 8px; top: 84px; width: 1040px; height: 640px; display: flex; flex-direction: column; gap: 4px; }
       .chart-fit-area { position: relative; flex: 1; min-height: 0; }
       .print-content { position: absolute; padding: 4px; width: max-content; box-sizing: border-box; transform-origin: top left; }
-      .person-menu, .collapse-button, .group-label { display: none !important; }
-      .person-card { width: 260px !important; height: 168px !important; }
+      .person-menu, .collapse-button, .person-classification, .group-label { display: none !important; }
+      .person-card { width: 260px !important; height: 144px !important; }
       .person-details { padding: 8px !important; gap: 6px !important; }
       .person-photo { font-size: 32px !important; }
       .person-copy { display: block !important; min-width: 0 !important; overflow: hidden !important; }
       .person-name, .person-position { max-width: 100% !important; overflow-wrap: anywhere !important; }
       .person-name { font-size: 22px !important; line-height: 1.15 !important; font-weight: 700 !important; }
       .person-position { font-size: 18px !important; line-height: 1.2 !important; font-weight: 500 !important; color: #16212a !important; }
-      .person-classification { display: block !important; margin-top: 4px !important; font-size: 18px !important; line-height: 1.2 !important; font-weight: 700 !important; color: #16212a !important; }
       .tree-node { padding: calc(24px + var(--class-offset, 0px)) 8px 0 !important; }
       .tree-children { padding-top: 24px !important; }
       .tree-children::before { height: 24px !important; }
       .tree-node::before, .tree-node::after { height: calc(24px + var(--class-offset, 0px)) !important; }
       .group-stack > .tree-node { padding: 18px 0 0 28px !important; }
       .group-stack > .tree-node::before { height: auto !important; }
-      .group-stack > .tree-node::after { top: 102px !important; height: 0 !important; width: calc(50% - 116px) !important; }
-      .group-stack > .tree-node:last-child::before { height: 102px !important; }
+      .group-stack > .tree-node::after { top: 90px !important; height: 0 !important; width: calc(50% - 116px) !important; }
+      .group-stack > .tree-node:last-child::before { height: 90px !important; }
       .chart-tree-roots { min-width: 0 !important; }
     `;
     printDocument.head.appendChild(style);
