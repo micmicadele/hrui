@@ -1444,7 +1444,7 @@ const saveJdDialog = () => {
       parent.children.push(
         createJdResponsibility(text, {
           parentUid: parent.sourceUid || parent.id,
-          parentClientKey: parent.clientKey || parent.id,
+          parentClientKey: parent.clientKey || null,
         })
       );
       review.childParentId = parent.id;

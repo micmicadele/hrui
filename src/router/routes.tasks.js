@@ -339,6 +339,46 @@ export const tasks = {
         import("pages/Tasks/StaffToSup/Evaluators/EvaluatorAssessment.vue"),
     },
 
+    // New organizational chart creator (uses the existing org chart permission).
+    {
+      path: "/tasks/organizational-chart-v2",
+      name: "hr-route-organizational-chart-v2",
+      meta: {
+        requiresAuth: true,
+        groupName: "Tasks",
+        show: true,
+        linkLabel: "Org Chart V2",
+        icon: "assignment_ind",
+        title: "Organizational Charts V2",
+        MenuCode: "601000",
+      },
+      component: () =>
+        import("pages/Tasks/OrganizationalChartV2/ChartDashboardPage.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart-v2/add",
+      name: "hr-route-organizational-chart-v2-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Create Organizational Chart",
+        MenuCode: "601000",
+      },
+      component: () =>
+        import("pages/Tasks/OrganizationalChartV2/ChartCreatePage.vue"),
+    },
+    {
+      path: "/tasks/organizational-chart-v2/edit/:id",
+      name: "hr-route-organizational-chart-v2-edit",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        title: "Edit Organizational Chart",
+        MenuCode: "601000",
+      },
+      component: () =>
+        import("pages/Tasks/OrganizationalChartV2/ChartCreatePage.vue"),
+    },
     //org chart
     {
       path: "/tasks/organizational-chart",

@@ -1,6 +1,9 @@
 import { defineStore } from "pinia";
 import { api } from "src/boot/axios";
 import { requestPrintBlob } from "src/services/print/printService";
+import { SessionStorage } from "quasar";
+import { fillMissingApprovers } from "src/pages/Tasks/OrganizationalChartV2/approverFallback.mjs";
+import { findDuplicateChart } from "src/pages/Tasks/OrganizationalChartV2/duplicateChart.mjs";
 
 const storeName = "org-chart-store";
 
@@ -21,6 +24,13 @@ export const useChartStore = defineStore(storeName, () => {
   };
 
   const saveOrganization = async (formData) => {
+    if (findDuplicateChart(await getAllOrgs(), formData)) {
+      const message =
+        "An organizational chart already exists for this branch and department. Please edit the existing chart.";
+      const error = new Error(message);
+      error.response = { data: { message }, status: 409 };
+      throw error;
+    }
     const response = await api.post(
       `/api/tasks/organizational-chart/save`,
       formData
@@ -44,12 +54,29 @@ export const useChartStore = defineStore(storeName, () => {
     return response;
   };
 
-  const getOrganizationalChart = async (formData) => {
+  const getOrganizationalChart = async (
+    formData,
+    { resolveApprovers = false } = {}
+  ) => {
     const response = await api.post(
       `/api/tasks/organizational-chart/fetch-organization-structure`,
       formData
     );
 
+    if (resolveApprovers && Array.isArray(response.data?.cols)) {
+      response.data.cols = await fillMissingApprovers(
+        response.data.cols,
+        async (empid) => {
+          const userId = SessionStorage.getItem("auth-store");
+          const approvers = await api.get(
+            `/api/tasks/approver-enrollment/get/${encodeURIComponent(
+              empid
+            )}/${encodeURIComponent(userId)}`
+          );
+          return approvers.data;
+        }
+      );
+    }
     return response.data;
   };
 
