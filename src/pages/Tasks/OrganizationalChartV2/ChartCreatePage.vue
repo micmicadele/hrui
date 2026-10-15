@@ -89,13 +89,13 @@ const busy = computed(
 const required = (value) =>
   !!String(value ?? "").trim() || "This field is required";
 const directory = ref([]);
-const zoom = ref(60);
+const zoom = ref(100);
 const chartViewport = ref(null);
 const chartTree = ref(null);
-const fitZoom = ref(60);
+const fitZoom = ref(100);
 const autoFit = ref(true);
 const displayZoom = computed(() =>
-  autoFit.value ? Math.min(zoom.value, fitZoom.value) : zoom.value
+  autoFit.value ? Math.max(75, Math.min(zoom.value, fitZoom.value)) : zoom.value
 );
 function setZoom(value) {
   autoFit.value = false;
@@ -619,8 +619,8 @@ onMounted(async () => {
             flat
             dense
             :label="`${Math.round(displayZoom)}%`"
-            aria-label="Reset zoom to 60 percent"
-            @click="setZoom(60)"
+            aria-label="Reset zoom to 100 percent"
+            @click="setZoom(100)"
           />
           <q-btn
             flat

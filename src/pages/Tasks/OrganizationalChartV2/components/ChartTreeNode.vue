@@ -165,8 +165,8 @@ function photoError(event) {
 }
 .person-card {
   position: relative;
-  width: 240px;
-  height: 124px;
+  width: 280px;
+  height: 168px;
   border: 1px solid #969fa5;
   border-radius: 6px;
   flex-shrink: 0;
@@ -192,9 +192,9 @@ function photoError(event) {
   background: white;
 }
 .person-name {
-  font-size: 13px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.15;
   color: #24313c;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -205,10 +205,10 @@ function photoError(event) {
 .person-position {
   width: 100%;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 18px;
   color: #3e4d59;
   margin-top: 2px;
-  line-height: 1.25;
+  line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -217,9 +217,9 @@ function photoError(event) {
 .person-classification {
   max-width: 100%;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 18px;
   color: #3e4d59;
-  line-height: 1.4;
+  line-height: 1.2;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -249,7 +249,7 @@ function photoError(event) {
 }
 .tree-children {
   display: flex;
-  padding: 32px 0 0;
+  padding: 24px 0 0;
   margin: 0;
   position: relative;
 }
@@ -258,7 +258,7 @@ function photoError(event) {
   position: absolute;
   top: 0;
   left: 50%;
-  height: 32px;
+  height: 24px;
   border-left: 1px solid #687681;
 }
 .tree-node::before,
@@ -296,7 +296,7 @@ function photoError(event) {
   list-style: none;
 }
 .group-stack > :deep(.tree-node) {
-  padding: 24px 0 0 30px;
+  padding: 18px 0 0 28px;
 }
 /* A shared side rail connects every employee to the same approver. */
 .group-stack > :deep(.tree-node)::before {
@@ -311,16 +311,16 @@ function photoError(event) {
   border-left: 1px solid #687681;
 }
 .group-stack > :deep(.tree-node)::after {
-  top: 86px;
+  top: 102px;
   left: 0;
-  width: calc(50% - 105px);
+  width: calc(50% - 126px);
   height: 0;
   border: 0;
   border-top: 1px solid #687681;
   border-radius: 0;
 }
 .group-stack > :deep(.tree-node):last-child::before {
-  height: 86px;
+  height: 102px;
   bottom: auto;
 }
 .group-stack {
