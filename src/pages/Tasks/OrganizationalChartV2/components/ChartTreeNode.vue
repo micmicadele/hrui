@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { groupReports } from "../groupReports.mjs";
+import { jobClassOffsets } from "../jobClassOffsets.mjs";
 import placeholder from "src/assets/placeholder.png";
 import EmployeeResponsibilities from "./EmployeeResponsibilities.vue";
 const props = defineProps({
@@ -8,12 +9,17 @@ const props = defineProps({
   disabled: Boolean,
   depth: { type: Number, default: 0 },
   branchIndex: { type: Number, default: 0 },
+  classOffset: { type: Number, default: 0 },
 });
 const colors = ["#accff7", "#ffd4b5", "#b1e6e6", "#f7bfc6", "#d8cef1"];
 defineEmits(["add", "remove"]);
 const collapsed = ref(false);
 const responsibilitiesPopup = ref(null);
 const reportGroups = computed(() => groupReports(props.node.children));
+const reportOffsets = computed(() => jobClassOffsets(props.node.children));
+function offsetFor(label) {
+  return reportOffsets.value.get(String(label || "").trim().toUpperCase()) || 0;
+}
 function photoError(event) {
   if (event.target.getAttribute("src") !== placeholder)
     event.target.src = placeholder;
@@ -21,7 +27,7 @@ function photoError(event) {
 </script>
 
 <template>
-  <li class="tree-node">
+  <li class="tree-node" :style="{ '--class-offset': `${classOffset}px` }">
     <q-card
       bordered
       flat
@@ -116,6 +122,7 @@ function photoError(event) {
         v-for="(group, index) in reportGroups"
         :key="group.label"
         class="tree-node job-class-group"
+        :style="{ '--class-offset': `${offsetFor(group.label)}px` }"
       >
         <ul class="group-stack">
           <ChartTreeNode
@@ -136,6 +143,7 @@ function photoError(event) {
         v-for="(child, index) in node.children"
         :key="child.empid"
         :node="child"
+        :class-offset="offsetFor(child.job_classification)"
         :depth="depth + 1"
         :branch-index="depth === 0 ? index : branchIndex"
         :disabled="disabled"
@@ -149,7 +157,7 @@ function photoError(event) {
 <style scoped>
 .tree-node {
   position: relative;
-  padding: 32px 20px 0;
+  padding: calc(32px + var(--class-offset, 0px)) 20px 0;
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -259,7 +267,7 @@ function photoError(event) {
   position: absolute;
   top: 0;
   width: 50%;
-  height: 32px;
+  height: calc(32px + var(--class-offset, 0px));
   border-top: 1px solid #687681;
 }
 .tree-node::before {
