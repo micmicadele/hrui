@@ -10,7 +10,9 @@ export const redirect = () => {
   };
 
   const extract_page = () => {
-    return router.push({ name: "hr-route-attendance-yearly-extraction" });
+    return router.push({
+      name: "hr-route-annual-work-summary-summary-dashboard",
+    });
   };
 
   const edit_data = (empid) => {
