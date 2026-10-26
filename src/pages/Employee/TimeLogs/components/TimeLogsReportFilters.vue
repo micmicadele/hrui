@@ -57,13 +57,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="q-gutter-sm" v-if="isHr == 1">
+  <div class="q-gutter-sm" v-if="isHr == 1 || isHr == 2">
     <q-radio v-model="form.type" val="emp" label="Per Employee" />
     <q-radio v-model="form.type" val="division" label="Per Division" />
   </div>
   <div class="row">
     <EmployeeSelectorAll
-      v-if="form.type == 'emp' && isHr == 1"
+      v-if="form.type == 'emp' && (isHr == 1 || isHr == 2)"
       :data="form"
       :css="'col-12'"
       :customLabel="'Employee'"
