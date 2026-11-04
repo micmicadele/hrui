@@ -21,6 +21,13 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "is_active",
+    align: "left",
+    label: "Status",
+    field: "is_active",
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",

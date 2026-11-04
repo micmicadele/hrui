@@ -6,6 +6,7 @@ import { ref, onMounted, watch, reactive } from "vue";
 import { columns } from "./constants/column";
 import { redirect } from "./constants/route-names";
 import ChipStatus from "./components/ChipStatus.vue";
+import ChipStat from "./components/ChipStat.vue";
 import { SessionStorage, useQuasar } from "quasar";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import ContractualSelector from "src/components/Selectors/ContractualSelector.vue";
@@ -22,6 +23,7 @@ const now = moment();
 const rows = ref([]);
 const dump_val = ref([]);
 const tab = ref("");
+const statusTab = ref("1");
 const filter = ref("");
 const loading = ref(true);
 const extractDialog = ref(false);
@@ -42,21 +44,12 @@ const formData = reactive({
 const getDetails = async () => {
   const response = await contractualsStore.getAllContractuals();
 
-  rows.value = response;
-  dump_val.value = rows.value;
+  tab.value = "";
+  statusTab.value = "1";
+  rows.value = dump_val.value = response;
 
   loading.value = false;
 };
-
-watch(
-  () => tab.value,
-  (newVal, oldVal) => {
-    rows.value = dump_val.value;
-    if (newVal != "") {
-      rows.value = rows.value.filter((row) => row.type == newVal);
-    }
-  }
-);
 
 const tagAsInactive = async () => {
   loading.value = true;
@@ -206,6 +199,40 @@ const extractLogs = async (type) => {
   loading.value = false;
   return;
 };
+
+watch(
+  () => tab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.type == newVal);
+
+      if (statusTab.value != "") {
+        rows.value = rows.value.filter(
+          (row) => row.is_active == statusTab.value
+        );
+      }
+      return;
+    }
+
+    statusTab.value = "1";
+  }
+);
+
+watch(
+  () => statusTab.value,
+  (newVal, oldVal) => {
+    rows.value = dump_val.value;
+    if (newVal != "") {
+      rows.value = rows.value.filter((row) => row.is_active == newVal);
+
+      if (tab.value != "") {
+        rows.value = rows.value.filter((row) => row.type == tab.value);
+      }
+      return;
+    }
+  }
+);
 </script>
 
 <template>
@@ -236,24 +263,10 @@ const extractLogs = async (type) => {
         </q-btn>
 
         <q-space />
-        <q-tabs
-          v-model="tab"
-          narrow-indicator
-          dense
-          align="justify"
-          class="text-secondary"
-        >
-          <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
-          <q-tab :ripple="{ color: 'primary' }" name="intern" label="INTERN" />
-          <q-tab :ripple="{ color: 'primary' }" name="sec" label="SEC" />
-          <q-tab :ripple="{ color: 'primary' }" name="fav" label="FAV" />
-        </q-tabs>
-
-        <q-space />
 
         <q-input
           class="q-pl-md"
-          borderless
+          outlined
           dense
           debounce="300"
           v-model="filter"
@@ -263,11 +276,45 @@ const extractLogs = async (type) => {
             <q-icon name="search" />
           </template>
         </q-input>
+
+        <div class="full-width">
+          <!-- Category Tabs -->
+          <q-tabs
+            v-model="tab"
+            narrow-indicator
+            dense
+            align="center"
+            class="text-secondary"
+          >
+            <q-tab name="" label="All" />
+            <q-tab name="intern" label="INTERN" />
+            <q-tab name="sec" label="SEC" />
+            <q-tab name="fav" label="FAV" />
+          </q-tabs>
+
+          <!-- Status Tabs -->
+          <q-tabs
+            v-model="statusTab"
+            narrow-indicator
+            dense
+            align="center"
+            class="text-primary"
+          >
+            <q-tab name="1" label="ACTIVE" />
+            <q-tab name="0" label="INACTIVE" />
+          </q-tabs>
+        </div>
       </template>
 
       <template v-slot:body-cell-type="props">
         <q-td :props="props">
           <ChipStatus :status="props.row.type" />
+        </q-td>
+      </template>
+
+      <template v-slot:body-cell-is_active="props">
+        <q-td :props="props">
+          <ChipStat :status="props.row.is_active" />
         </q-td>
       </template>
 
