@@ -314,7 +314,7 @@ watch(
 
       <template v-slot:body-cell-is_active="props">
         <q-td :props="props">
-          <ChipStat :status="props.row.is_active" />
+          <ChipStat :status="+props.row.is_active" />
         </q-td>
       </template>
 
