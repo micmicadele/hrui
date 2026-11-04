@@ -335,12 +335,14 @@ watch(
             dense
             flat
             round
-            color="red"
+            :color="props.row.is_active == 1 ? 'red' : 'green'"
             icon="change_circle"
             @click="confirmAction(props.row.empid, 'tagging')"
           >
             <q-tooltip content-class="bg-grey-9 text-white" :offset="[5, 5]">
-              Tag as Inactive
+              {{
+                props.row.is_active == 1 ? "Tag as Inactive" : "Tag as Active"
+              }}
             </q-tooltip>
           </q-btn>
 
