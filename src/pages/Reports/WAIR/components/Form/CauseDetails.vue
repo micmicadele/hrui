@@ -16,17 +16,21 @@ const accidentTypes = reactive({
 });
 
 const getDetails = async () => {
-  const types = await wairStore.fetching("accident-types", 0);
-  if (types && types.data) {
-    accidentTypes.options.splice(
-      0,
-      accidentTypes.options.length,
-      ...types.data.map((item) => ({
-        label: item.accident_type,
-        value: item.code,
-      }))
-    );
-    accidentTypes.dump = accidentTypes.options;
+  try {
+    const types = await wairStore.fetching("accident-types", 0);
+    if (types && types.data) {
+      accidentTypes.options.splice(
+        0,
+        accidentTypes.options.length,
+        ...types.data.map((item) => ({
+          label: item.accident_type,
+          value: item.code,
+        }))
+      );
+      accidentTypes.dump = [...accidentTypes.options];
+    }
+  } catch (e) {
+    console.error("Failed to load accident types", e);
   }
 };
 

@@ -20,15 +20,17 @@ const { data } = toRefs(props);
     <q-input
       outlined
       class="col-xs-12 col-md-4 q-pa-md"
-      label="Were all safeguards in use?"
+      label="Mechanical guards, personal protective equipment and other safeguards"
       v-model="data.protective_equipment"
     />
-    <q-input
-      outlined
-      class="col-xs-12 col-md-4 q-pa-md"
-      label="Mechanical guards, personal protective equipment and other safeguards"
-      v-model="data.protective_equipment_is_used"
-    />
+    <div class="col-xs-12 col-md-4 q-pa-md flex items-center">
+      <q-toggle
+        v-model="data.protective_equipment_is_used"
+        :true-value="1"
+        :false-value="0"
+        label="Were all safeguards in use?"
+      />
+    </div>
   </div>
   <p>Control Instituted</p>
   <div class="row">
