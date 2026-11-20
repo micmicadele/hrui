@@ -35,9 +35,10 @@ const { data } = toRefs(props);
     <q-input
       class="col-xs-12 col-md-8 q-pa-md"
       outlined
+      type="number"
       v-model="data.lost_production"
       label="Lost Production Time (Machinery and Tools)"
-      placeholder="Please describe the lost production time due to machinery damage"
+      placeholder="Number of hours lost"
     />
 
     <q-input
@@ -77,9 +78,10 @@ const { data } = toRefs(props);
     <q-input
       class="col-xs-12 col-md-8 q-pa-md"
       outlined
+      type="number"
       v-model="data.lost_production_materials"
       label="Lost Production Time (Materials)"
-      placeholder="Please describe the lost production time due to machinery damage"
+      placeholder="Number of hours lost"
     />
 
     <q-input
@@ -121,9 +123,10 @@ const { data } = toRefs(props);
     <q-input
       class="col-xs-12 col-md-8 q-pa-md"
       outlined
+      type="number"
       v-model="data.lost_production_equipment"
-      label="Lost Production Time (Equpment)"
-      placeholder="Please describe the lost production time due to machinery damage"
+      label="Lost Production Time (Equipment)"
+      placeholder="Number of hours lost"
     />
 
     <q-input

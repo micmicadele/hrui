@@ -17,7 +17,7 @@ export const initialValue = {
   contributing_factor: "",
   preventive_measures: "",
   protective_equipment: "",
-  protective_equipment_is_used: 0,
+  protective_equipment_is_used: false,
   control_measures_engineering: "",
   control_measures_administrative: "",
   control_measures_others: "",
