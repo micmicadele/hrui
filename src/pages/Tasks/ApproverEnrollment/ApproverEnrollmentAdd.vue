@@ -73,6 +73,7 @@ const storeData = async () => {
 
 const getApproverDetails = async () => {
   isSubmitting.value = true;
+
   const response = await approverEnrollment.getApprovers(data.EmpId, empid);
 
   const { data: details } = response;
@@ -103,6 +104,10 @@ const getApproverDetails = async () => {
 watch(
   () => data.EmpId,
   async (newVal, oldVal) => {
+    if (!newVal) {
+      return;
+    }
+
     if (newVal != "" && newVal != oldVal) {
       await getApproverDetails();
     }

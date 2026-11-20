@@ -13,7 +13,7 @@ const link = redirect();
 const route = useRouter();
 const parentalLeaveSharingStore = useParentalLeaveSharingStore();
 const isSubmitting = ref(false);
-const UserID = SessionStorage.getItem("auth-user");
+const UserID = SessionStorage.getItem("auth-store");
 const UniqueID = route.currentRoute.value.params.id;
 
 const initialValue = {

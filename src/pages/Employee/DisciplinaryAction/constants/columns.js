@@ -211,7 +211,6 @@ export const daExtraction_columns = [
     label: "Particulars",
     align: "left",
     field: "particulars",
-    format: (val) => `${val}`,
     sortable: true,
   },
   {
@@ -265,6 +264,36 @@ export const filingRequests = [
     label: "Status",
     align: "left",
     field: "status",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];
+
+export const habitualColumns = [
+  {
+    name: "type",
+    required: true,
+    label: "Type",
+    align: "left",
+    field: "type",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "ViolDate",
+    required: true,
+    label: "Date",
+    align: "left",
+    field: "ViolDate",
+    format: (val) => `${makeDateReadable(val)}`,
+    sortable: true,
+  },
+  {
+    name: "total",
+    required: true,
+    label: "# of Days",
+    align: "left",
+    field: "total",
     format: (val) => `${val}`,
     sortable: true,
   },

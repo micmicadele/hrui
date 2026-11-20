@@ -126,7 +126,7 @@ const { data } = toRefs(props);
       type="number"
       v-model="data.lost_production_equipment"
       label="Lost Production Time (Equipment)"
-      placeholder="Number of hours lost"
+      placeholder="Please describe the lost production time due to machinery damage"
     />
 
     <q-input
@@ -135,7 +135,7 @@ const { data } = toRefs(props);
       type="number"
       step="any"
       v-model="data.lost_production_equipment_cost"
-      label="Lost Production Cost (Equpment)"
+      label="Lost Production Cost (Equipment)"
     >
       <template v-slot:prepend> <q-icon name="payments" /></template
     ></q-input>

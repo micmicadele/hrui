@@ -12,7 +12,7 @@ import moment from "moment";
 const link = redirect();
 const parentalLeaveSharingStore = useParentalLeaveSharingStore();
 const isSubmitting = ref(false);
-const UserID = SessionStorage.getItem("auth-user");
+const UserID = SessionStorage.getItem("auth-store");
 const is_hr = SessionStorage.getItem("is_hr");
 
 const initialValue = {

@@ -5,6 +5,7 @@ import {
   fetchAllContractuals,
   fetchContractual,
   saveContractual,
+  saveOvertime,
   tagContractualAsInactive,
 } from "src/services/library/contractualService";
 
@@ -25,6 +26,8 @@ export const useContractualsStore = defineStore(storeName, () => {
     return generateInternCertificates(formData);
   };
 
+  const fileOvertime = (formData) => saveOvertime(formData);
+
   return {
     generateCertificate,
     extractTimeLogs,
@@ -32,5 +35,6 @@ export const useContractualsStore = defineStore(storeName, () => {
     tagAsInactive,
     saveData,
     getData,
+    fileOvertime,
   };
 });

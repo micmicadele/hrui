@@ -7,6 +7,7 @@ import { toRefs, ref, reactive, onMounted, watch } from "vue";
 import { data_columns, sort_columns } from "./constants/constants";
 import moment from "moment";
 import { usePrintBlob } from "src/composables/usePrintBlob";
+import LoadingComponent from "src/components/LoadingComponent.vue";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 
 const props = defineProps({
@@ -628,6 +629,8 @@ onMounted(async () => {
       </q-card-actions>
     </q-card>
   </q-dialog>
+
+  <LoadingComponent :isSubmitting="loadingBtn" />
 </template>
 
 <style scoped>

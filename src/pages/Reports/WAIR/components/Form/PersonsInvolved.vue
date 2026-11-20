@@ -67,34 +67,42 @@ const handleAddEntry = () => {
 };
 
 const getDetails = async () => {
-  const types = await wairStore.fetching("accident-types", 1);
-  if (types && types.data) {
-    accidentTypes.options.splice(
-      0,
-      accidentTypes.options.length,
-      ...types.data.map((item) => ({
-        label: item.accident_type,
-        value: item.code,
-      }))
-    );
-    accidentTypes.dump = accidentTypes.options;
+  try {
+    const types = await wairStore.fetching("accident-types", 1);
+    if (types && types.data) {
+      accidentTypes.options.splice(
+        0,
+        accidentTypes.options.length,
+        ...types.data.map((item) => ({
+          label: item.accident_type,
+          value: item.code,
+        }))
+      );
+      accidentTypes.dump = [...accidentTypes.options];
+    }
+  } catch (e) {
+    console.error("Failed to load accident types", e);
   }
 
-  const personnelsResult = await wairStore.fetching("personnels");
-  if (personnelsResult && personnelsResult.data) {
-    personnels.dump = personnelsResult.data.map((item) => ({
-      label: item.name,
-      value: item.name,
-      ...item,
-    }));
-    personnels.options.splice(
-      0,
-      personnels.options.length,
-      ...personnelsResult.data.map((item) => ({
+  try {
+    const personnelsResult = await wairStore.fetching("personnels");
+    if (personnelsResult && personnelsResult.data) {
+      personnels.dump = personnelsResult.data.map((item) => ({
         label: item.name,
         value: item.name,
-      }))
-    );
+        ...item,
+      }));
+      personnels.options.splice(
+        0,
+        personnels.options.length,
+        ...personnelsResult.data.map((item) => ({
+          label: item.name,
+          value: item.name,
+        }))
+      );
+    }
+  } catch (e) {
+    console.error("Failed to load personnels", e);
   }
 };
 
@@ -323,8 +331,8 @@ onMounted(async () => {
                     class="col"
                   />
                   <q-input
-                    v-model="props.row.dependants"
-                    label="Dependants"
+                    v-model="props.row.dependents"
+                    label="Dependents"
                     outlined
                     class="col"
                   />

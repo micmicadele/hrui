@@ -561,5 +561,32 @@ export const employees = {
       component: () =>
         import("pages/Employee/NonReporting/NonReportingEdit.vue"),
     },
+
+    //supporting
+    {
+      path: "/employee/leave-supporting-documents",
+      name: "hr-route-employee-leave-supporting-documents-dashboard",
+      meta: {
+        requiresAuth: true,
+        groupName: "Employee",
+        show: true,
+        icon: "groups",
+        linkLabel: "Leave Supporting Documents",
+        title: "Leave Supporting Documents",
+        MenuCode: "201500",
+      },
+      component: () => import("pages/Employee/LVSuppDocs/LVSuppDocsPage.vue"),
+    },
+    {
+      path: "/employee/leave-supporting-documents/new",
+      name: "hr-route-employee-leave-supporting-documents-add",
+      meta: {
+        requiresAuth: true,
+        show: false,
+        linkLabel: "Leave Supporting Documents",
+        title: "Leave Supporting Documents Entry",
+      },
+      component: () => import("pages/Employee/LVSuppDocs/LVSuppDocsAdd.vue"),
+    },
   ],
 };

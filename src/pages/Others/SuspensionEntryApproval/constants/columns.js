@@ -1,4 +1,7 @@
-import { makeDateReadable } from "src/hooks/dateTimeFormatter";
+import {
+  makeDateReadable,
+  makeDateTimeReadable,
+} from "src/hooks/dateTimeFormatter";
 
 export const columns = [
   {
@@ -46,6 +49,16 @@ export const columns = [
     align: "left",
     field: "totalDaysFiled",
     format: (val) => `${val}`,
+    sortable: true,
+  },
+
+  {
+    name: "created_at",
+    required: true,
+    label: "Date of Request",
+    align: "left",
+    field: "created_at",
+    format: (val) => `${val ? makeDateTimeReadable(val) : "-"}`,
     sortable: true,
   },
   {

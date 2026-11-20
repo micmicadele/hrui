@@ -183,13 +183,25 @@ const extractFiledApplications = async (row_details) => {
 
 const generateExcelOnExtractedData = async () => {
   utils.loading = true;
-
-  const reportData = data.rows.map((dt) => ({
-    EmployeeID: dt.EmpID,
-    Name: dt.Wname,
-    Division: dt.Division,
-    Particulars: dt.particulars,
-  }));
+  if (formData.data_to_extract?.type_meaning == "ABS") {
+    const reportData = data.rows.flatMap((dt) =>
+      dt.particulars.map((part) => ({
+        EmployeeID: dt.EmpID,
+        Name: dt.Wname,
+        Division: dt.Division,
+        type: part.type,
+        date: part.ViolDate,
+        noOfDays: part.total,
+      }))
+    );
+  } else {
+    const reportData = data.rows.map((dt) => ({
+      EmployeeID: dt.EmpID,
+      Name: dt.Wname,
+      Division: dt.Division,
+      Particulars: dt.particulars,
+    }));
+  }
 
   exportDataToCSV(
     reportData,
@@ -318,6 +330,7 @@ const closeDialog = () => {
       />
 
       <DAExtractionResultsTable
+        :type="formData.data_to_extract?.type_meaning"
         :rows="data.rows"
         :filter="utils.filter"
         @update:filter="utils.filter = $event"

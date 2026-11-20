@@ -21,6 +21,29 @@ export const columns = [
     sortable: true,
   },
   {
+    name: "is_active",
+    align: "left",
+    label: "Status",
+    field: "is_active",
+    sortable: true,
+  },
+  {
+    name: "action",
+    required: true,
+    label: "Action",
+    align: "left",
+  },
+];
+
+export const ot_dialog_cols = [
+  {
+    name: "date",
+    align: "left",
+    label: "Date",
+    field: "date",
+    sortable: true,
+  },
+  {
     name: "action",
     required: true,
     label: "Action",

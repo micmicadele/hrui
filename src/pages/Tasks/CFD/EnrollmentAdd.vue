@@ -8,6 +8,8 @@ import { useCFDStore } from "src/stores/Tasks/CFD/cfd-store";
 import EnrollmentForm from "./EnrollmentForm.vue";
 import { checkTypeOf } from "src/hooks/dataUtility";
 
+import { normalizePhotos, appendAddressPhotos } from "./enrollment-photos";
+
 const link = redirect();
 const cfdStore = useCFDStore();
 const isSubmitting = ref(false);
@@ -93,37 +95,11 @@ const getMissingPhotoFields = () =>
       label: "Provincial Address Photo",
     },
   ]
-    .filter((field) => !field.value)
+    .filter((field) => !normalizePhotos(field.value).some((photo) => photo instanceof File))
     .map((field) => field.label);
-
-const getUploadFile = (file) => {
-  if (Array.isArray(file)) {
-    return file[0] ?? null;
-  }
-
-  if (file?.length && file[0]) {
-    return file[0];
-  }
-
-  return file?.__file ?? file?.file ?? file ?? null;
-};
 
 const storeData = async () => {
   const missingPhotoFields = getMissingPhotoFields();
-  const presentAddressPhoto = getUploadFile(data.presentAddressPhoto);
-  const provincialAddressPhoto = getUploadFile(data.provincialAddressPhoto);
-
-  if (!presentAddressPhoto && !missingPhotoFields.includes("Present Address Photo")) {
-    missingPhotoFields.push("Present Address Photo");
-  }
-
-  if (
-    !provincialAddressPhoto &&
-    !missingPhotoFields.includes("Provincial Address Photo")
-  ) {
-    missingPhotoFields.push("Provincial Address Photo");
-  }
-
   if (missingPhotoFields.length > 0) {
     $q.notify({
       type: "negative",
@@ -143,10 +119,8 @@ const storeData = async () => {
   addressFields.forEach((field) => {
     formData.append(field, checkTypeOf(data[field]));
   });
-  formData.append("presentAddressPhoto", presentAddressPhoto);
-  formData.append("provincialAddressPhoto", provincialAddressPhoto);
-  formData.append("hphoto", presentAddressPhoto);
-  formData.append("pphoto", provincialAddressPhoto);
+  appendAddressPhotos(formData, "presentAddressPhoto", data.presentAddressPhoto);
+  appendAddressPhotos(formData, "provincialAddressPhoto", data.provincialAddressPhoto);
   formData.append("addedBy", data.addedBy);
   formData.append("approved", data.approved);
   formData.append("status", data.status);

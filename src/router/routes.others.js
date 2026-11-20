@@ -16,7 +16,7 @@ export const others = {
       meta: {
         requiresAuth: false,
         show: false,
-        title: "Pending Calamity Fund Enrollment for Approval",
+        title: "Pending Calamity Fund Requests for Approval",
       },
       component: () => import("pages/Others/Approval/PendingApprovals.vue"),
     },

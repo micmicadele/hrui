@@ -16,22 +16,24 @@ import { useDateRangeDialog } from "src/composables/useDateRangeDialog";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import FinalizedDtrCutoffTable from "src/components/reports/FinalizedDtrCutoffTable.vue";
 
-const InitialValues = {
-  Employee: "",
-  type: "employee",
-  Branches: "",
-};
-
 const fetching = ref(false);
 const filter = ref("");
 const $q = useQuasar();
 const finalizedDtrStore = useFinalizedDTRStore();
 const rows = ref([]);
 const row_data = ref(null);
-const data = reactive(InitialValues);
 const is_hr = SessionStorage.getItem("is_hr");
 const EmpID = SessionStorage.getItem("auth-store");
 const transactionType = ref("print");
+
+const InitialValues = {
+  Employee: EmpID,
+  type: "employee",
+  Branches: "",
+};
+
+const data = reactive(InitialValues);
+
 const { openBlobUrl } = usePrintBlob();
 const {
   dateDialog: date_dialog,
@@ -93,9 +95,9 @@ const showDialog = (action, type, row) => {
     openDateRangeDialog({
       action,
       title:
-      "Extract DTR for this " +
-      (data.type == "division" ? "Division" : "Employee") +
-      "?",
+        "Extract DTR for this " +
+        (data.type == "division" ? "Division" : "Employee") +
+        "?",
     });
     transactionType.value = "print";
   } else if (type == "excel-all") {
@@ -110,9 +112,9 @@ const showDialog = (action, type, row) => {
     openDateRangeDialog({
       action,
       title:
-      "Extract DTR for this " +
-      (data.type == "division" ? "Division" : "Employee") +
-      "?",
+        "Extract DTR for this " +
+        (data.type == "division" ? "Division" : "Employee") +
+        "?",
     });
     transactionType.value = "excel";
   }
@@ -147,7 +149,7 @@ const printDetails = async () => {
 
     openBlobUrl(
       response,
-      `finalized_dtr_for_${formData.particulars}_${formData.month}_${formData.year}`,
+      `finalized_dtr_for_${formData.particulars}_${formData.month}_${formData.year}`
     );
   } catch (error) {
     $q.notify({
@@ -171,10 +173,7 @@ const printAll = async () => {
     const response = await finalizedDtrStore.printAll(formData);
 
     if (transactionType.value == "print") {
-      openBlobUrl(
-        response,
-        `finalized_dtr_for_${formData.particulars}`,
-      );
+      openBlobUrl(response, `finalized_dtr_for_${formData.particulars}`);
     } else {
       exportDataToCSV(response);
     }
@@ -214,7 +213,7 @@ const printRange = async () => {
     if (transactionType.value == "print") {
       openBlobUrl(
         response,
-        `finalized_dtr_for_${formData.particulars}_${formData.start_period}_${formData.end_period}`,
+        `finalized_dtr_for_${formData.particulars}_${formData.start_period}_${formData.end_period}`
       );
     } else {
       //excel
@@ -256,8 +255,8 @@ watch(
 <template>
   <PageWrapper>
     <PageTitle />
-    <CardContainer v-if="is_hr == 1">
-      <div class="text-left q-gutter-md q-mt-sm q-mr-md">
+    <CardContainer>
+      <div class="text-left q-gutter-md q-mt-sm q-mr-md" v-if="is_hr != 0">
         <q-radio
           v-model="data.type"
           checked-icon="task_alt"
@@ -283,6 +282,7 @@ watch(
         :data="data"
         :css="'col-12'"
         :customLabel="'Employee'"
+        :readonly="is_hr == 0"
         v-if="data.type == 'employee'"
       />
       <div class="text-right q-mt-sm q-mr-sm">

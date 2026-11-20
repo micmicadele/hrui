@@ -38,17 +38,17 @@ export const columns = [
     sortable: true,
   },
   {
-    name: "status",
-    align: "left",
-    label: "Status",
-    field: "status",
-    sortable: true,
-  },
-  {
     name: "remarks",
     align: "left",
     label: "Remarks",
     field: "remarks",
+    sortable: true,
+  },
+  {
+    name: "status",
+    align: "left",
+    label: "Status",
+    field: "status",
     sortable: true,
   },
   {

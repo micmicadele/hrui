@@ -37,7 +37,13 @@ export const columns = [
     format: (val) => `${makeDateReadable(val)}`,
     field: "until",
   },
-
+  {
+    name: "remarks",
+    align: "left",
+    label: "Remarks",
+    field: "remarks",
+    sortable: true,
+  },
   {
     name: "action",
     required: true,

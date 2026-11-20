@@ -1,7 +1,7 @@
 <script setup>
 import PageWrapper from "src/components/PageWrapper.vue";
 import PageTitle from "src/components/PageTitle.vue";
-import { useQuasar } from "quasar";
+import { useQuasar, SessionStorage } from "quasar";
 import { onMounted, ref, reactive, watch } from "vue";
 import { columns } from "./constants/columns";
 import { redirect } from "./constants/route-names";
@@ -9,6 +9,7 @@ import { useAttendanceStore } from "../../../stores/Utility/ExtractionOfAttendan
 import LoadingComponent from "src/components/LoadingComponent.vue";
 import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
+import EmployeeSelectorAll from "src/components/Selectors/EmployeeSelectorAll.vue";
 import DialogWrapper from "src/components/CustomDialogs/DialogWrapper.vue";
 import { exportDataToCSV } from "src/hooks/exportToCSV";
 
@@ -18,6 +19,7 @@ const attendanceStore = useAttendanceStore();
 const year = ref(new Date().getFullYear());
 const { openBlobUrl } = usePrintBlob();
 const { notifyError } = useAsyncAction();
+const emp_id = SessionStorage.getItem("auth-store");
 
 const util = reactive({
   loading: false,
@@ -25,6 +27,7 @@ const util = reactive({
   selectedRow: null,
   selectedCutoff: null,
   filter: "",
+  Employee: "",
   data: { cutoff: { main: [], dump: [] }, otcutoff: { main: [], dump: [] } },
 });
 
@@ -155,11 +158,44 @@ const extractOTSumm = async () => {
   return;
 };
 
+const extractSummaryOfAttendance = async () => {
+  util.loading = true;
+
+  // OPEN EXTRACTED
+  const formData = {
+    employee_id: util.Employee,
+    UserID: emp_id,
+  };
+
+  try {
+    const response = await attendanceStore.extractSummaryOfAttendance(formData);
+
+    openBlobUrl(
+      response,
+      `tmane_report_${formData.pay_month}_${formData.pay_year}`
+    );
+  } catch (error) {
+    notifyError(error);
+  }
+
+  util.selectedCutoff = null;
+  util.loading = false;
+  return;
+};
+
 const dialog = reactive({
   show: false,
   action: extractOTSumm,
   icon: "table_view",
   title: "Generate OT Summary Report",
+  label: "Generate",
+});
+
+const summaryDialog = reactive({
+  show: false,
+  action: extractSummaryOfAttendance,
+  icon: "description",
+  title: "Generate Attendance Summary Report",
   label: "Generate",
 });
 
@@ -222,6 +258,30 @@ onMounted(async () => {
                     :offset="[5, 5]"
                   >
                     Generate OT Summary/Manpower Report
+                  </q-tooltip>
+                </q-btn></q-item-section
+              ></q-item
+            >
+
+            <q-item clickable v-close-popup>
+              <q-item-section>
+                <q-btn
+                  dense
+                  class="q-pr-md"
+                  icon="description"
+                  label="Generate Attendance"
+                  color="primary"
+                  @click="
+                    () => {
+                      summaryDialog.show = true;
+                    }
+                  "
+                >
+                  <q-tooltip
+                    content-class="bg-grey-9 text-white"
+                    :offset="[5, 5]"
+                  >
+                    Generate Summary of Attendance
                   </q-tooltip>
                 </q-btn></q-item-section
               ></q-item
@@ -321,6 +381,17 @@ onMounted(async () => {
           option-value="value"
           emit-value
           map-options
+        />
+      </div>
+    </DialogWrapper>
+
+    <!--Dialog Component-->
+    <DialogWrapper :dialog="summaryDialog">
+      <div class="row">
+        <EmployeeSelectorAll
+          :data="util"
+          :css="'col-12'"
+          :customLabel="'Employee'"
         />
       </div>
     </DialogWrapper>

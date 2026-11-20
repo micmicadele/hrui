@@ -399,7 +399,7 @@ onMounted(async () => {
         />
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="options['emp'].main"
           use-input
           fill-input
@@ -417,9 +417,9 @@ onMounted(async () => {
           map-options
         />
 
-        <q-select
+        <!-- <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="options['exec'].main"
           use-input
           fill-input
@@ -435,10 +435,10 @@ onMounted(async () => {
           option-value="wname"
           emit-value
           map-options
-        />
+        /> -->
         <q-select
           outlined
-          class="col-xs-12 col-md-4 q-py-md q-px-md"
+          class="col-xs-12 col-md-6 q-py-md q-px-md"
           :options="options['exec'].main"
           use-input
           fill-input
