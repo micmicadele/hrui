@@ -18,7 +18,6 @@ const emp = reactive({
 
 const getDetails = async () => {
   const personnelsResult = await wairStore.fetching("employees");
-  console.log("personnelsResult", personnelsResult);
   if (personnelsResult && personnelsResult.data) {
     emp.dump = personnelsResult.data.map((item) => ({
       label: item.label,
@@ -59,8 +58,8 @@ onMounted(async () => {
   <div class="row">
     <q-input
       list="employees"
-      id="employees"
-      name="employees"
+      id="safety-officer"
+      name="safety_officer"
       class="col-xs-12 col-md-4 q-pa-md"
       outlined
       v-model="data.safety_officer"
@@ -82,8 +81,8 @@ onMounted(async () => {
 
     <q-input
       list="employees"
-      id="employees"
-      name="employees"
+      id="representative"
+      name="representative"
       class="col-xs-12 col-md-4 q-pa-md"
       outlined
       v-model="data.representative"

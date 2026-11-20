@@ -18,8 +18,8 @@ const wairStore = useWAIRStore();
 const router = useRouter();
 const id = router.currentRoute.value.params.id;
 
-const dump_data = reactive(initialValue);
-const details = reactive(initialValue);
+const dump_data = reactive(structuredClone(initialValue));
+const details = reactive(structuredClone(initialValue));
 
 const dialog = reactive({
   show: false,
@@ -32,8 +32,12 @@ const dialog = reactive({
 const updateData = async () => {
   pageLoaded.value = false;
 
+  const filteredData = Object.fromEntries(
+    Object.entries(details).filter(([_, value]) => value !== null && value !== undefined && value !== "")
+  );
+
   const formData = {
-    ...details,
+    ...filteredData,
     uid: id,
     updated_by: empid,
   };
@@ -67,6 +71,7 @@ onMounted(async () => {
     const response = await wairStore.getWAIR(id);
 
     Object.assign(details, response);
+    Object.assign(dump_data, structuredClone(response));
   } catch (error) {
     $q.notify({
       type: "negative",

@@ -17,17 +17,28 @@ const { data } = toRefs(props);
       label="Preventive Measures (taken or recommended)"
       v-model="data.preventive_measures"
     />
-    <q-input
-      outlined
-      class="col-xs-12 col-md-4 q-pa-md"
-      label="Were all safeguards in use?"
-      v-model="data.protective_equipment"
-    />
+
+    <div class="col-xs-12 col-md-4 q-pa-md">
+      <div class="text-caption text-grey-7 q-mb-xs">
+        Were all safeguards in use?
+      </div>
+      <q-option-group
+        type="radio"
+        inline
+        color="blue"
+        :options="[
+          { label: 'Yes', value: true },
+          { label: 'No', value: false },
+        ]"
+        v-model="data.protective_equipment_is_used"
+      />
+    </div>
+
     <q-input
       outlined
       class="col-xs-12 col-md-4 q-pa-md"
       label="Mechanical guards, personal protective equipment and other safeguards"
-      v-model="data.protective_equipment_is_used"
+      v-model="data.protective_equipment"
     />
   </div>
   <p>Control Instituted</p>

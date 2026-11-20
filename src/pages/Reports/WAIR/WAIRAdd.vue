@@ -14,7 +14,7 @@ const link = redirect();
 const isSubmitting = ref(true);
 const empid = SessionStorage.getItem("auth-store");
 const wairStore = useWAIRStore();
-const data = reactive(initialValue);
+const data = reactive(structuredClone(initialValue));
 
 const dialog = reactive({
   show: false,
@@ -29,7 +29,7 @@ const storeData = async () => {
 
   // Filter out attributes from data that have no value
   const filteredData = Object.fromEntries(
-    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "" && value !== 0)
+    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "")
   );
 
   const formData = {
@@ -45,7 +45,7 @@ const storeData = async () => {
       message: `${response.data.message}`,
     });
 
-    Object.assign(data, initialValue);
+    Object.assign(data, structuredClone(initialValue));
 
     link.dashboard_page();
   } catch (error) {
@@ -59,7 +59,7 @@ const storeData = async () => {
 };
 
 onMounted(() => {
-  Object.assign(data, initialValue);
+  Object.assign(data, structuredClone(initialValue));
 });
 </script>
 <template>
