@@ -32,7 +32,7 @@ const handleRemoveEntry = (index) => {
 
 const handleAddEntry = () => {
   if (
-    data.value.involvedEmployees.some((e) => e.personnel == temp_data.personnel)
+    data.value.involvedEmployees.some((e) => (e.name ?? e.personnel) == temp_data.personnel)
   ) {
     $q.notify({
       type: "negative",
@@ -202,7 +202,7 @@ onMounted(async () => {
         {
           name: 'personnel',
           label: 'Personnel',
-          field: 'personnel',
+          field: (row) => row.name ?? row.personnel,
           align: 'left',
         },
         {
@@ -214,7 +214,7 @@ onMounted(async () => {
         {
           name: 'description',
           label: 'Description',
-          field: 'description',
+          field: (row) => accidentTypes.dump.find(t => t.value == row.reportable_illness)?.label ?? row.description ?? '',
           align: 'left',
         },
         { name: 'action', label: ' ', field: 'action', align: 'left' },

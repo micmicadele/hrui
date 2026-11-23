@@ -27,13 +27,8 @@ const dialog = reactive({
 const storeData = async () => {
   isSubmitting.value = false;
 
-  // Filter out attributes from data that have no value
-  const filteredData = Object.fromEntries(
-    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "")
-  );
-
   const formData = {
-    ...filteredData,
+    ...data,
     created_by: empid,
   };
 

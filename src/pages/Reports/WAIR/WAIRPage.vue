@@ -31,7 +31,8 @@ const getDetails = async () => {
   utils.loading = true;
   try {
     const response = await wairStore.getAllData(utils.year);
-    data.main = data.dup = response;
+    data.main = response;
+    data.dup = [...response];
   } catch (error) {
     notifyError(error, "Error fetching WAIR details.");
   }

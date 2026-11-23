@@ -32,12 +32,8 @@ const dialog = reactive({
 const updateData = async () => {
   pageLoaded.value = false;
 
-  const filteredData = Object.fromEntries(
-    Object.entries(details).filter(([_, value]) => value !== null && value !== undefined && value !== "")
-  );
-
   const formData = {
-    ...filteredData,
+    ...details,
     uid: id,
     updated_by: empid,
   };
