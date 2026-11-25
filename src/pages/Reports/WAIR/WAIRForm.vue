@@ -4,6 +4,7 @@ import { reactive, toRefs, ref } from "vue";
 import { steps } from "./constants/constants";
 import { computed } from "vue";
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
+import { useQuasar } from "quasar";
 
 const props = defineProps({
   data: Object,
@@ -13,6 +14,7 @@ const props = defineProps({
 });
 
 const { data, action, dialog, submitting } = toRefs(props);
+const $q = useQuasar();
 
 // State management
 
@@ -26,6 +28,10 @@ const nextForm = () => {
   if (currentTab.value < steps.length) currentTab.value += 1;
 
   if (steps.length == currentTab.value) {
+    if (!data.value.date_of_incident) {
+      $q.notify({ type: "negative", message: "Date of Incident is required before saving." });
+      return;
+    }
     dialog.value.show = true;
     dialog.value.action = action;
   }

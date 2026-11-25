@@ -102,7 +102,8 @@ onMounted(async () => {
       type="date"
       outlined
       v-model="data.date_of_incident"
-      label="Date of Incident"
+      label="Date of Incident *"
+      :rules="[v => !!v || 'Date of Incident is required']"
     />
   </div>
 </template>

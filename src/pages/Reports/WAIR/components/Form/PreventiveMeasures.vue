@@ -18,14 +18,16 @@ const { data } = toRefs(props);
       v-model="data.preventive_measures"
     />
 
-    <div class="col-xs-12 col-md-4 q-pa-md">
-      <div class="text-caption text-grey-7 q-mb-xs">
+    <div class="col-xs-12 col-md-4 q-pa-md align-center">
+      <div class="text-center text-caption text-grey-7 q-mb-xs">
         Were all safeguards in use?
       </div>
+
       <q-option-group
         type="radio"
         inline
         color="blue"
+        class="text-center"
         :options="[
           { label: 'Yes', value: true },
           { label: 'No', value: false },
