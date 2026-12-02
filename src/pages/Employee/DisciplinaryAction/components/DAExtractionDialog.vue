@@ -75,7 +75,7 @@ const printFinalizedDTR = async (row_details) => {
 
     openBlobUrl(
       response,
-      `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`
+      `dtr_${formData.type}_${formData.particulars}_${formData.month}_${formData.year}`,
     );
   } catch (error) {
     $q.notify({
@@ -193,7 +193,7 @@ const generateExcelOnExtractedData = async () => {
 
   exportDataToCSV(
     reportData,
-    `CSV_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`
+    `CSV_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`,
   );
 
   utils.loading = false;
@@ -216,7 +216,7 @@ const printExtractedData = async () => {
 
     openBlobUrl(
       response,
-      `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`
+      `PDF_extracted_data_disciplinary_action_${formData.type}_${formData.category}_${formData.dateFrom}_${formData.dateTo}_${formData.data_to_extract?.category}_${formData.data_to_extract?.type}`,
     );
   } catch (error) {
     $q.notify({
@@ -264,7 +264,7 @@ watch(
 
     formData.dateFrom = from.format("YYYY-MM-DD");
     formData.dateTo = to.format("YYYY-MM-DD");
-  }
+  },
 );
 
 watch(
@@ -277,7 +277,7 @@ watch(
   ([newValStart, newValEnd]) => {
     data.rows = [];
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const closeDialog = () => {

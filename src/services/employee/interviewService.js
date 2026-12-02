@@ -21,8 +21,7 @@ const createInterviewService = ({
   fetchDetails: (headId, employeeId) =>
     apiClient.get(detailsPath(headId, employeeId)),
 
-  updateAssessment: (formData, id) =>
-    apiClient.patch(updatePath(id), formData),
+  updateAssessment: (formData, id) => apiClient.patch(updatePath(id), formData),
 
   setInterview: (formData, id) =>
     apiClient.patch(setInterviewPath(id), formData),
@@ -42,7 +41,8 @@ export const entryInterviewService = {
       `api/employee/entry-interview/tagInterviewAsFinished/${headId}/${employeeId}`,
   }),
 
-  save: (formData) => apiClient.post(`/api/employee/entry-interview/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/entry-interview/save`, formData),
 
   print: (id) => apiClient.get(`/api/employee/entry-interview/print/${id}`),
 };

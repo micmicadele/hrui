@@ -143,7 +143,7 @@ watch(
 
     filters.dateFrom = from.format("YYYY-MM-DD");
     filters.dateTo = to.format("YYYY-MM-DD");
-  }
+  },
 );
 
 /* ================= FILTER SEARCH ================= */
@@ -151,7 +151,7 @@ const filterFn = (val, update, abort, type) => {
   update(() => {
     const needle = val.toLowerCase();
     options[type].main = options[type].dump.filter((v) =>
-      v.label.toLowerCase().includes(needle)
+      v.label.toLowerCase().includes(needle),
     );
   });
 };
@@ -161,14 +161,14 @@ watch(
   () => filters.company,
   (val) => {
     fetchData("branch", val || "all");
-  }
+  },
 );
 
 watch(
   () => filters.branch,
   (val) => {
     fetchData("department", val || "all");
-  }
+  },
 );
 
 /* ================= CHART BUILDER ================= */
@@ -248,24 +248,24 @@ const buildChartOption = (data, type = "bar", title = "") => {
 
 /* ================= COMPUTED OPTIONS ================= */
 const mrfOption = computed(() =>
-  buildChartOption(graphData.mrf, chartTypes.mrf, "MRF Status")
+  buildChartOption(graphData.mrf, chartTypes.mrf, "MRF Status"),
 );
 const applicantStatusOption = computed(() =>
   buildChartOption(
     graphData.appStat,
     chartTypes.applicantStatus,
-    "Applicant Status"
-  )
+    "Applicant Status",
+  ),
 );
 const applicantSourceOption = computed(() =>
   buildChartOption(
     graphData.appSrc,
     chartTypes.applicantSource,
-    "Applicant Source"
-  )
+    "Applicant Source",
+  ),
 );
 const hireRateOption = computed(() =>
-  buildChartOption(graphData.hireRate, chartTypes.hireRate, "Hire Rate")
+  buildChartOption(graphData.hireRate, chartTypes.hireRate, "Hire Rate"),
 );
 
 /* ================= EXPORT ================= */

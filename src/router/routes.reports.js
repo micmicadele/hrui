@@ -326,9 +326,7 @@ export const reports = {
         MenuCode: "501500",
       },
       component: () =>
-        import(
-          "pages/Reports/TimeAdjustmentMonitoring/TimeAdjustmentMonitoringPage.vue"
-        ),
+        import("pages/Reports/TimeAdjustmentMonitoring/TimeAdjustmentMonitoringPage.vue"),
     },
     {
       path: "/reports/time-adjustment/:empid",

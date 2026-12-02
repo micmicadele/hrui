@@ -47,7 +47,7 @@ const getDetails = async () => {
     if (+is_hr == 0) {
       util.data.dump = await useLedgerStore.getEmployeeLeave(
         emp_id,
-        filterDialog.data.year
+        filterDialog.data.year,
       );
       return;
     }
@@ -190,11 +190,11 @@ const leaveEditingDialog = reactive({
 const leaveBalances = computed(() => ({
   vlbalance: to2dp(
     toLeaveNumber(leaveEditingDialog.data.vlearned) -
-      toLeaveNumber(leaveEditingDialog.data.vlused)
+      toLeaveNumber(leaveEditingDialog.data.vlused),
   ),
   slbalance: to2dp(
     toLeaveNumber(leaveEditingDialog.data.slearned) -
-      toLeaveNumber(leaveEditingDialog.data.slused)
+      toLeaveNumber(leaveEditingDialog.data.slused),
   ),
 }));
 

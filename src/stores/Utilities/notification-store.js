@@ -6,7 +6,7 @@ const storeName = "notification-store";
 export const useNotificationStore = defineStore(storeName, () => {
   const getNotifications = async (empid) => {
     const response = await api.get(
-      `/api/utility/libraries/notifications/${empid}`
+      `/api/utility/libraries/notifications/${empid}`,
     );
     const { data } = response;
 
@@ -40,7 +40,7 @@ export const useNotificationStore = defineStore(storeName, () => {
 
   const markNotificationsAsRead = async (empid) => {
     const response = await api.get(
-      `/api/utility/libraries/notifications/read/${empid}`
+      `/api/utility/libraries/notifications/read/${empid}`,
     );
 
     return response;

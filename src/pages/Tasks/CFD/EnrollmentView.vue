@@ -65,11 +65,7 @@ const getFirstValue = (record, fields, fallback = "") => {
   for (const field of fields) {
     const value = record?.[field];
 
-    if (
-      value !== null &&
-      value !== undefined &&
-      String(value).trim() !== ""
-    ) {
+    if (value !== null && value !== undefined && String(value).trim() !== "") {
       return typeof value === "string" ? value.trim() : value;
     }
   }
@@ -78,7 +74,7 @@ const getFirstValue = (record, fields, fallback = "") => {
 };
 
 const normalizeEnrollment = (record = {}) => {
-  const details = Array.isArray(record) ? record[0] ?? {} : record;
+  const details = Array.isArray(record) ? (record[0] ?? {}) : record;
 
   return {
     empId: getFirstValue(details, ["empId", "EmpID", "empid", "employee_id"]),
@@ -158,9 +154,11 @@ const mergeEmployeeDetails = async (enrollment) => {
 
   try {
     const employee = await cfdStore.getEnrollmentEmployee(
-      normalizedEnrollment.empId
+      normalizedEnrollment.empId,
     );
-    const employeeDetails = Array.isArray(employee) ? employee[0] ?? {} : employee;
+    const employeeDetails = Array.isArray(employee)
+      ? (employee[0] ?? {})
+      : employee;
 
     return normalizeEnrollment({
       ...enrollment,

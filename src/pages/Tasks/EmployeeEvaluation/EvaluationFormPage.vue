@@ -24,17 +24,17 @@ const { notifyError, notifySuccess } = useAsyncAction();
 const isNotificationRoute = computed(
   () =>
     route.name === "hr-route-evaluation-monitoring-form" &&
-    Boolean(route.params.empid)
+    Boolean(route.params.empid),
 );
 
 const notificationEmployeeId = computed(() =>
-  isNotificationRoute.value ? route.params.empid : 0
+  isNotificationRoute.value ? route.params.empid : 0,
 );
 
 const evaluationHeadId = computed(() =>
   route.query.view === "form"
     ? route.params.id || route.params.empid
-    : route.params.id
+    : route.params.id,
 );
 
 const loginNotificationEmployee = () => {
@@ -135,13 +135,13 @@ const professionalSkillRows = computed(() =>
     section.rows.map((row) => ({
       sectionTitle: section.title,
       ...row,
-    }))
-  )
+    })),
+  ),
 );
 
 const hasEvaluatorRemarks = (evaluator) =>
   Boolean(
-    evaluator?.strengths || evaluator?.weaknesses || evaluator?.recommendations
+    evaluator?.strengths || evaluator?.weaknesses || evaluator?.recommendations,
   );
 
 const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
@@ -149,7 +149,7 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
 
   if (routeEvaluatorId > 0) {
     const routeIndex = rows.findIndex(
-      (row) => Number(row.employee_id || 0) === routeEvaluatorId
+      (row) => Number(row.employee_id || 0) === routeEvaluatorId,
     );
 
     if (routeIndex >= 0) {
@@ -172,7 +172,7 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
 
   const loggedEmployeeId = Number(SessionStorage.getItem("auth-store") || 0);
   const loggedIndex = rows.findIndex(
-    (row) => Number(row.employee_id || 0) === loggedEmployeeId
+    (row) => Number(row.employee_id || 0) === loggedEmployeeId,
   );
 
   if (loggedIndex >= 0) {
@@ -180,7 +180,7 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
   }
 
   const forwardIndex = rows.findIndex(
-    (row) => Number(row.employee_id || 0) === Number(head.forward_to || 0)
+    (row) => Number(row.employee_id || 0) === Number(head.forward_to || 0),
   );
 
   if (forwardIndex >= 0) {
@@ -195,13 +195,13 @@ const resolveActiveEvaluatorIndex = (rows = [], head = {}, routeEmpid = 0) => {
 const previousEvaluatorRemarks = computed(() =>
   evaluators.value
     .slice(0, activeEvaluatorSlot.value)
-    .filter(hasEvaluatorRemarks)
+    .filter(hasEvaluatorRemarks),
 );
 
 const finalEvaluatorIndex = computed(() => {
   const assignedEvaluatorIndexes = evaluators.value
     .map((evaluator, index) =>
-      Number(evaluator.employee_id || 0) > 0 ? index : -1
+      Number(evaluator.employee_id || 0) > 0 ? index : -1,
     )
     .filter((index) => index >= 0);
 
@@ -209,26 +209,26 @@ const finalEvaluatorIndex = computed(() => {
 });
 
 const isFinalEvaluator = computed(
-  () => Number(activeEvaluatorSlot.value) === finalEvaluatorIndex.value
+  () => Number(activeEvaluatorSlot.value) === finalEvaluatorIndex.value,
 );
 
 const loggedEmployeeId = computed(() =>
   Number(
-    SessionStorage.getItem("auth-store") || notificationEmployeeId.value || 0
-  )
+    SessionStorage.getItem("auth-store") || notificationEmployeeId.value || 0,
+  ),
 );
 
 const thirdEvaluator = computed(
   () =>
     evaluators.value.find((evaluator) => Number(evaluator.slot) === 2) ||
     evaluators.value[2] ||
-    {}
+    {},
 );
 
 const isLoggedThirdEvaluator = computed(
   () =>
     Number(thirdEvaluator.value?.employee_id || 0) > 0 &&
-    Number(thirdEvaluator.value?.employee_id || 0) === loggedEmployeeId.value
+    Number(thirdEvaluator.value?.employee_id || 0) === loggedEmployeeId.value,
 );
 
 const roundScore = (value) => Number(Number(value || 0).toFixed(2));
@@ -236,7 +236,7 @@ const roundScore = (value) => Number(Number(value || 0).toFixed(2));
 const sumRatingWeights = (ratings = []) =>
   ratings.reduce(
     (total, rating) => total + (ratingWeights[Number(rating)] || 0),
-    0
+    0,
   );
 
 const calculateProfessionalScore = (rows = []) => {
@@ -248,7 +248,7 @@ const calculateProfessionalScore = (rows = []) => {
   }
 
   const totalCode = roundScore(
-    sumRatingWeights(ratedRows.flatMap((row) => [row.punctual, row.accuracy]))
+    sumRatingWeights(ratedRows.flatMap((row) => [row.punctual, row.accuracy])),
   );
   const weightedScore = roundScore(totalCode * professionalSkillWeight);
   const scoreRatio = roundScore(weightedScore / scoreBase);
@@ -283,13 +283,13 @@ const currentEvaluationType = computed(
     form.head.Type ||
     form.head.type ||
     form.head.EvaluationType ||
-    ""
+    "",
 );
 
 const employmentActionOptions = computed(() => {
   const type = normalizeEvaluationType(currentEvaluationType.value);
   const optionGroup = employmentActionOptionsByEvaluationType.find((group) =>
-    group.types.some((item) => normalizeEvaluationType(item) === type)
+    group.types.some((item) => normalizeEvaluationType(item) === type),
   );
 
   return (optionGroup?.options || []).map((option) => ({
@@ -299,7 +299,7 @@ const employmentActionOptions = computed(() => {
 });
 
 const shouldShowEmploymentAction = computed(
-  () => employmentActionOptions.value.length > 0
+  () => employmentActionOptions.value.length > 0,
 );
 
 const ratingScores = computed(() => {
@@ -367,8 +367,8 @@ const buildEvaluationWorkflowPayload = () => {
 
 const tabItems = computed(() =>
   baseTabItems.filter(
-    (tab) => tab.name !== "employee" || canViewEmployeeRemarks.value
-  )
+    (tab) => tab.name !== "employee" || canViewEmployeeRemarks.value,
+  ),
 );
 
 const isEvaluationPosted = computed(() => {
@@ -383,30 +383,30 @@ const currentForwardTo = computed(() =>
       form.head.forwardto ??
       form.head.Forwardto ??
       form.head.ForwardTo ??
-      0
-  )
+      0,
+  ),
 );
 
 const isFinalReadOnlyEvaluation = computed(
-  () => isEvaluationPosted.value && currentForwardTo.value === 0
+  () => isEvaluationPosted.value && currentForwardTo.value === 0,
 );
 
 const isCurrentUserForwardTo = computed(
   () =>
     currentForwardTo.value > 0 &&
-    currentForwardTo.value === loggedEmployeeId.value
+    currentForwardTo.value === loggedEmployeeId.value,
 );
 
 const isFormReadOnly = computed(
-  () => isEvaluationPosted.value || !isCurrentUserForwardTo.value
+  () => isEvaluationPosted.value || !isCurrentUserForwardTo.value,
 );
 
 const canEditEmployeeRemarks = computed(
-  () => !isFormReadOnly.value && isLoggedThirdEvaluator.value
+  () => !isFormReadOnly.value && isLoggedThirdEvaluator.value,
 );
 
 const canViewEmployeeRemarks = computed(
-  () => canEditEmployeeRemarks.value || isFinalReadOnlyEvaluation.value
+  () => canEditEmployeeRemarks.value || isFinalReadOnlyEvaluation.value,
 );
 
 const autosaveIndicator = computed(() => {
@@ -563,7 +563,7 @@ const runAutoSave = async () => {
   try {
     await evaluationStore.autosaveEvaluationForm(
       evaluationHeadId.value,
-      buildEvaluationPayload()
+      buildEvaluationPayload(),
     );
     autosaveStatus.value = autosaveQueued ? "saving" : "saved";
   } catch (error) {
@@ -609,7 +609,7 @@ const loadEvaluation = async () => {
   try {
     const response = await evaluationStore.getEvaluationForm(
       evaluationHeadId.value,
-      notificationEmployeeId.value
+      notificationEmployeeId.value,
     );
     const payload = response.data;
 
@@ -620,13 +620,13 @@ const loadEvaluation = async () => {
     activeEvaluatorSlot.value = resolveActiveEvaluatorIndex(
       evaluators.value,
       form.head,
-      notificationEmployeeId.value
+      notificationEmployeeId.value,
     );
 
     const evaluatorRemarks = evaluators.value[activeEvaluatorSlot.value] || {};
 
     form.professionalSkillSections = buildProfessionalSections(
-      payload.professionalSkills
+      payload.professionalSkills,
     );
     form.workAttributes = buildAttributeRows(payload.workAttributes);
     form.personalAttributes = buildAttributeRows(payload.personalAttributes);
@@ -635,7 +635,9 @@ const loadEvaluation = async () => {
     form.evaluationRemarks.recommendations =
       evaluatorRemarks.recommendations || "";
     form.evaluationRemarks.employmentAction = normalizeEmploymentAction(
-      evaluatorRemarks.employmentAction || payload.remarks?.employmentAction || ""
+      evaluatorRemarks.employmentAction ||
+        payload.remarks?.employmentAction ||
+        "",
     );
     form.employeeRemarks.comments = payload.remarks?.employee_comments || "";
     form.employeeRemarks.suggestion =
@@ -661,7 +663,7 @@ const loadEvaluation = async () => {
 
 const missingProfessionalRating = () =>
   professionalSkillRows.value.some(
-    (row) => !row.na && (!row.punctual || !row.accuracy)
+    (row) => !row.na && (!row.punctual || !row.accuracy),
   );
 
 const missingAttributeRating = (rows) => rows.some((row) => !row.accuracy);
@@ -730,7 +732,7 @@ const isEmployeeFieldMissing = (field) =>
 
 const firstMissingProfessionalRating = () =>
   professionalSkillRows.value.find(
-    (row) => !row.na && (!row.punctual || !row.accuracy)
+    (row) => !row.na && (!row.punctual || !row.accuracy),
   );
 
 const firstMissingAttributeRating = (rows) => rows.find((row) => !row.accuracy);
@@ -797,7 +799,7 @@ const validateCurrentTabRequiredQuestions = () => {
 
 const handleTabChange = (nextTab) => {
   const currentIndex = tabItems.value.findIndex(
-    (tab) => tab.name === activeTab.value
+    (tab) => tab.name === activeTab.value,
   );
   const nextIndex = tabItems.value.findIndex((tab) => tab.name === nextTab);
   const isMovingForward =
@@ -835,16 +837,16 @@ const hasPendingAssessments = async () => {
       forwardto: loggedEmployeeId.value,
       posted: 1,
       sort: "postdate_desc",
-    }
+    },
   );
 
   return pendingAssessments.some((row) => {
     const forwardTo = Number(
-      row.forwardto ?? row.Forwardto ?? row.forward_to ?? row.ForwardTo ?? 0
+      row.forwardto ?? row.Forwardto ?? row.forward_to ?? row.ForwardTo ?? 0,
     );
     const posted = Number(row.Posted ?? row.posted ?? 0);
     const postDate = String(
-      row.PostDate || row.postdate || row.post_date || row.posted_at || ""
+      row.PostDate || row.postdate || row.post_date || row.posted_at || "",
     ).trim();
 
     return forwardTo === loggedEmployeeId.value && posted === 1 && postDate;
@@ -861,7 +863,7 @@ const validateForm = () => {
       null,
       firstMissing
         ? missingProfessionalLabel(firstMissing)
-        : "Please select Punctuality and Accuracy ratings, or check NA if not applicable."
+        : "Please select Punctuality and Accuracy ratings, or check NA if not applicable.",
     );
     return false;
   }
@@ -875,7 +877,7 @@ const validateForm = () => {
       null,
       firstMissing
         ? `Select one Work Attributes rating.`
-        : "Please complete Work Attributes ratings."
+        : "Please complete Work Attributes ratings.",
     );
     return false;
   }
@@ -889,7 +891,7 @@ const validateForm = () => {
       null,
       firstMissing
         ? `Select one Personal Attributes rating.`
-        : "Please complete Personal Attributes ratings."
+        : "Please complete Personal Attributes ratings.",
     );
     return false;
   }
@@ -898,13 +900,13 @@ const validateForm = () => {
     hasIncompleteRemarks(
       form.evaluationRemarks.strengths,
       form.evaluationRemarks.weaknesses,
-      form.evaluationRemarks.recommendations
+      form.evaluationRemarks.recommendations,
     )
   ) {
     activeTab.value = "evaluation";
     notifyError(
       null,
-      "Evaluation Remarks must have at least 2 words per field."
+      "Evaluation Remarks must have at least 2 words per field.",
     );
     return false;
   }
@@ -922,14 +924,14 @@ const validateForm = () => {
     canEditEmployeeRemarks.value &&
     (hasIncompleteRemarks(
       form.employeeRemarks.comments,
-      form.employeeRemarks.suggestion
+      form.employeeRemarks.suggestion,
     ) ||
       !form.employeeRemarks.transfer)
   ) {
     activeTab.value = "employee";
     notifyError(
       null,
-      "Employee Remarks must have at least 2 words per field, and transfer must be selected."
+      "Employee Remarks must have at least 2 words per field, and transfer must be selected.",
     );
     return false;
   }
@@ -993,7 +995,7 @@ const saveEvaluation = async () => {
 
     const response = await evaluationStore.saveEvaluationForm(
       evaluationHeadId.value,
-      payload
+      payload,
     );
 
     notifySuccess(response.data?.message || "Evaluation saved successfully.");
@@ -1040,7 +1042,7 @@ watch(
   [shouldShowEmploymentAction, employmentActionOptions],
   ([isVisible, options]) => {
     const currentAction = normalizeEmploymentAction(
-      form.evaluationRemarks.employmentAction
+      form.evaluationRemarks.employmentAction,
     );
 
     if (!isVisible) {
@@ -1058,7 +1060,7 @@ watch(
     ) {
       form.evaluationRemarks.employmentAction = "";
     }
-  }
+  },
 );
 
 onBeforeUnmount(() => {
@@ -1187,7 +1189,6 @@ onBeforeUnmount(() => {
               </q-chip>
             </div>
           </div>
-
           <q-markup-table
             flat
             bordered
@@ -1246,7 +1247,7 @@ onBeforeUnmount(() => {
                     :class="{
                       'rating-missing': isProfessionalFieldMissing(
                         row,
-                        'punctual'
+                        'punctual',
                       ),
                     }"
                   >
@@ -1268,7 +1269,7 @@ onBeforeUnmount(() => {
                       'accuracy-group': rating === 1,
                       'rating-missing': isProfessionalFieldMissing(
                         row,
-                        'accuracy'
+                        'accuracy',
                       ),
                     }"
                   >
@@ -1544,10 +1545,13 @@ onBeforeUnmount(() => {
                   menu-self="top left"
                   :menu-offset="[0, 4]"
                   popup-content-class="employment-action-menu"
-                  :popup-content-style="{ maxHeight: 'min(320px, calc(100vh - 32px))' }"
+                  :popup-content-style="{
+                    maxHeight: 'min(320px, calc(100vh - 32px))',
+                  }"
                   :options="employmentActionOptions"
                   :rules="[
-                    (value) => Boolean(value) || 'Employment Action is required.',
+                    (value) =>
+                      Boolean(value) || 'Employment Action is required.',
                   ]"
                   :disable="isFormReadOnly"
                   @update:model-value="queueAutoSave(true)"

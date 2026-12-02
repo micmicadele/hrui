@@ -42,7 +42,7 @@ const handleAddEntry = () => {
   }
 
   const emp_details = personnels.dump.find(
-    (e) => e.value == temp_data.personnel
+    (e) => e.value == temp_data.personnel,
   );
 
   if (emp_details && !is_contractor.value) {
@@ -72,7 +72,7 @@ const getDetails = async () => {
       ...types.data.map((item) => ({
         label: item,
         value: item,
-      }))
+      })),
     );
     accidentTypes.dump = accidentTypes.options;
   }
@@ -90,7 +90,7 @@ const getDetails = async () => {
       ...personnelsResult.data.map((item) => ({
         label: item.name,
         value: item.name,
-      }))
+      })),
     );
   }
 };
@@ -102,12 +102,12 @@ const filterSearch = (val, update, abort, type) => {
     switch (type) {
       case "personnel":
         personnels.options = personnels.dump.filter(
-          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
       case "accident-type":
         accidentTypes.options = accidentTypes.dump.filter(
-          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
     }

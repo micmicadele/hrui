@@ -60,8 +60,7 @@ export const useCFDStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((enrollment, index) => ({
         no: index + 1,
-        Pending_Approver:
-          enrollment.Approver == "" ? "" : enrollment.Approver,
+        Pending_Approver: enrollment.Approver == "" ? "" : enrollment.Approver,
         ...enrollment,
       }));
 
@@ -77,8 +76,7 @@ export const useCFDStore = defineStore(storeName, () => {
     if (data.length > 0) {
       const result = data.map((enrollment, index) => ({
         no: index + 1,
-        Pending_Approver:
-          enrollment.Approver == "" ? "" : enrollment.Approver,
+        Pending_Approver: enrollment.Approver == "" ? "" : enrollment.Approver,
         ...enrollment,
       }));
 
@@ -98,7 +96,7 @@ export const useCFDStore = defineStore(storeName, () => {
 
       const enrollments = await getAllEnrollment();
       const enrollment = enrollments.find(
-        (row) => String(getEnrollmentId(row)) === String(id)
+        (row) => String(getEnrollmentId(row)) === String(id),
       );
 
       if (!enrollment) {
@@ -110,23 +108,27 @@ export const useCFDStore = defineStore(storeName, () => {
   };
 
   const saveEnrollment = async (formData) => {
-    const response = await api.post(`/api/tasks/cfd/enrollment/save`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await api.post(
+      `/api/tasks/cfd/enrollment/save`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      },
+    );
     return response;
   };
 
   const approveEnrollment = async (formData) => {
     const response = await api.patch(
       `/api/tasks/cfd/enrollment/approve`,
-      formData
+      formData,
     );
     return response;
   };
 
   const getEnrollmentForApproval = async (empid) => {
     const response = await api.get(
-      `/api/tasks/cfd/enrollment/for-approval/${empid}`
+      `/api/tasks/cfd/enrollment/for-approval/${empid}`,
     );
     const { data } = response;
 
@@ -158,7 +160,7 @@ export const useCFDStore = defineStore(storeName, () => {
 
   const getEnrollmentEmployee = async (empid) => {
     const response = await api.get(
-      `/api/tasks/cfd/enrollment/employee/${empid}`
+      `/api/tasks/cfd/enrollment/employee/${empid}`,
     );
     return response.data;
   };

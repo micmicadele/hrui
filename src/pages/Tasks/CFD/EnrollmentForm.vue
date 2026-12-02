@@ -56,7 +56,7 @@ const getEmployeeName = (employee) =>
       employee?.EmployeeName ??
       employee?.wname ??
       employee?.Wname ??
-      buildEmployeeName(employee)
+      buildEmployeeName(employee),
   );
 
 const getEmployeeId = (employee) =>
@@ -89,7 +89,9 @@ const formatDateField = (value) => {
     return "";
   }
 
-  return String(value).replace(/:AM|:PM/g, "").slice(0, 10);
+  return String(value)
+    .replace(/:AM|:PM/g, "")
+    .slice(0, 10);
 };
 
 const getEmployeeDateHired = (employee) =>
@@ -97,7 +99,7 @@ const getEmployeeDateHired = (employee) =>
     employee?.DateHired ??
       employee?.dateHired ??
       employee?.dHired ??
-      employee?.Dhired
+      employee?.Dhired,
   );
 
 const getAddressValue = (employee, field) =>
@@ -117,7 +119,7 @@ const getFormattedAddress = (prefix) =>
       getAddressPartValue(data.value[`${prefix}city`]),
       getAddressPartValue(data.value[`${prefix}province`]),
       getAddressPartValue(data.value[`${prefix}region`]),
-    ])
+    ]),
   );
 
 const syncAddressStrings = () => {
@@ -132,7 +134,7 @@ const copyPresentAddressToProvincial = () => {
 
   if (data.value.is_same === true && !savedProvincialAddress.value) {
     savedProvincialAddress.value = Object.fromEntries(
-      addressFields.map((field) => [field, data.value[`p${field}`]])
+      addressFields.map((field) => [field, data.value[`p${field}`]]),
     );
   }
 
@@ -140,7 +142,7 @@ const copyPresentAddressToProvincial = () => {
     data.value[`p${field}`] =
       data.value.is_same === true
         ? data.value[`h${field}`]
-        : savedProvincialAddress.value?.[field] ?? "";
+        : (savedProvincialAddress.value?.[field] ?? "");
   });
 
   if (data.value.is_same !== true) {
@@ -158,7 +160,7 @@ const getEmployeeDisplayValue = () => {
   }
 
   const employee = options.value.find(
-    (item) => getEmployeeId(item) == data.value.empId
+    (item) => getEmployeeId(item) == data.value.empId,
   );
 
   return getEmployeeName(employee);
@@ -224,7 +226,7 @@ const getPhotoPreviewUrl = (path) => {
 
   return `${api.defaults.baseURL}/${photoPath.replace(
     /^public\//,
-    "storage/"
+    "storage/",
   )}`;
 };
 
@@ -337,7 +339,7 @@ const clearProvincialAddressPhoto = () => {
 
 const notifyRejectedPhoto = (rejectedEntries = []) => {
   const hasSizeError = rejectedEntries.some(
-    (entry) => entry.failedPropValidation === "max-file-size"
+    (entry) => entry.failedPropValidation === "max-file-size",
   );
 
   $q.notify({
@@ -420,7 +422,7 @@ const filterFn = (val, update) => {
 
     options.value = employees.value.filter(
       (employee) =>
-        getEmployeeName(employee).toLocaleLowerCase().indexOf(needle) > -1
+        getEmployeeName(employee).toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -433,7 +435,7 @@ watch(
     }
 
     const employee = employees.value.find(
-      (item) => getEmployeeId(item) == empid
+      (item) => getEmployeeId(item) == empid,
     );
 
     if (employee) {
@@ -442,19 +444,17 @@ watch(
     }
 
     getEmployee(empid);
-  }
+  },
 );
 
-watch(
-  () => data.value.presentAddressPhoto,
-  syncPresentAddressPhotoPreview,
-  { immediate: true }
-);
+watch(() => data.value.presentAddressPhoto, syncPresentAddressPhotoPreview, {
+  immediate: true,
+});
 
 watch(
   () => data.value.provincialAddressPhoto,
   syncProvincialAddressPhotoPreview,
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(
@@ -462,7 +462,7 @@ watch(
     ...addressFields.map((field) => data.value[`h${field}`]),
     ...addressFields.map((field) => data.value[`p${field}`]),
   ],
-  syncAddressStrings
+  syncAddressStrings,
 );
 
 onUnmounted(() => {
@@ -709,7 +709,10 @@ onMounted(async () => {
           >
             No photo uploaded.
           </div>
-          <div v-else-if="!presentAddressPhotoPreview" class="photo-upload-card">
+          <div
+            v-else-if="!presentAddressPhotoPreview"
+            class="photo-upload-card"
+          >
             <div class="photo-upload-content">
               <div class="photo-upload-button">
                 <q-icon name="photo_camera" size="18px" />
@@ -751,7 +754,7 @@ onMounted(async () => {
                 {{
                   getPreviewFileName(
                     data.presentAddressPhoto,
-                    "Present Address Photo"
+                    "Present Address Photo",
                   )
                 }}
               </div>
@@ -769,7 +772,7 @@ onMounted(async () => {
                   @click="
                     openPhotoPreview(
                       presentAddressPhotoPreview,
-                      'Present Address Photo'
+                      'Present Address Photo',
                     )
                   "
                 />
@@ -996,7 +999,7 @@ onMounted(async () => {
                 {{
                   getPreviewFileName(
                     data.provincialAddressPhoto,
-                    "Provincial Address Photo"
+                    "Provincial Address Photo",
                   )
                 }}
               </div>
@@ -1014,7 +1017,7 @@ onMounted(async () => {
                   @click="
                     openPhotoPreview(
                       provincialAddressPhotoPreview,
-                      'Provincial Address Photo'
+                      'Provincial Address Photo',
                     )
                   "
                 />
@@ -1113,7 +1116,9 @@ onMounted(async () => {
   border-style: dashed;
   cursor: pointer;
   overflow: hidden;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
@@ -1206,7 +1211,9 @@ onMounted(async () => {
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 

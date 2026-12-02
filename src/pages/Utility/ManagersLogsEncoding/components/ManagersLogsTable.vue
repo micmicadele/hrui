@@ -35,11 +35,7 @@ const logColumns = ["in1", "out1", "in2", "out2"];
           </div>
         </q-td>
 
-        <q-td
-          v-for="column in logColumns"
-          :key="column"
-          :props="props"
-        >
+        <q-td v-for="column in logColumns" :key="column" :props="props">
           <EditableDateTimeTableCell
             v-model="props.row[column]"
             :date-label="formatDate(props.row.trdate)"

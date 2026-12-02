@@ -76,7 +76,7 @@ const fetchUtils = async () => {
     (pco) => ({
       value: pco.PayCo,
       label: pco.PayCo,
-    })
+    }),
   );
 
   const columns = await infosheetStore.getExtractColumns();
@@ -94,7 +94,7 @@ const filterFn = (val, update, abort, type) => {
     const needle = val.toLocaleLowerCase();
 
     options[type].main = options[type].dump.filter(
-      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -156,7 +156,7 @@ const manipulateRow = (dt, type, action) => {
     if (dtToAdd) {
       if (type == "columns") {
         const alreadyExists = tblData.extractRows.some(
-          (row) => row.value === dtToAdd.value
+          (row) => row.value === dtToAdd.value,
         );
 
         if (!alreadyExists) {
@@ -172,7 +172,7 @@ const manipulateRow = (dt, type, action) => {
 
       if (type == "sort") {
         const alreadyExists = tblData.sortRows.some(
-          (row) => row.value === dtToAdd.value
+          (row) => row.value === dtToAdd.value,
         );
 
         if (!alreadyExists) {
@@ -191,7 +191,7 @@ const manipulateRow = (dt, type, action) => {
   if (action === "remove") {
     if (type === "columns") {
       tblData.extractRows = tblData.extractRows.filter(
-        (filt) => dt !== filt.value
+        (filt) => dt !== filt.value,
       );
     }
 
@@ -222,7 +222,7 @@ watch(
 
     formData.dateFrom = from.format("YYYY-MM-DD");
     formData.dateTo = to.format("YYYY-MM-DD");
-  }
+  },
 );
 
 onMounted(async () => {

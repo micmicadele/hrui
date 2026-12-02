@@ -59,7 +59,7 @@ const update = async () => {
   try {
     const response = await accidentStore.updateAccidentType(
       formData,
-      accident_id
+      accident_id,
     );
 
     $q.notify({

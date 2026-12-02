@@ -148,7 +148,8 @@ const getPostedStatus = (row) => Number(row?.Posted ?? row?.posted ?? 0);
 
 const canPostEvaluation = (row) =>
   hasHrAccess &&
-  !normalizeDateString(getRowPostDate(row)) && getPostedStatus(row) === 0;
+  !normalizeDateString(getRowPostDate(row)) &&
+  getPostedStatus(row) === 0;
 
 const canViewEvaluation = () => hasHrAccess;
 
@@ -257,7 +258,7 @@ const getDetails = async () => {
       },
       {
         signal: detailsAbortController.signal,
-      }
+      },
     );
 
     if (requestId !== detailsRequestId) {
@@ -265,7 +266,7 @@ const getDetails = async () => {
     }
 
     rows_from_api.secondary_values = removeDuplicateEvaluations(
-      normalizeDuePostStatus(response).filter(isEmployeeEvaluationRow)
+      normalizeDuePostStatus(response).filter(isEmployeeEvaluationRow),
     );
     applyTabFilters();
   } catch (error) {
@@ -333,14 +334,14 @@ watch(
   () => [tabState.main, tabState.secondary],
   () => {
     applyTabFilters();
-  }
+  },
 );
 
 watch(
   () => details.year,
   async () => {
     await getDetails();
-  }
+  },
 );
 
 watch(() => filter.value, applyTabFilters);
@@ -359,7 +360,7 @@ const deleteEvaluation = async (id) => {
   try {
     const response = await evaluationMonitoringStore.deleteEvaluation(
       id,
-      emp_id
+      emp_id,
     );
     notifySuccess(response.data.message);
 
@@ -398,7 +399,7 @@ const printEvaluation = async (row) => {
   try {
     const response = await evaluationMonitoringStore.printEvaluation(
       evaluation_id,
-      { UserID: emp_id }
+      { UserID: emp_id },
     );
     openBlobUrl(response, `individual_printing_result_${evaluation_id}`);
   } catch (error) {
@@ -583,7 +584,7 @@ const filterBranches = (value, update) => {
     branchOptions.value = branchOptionsDump.value.filter((branch) =>
       String(branch.brloc || "")
         .toLowerCase()
-        .includes(needle)
+        .includes(needle),
     );
   });
 };
@@ -635,7 +636,7 @@ const extractExcel = async () => {
       ? await evaluationMonitoringStore.extractExcel(payload)
       : await api.post(
           `api/tasks/evaluation-monitoring/extract-excel`,
-          payload
+          payload,
         );
     const rows =
       response.data?.data || response.data?.body || response.data || [];
@@ -643,7 +644,7 @@ const extractExcel = async () => {
     notifySuccess("Excel file has been downloaded successfully.");
     exportDataToCSV(
       rows,
-      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`
+      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`,
     );
     extractDialogOpen.value = false;
   } catch (error) {
@@ -670,14 +671,14 @@ const extractPdf = async () => {
             await api.post(
               `api/tasks/evaluation-monitoring/extract-pdf`,
               payload,
-              { responseType: "blob" }
+              { responseType: "blob" },
             )
-          ).data
+          ).data,
         );
 
     openBlobUrl(
       response,
-      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`
+      `EMPLOYEE_EVALUATION_${extractForm.periodFrom}_${extractForm.periodTo}`,
     );
     extractDialogOpen.value = false;
   } catch (error) {
@@ -827,7 +828,7 @@ const viewEvaluation = (row) => {
                     ? 1
                     : 0,
                   pointerEvents: ['pending', 'done', 'cancel'].includes(
-                    tabState.main
+                    tabState.main,
                   )
                     ? 'auto'
                     : 'none',
@@ -1135,7 +1136,7 @@ const viewEvaluation = (row) => {
                         closePeriodPopupAfterMonthSelect(
                           value,
                           reason,
-                          extractPeriodFromPopup
+                          extractPeriodFromPopup,
                         )
                     "
                   >
@@ -1177,7 +1178,7 @@ const viewEvaluation = (row) => {
                         closePeriodPopupAfterMonthSelect(
                           value,
                           reason,
-                          extractPeriodToPopup
+                          extractPeriodToPopup,
                         )
                     "
                   >

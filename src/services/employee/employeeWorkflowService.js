@@ -8,19 +8,23 @@ const fetchMappedRows = async (url, mapper = (row) => row) => {
 };
 
 export const scheduledLeaveService = {
-  save: (formData) => apiClient.post(`/api/employee/scheduled-leave/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/scheduled-leave/save`, formData),
   update: (formData, id) =>
     apiClient.patch(`/api/employee/scheduled-leave/update/${id}`, formData),
-  post: (formData) => apiClient.post(`/api/employee/scheduled-leave/post`, formData),
+  post: (formData) =>
+    apiClient.post(`/api/employee/scheduled-leave/post`, formData),
   compute: (formData) =>
     apiClient.post(`/api/employee/scheduled-leave/compute`, formData),
   fetchDashboard: (employeeId, year) =>
-    fetchMappedRows(`/api/employee/scheduled-leave/get-dashboard/${employeeId}/${year}`),
+    fetchMappedRows(
+      `/api/employee/scheduled-leave/get-dashboard/${employeeId}/${year}`,
+    ),
   fetchDetails: (id) =>
     apiClient.get(`/api/employee/scheduled-leave/show-details/${id}`),
   fetchEmployeeDetails: (employeeId, year) =>
     apiClient.get(
-      `/api/employee/scheduled-leave/get-employee-details/${employeeId}/${year}`
+      `/api/employee/scheduled-leave/get-employee-details/${employeeId}/${year}`,
     ),
   print: (employeeId, year) =>
     requestPrintBlob({
@@ -30,7 +34,7 @@ export const scheduledLeaveService = {
     apiClient.delete(`/api/employee/scheduled-leave/delete-schedule/${id}`),
   fetchEmployeeSchedules: (employeeId, year) =>
     apiClient.get(
-      `/api/employee/scheduled-leave/get-employee-schedules/${employeeId}/${year}`
+      `/api/employee/scheduled-leave/get-employee-schedules/${employeeId}/${year}`,
     ),
   fetchForApproval: (employeeId) =>
     fetchMappedRows(`/api/employee/scheduled-leave/for-approval/${employeeId}`),
@@ -51,7 +55,7 @@ export const suspensionEntryService = {
   },
   fetchEmployeeSuspensions: async (employeeId) => {
     const { data } = await apiClient.get(
-      `/api/employee/suspension-entry/fetch-suspensions/${employeeId}`
+      `/api/employee/suspension-entry/fetch-suspensions/${employeeId}`,
     );
 
     return toArray(data);
@@ -63,26 +67,29 @@ export const suspensionEntryService = {
   deleteSuspensionDate: (formData) =>
     apiClient.post(
       `/api/employee/suspension-entry/remove-suspension-date`,
-      formData
+      formData,
     ),
-  tag: (id) => apiClient.post(`/api/employee/suspension-entry/tag-suspension/${id}`),
+  tag: (id) =>
+    apiClient.post(`/api/employee/suspension-entry/tag-suspension/${id}`),
   fetchUnrendered: async (formData) => {
     const { data } = await apiClient.post(
       `/api/employee/suspension-entry/extract-unrendered-suspensions`,
-      formData
+      formData,
     );
 
     return toArray(data);
   },
   fetchRendered: (id) =>
     fetchMappedRows(
-      `/api/employee/suspension-entry/extract-rendered-suspensions/${id}`
+      `/api/employee/suspension-entry/extract-rendered-suspensions/${id}`,
     ),
   fetchForApproval: (employeeId) =>
-    fetchMappedRows(`/api/employee/suspension-entry/for-approval/${employeeId}`),
+    fetchMappedRows(
+      `/api/employee/suspension-entry/for-approval/${employeeId}`,
+    ),
   fetchForApprovalHrStaff: (employeeId) =>
     fetchMappedRows(
-      `/api/employee/suspension-entry/for-approval-staff/${employeeId}`
+      `/api/employee/suspension-entry/for-approval-staff/${employeeId}`,
     ),
   approve: (formData) =>
     apiClient.patch(`/api/employee/suspension-entry/approve`, formData),

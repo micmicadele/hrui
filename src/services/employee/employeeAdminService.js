@@ -9,7 +9,8 @@ const fetchMappedRows = async (url, mapRow = (row) => row) => {
 };
 
 export const coeService = {
-  save: (formData) => apiClient.post(`/api/employee/coe-application/save`, formData),
+  save: (formData) =>
+    apiClient.post(`/api/employee/coe-application/save`, formData),
 
   update: (formData, id) =>
     apiClient.patch(`api/employee/coe-application/update/${id}`, formData),
@@ -34,7 +35,7 @@ export const branchAssignmentService = {
   update: (formData, id) =>
     apiClient.patch(
       `api/employee/temporary-branch-assignment/update/${id}`,
-      formData
+      formData,
     ),
 
   fetchDetails: (id) =>
@@ -45,7 +46,7 @@ export const branchAssignmentService = {
 
   tagDone: (id, endDate) =>
     apiClient.patch(
-      `/api/employee/temporary-branch-assignment/tag-data/${id}/${endDate}`
+      `/api/employee/temporary-branch-assignment/tag-data/${id}/${endDate}`,
     ),
 
   fetchAll: (type, params) => {

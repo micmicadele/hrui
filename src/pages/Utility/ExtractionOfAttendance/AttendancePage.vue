@@ -33,7 +33,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     util.data.otcutoff.main = util.data.otcutoff.dump.filter(
-      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -66,10 +66,10 @@ watch(
     util.data.cutoff.main = util.data.cutoff.dump;
     if (newVal != "") {
       util.data.cutoff.main = util.data.cutoff.main.filter(
-        (row) => row.pay_freq == newVal
+        (row) => row.pay_freq == newVal,
       );
     }
-  }
+  },
 );
 
 const getDetails = async (year) => {
@@ -104,7 +104,7 @@ watch(
 
       util.loading = false;
     }
-  }
+  },
 );
 
 function confirm(row_data) {
@@ -144,7 +144,7 @@ const extractOTSumm = async () => {
 
     exportDataToCSV(
       data,
-      `${formData.pmonth}_${formData.pyear}-MinutesSummary`
+      `${formData.pmonth}_${formData.pyear}-MinutesSummary`,
     );
   } catch (error) {
     notifyError(error);

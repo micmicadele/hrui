@@ -281,7 +281,8 @@ const getEnrollmentStatusValue = (row) => {
     : Number(rawStatus);
 };
 
-const shouldShowEnrollmentApprover = (row) => getEnrollmentStatusValue(row) === 0;
+const shouldShowEnrollmentApprover = (row) =>
+  getEnrollmentStatusValue(row) === 0;
 
 const getEnrollmentStatusLabel = (status) => {
   switch (Number(status)) {
@@ -311,7 +312,7 @@ const applyEnrollmentStatusFilter = () => {
 
   if (enrollmentStatusTab.value === "") {
     enrollmentRows.value = enrollmentRows.value.filter((row) =>
-      [0, 1, 2, 3, 4].includes(getEnrollmentStatusValue(row))
+      [0, 1, 2, 3, 4].includes(getEnrollmentStatusValue(row)),
     );
     return;
   }
@@ -337,7 +338,7 @@ const filteredEnrollmentRows = computed(() => {
     };
 
     return Object.values(searchableRow).some((value) =>
-      getSearchableValue(value).includes(search)
+      getSearchableValue(value).includes(search),
     );
   });
 });
@@ -348,10 +349,10 @@ watch(
     dismembermentRows.value = dump_val.value;
     if (newVal != "") {
       dismembermentRows.value = dismembermentRows.value.filter(
-        (row) => row.status == newVal
+        (row) => row.status == newVal,
       );
     }
-  }
+  },
 );
 
 watch(() => enrollmentStatusTab.value, applyEnrollmentStatusFilter);
@@ -463,7 +464,11 @@ onMounted(async () => {
                 name="2"
                 label="Not Yet Enrolled"
               />
-              <q-tab :ripple="{ color: 'primary' }" name="3" label="Cancelled" />
+              <q-tab
+                :ripple="{ color: 'primary' }"
+                name="3"
+                label="Cancelled"
+              />
               <q-tab
                 :ripple="{ color: 'primary' }"
                 name="4"

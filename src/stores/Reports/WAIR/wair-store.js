@@ -10,7 +10,7 @@ export const useWAIRStore = defineStore(wairStore, () => {
 
   const getAllData = async (year) => {
     const response = await api.get(
-      `/api/reports/work-accident-report/year-${year}`
+      `/api/reports/work-accident-report/year-${year}`,
     );
 
     const { data } = response;
@@ -29,14 +29,14 @@ export const useWAIRStore = defineStore(wairStore, () => {
 
   const getWAIR = async (id) => {
     const response = await api.get(
-      `/api/reports/work-accident-report/show/${id}`
+      `/api/reports/work-accident-report/show/${id}`,
     );
     return response.data;
   };
 
   const deleteWAIR = async (id) => {
     const response = await api.delete(
-      `/api/reports/work-accident-report/delete/${id}`
+      `/api/reports/work-accident-report/delete/${id}`,
     );
 
     return response;
@@ -45,7 +45,7 @@ export const useWAIRStore = defineStore(wairStore, () => {
   const saveWAIR = async (formData) => {
     const response = await api.post(
       `/api/reports/work-accident-report/save`,
-      formData
+      formData,
     );
     return response;
   };

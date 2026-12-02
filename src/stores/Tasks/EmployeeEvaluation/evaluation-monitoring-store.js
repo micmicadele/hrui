@@ -37,7 +37,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const deleteEvaluation = async (headid, UserID) => {
     const response = await api.post(
       `api/tasks/evaluation-monitoring/delete-evaluation`,
-      { HeadID: headid, UserID }
+      { HeadID: headid, UserID },
     );
 
     return response;
@@ -71,7 +71,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const getEmployeeEvaluationHistory = async (empid, params = {}) => {
     const response = await api.get(
       `api/tasks/evaluation-monitoring/employee-history/${empid}`,
-      { params }
+      { params },
     );
 
     selectedHistory.value = response.data?.data || response.data || [];
@@ -82,7 +82,7 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
   const getPendingAssessments = async (empid, params = {}) => {
     const response = await api.get(
       `api/tasks/evaluation-monitoring/pending-assessments/${empid}`,
-      { params }
+      { params },
     );
 
     const rows = response.data?.data || response.data || [];
@@ -119,14 +119,17 @@ export const useEvaluationMonitoringStore = defineStore(storeName, () => {
     api.get(
       empid
         ? `/api/tasks/evaluation-monitoring/form/${headId}/${empid}`
-        : `/api/tasks/evaluation-monitoring/form/${headId}`
+        : `/api/tasks/evaluation-monitoring/form/${headId}`,
     );
 
   const saveEvaluationForm = async (headId, formData) =>
     api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, formData);
 
   const autosaveEvaluationForm = async (headId, formData) =>
-    api.post(`/api/tasks/evaluation-monitoring/form/${headId}/autosave`, formData);
+    api.post(
+      `/api/tasks/evaluation-monitoring/form/${headId}/autosave`,
+      formData,
+    );
 
   return {
     selectedEmployee,

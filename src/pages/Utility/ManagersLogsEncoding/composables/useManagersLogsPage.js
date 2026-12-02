@@ -9,7 +9,8 @@ const buildLogUpdatePayload = ({ row, column, userId }) => ({
   EmpID: row?.empid,
   UserID: userId,
   trdate: row?.trdate,
-  new_log: row?.[column] === "" || row?.[column] === null ? null : row?.[column],
+  new_log:
+    row?.[column] === "" || row?.[column] === null ? null : row?.[column],
   old_log:
     row?.[`old_${column}`] === "" || row?.[`old_${column}`] === null
       ? null
@@ -83,7 +84,7 @@ export const useManagersLogsPage = () => {
             managerOptions.value = managers;
             allManagerOptions.value = managers;
           },
-        }
+        },
       );
     } catch {
       managerOptions.value = [];
@@ -98,7 +99,7 @@ export const useManagersLogsPage = () => {
       managerOptions.value = allManagerOptions.value.filter((manager) =>
         `${manager.Wname ?? manager.wname ?? ""}`
           .toLocaleLowerCase()
-          .includes(needle)
+          .includes(needle),
       );
     });
   };
@@ -115,7 +116,7 @@ export const useManagersLogsPage = () => {
             logs.value = data?.raw_logs ?? [];
             employeeImage.value = data?.img_src || placeholder;
           },
-        }
+        },
       );
     } catch {
       employeeInfo.value = null;
@@ -141,12 +142,12 @@ export const useManagersLogsPage = () => {
               row,
               column,
               userId,
-            })
+            }),
           ),
         {
           successMessage: false,
           errorMessage: "Failed to update log.",
-        }
+        },
       );
 
       row[`old_${column}`] = row[column];

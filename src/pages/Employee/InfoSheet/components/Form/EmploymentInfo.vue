@@ -64,33 +64,33 @@ const filterFn = (val, update, abort, type) => {
     switch (type) {
       case "job_classification":
         libraries.class = libraries.class_copy.filter(
-          (v) => v.job_classification.indexOf(needle) > -1
+          (v) => v.job_classification.indexOf(needle) > -1,
         );
         break;
       case "positions":
         libraries.positions = libraries.positions_copy.filter(
-          (v) => v.Positn.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.Positn.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
       case "departments":
         libraries.departments = libraries.departments_copy.filter(
-          (v) => v.DeptName.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.DeptName.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
       case "timeid":
         libraries.time_id = libraries.time_id_copy.filter((v) =>
-          v.timeid.toString().toLowerCase().includes(needle)
+          v.timeid.toString().toLowerCase().includes(needle),
         );
         break;
       case "payco":
         libraries.payco = libraries.payco_copy.filter(
-          (v) => v.PayCo.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.PayCo.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
 
       case "division":
         libraries.divisions = libraries.divisions_copy.filter(
-          (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
     }

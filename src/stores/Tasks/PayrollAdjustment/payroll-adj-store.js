@@ -19,7 +19,7 @@ const checkIfMinDay = (min, day) => {
 export const usePayrollAdjustmentStore = defineStore(storeName, () => {
   const getEmployeeDetails = async (EmpID) => {
     const response = await api.get(
-      `/api/tasks/payroll-adjustment/get-employee-details/${EmpID}`
+      `/api/tasks/payroll-adjustment/get-employee-details/${EmpID}`,
     );
     return response;
   };
@@ -52,7 +52,7 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
   const saveAdjustment = async (formData) => {
     const response = await api.post(
       `/api/tasks/payroll-adjustment/save-request`,
-      formData
+      formData,
     );
     return response;
   };
@@ -60,21 +60,21 @@ export const usePayrollAdjustmentStore = defineStore(storeName, () => {
   const updateAdjustment = async (formData, adjid) => {
     const response = await api.patch(
       `/api/tasks/payroll-adjustment/update-request/${adjid}`,
-      formData
+      formData,
     );
     return response;
   };
 
   const getAdjustmentRequest = async (adjid) => {
     const response = await api.get(
-      `/api/tasks/payroll-adjustment/get-adjustment-request/${adjid}`
+      `/api/tasks/payroll-adjustment/get-adjustment-request/${adjid}`,
     );
     return response;
   };
 
   const deleteAdjustment = async (adjid, UserID) => {
     const response = await api.delete(
-      `/api/tasks/payroll-adjustment/delete-request/${adjid}/${UserID}`
+      `/api/tasks/payroll-adjustment/delete-request/${adjid}/${UserID}`,
     );
     return response;
   };

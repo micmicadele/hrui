@@ -66,9 +66,7 @@ export const employees = {
         title: "Awards and Recognition",
       },
       component: () =>
-        import(
-          "pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionPage.vue"
-        ),
+        import("pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionPage.vue"),
     },
     {
       path: "/employee/information/awards-and-recognition-add/:empid",
@@ -79,9 +77,7 @@ export const employees = {
         title: "New Awards and Recognition",
       },
       component: () =>
-        import(
-          "pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionAdd.vue"
-        ),
+        import("pages/Employee/InfoSheet/AwardsAndRecognition/AwardsAndRecognitionAdd.vue"),
     },
     // COE
     {
@@ -185,9 +181,7 @@ export const employees = {
         title: "Entry Interview",
       },
       component: () =>
-        import(
-          "pages/Employee/EntryInterview/InterviewForm/EntryInterview.vue"
-        ),
+        import("pages/Employee/EntryInterview/InterviewForm/EntryInterview.vue"),
     },
     {
       path: "/employee/entry-interview-manual/:headid/:empid",
@@ -198,9 +192,7 @@ export const employees = {
         title: "Entry Interview",
       },
       component: () =>
-        import(
-          "pages/Employee/EntryInterview/InterviewForm/ManualEntryInterview.vue"
-        ),
+        import("pages/Employee/EntryInterview/InterviewForm/ManualEntryInterview.vue"),
     },
     //Exit Interview
     {
@@ -238,9 +230,7 @@ export const employees = {
         title: "Exit Interview",
       },
       component: () =>
-        import(
-          "pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"
-        ),
+        import("pages/Employee/ExitInterview/InterviewForm/ManualExitInterview.vue"),
     },
     //employee status
     {
@@ -322,9 +312,7 @@ export const employees = {
         MenuCode: "200700",
       },
       component: () =>
-        import(
-          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentPage.vue"
-        ),
+        import("pages/Employee/TemporaryBranchAssignment/BranchAssignmentPage.vue"),
     },
     {
       path: "/employee/temporary-branch-assignment",
@@ -335,9 +323,7 @@ export const employees = {
         title: "Temporary Branch Assignment",
       },
       component: () =>
-        import(
-          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentAdd.vue"
-        ),
+        import("pages/Employee/TemporaryBranchAssignment/BranchAssignmentAdd.vue"),
     },
     {
       path: "/employee/temporary-branch-assignment/:id",
@@ -348,9 +334,7 @@ export const employees = {
         title: "Temporary Branch Assignment",
       },
       component: () =>
-        import(
-          "pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"
-        ),
+        import("pages/Employee/TemporaryBranchAssignment/BranchAssignmentEdit.vue"),
     },
     // //da entry
     {

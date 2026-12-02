@@ -28,7 +28,7 @@ const getDetails = async () => {
 
     const response = await fetchData(
       { dateFrom: utility.dateFilter.from, dateTo: utility.dateFilter.to },
-      "dashboard"
+      "dashboard",
     );
 
     utility.data.rows = utility.data.dump = response.data;
@@ -169,7 +169,7 @@ watch(
     }
     await getDetails();
     return;
-  }
+  },
 );
 </script>
 <template>

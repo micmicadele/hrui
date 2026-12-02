@@ -50,7 +50,6 @@ const updateData = async () => {
 
     link.dashboard_page();
   } catch (error) {
-
     $q.notify({
       type: "negative",
       message: `${error?.response?.data?.message ?? "Error updating WAIR details."}`,
@@ -80,12 +79,24 @@ onMounted(async () => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
 
-    <WAIRForm :data="details" :action="updateData" :dialog="dialog" :submitting="pageLoaded" />
+    <WAIRForm
+      :data="details"
+      :action="updateData"
+      :dialog="dialog"
+      :submitting="pageLoaded"
+    />
     <LoadingComponent :isSubmitting="!pageLoaded" />
   </PageWrapper>
 </template>

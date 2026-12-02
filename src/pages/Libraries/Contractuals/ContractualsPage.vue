@@ -53,7 +53,7 @@ watch(
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.type == newVal);
     }
-  }
+  },
 );
 
 const tagAsInactive = async () => {
@@ -130,7 +130,7 @@ watch(
 
     formData.dateFrom = from.format("YYYY-MM-DD");
     formData.dateTo = to.format("YYYY-MM-DD");
-  }
+  },
 );
 
 const extractLogs = async (type) => {
@@ -143,10 +143,7 @@ const extractLogs = async (type) => {
     });
 
     if (type == "print") {
-      openBlobUrl(
-        response,
-        "contractual_logs_" + formData.Employee
-      );
+      openBlobUrl(response, "contractual_logs_" + formData.Employee);
     } else {
       //csv
       exportDataToCSV(response, "contractual_logs_" + formData.Employee);

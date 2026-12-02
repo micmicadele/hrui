@@ -99,7 +99,7 @@ watch(
     if (newVal != "") {
       await getApproverDetails();
     }
-  }
+  },
 );
 
 onMounted(async () => {

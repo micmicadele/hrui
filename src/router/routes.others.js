@@ -42,9 +42,7 @@ export const others = {
         title: "Edited Change Rest Days for Approval",
       },
       component: () =>
-        import(
-          "pages/Utility/AttendanceEvaluator/Approval/PendingApprovals.vue"
-        ),
+        import("pages/Utility/AttendanceEvaluator/Approval/PendingApprovals.vue"),
     },
     //
     {
@@ -78,9 +76,7 @@ export const others = {
         title: "Refinalization Requests for Approval",
       },
       component: () =>
-        import(
-          "pages/Utility/ExtractionOfAttendance/Approval/PendingApprovals.vue"
-        ),
+        import("pages/Utility/ExtractionOfAttendance/Approval/PendingApprovals.vue"),
     },
     {
       path: "/others/request-for-email/:type/:empid",

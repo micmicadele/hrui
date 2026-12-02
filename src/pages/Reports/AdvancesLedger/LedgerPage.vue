@@ -80,7 +80,7 @@ const printDetails = async (row) => {
 
     openBlobUrl(
       response,
-      "advances-ledger" + formData.empid + "-" + formData.id
+      "advances-ledger" + formData.empid + "-" + formData.id,
     );
   } catch (error) {
     $q.notify({

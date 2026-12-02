@@ -30,7 +30,7 @@ const popupData = reactive({
 const viewStatus = async () => {
   try {
     const response = await salaryEntryStore.getSalaryInfo(
-      selectedRow.value.EmpID
+      selectedRow.value.EmpID,
     );
 
     popupData.currentData = response;
@@ -79,7 +79,7 @@ watch(
     } else {
       rows.value = dump_val.value;
     }
-  }
+  },
 );
 
 const uploadExcel = async () => {
@@ -102,7 +102,7 @@ const uploadExcel = async () => {
   try {
     const response = await salaryEntryStore.uploadExcelFile(
       formData,
-      excel_upload_dialog.type
+      excel_upload_dialog.type,
     );
     $q.notify({
       type: "positive",

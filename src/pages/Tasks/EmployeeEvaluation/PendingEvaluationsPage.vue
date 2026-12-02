@@ -81,7 +81,7 @@ const getHeaderId = (row) =>
 
 const getForwardTo = (row) =>
   Number(
-    row.forwardto ?? row.Forwardto ?? row.forward_to ?? row.ForwardTo ?? 0
+    row.forwardto ?? row.Forwardto ?? row.forward_to ?? row.ForwardTo ?? 0,
   );
 
 const isPostedAssessmentForEmployee = (row) =>
@@ -149,11 +149,11 @@ const loadPendingAssessments = async () => {
         forwardto: loggedEmployeeId.value,
         posted: 1,
         sort: "postdate_desc",
-      }
+      },
     );
 
     rows.value = sortByLatestPostDate(data).filter(
-      isPostedAssessmentForEmployee
+      isPostedAssessmentForEmployee,
     );
   } catch (error) {
     notifyError(error, "Unable to load pending evaluations.");

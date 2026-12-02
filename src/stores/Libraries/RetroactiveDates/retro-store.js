@@ -13,18 +13,18 @@ export const useRetroactiveStore = defineStore(storeName, () => {
   const saveEntry = (formData) =>
     retroactiveService.postToPath(
       `/api/libraries/retroactive-dates/save`,
-      formData
+      formData,
     );
 
   const cancelEntry = (formData) =>
     retroactiveService.postToPath(
       `/api/libraries/retroactive-dates/cancel`,
-      formData
+      formData,
     );
 
   const showDetails = (id) => {
     return retroactiveService.fetchOneFromPath(
-      `/api/libraries/retroactive-dates/${id}`
+      `/api/libraries/retroactive-dates/${id}`,
     );
   };
 

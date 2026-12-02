@@ -84,7 +84,12 @@ const emit = defineEmits([
           >
             <q-tooltip>View Filing Requests</q-tooltip>
           </q-btn>
-          <q-btn dense flat icon="arrow_outward" @click="() => console.log(props.row)">
+          <q-btn
+            dense
+            flat
+            icon="arrow_outward"
+            @click="() => console.log(props.row)"
+          >
             <q-tooltip>Generate Memo</q-tooltip>
           </q-btn>
         </q-td>

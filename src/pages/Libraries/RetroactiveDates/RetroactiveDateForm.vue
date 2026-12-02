@@ -44,7 +44,7 @@ watch(
       const startDate = moment(newVal, "YYYY/MM/DD");
       data.value.date_to = startDate.clone().format("YYYY/MM/DD");
     }
-  }
+  },
 );
 </script>
 <template>

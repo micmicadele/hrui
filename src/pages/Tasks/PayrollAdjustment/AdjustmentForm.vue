@@ -79,12 +79,12 @@ const filterFn = (val, update, abort, type) => {
       case "adjustment":
         select_props.adjustment_types =
           select_props.adjustment_types_copy.filter(
-            (v) => v.Description.toLocaleLowerCase().indexOf(needle) > -1
+            (v) => v.Description.toLocaleLowerCase().indexOf(needle) > -1,
           );
         break;
       case "overtime":
         select_props.overtime_types = select_props.overtime_types_copy.filter(
-          (v) => v.OvDesc.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.OvDesc.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
     }
@@ -169,7 +169,7 @@ watch(
         await getOvertimeTypes();
       }
     }
-  }
+  },
 );
 
 const checkIfMinDay = (adjid) => {
@@ -209,7 +209,7 @@ const computeOvertime = (particulars, rate, overtime_code) => {
   if (emp_details.LevelID == 3 || emp_details.LevelID == 4) {
     //ot details
     const overtime_details = select_props.overtime_types_copy.filter(
-      (obj) => obj.OvID === overtime_code
+      (obj) => obj.OvID === overtime_code,
     );
 
     data.value.otdetails = overtime_details[0]?.OvDesc;
@@ -412,8 +412,8 @@ onMounted(async () => {
             data.type == 'min'
               ? 'Minute(s)'
               : data.type == 'day'
-              ? 'Day(s)'
-              : 'Minute(s) / Day(s)'
+                ? 'Day(s)'
+                : 'Minute(s) / Day(s)'
           "
           v-model="data.particular"
         />

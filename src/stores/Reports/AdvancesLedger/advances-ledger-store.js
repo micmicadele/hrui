@@ -7,7 +7,7 @@ const storeName = "advances";
 export const useAdvancesLedgerStore = defineStore(storeName, () => {
   const getAdvances = async (empid, userID) => {
     const response = await api.get(
-      `/api/reports/advances/get-advances/${empid}/${userID}`
+      `/api/reports/advances/get-advances/${empid}/${userID}`,
     );
 
     const { data } = response;

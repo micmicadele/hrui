@@ -57,7 +57,7 @@ const filterFn = (val, update, abort, type, key) => {
     const needle = val.toLocaleLowerCase();
 
     options[type].main = options[type].dup.filter(
-      (v) => v[key].toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v[key].toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -91,7 +91,7 @@ watch(
         data.value.chkby = "SAYCO, NINO SORIANO";
         break;
     }
-  }
+  },
 );
 
 watch(
@@ -107,7 +107,7 @@ watch(
         data.value.approveby = "CABANGON, DANNICA NICOLE A.";
         break;
     }
-  }
+  },
 );
 
 const jdDialogDetails = reactive({
@@ -124,7 +124,7 @@ const handlePositionChange = async (e) => {
   if (selectedPosition) {
     try {
       const response = await utilityStore.getJobDescription(
-        selectedPosition.PosID
+        selectedPosition.PosID,
       );
 
       //add data to dialog

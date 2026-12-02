@@ -1,0 +1,38 @@
+export const columns = [
+  // {
+  //   name: "no",
+  //   required: true,
+  //   label: "#",
+  //   align: "left",
+  //   field: "no",
+  //   format: (val) => `${val}`,
+  //   sortable: true,
+  // },
+  {
+    name: "UserID",
+    required: true,
+    label: "User ID",
+    align: "left",
+    field: "UserID",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "Wname",
+    required: true,
+    label: "Name",
+    align: "left",
+    field: "Wname",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+  {
+    name: "DateTime",
+    required: true,
+    label: "Date and Time",
+    align: "left",
+    field: "DateTime",
+    format: (val) => `${val}`,
+    sortable: true,
+  },
+];

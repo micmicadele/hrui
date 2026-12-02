@@ -32,7 +32,7 @@ export const useUtilityStore = defineStore(storeName, () => {
       (employee) => ({
         ...employee,
         exclude_bond: false,
-      })
+      }),
     );
 
   const getAllEmployees = async () => fetchUtilityLibraryData("employees-all");
@@ -76,7 +76,7 @@ export const useUtilityStore = defineStore(storeName, () => {
       await fetchStaffByLevels({
         levelIds: [3],
         employeeIds: [empid],
-      })
+      }),
     );
 
   const getSupervisoryEmployees = async () =>
@@ -87,13 +87,13 @@ export const useUtilityStore = defineStore(storeName, () => {
       await fetchStaffByLevels({
         levelIds: [3, 4],
         employeeIds: managers,
-      })
+      }),
     );
 
   const saveImageUrl = async (formData) => {
     const response = await api.post(
       `api/utility/libraries/image-src/save`,
-      formData
+      formData,
     );
 
     return response;

@@ -116,10 +116,10 @@ const getDetails = async () => {
       levelID == 1
         ? "Executive"
         : levelID == 2
-        ? "Managerial"
-        : levelID == 3
-        ? "Supervisory"
-        : "Rank & File";
+          ? "Managerial"
+          : levelID == 3
+            ? "Supervisory"
+            : "Rank & File";
   }
 
   pageLoaded.value = true;
@@ -145,10 +145,10 @@ const update = async () => {
       details.levelOfEmployement == "Executive"
         ? 1
         : details.levelOfEmployement == "Managerial"
-        ? 2
-        : details.levelOfEmployement == "Supervisory"
-        ? 3
-        : 4,
+          ? 2
+          : details.levelOfEmployement == "Supervisory"
+            ? 3
+            : 4,
     ...details,
   };
   if (details.branch == "") {

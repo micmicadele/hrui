@@ -21,7 +21,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     options.value = employees.value.filter(
-      (v) => v.name.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.name.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -32,9 +32,21 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <q-select use-input outlined class="col-xs-12 col-md-6 q-py-md q-px-md" :options="options" hide-selected fill-input
-    label="Employees with suspension." v-model="data.EmpID" @filter="filterFn" option-label="name" option-value="EmpID"
-    emit-value map-options>
+  <q-select
+    use-input
+    outlined
+    class="col-xs-12 col-md-6 q-py-md q-px-md"
+    :options="options"
+    hide-selected
+    fill-input
+    label="Employees with suspension."
+    v-model="data.EmpID"
+    @filter="filterFn"
+    option-label="name"
+    option-value="EmpID"
+    emit-value
+    map-options
+  >
     <template v-slot:no-option>
       <q-item>
         <q-item-section class="text-black"> No results </q-item-section>

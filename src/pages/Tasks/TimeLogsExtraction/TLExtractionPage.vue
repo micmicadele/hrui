@@ -16,7 +16,6 @@ const branch = ref([]);
 const filtredBranch = ref([]);
 const selectedBranch = ref(null);
 const extracting = ref(false);
-
 const fetchBranches = async () => {
   const response = await utilityStore.getAllBranches("all");
   branch.value = response;
@@ -46,7 +45,7 @@ const filterBranch = (val, update) => {
   }
   update(() => {
     const filtered = branch.value.filter((b) =>
-      b.brloc.toLowerCase().includes(val.toLowerCase())
+      b.brloc.toLowerCase().includes(val.toLowerCase()),
     );
     filtredBranch.value = filtered;
     return filtered;
@@ -85,7 +84,7 @@ const Extract = async () => {
     const response = await tlExtractStore.extract(
       selectedBranch.value,
       dateFrom.value,
-      dateTo.value
+      dateTo.value,
     );
 
     console.log(response);
@@ -112,14 +111,37 @@ onMounted(fetchBranches);
     <PageTitle />
     <CardContainer>
       <div class="row">
-        <q-select hide-selected use-input fill-input emit-value map-options label="Branch" option-label="brloc"
-          option-value="brcode" v-model="selectedBranch" outlined clearable @filter="filterBranch"
-          :options="filtredBranch" class="col-xs-12 col-md-4 q-py-md q-px-md" />
+        <q-select
+          hide-selected
+          use-input
+          fill-input
+          emit-value
+          map-options
+          label="Branch"
+          option-label="brloc"
+          option-value="brcode"
+          v-model="selectedBranch"
+          outlined
+          clearable
+          @filter="filterBranch"
+          :options="filtredBranch"
+          class="col-xs-12 col-md-4 q-py-md q-px-md"
+        />
 
-        <q-input outlined label="Date From" class="col-xs-12 col-md-4 q-pa-md" v-model="dateFrom" clearable>
+        <q-input
+          outlined
+          label="Date From"
+          class="col-xs-12 col-md-4 q-pa-md"
+          v-model="dateFrom"
+          clearable
+        >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-date v-model="dateFrom" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -130,10 +152,20 @@ onMounted(fetchBranches);
           </template>
         </q-input>
 
-        <q-input outlined label="Date To" class="col-xs-12 col-md-4 q-pa-md" v-model="dateTo" clearable>
+        <q-input
+          outlined
+          label="Date To"
+          class="col-xs-12 col-md-4 q-pa-md"
+          v-model="dateTo"
+          clearable
+        >
           <template v-slot:prepend>
             <q-icon name="event" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-date v-model="dateTo" mask="YYYY-MM-DD">
                   <div class="row items-center justify-end">
                     <q-btn v-close-popup label="Close" color="primary" flat />
@@ -146,7 +178,12 @@ onMounted(fetchBranches);
       </div>
 
       <div align="right">
-        <q-btn label="Extract" color="primary" :loading="extracting" @click="Extract" />
+        <q-btn
+          label="Extract"
+          color="primary"
+          :loading="extracting"
+          @click="Extract"
+        />
       </div>
     </CardContainer>
   </PageWrapper>

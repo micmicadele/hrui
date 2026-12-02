@@ -41,7 +41,7 @@ export const fetchBranches = async ({
   scope = "all",
 } = {}) => {
   const { data } = await apiClient.get(
-    `/api/utility/libraries/branches/${employeeId}/${scope}`
+    `/api/utility/libraries/branches/${employeeId}/${scope}`,
   );
 
   return toArray(data);
@@ -54,7 +54,7 @@ export const fetchTimeSchedules = async () => {
 
 export const fetchLoanSubTypes = async (type) => {
   const { data } = await apiClient.get(
-    `/api/utility/libraries/loan-sub-types/${type}`
+    `/api/utility/libraries/loan-sub-types/${type}`,
   );
 
   return toArray(data);
@@ -79,7 +79,7 @@ export const fetchAttendanceCutoffs = async () => {
 export const fetchBranchEmployees = async (formData) => {
   const { data } = await apiClient.post(
     `/api/utility/libraries/branch/employees`,
-    formData
+    formData,
   );
 
   return toArray(data);

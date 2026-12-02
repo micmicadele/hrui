@@ -47,7 +47,6 @@ defineProps({
       <PresenceCard :people="content.onlinePeople" />
     </div>
   </div>
-
 </template>
 
 <style scoped>

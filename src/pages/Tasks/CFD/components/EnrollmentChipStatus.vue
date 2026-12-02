@@ -17,12 +17,7 @@ defineProps({
   <q-chip color="green" size="12px" text-color="white" v-show="status === 1">
     Enrolled
   </q-chip>
-  <q-chip
-    color="grey"
-    size="12px"
-    text-color="white"
-    v-show="status === 2"
-  >
+  <q-chip color="grey" size="12px" text-color="white" v-show="status === 2">
     Not Yet Enrolled
   </q-chip>
   <q-chip color="red" size="12px" text-color="white" v-show="status === 3">

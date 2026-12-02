@@ -79,7 +79,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     data_dump["dump_val"] = data_dump["employees"].filter(
-      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.Wname.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };
@@ -296,7 +296,7 @@ const printOBT = async () => {
   try {
     const obt_response = await lvobotwfhStore.printOBTForm(
       row_val.value,
-      EmpID
+      EmpID,
     );
     openBlobUrl(obt_response, `OBT_FORM_PRINT_#${row_val.value}`);
   } catch (error) {
@@ -321,7 +321,7 @@ const printAll = async () => {
     const response = await lvobotwfhStore.printAll(formData);
     openBlobUrl(
       response,
-      `print-filed-lvobotwfh-${formData.Employee}-${formData.Type}`
+      `print-filed-lvobotwfh-${formData.Employee}-${formData.Type}`,
     );
   } catch (error) {
     notifyError(error, "Failed to print, please try again.");
@@ -360,7 +360,7 @@ watch(
       const endDate = startDate.clone().endOf("month").format("YYYY/MM/DD");
       lvobotwfh.end_date = endDate;
     }
-  }
+  },
 );
 
 watch(
@@ -369,7 +369,7 @@ watch(
     if (newVal != "") {
       data_dump.row = [];
     }
-  }
+  },
 );
 
 onMounted(async () => {
@@ -561,14 +561,14 @@ onMounted(async () => {
                       : "No Arrival Date Set"
                     : newDateTimeForMonitoring(props.row.second_date))
                 : lvobotwfh.Type === "LV" ||
-                  lvobotwfh.Type === "LTCONSIDERATION" ||
-                  lvobotwfh.Type === "WFH"
-                ? newDateForMonitoring(props.row.first_date) +
-                  " | " +
-                  newDateForMonitoring(props.row.second_date)
-                : newDateTimeForMonitoring(props.row.first_date) +
-                  " | " +
-                  newDateTimeForMonitoring(props.row.second_date)
+                    lvobotwfh.Type === "LTCONSIDERATION" ||
+                    lvobotwfh.Type === "WFH"
+                  ? newDateForMonitoring(props.row.first_date) +
+                    " | " +
+                    newDateForMonitoring(props.row.second_date)
+                  : newDateTimeForMonitoring(props.row.first_date) +
+                    " | " +
+                    newDateTimeForMonitoring(props.row.second_date)
             }}
           </q-td>
         </template>

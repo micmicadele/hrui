@@ -113,7 +113,10 @@ const storeData = async () => {
   const presentAddressPhoto = getUploadFile(data.presentAddressPhoto);
   const provincialAddressPhoto = getUploadFile(data.provincialAddressPhoto);
 
-  if (!presentAddressPhoto && !missingPhotoFields.includes("Present Address Photo")) {
+  if (
+    !presentAddressPhoto &&
+    !missingPhotoFields.includes("Present Address Photo")
+  ) {
     missingPhotoFields.push("Present Address Photo");
   }
 

@@ -250,7 +250,7 @@ const storeData = async () => {
   try {
     const response = await infoSheetStore.updateEmployeeInformation(
       formData,
-      details.EmpID
+      details.EmpID,
     );
 
     $q.notify({

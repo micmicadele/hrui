@@ -212,25 +212,29 @@ const sortJobDescriptionRows = (rows) =>
   [...rows].sort(
     (first, second) =>
       getJobDescriptionOrder(first) - getJobDescriptionOrder(second) ||
-      Number(first?.id || first?.ID || 0) - Number(second?.id || second?.ID || 0)
+      Number(first?.id || first?.ID || 0) -
+        Number(second?.id || second?.ID || 0),
   );
 
 const buildJobDescriptionHierarchy = (rows) => {
   const parents = sortJobDescriptionRows(
     rows.filter(
-      (row) => getJobDescriptionType(row) === 1 || getJobDescriptionHead(row) === 0
-    )
+      (row) =>
+        getJobDescriptionType(row) === 1 || getJobDescriptionHead(row) === 0,
+    ),
   );
   const children = rows.filter(
-    (row) => getJobDescriptionType(row) === 2 && getJobDescriptionHead(row) !== 0
+    (row) =>
+      getJobDescriptionType(row) === 2 && getJobDescriptionHead(row) !== 0,
   );
 
   return parents.map((parent) => ({
     ...parent,
     children: sortJobDescriptionRows(
       children.filter(
-        (child) => getJobDescriptionHead(child) === Number(parent.id || parent.ID)
-      )
+        (child) =>
+          getJobDescriptionHead(child) === Number(parent.id || parent.ID),
+      ),
     ),
   }));
 };
@@ -280,7 +284,7 @@ const sortedJobDescriptionHierarchy = computed(() =>
   sortJobDescriptionRows(jobDescriptionHierarchy.value).map((parent) => ({
     ...parent,
     children: sortJobDescriptionRows(parent.children || []),
-  }))
+  })),
 );
 
 const getEmployeeId = (employee) =>
@@ -372,7 +376,8 @@ const normalizePeriodValue = (period) => String(period || "").slice(0, 7);
 const positionChangeMessage =
   "This employee's current position is different from the previous evaluation.";
 
-const getEmployeeReviewKey = (employee) => String(getEmployeeId(employee) || "");
+const getEmployeeReviewKey = (employee) =>
+  String(getEmployeeId(employee) || "");
 
 const getResponsibilityText = (responsibility) =>
   typeof responsibility === "object"
@@ -439,7 +444,8 @@ const getResponsibilityChildren = (responsibility, parentUid = null) => {
 
   return toArray(children)
     .filter((child) => {
-      const childUid = child?.uid || child?.UID || child?.id || child?.ID || null;
+      const childUid =
+        child?.uid || child?.UID || child?.id || child?.ID || null;
 
       return (
         String(getResponsibilityText(child) || "").trim() &&
@@ -481,16 +487,16 @@ const getLatestPreviousEvaluation = (rows = []) => {
 
   return candidates.sort((first, second) =>
     normalizePeriodValue(second?.Endperiod || second?.endperiod).localeCompare(
-      normalizePeriodValue(first?.Endperiod || first?.endperiod)
-    )
+      normalizePeriodValue(first?.Endperiod || first?.endperiod),
+    ),
   )[0];
 };
 
 const sortEvaluationsNewestFirst = (rows = []) =>
   [...rows].sort((first, second) =>
     normalizePeriodValue(second?.Endperiod || second?.endperiod).localeCompare(
-      normalizePeriodValue(first?.Endperiod || first?.endperiod)
-    )
+      normalizePeriodValue(first?.Endperiod || first?.endperiod),
+    ),
   );
 
 const getEvaluationPeriodFrom = (evaluation) =>
@@ -501,7 +507,7 @@ const getEvaluationPeriodFrom = (evaluation) =>
       evaluation?.start_period ||
       evaluation?.period_from ||
       evaluation?.PeriodFrom ||
-      evaluation?.from
+      evaluation?.from,
   );
 
 const getEvaluationPeriodTo = (evaluation) =>
@@ -512,7 +518,7 @@ const getEvaluationPeriodTo = (evaluation) =>
       evaluation?.end_period ||
       evaluation?.period_to ||
       evaluation?.PeriodTo ||
-      evaluation?.to
+      evaluation?.to,
   );
 
 const isSelectedSourcePeriodEvaluation = (evaluation) => {
@@ -530,22 +536,21 @@ const isSelectedSourcePeriodEvaluation = (evaluation) => {
 
 const getEvaluationPeriodPosition = (evaluation) => ({
   id: getEmployeePositionId(evaluation),
-  name:
-    getReviewPositionValue(evaluation, [
-      "Position",
-      "position",
-      "positn",
-      "Positn",
-      "position_name",
-      "PositionName",
-      "positionName",
-      "position_title",
-      "PositionTitle",
-      "job_title",
-      "JobTitle",
-      "designation",
-      "Designation",
-    ]),
+  name: getReviewPositionValue(evaluation, [
+    "Position",
+    "position",
+    "positn",
+    "Positn",
+    "position_name",
+    "PositionName",
+    "positionName",
+    "position_title",
+    "PositionTitle",
+    "job_title",
+    "JobTitle",
+    "designation",
+    "Designation",
+  ]),
 });
 
 const getCurrentPositionForCopySource = (employee) => ({
@@ -562,7 +567,9 @@ const hasSamePeriodPosition = (sourcePosition, candidatePosition) => {
   }
 
   const sourcePositionName = normalizePositionMatchValue(sourcePosition?.name);
-  const candidatePositionName = normalizePositionMatchValue(candidatePosition?.name);
+  const candidatePositionName = normalizePositionMatchValue(
+    candidatePosition?.name,
+  );
 
   return (
     Boolean(sourcePositionName && candidatePositionName) &&
@@ -575,7 +582,7 @@ const hasSamePeriodPosition = (sourcePosition, candidatePosition) => {
 const hasPeriodPosition = (position) =>
   Boolean(
     normalizePositionId(position?.id) ||
-      normalizePositionMatchValue(position?.name)
+    normalizePositionMatchValue(position?.name),
   );
 
 const getEvaluationFormPayload = async (headId) => {
@@ -585,7 +592,7 @@ const getEvaluationFormPayload = async (headId) => {
 
   if (!evaluationFormPayloadCache.has(headId)) {
     const formResponse = await api.get(
-      `/api/tasks/evaluation-monitoring/form/${headId}`
+      `/api/tasks/evaluation-monitoring/form/${headId}`,
     );
 
     evaluationFormPayloadCache.set(headId, formResponse.data);
@@ -623,7 +630,8 @@ const buildPositionProfileResponsibilities = (review) =>
           source_uid: child.sourceUid || null,
           head: responsibility.sourceUid || null,
           parent_uid: responsibility.sourceUid || null,
-          parent_client_key: responsibility.clientKey || child.parentClientKey || null,
+          parent_client_key:
+            responsibility.clientKey || child.parentClientKey || null,
           is_new: !child.sourceUid,
           action: child.sourceUid ? "update" : "insert",
           order: childIndex + 1,
@@ -638,12 +646,17 @@ const mapJobDescriptionHierarchyToResponsibilities = (hierarchy = []) =>
     .map((parent) => ({
       text: getJobDescriptionText(parent),
       uid: parent?.uid || parent?.id || parent?.UID || parent?.ID || null,
-      ordinal: parent?.ordinal || parent?.order || parent?.Ordinal || parent?.Order,
+      ordinal:
+        parent?.ordinal || parent?.order || parent?.Ordinal || parent?.Order,
       children: toArray(parent.children).map((child) => ({
         text: getJobDescriptionText(child),
         uid: child?.uid || child?.id || child?.UID || child?.ID || null,
         ordinal:
-          child?.ordinal || child?.order || child?.Ordinal || child?.Order || null,
+          child?.ordinal ||
+          child?.order ||
+          child?.Ordinal ||
+          child?.Order ||
+          null,
       })),
     }))
     .filter((responsibility) => responsibility.text);
@@ -667,14 +680,14 @@ const getPreviousJobDescriptionFromPayload = (payload) => {
 
   if (typeof value === "string") {
     return splitJobDescriptionResponsibilities(value).map(
-      (responsibility) => responsibility.text
+      (responsibility) => responsibility.text,
     );
   }
 
   if (Array.isArray(value)) {
     if (value.some(hasJobDescriptionHierarchyFields)) {
       return mapJobDescriptionHierarchyToResponsibilities(
-        normalizeJobDescriptionPayload(value)
+        normalizeJobDescriptionPayload(value),
       );
     }
 
@@ -683,7 +696,7 @@ const getPreviousJobDescriptionFromPayload = (payload) => {
 
   if (Array.isArray(value?.rows) || Array.isArray(value?.hierarchy)) {
     return mapJobDescriptionHierarchyToResponsibilities(
-      normalizeJobDescriptionPayload(value)
+      normalizeJobDescriptionPayload(value),
     );
   }
 
@@ -694,25 +707,22 @@ const getPreviousEvaluationFormResponsibilities = (payload) =>
   (payload?.professionalSkills || [])
     .map((section) => {
       const source = section?.parent || section?.items?.[0] || section || {};
-      const children = toArray(section?.children || section?.items || [])
-        .filter((item) => {
-          const itemUid = item?.uid || item?.UID || item?.id || item?.ID || null;
-          const parentUid =
-            source?.uid || source?.UID || source?.id || source?.ID || null;
+      const children = toArray(
+        section?.children || section?.items || [],
+      ).filter((item) => {
+        const itemUid = item?.uid || item?.UID || item?.id || item?.ID || null;
+        const parentUid =
+          source?.uid || source?.UID || source?.id || source?.ID || null;
 
-          return (
-            !item?.is_parent &&
-            (!parentUid || String(itemUid) !== String(parentUid)) &&
-            String(getResponsibilityText(item) || "").trim()
-          );
-        });
+        return (
+          !item?.is_parent &&
+          (!parentUid || String(itemUid) !== String(parentUid)) &&
+          String(getResponsibilityText(item) || "").trim()
+        );
+      });
 
       return {
-        text:
-          section?.title ||
-          source?.attribute ||
-          source?.Attribute ||
-          "",
+        text: section?.title || source?.attribute || source?.Attribute || "",
         uid: source?.uid || source?.UID || source?.id || source?.ID || null,
         ordinal:
           section?.ordinal ||
@@ -781,12 +791,12 @@ const setReviewResponsibilities = (review, responsibilities) => {
     .map((responsibility) =>
       typeof responsibility === "object"
         ? responsibility
-        : String(responsibility || "").trim()
+        : String(responsibility || "").trim(),
     )
     .filter((responsibility) =>
       typeof responsibility === "object"
         ? String(getResponsibilityText(responsibility) || "").trim()
-        : responsibility
+        : responsibility,
     )
     .map(createJdResponsibility);
   review.removedResponsibilities = [];
@@ -800,7 +810,7 @@ const copyResponsibilitiesForNewEvaluation = (responsibilities = []) =>
         String(getResponsibilityText(responsibility) || ""),
         {
           clientKey: `copied-parent-${Date.now()}-${Math.random()}`,
-        }
+        },
       );
 
       parent.sourceUid = null;
@@ -813,7 +823,7 @@ const copyResponsibilitiesForNewEvaluation = (responsibilities = []) =>
             {
               clientKey: `copied-child-${Date.now()}-${Math.random()}`,
               parentClientKey: parent.clientKey,
-            }
+            },
           );
 
           copiedChild.sourceUid = null;
@@ -852,11 +862,11 @@ const getSelectedSourcePeriodEvaluation = async (employee) => {
   }
 
   const historyResponse = await api.get(
-    `/api/tasks/evaluation-monitoring/employee-history/${empid}`
+    `/api/tasks/evaluation-monitoring/employee-history/${empid}`,
   );
-  const evaluation = sortEvaluationsNewestFirst(toArray(historyResponse.data)).find(
-    isSelectedSourcePeriodEvaluation
-  );
+  const evaluation = sortEvaluationsNewestFirst(
+    toArray(historyResponse.data),
+  ).find(isSelectedSourcePeriodEvaluation);
 
   if (!evaluation) {
     sourcePeriodEvaluationCache.set(cacheKey, null);
@@ -877,14 +887,11 @@ const getSelectedSourcePeriodEvaluation = async (employee) => {
 
 const getSourcePeriodResponsibilitiesForEmployee = async (
   employee,
-  sourcePosition
+  sourcePosition,
 ) => {
   const periodEvaluation = await getSelectedSourcePeriodEvaluation(employee);
 
-  if (
-    !periodEvaluation ||
-    !periodEvaluation.headId
-  ) {
+  if (!periodEvaluation || !periodEvaluation.headId) {
     return null;
   }
 
@@ -900,12 +907,12 @@ const getSourcePeriodResponsibilitiesForEmployee = async (
   if (!evaluationFormResponsibilitiesCache.has(periodEvaluation.headId)) {
     evaluationFormResponsibilitiesCache.set(
       periodEvaluation.headId,
-      getPreviousEvaluationFormResponsibilities(formPayload)
+      getPreviousEvaluationFormResponsibilities(formPayload),
     );
   }
 
   const responsibilities = evaluationFormResponsibilitiesCache.get(
-    periodEvaluation.headId
+    periodEvaluation.headId,
   );
 
   if (!responsibilities.length) {
@@ -917,7 +924,9 @@ const getSourcePeriodResponsibilitiesForEmployee = async (
     headId: periodEvaluation.headId,
     responsibilities,
     evaluationType:
-      periodEvaluation.evaluation?.Type || periodEvaluation.evaluation?.type || "",
+      periodEvaluation.evaluation?.Type ||
+      periodEvaluation.evaluation?.type ||
+      "",
     periodTo:
       periodEvaluation.evaluation?.Endperiod ||
       periodEvaluation.evaluation?.endperiod ||
@@ -953,9 +962,8 @@ const loadSamePositionJdSources = async (employee) => {
   review.samePositionSource = null;
 
   try {
-    const selectedPeriodEvaluation = await getSelectedSourcePeriodEvaluation(
-      employee
-    );
+    const selectedPeriodEvaluation =
+      await getSelectedSourcePeriodEvaluation(employee);
 
     if (!selectedPeriodEvaluation?.headId) {
       review.samePositionSourceError =
@@ -973,15 +981,15 @@ const loadSamePositionJdSources = async (employee) => {
 
     const candidates = getSourceEmployeePool().filter(
       (candidate) =>
-        String(getEmployeeId(candidate) || "") !== currentEmployeeId
+        String(getEmployeeId(candidate) || "") !== currentEmployeeId,
     );
     const results = await Promise.allSettled(
       candidates.map((candidate) =>
         getSourcePeriodResponsibilitiesForEmployee(
           candidate,
-          sourcePeriodPosition
-        )
-      )
+          sourcePeriodPosition,
+        ),
+      ),
     );
 
     review.samePositionSources = results
@@ -1042,7 +1050,7 @@ const copyJdFromSamePositionSource = (employee) => {
   }
 
   review.responsibilities = copyResponsibilitiesForNewEvaluation(
-    source.responsibilities
+    source.responsibilities,
   );
   review.removedResponsibilities = [];
   review.positionMismatchResolution = "copy";
@@ -1138,7 +1146,9 @@ const openDeleteParentDialog = (employee, parentIndex) => {
   jdDialog.childIndex = -1;
   jdDialog.text = parent.text || "";
   jdDialog.parentText = "";
-  jdDialog.deleteMode = parent.children?.length ? "with-children" : "parent-only";
+  jdDialog.deleteMode = parent.children?.length
+    ? "with-children"
+    : "parent-only";
 };
 
 const addRemovedJdResponsibility = (review, removed) => {
@@ -1230,7 +1240,7 @@ const saveJdDialog = () => {
         createJdResponsibility(text, {
           parentUid: parent.sourceUid || parent.id,
           parentClientKey: parent.clientKey || parent.id,
-        })
+        }),
       );
       review.childParentId = parent.id;
     }
@@ -1259,7 +1269,7 @@ const saveJdDialog = () => {
     removeJdResponsibility(
       jdDialog.employee,
       jdDialog.parentIndex,
-      jdDialog.deleteMode === "with-children"
+      jdDialog.deleteMode === "with-children",
     );
     resetJdDialog();
     return;
@@ -1274,7 +1284,7 @@ const buildModifiedJdRows = (employee, review) => {
   const headuid = firstAssignedEvaluatorId(
     common.firstEvaluator,
     common.secondEvaluator,
-    common.finalEvaluator
+    common.finalEvaluator,
   );
 
   return (review.responsibilities || [])
@@ -1308,7 +1318,8 @@ const buildModifiedJdRows = (employee, review) => {
           empid,
           head: responsibility.sourceUid || null,
           parent_uid: responsibility.sourceUid || null,
-          parent_client_key: responsibility.clientKey || child.parentClientKey || null,
+          parent_client_key:
+            responsibility.clientKey || child.parentClientKey || null,
           code: 0,
           sub: 0,
           attribute: String(child.text || "").trim(),
@@ -1328,11 +1339,13 @@ const buildModifiedJdRows = (employee, review) => {
     .filter((row) => row.attribute);
 };
 
-const getEvaluationHeadId = (row) => row?.HeadID || row?.headid || row?.id || row?.ID;
+const getEvaluationHeadId = (row) =>
+  row?.HeadID || row?.headid || row?.id || row?.ID;
 
 const getCreatedEvaluationHeadIdFromResponse = (response) => {
   const payload = response?.data || {};
-  const source = payload?.data || payload?.evaluation || payload?.head || payload;
+  const source =
+    payload?.data || payload?.evaluation || payload?.head || payload;
 
   return getEvaluationHeadId(source);
 };
@@ -1351,7 +1364,7 @@ const findCreatedEvaluationHeadId = async (employee, response) => {
   }
 
   const historyResponse = await api.get(
-    `/api/tasks/evaluation-monitoring/employee-history/${empid}`
+    `/api/tasks/evaluation-monitoring/employee-history/${empid}`,
   );
   const targetType = normalizeEvaluationType(common.evaluationType);
   const targetPeriodTo = normalizePeriodValue(common.periodTo);
@@ -1376,14 +1389,18 @@ const buildAttributeSaveRows = (rows = []) =>
     accuracy: row?.accuracy || 0,
   }));
 
-const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => {
+const buildEvaluationSpecificJdSavePayload = (
+  formPayload,
+  employee,
+  review,
+) => {
   const existingSectionsByOrdinal = new Map(
     (formPayload?.professionalSkills || []).map((section, index) => {
       const source = section?.parent || section?.items?.[0] || section || {};
       const ordinal = Number(section?.ordinal || source?.ordinal || index + 1);
 
       return [ordinal, section];
-    })
+    }),
   );
   const professionalSkills = (review.responsibilities || [])
     .map((responsibility, index) => {
@@ -1397,10 +1414,11 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
           .map((item, childIndex) => [
             Number(item?.ordinal || item?.order || childIndex + 1),
             item,
-          ])
+          ]),
       );
       const attribute = String(responsibility.text || "").trim();
-      const parentUid = source?.uid || source?.UID || source?.id || source?.ID || null;
+      const parentUid =
+        source?.uid || source?.UID || source?.id || source?.ID || null;
 
       return {
         uid: responsibility.isNew ? null : parentUid,
@@ -1418,11 +1436,13 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
         children: (responsibility.children || [])
           .map((child, childIndex) => {
             const childAttribute = String(child.text || "").trim();
-            const parentReferenceUid = parentUid || responsibility.sourceUid || null;
+            const parentReferenceUid =
+              parentUid || responsibility.sourceUid || null;
             const childSourceOrdinal = Number(
-              child.sourceOrdinal || childIndex + 1
+              child.sourceOrdinal || childIndex + 1,
             );
-            const existingChild = existingChildrenByOrdinal.get(childSourceOrdinal);
+            const existingChild =
+              existingChildrenByOrdinal.get(childSourceOrdinal);
             const childUid = child.isNew
               ? null
               : existingChild?.uid ||
@@ -1459,7 +1479,9 @@ const buildEvaluationSpecificJdSavePayload = (formPayload, employee, review) => 
     UserID: emp_id,
     professionalSkills,
     workAttributes: buildAttributeSaveRows(formPayload?.workAttributes || []),
-    personalAttributes: buildAttributeSaveRows(formPayload?.personalAttributes || []),
+    personalAttributes: buildAttributeSaveRows(
+      formPayload?.personalAttributes || [],
+    ),
     jd_responsibilities: profileResponsibilities,
     removed_jd_responsibilities: review.removedResponsibilities || [],
     jd_override: {
@@ -1487,14 +1509,18 @@ const saveModifiedJdToCreatedEvaluation = async (employee, response) => {
   const headId = await findCreatedEvaluationHeadId(employee, response);
 
   if (!headId) {
-    throw new Error("Unable to find the created evaluation to save JD changes.");
+    throw new Error(
+      "Unable to find the created evaluation to save JD changes.",
+    );
   }
 
-  const formResponse = await api.get(`/api/tasks/evaluation-monitoring/form/${headId}`);
+  const formResponse = await api.get(
+    `/api/tasks/evaluation-monitoring/form/${headId}`,
+  );
   const payload = buildEvaluationSpecificJdSavePayload(
     formResponse.data,
     employee,
-    review
+    review,
   );
 
   await api.post(`/api/tasks/evaluation-monitoring/form/${headId}`, payload);
@@ -1576,7 +1602,8 @@ const getPostedStatus = (postDate) => {
 };
 
 const firstAssignedEvaluatorId = (...evaluatorIds) =>
-  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) || 0;
+  evaluatorIds.map((evaluatorId) => Number(evaluatorId || 0)).find(Boolean) ||
+  0;
 
 const closePopup = (popup) => {
   popup?.hide?.();
@@ -1598,20 +1625,19 @@ const loadOptions = async () => {
       finalEvaluatorResponse,
       branchResponse,
       departmentResponse,
-    ] =
-      await Promise.allSettled([
-        api.get("/api/utility/libraries/employees/Active"),
-        api.get("/api/utility/libraries/evaluators"),
-        api.get("/api/utility/libraries/final-evaluators"),
-        api.get("/api/utility/libraries/branches/0/all"),
-        api.get("/api/utility/libraries/departments"),
-      ]);
+    ] = await Promise.allSettled([
+      api.get("/api/utility/libraries/employees/Active"),
+      api.get("/api/utility/libraries/evaluators"),
+      api.get("/api/utility/libraries/final-evaluators"),
+      api.get("/api/utility/libraries/branches/0/all"),
+      api.get("/api/utility/libraries/departments"),
+    ]);
 
     if (employeeResponse.status === "fulfilled") {
       employees.value = toArray(employeeResponse.value.data);
     } else {
       const fallbackEmployees = await api.get(
-        "/api/utility/employee-information/get-all-employees/Active"
+        "/api/utility/employee-information/get-all-employees/Active",
       );
       employees.value = toArray(fallbackEmployees.data);
     }
@@ -1630,7 +1656,7 @@ const loadOptions = async () => {
     allBranchOptions.value =
       branchResponse.status === "fulfilled"
         ? toArray(branchResponse.value.data).map(
-            (branch) => branch.BrLoc || branch.brloc || branch.Branch || branch
+            (branch) => branch.BrLoc || branch.brloc || branch.Branch || branch,
           )
         : optionFromEmployees(getEmployeeBranch);
     branchOptions.value = [...allBranchOptions.value];
@@ -1643,7 +1669,7 @@ const loadOptions = async () => {
               department.department ||
               department.DeptName ||
               department.deptName ||
-              department
+              department,
           )
         : optionFromEmployees(getEmployeeDepartment);
     departmentOptions.value = [...allDepartmentOptions.value];
@@ -1661,7 +1687,7 @@ const filterEmployees = (value, update) => {
   update(() => {
     const needle = value.toLowerCase();
     const rows = employees.value.filter((employee) =>
-      getEmployeeName(employee).toLowerCase().includes(needle)
+      getEmployeeName(employee).toLowerCase().includes(needle),
     );
 
     employeeOptions.value = buildEmployeeOptions(rows);
@@ -1672,7 +1698,7 @@ const filterBranches = (value, update) => {
   update(() => {
     const needle = value.toLowerCase();
     branchOptions.value = allBranchOptions.value.filter((branch) =>
-      String(normalizeOption(branch)).toLowerCase().includes(needle)
+      String(normalizeOption(branch)).toLowerCase().includes(needle),
     );
   });
 };
@@ -1681,7 +1707,7 @@ const filterDepartments = (value, update) => {
   update(() => {
     const needle = value.toLowerCase();
     departmentOptions.value = allDepartmentOptions.value.filter((department) =>
-      String(normalizeOption(department)).toLowerCase().includes(needle)
+      String(normalizeOption(department)).toLowerCase().includes(needle),
     );
   });
 };
@@ -1690,19 +1716,19 @@ const filterEvaluatorOptions = (source, target) => (value, update) => {
   update(() => {
     const needle = value.toLowerCase();
     target.value = source.value.filter((option) =>
-      String(normalizeOption(option)).toLowerCase().includes(needle)
+      String(normalizeOption(option)).toLowerCase().includes(needle),
     );
   });
 };
 
 const filterEvaluators = filterEvaluatorOptions(
   allEvaluatorOptions,
-  evaluatorOptions
+  evaluatorOptions,
 );
 
 const filterFinalEvaluators = filterEvaluatorOptions(
   allFinalEvaluatorOptions,
-  finalEvaluatorOptions
+  finalEvaluatorOptions,
 );
 
 const resetJobDescriptionState = () => {
@@ -1768,7 +1794,7 @@ const loadJobDescriptionHierarchy = async (selectedOption) => {
       }
 
       response = await api.get(
-        `/api/tasks/organizational-chart/show-job-description/${empid}`
+        `/api/tasks/organizational-chart/show-job-description/${empid}`,
       );
     }
 
@@ -1784,7 +1810,7 @@ const loadJobDescriptionHierarchy = async (selectedOption) => {
     }
 
     jobDescriptionHierarchy.value = normalizeJobDescriptionPayload(
-      payload?.jd || payload
+      payload?.jd || payload,
     );
 
     if (!jobDescriptionHierarchy.value.length) {
@@ -1808,8 +1834,7 @@ const loadJobDescriptionHierarchy = async (selectedOption) => {
 
     jobDescriptionHierarchy.value = [];
     jobDescriptionError.value =
-      error?.response?.data?.message ||
-      "Unable to load the job description.";
+      error?.response?.data?.message || "Unable to load the job description.";
   } finally {
     if (requestId === jobDescriptionRequestId) {
       loadingJobDescription.value = false;
@@ -1847,10 +1872,10 @@ const loadPreviousEvaluationReview = async (employee) => {
 
   try {
     const historyResponse = await api.get(
-      `/api/tasks/evaluation-monitoring/employee-history/${empid}`
+      `/api/tasks/evaluation-monitoring/employee-history/${empid}`,
     );
     const latestEvaluation = getLatestPreviousEvaluation(
-      toArray(historyResponse.data)
+      toArray(historyResponse.data),
     );
 
     if (!latestEvaluation) {
@@ -1874,7 +1899,7 @@ const loadPreviousEvaluationReview = async (employee) => {
 
     review.previousPosition = previousPosition;
     review.positionVerified = Boolean(
-      normalizedCurrentPosition && normalizedPreviousPosition
+      normalizedCurrentPosition && normalizedPreviousPosition,
     );
     review.positionMismatch =
       !review.positionVerified ||
@@ -1891,10 +1916,10 @@ const loadPreviousEvaluationReview = async (employee) => {
     if (headId) {
       try {
         const formResponse = await api.get(
-          `/api/tasks/evaluation-monitoring/form/${headId}`
+          `/api/tasks/evaluation-monitoring/form/${headId}`,
         );
         const responsibilities = getPreviousEvaluationFormResponsibilities(
-          formResponse.data
+          formResponse.data,
         );
 
         if (responsibilities.length) {
@@ -1907,21 +1932,24 @@ const loadPreviousEvaluationReview = async (employee) => {
     }
 
     try {
-      const response = await api.get(`/api/evaluation/job-description/${empid}`, {
-        params: {
-          type: perBatch.evaluationType,
-          from: perBatch.sourceFrom,
-          to: perBatch.sourceTo,
-          prevtype: perBatch.evaluationType,
-          prevfrom: perBatch.sourceFrom,
-          prevto: perBatch.sourceTo,
-          source: "latest-previous-evaluation",
+      const response = await api.get(
+        `/api/evaluation/job-description/${empid}`,
+        {
+          params: {
+            type: perBatch.evaluationType,
+            from: perBatch.sourceFrom,
+            to: perBatch.sourceTo,
+            prevtype: perBatch.evaluationType,
+            prevfrom: perBatch.sourceFrom,
+            prevto: perBatch.sourceTo,
+            source: "latest-previous-evaluation",
+          },
         },
-      });
+      );
 
       setReviewResponsibilities(
         review,
-        getPreviousJobDescriptionFromPayload(response.data)
+        getPreviousJobDescriptionFromPayload(response.data),
       );
     } catch (error) {
       if (!review.responsibilities.length) {
@@ -2000,19 +2028,16 @@ const loadBatchEmployees = async () => {
   }
 };
 
-watch(
-  selectedBatchEmployees,
-  () => {
-    validateSelectedBatchEmployeePositions();
-  }
-);
+watch(selectedBatchEmployees, () => {
+  validateSelectedBatchEmployeePositions();
+});
 
 watch(
   () => perBatch.sourceTo,
   () => {
     resetBatchJdReviews();
     validateSelectedBatchEmployeePositions();
-  }
+  },
 );
 
 watch(
@@ -2027,7 +2052,7 @@ watch(
     if (activeTab.value === "batch") {
       loadBatchEmployees();
     }
-  }
+  },
 );
 
 watch(activeTab, (tab) => {
@@ -2042,7 +2067,7 @@ watch(
     if (activeTab.value === "employee") {
       loadJobDescriptionHierarchy(employee);
     }
-  }
+  },
 );
 
 const missingCommonFields = () => {
@@ -2111,12 +2136,14 @@ const validate = () => {
     if (!perBatch.sourceTo) missing.push("Source Period To");
     if (!selectedBatchEmployees.value.length)
       missing.push("Selected employees");
-    if (selectedBatchEmployees.value.some((employee) => !getEmployeeId(employee))) {
+    if (
+      selectedBatchEmployees.value.some((employee) => !getEmployeeId(employee))
+    ) {
       missing.push("Valid employee ID");
     }
     if (
       selectedBatchEmployees.value.some(
-        (employee) => getBatchJdReview(employee).loading
+        (employee) => getBatchJdReview(employee).loading,
       )
     ) {
       missing.push("Previous evaluation position validation");
@@ -2175,7 +2202,7 @@ const submitAction = computed(() =>
         icon: "content_copy",
         confirmTitle: "Confirm Recopy",
         successMessage: "Evaluation recopy completed successfully.",
-      }
+      },
 );
 
 const buildPayload = (employee) => {
@@ -2183,7 +2210,7 @@ const buildPayload = (employee) => {
   const forwardto = firstAssignedEvaluatorId(
     common.firstEvaluator,
     common.secondEvaluator,
-    common.finalEvaluator
+    common.finalEvaluator,
   );
 
   const payload = {
@@ -2193,9 +2220,7 @@ const buildPayload = (employee) => {
         ? perEmployee.evaluationType
         : perBatch.evaluationType,
     prevto:
-      activeTab.value === "employee"
-        ? perEmployee.periodTo
-        : perBatch.sourceTo,
+      activeTab.value === "employee" ? perEmployee.periodTo : perBatch.sourceTo,
     prevfrom:
       activeTab.value === "employee"
         ? perEmployee.periodFrom
@@ -2260,7 +2285,7 @@ const buildDefaultEvaluationBody = (employee) => {
   const headuid = firstAssignedEvaluatorId(
     perEmployee.firstEvaluator,
     perEmployee.secondEvaluator,
-    perEmployee.finalEvaluator
+    perEmployee.finalEvaluator,
   );
 
   return defaultEvaluationAttributeGroups.flatMap((group) =>
@@ -2279,7 +2304,7 @@ const buildDefaultEvaluationBody = (employee) => {
       headuid,
       ordinal: index + 1,
       group: group.title,
-    }))
+    })),
   );
 };
 
@@ -2288,7 +2313,7 @@ const buildNewEvaluationPayload = (employee) => {
   const forwardto = firstAssignedEvaluatorId(
     perEmployee.firstEvaluator,
     perEmployee.secondEvaluator,
-    perEmployee.finalEvaluator
+    perEmployee.finalEvaluator,
   );
 
   return {
@@ -2504,7 +2529,11 @@ onMounted(() => {
                     />
                     <div class="text-subtitle2">Job Description</div>
                     <q-space />
-                    <q-spinner v-if="loadingJobDescription" color="primary" size="20px" />
+                    <q-spinner
+                      v-if="loadingJobDescription"
+                      color="primary"
+                      size="20px"
+                    />
                   </div>
 
                   <q-banner
@@ -2525,15 +2554,12 @@ onMounted(() => {
                     {{ jobDescriptionError }}
                   </q-banner>
 
-                  <q-markup-table
-                    v-else
-                    flat
-                    dense
-                    class="jd-hierarchy-table"
-                  >
+                  <q-markup-table v-else flat dense class="jd-hierarchy-table">
                     <tbody>
                       <template
-                        v-for="(parent, parentIndex) in sortedJobDescriptionHierarchy"
+                        v-for="(
+                          parent, parentIndex
+                        ) in sortedJobDescriptionHierarchy"
                         :key="parent.id || parent.ID"
                       >
                         <tr class="jd-parent-row">
@@ -2604,12 +2630,17 @@ onMounted(() => {
                               closePeriodPopupAfterMonthSelect(
                                 value,
                                 reason,
-                                newPeriodFromPopup
+                                newPeriodFromPopup,
                               )
                           "
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2645,12 +2676,17 @@ onMounted(() => {
                               closePeriodPopupAfterMonthSelect(
                                 value,
                                 reason,
-                                newPeriodToPopup
+                                newPeriodToPopup,
                               )
                           "
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2680,7 +2716,12 @@ onMounted(() => {
                           @update:model-value="closePopup(newEffectivityPopup)"
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2710,7 +2751,12 @@ onMounted(() => {
                           @update:model-value="closePopup(newPostDatePopup)"
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2835,12 +2881,17 @@ onMounted(() => {
                               closePeriodPopupAfterMonthSelect(
                                 value,
                                 reason,
-                                recopySourceFromPopup
+                                recopySourceFromPopup,
                               )
                           "
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2876,12 +2927,17 @@ onMounted(() => {
                               closePeriodPopupAfterMonthSelect(
                                 value,
                                 reason,
-                                recopySourceToPopup
+                                recopySourceToPopup,
                               )
                           "
                         >
                           <div class="row items-center justify-end">
-                            <q-btn v-close-popup label="Close" color="primary" flat />
+                            <q-btn
+                              v-close-popup
+                              label="Close"
+                              color="primary"
+                              flat
+                            />
                           </div>
                         </q-date>
                       </q-popup-proxy>
@@ -2981,7 +3037,9 @@ onMounted(() => {
                           v-else-if="
                             getBatchJdReview(employee).positionMismatch &&
                             getBatchJdReview(employee).positionVerified &&
-                            !isPositionMismatchResolved(getBatchJdReview(employee))
+                            !isPositionMismatchResolved(
+                              getBatchJdReview(employee),
+                            )
                           "
                           dense
                           rounded
@@ -2995,13 +3053,18 @@ onMounted(() => {
                             <div class="col-12 col-md-5">
                               <div class="mismatch-option">
                                 <div class="mismatch-option-header">
-                                  <q-icon name="note_add" color="primary" size="20px" />
+                                  <q-icon
+                                    name="note_add"
+                                    color="primary"
+                                    size="20px"
+                                  />
                                   <div>
                                     <div class="mismatch-option-title">
                                       Use New Evaluation
                                     </div>
                                     <div class="mismatch-option-subtitle">
-                                      Start this employee with a blank job description.
+                                      Start this employee with a blank job
+                                      description.
                                     </div>
                                   </div>
                                 </div>
@@ -3012,7 +3075,9 @@ onMounted(() => {
                                   label="Use New Evaluation"
                                   no-caps
                                   class="mismatch-option-action"
-                                  @click="openNewEvaluationForMismatch(employee)"
+                                  @click="
+                                    openNewEvaluationForMismatch(employee)
+                                  "
                                 />
                               </div>
                             </div>
@@ -3029,12 +3094,15 @@ onMounted(() => {
                                       Copy Job Description
                                     </div>
                                     <div class="mismatch-option-subtitle">
-                                      Choose an employee who held the same position
-                                      during the selected evaluation period.
+                                      Choose an employee who held the same
+                                      position during the selected evaluation
+                                      period.
                                     </div>
                                   </div>
                                 </div>
-                                <div class="row q-col-gutter-sm items-start q-mt-sm">
+                                <div
+                                  class="row q-col-gutter-sm items-start q-mt-sm"
+                                >
                                   <div class="col-12 col-md">
                                     <q-select
                                       v-model="
@@ -3080,7 +3148,9 @@ onMounted(() => {
                                         !getBatchJdReview(employee)
                                           .samePositionSource
                                       "
-                                      @click="copyJdFromSamePositionSource(employee)"
+                                      @click="
+                                        copyJdFromSamePositionSource(employee)
+                                      "
                                     />
                                   </div>
                                 </div>
@@ -3116,26 +3186,30 @@ onMounted(() => {
                           <q-banner
                             v-if="
                               getBatchJdReview(employee).loaded &&
-                              !getBatchJdReview(employee).responsibilities.length
+                              !getBatchJdReview(employee).responsibilities
+                                .length
                             "
                             dense
                             rounded
                             class="bg-grey-2 text-grey-8"
                           >
-                            No previous evaluation JD details were returned for this
-                            employee. You can add responsibilities before recopying.
+                            No previous evaluation JD details were returned for
+                            this employee. You can add responsibilities before
+                            recopying.
                           </q-banner>
 
                           <q-list
-                            v-if="getBatchJdReview(employee).responsibilities.length"
+                            v-if="
+                              getBatchJdReview(employee).responsibilities.length
+                            "
                             bordered
                             separator
                             class="jd-tree-list"
                           >
                             <q-expansion-item
-                              v-for="(responsibility, index) in getBatchJdReview(
-                                employee
-                              ).responsibilities"
+                              v-for="(
+                                responsibility, index
+                              ) in getBatchJdReview(employee).responsibilities"
                               :key="responsibility.id"
                               dense
                               dense-toggle
@@ -3146,7 +3220,8 @@ onMounted(() => {
                                 'jd-node-new': responsibility.isNew,
                                 'jd-node-edited':
                                   !responsibility.isNew &&
-                                  responsibility.originalText !== responsibility.text,
+                                  responsibility.originalText !==
+                                    responsibility.text,
                               }"
                             >
                               <template #header>
@@ -3157,7 +3232,8 @@ onMounted(() => {
                                   <div class="row items-center q-gutter-xs">
                                     <q-badge
                                       v-if="
-                                        responsibility.originalText !== responsibility.text
+                                        responsibility.originalText !==
+                                        responsibility.text
                                       "
                                       color="warning"
                                       text-color="black"
@@ -3165,7 +3241,10 @@ onMounted(() => {
                                     />
                                   </div>
                                   <div class="jd-parent-title q-mt-xs">
-                                    {{ responsibility.text || "Untitled parent JD" }}
+                                    {{
+                                      responsibility.text ||
+                                      "Untitled parent JD"
+                                    }}
                                   </div>
                                 </q-item-section>
                                 <q-item-section side>
@@ -3178,7 +3257,9 @@ onMounted(() => {
                                       no-caps
                                       outline
                                       class="jd-sub-action-btn"
-                                      @click.stop="openAddChildDialog(employee, index)"
+                                      @click.stop="
+                                        openAddChildDialog(employee, index)
+                                      "
                                     />
                                     <q-btn
                                       dense
@@ -3186,9 +3267,13 @@ onMounted(() => {
                                       color="primary"
                                       icon="edit"
                                       class="jd-row-icon-btn"
-                                      @click.stop="openEditParentDialog(employee, index)"
+                                      @click.stop="
+                                        openEditParentDialog(employee, index)
+                                      "
                                     >
-                                      <q-tooltip>Edit parent responsibility</q-tooltip>
+                                      <q-tooltip
+                                        >Edit parent responsibility</q-tooltip
+                                      >
                                     </q-btn>
                                     <q-btn
                                       dense
@@ -3196,9 +3281,13 @@ onMounted(() => {
                                       color="negative"
                                       icon="delete"
                                       class="jd-row-icon-btn"
-                                      @click.stop="openDeleteParentDialog(employee, index)"
+                                      @click.stop="
+                                        openDeleteParentDialog(employee, index)
+                                      "
                                     >
-                                      <q-tooltip>Delete parent responsibility</q-tooltip>
+                                      <q-tooltip
+                                        >Delete parent responsibility</q-tooltip
+                                      >
                                     </q-btn>
                                   </div>
                                 </q-item-section>
@@ -3209,20 +3298,28 @@ onMounted(() => {
                                 class="jd-child-list"
                               >
                                 <div
-                                  v-for="(child, childIndex) in responsibility.children"
+                                  v-for="(
+                                    child, childIndex
+                                  ) in responsibility.children"
                                   :key="child.id"
                                   class="row items-start no-wrap jd-child-node"
                                   :class="{
                                     'jd-node-new': child.isNew,
                                     'jd-node-edited':
-                                      !child.isNew && child.originalText !== child.text,
+                                      !child.isNew &&
+                                      child.originalText !== child.text,
                                   }"
                                 >
                                   <div class="jd-child-connector">
-                                    <q-icon name="subdirectory_arrow_right" size="16px" />
+                                    <q-icon
+                                      name="subdirectory_arrow_right"
+                                      size="16px"
+                                    />
                                   </div>
                                   <div class="col jd-child-title">
-                                    <div class="row items-center q-gutter-xs q-mb-xs">
+                                    <div
+                                      class="row items-center q-gutter-xs q-mb-xs"
+                                    >
                                       <q-badge
                                         v-if="child.originalText !== child.text"
                                         color="warning"
@@ -3230,9 +3327,13 @@ onMounted(() => {
                                         label="Edited"
                                       />
                                     </div>
-                                    <div>{{ child.text || "Untitled child JD" }}</div>
+                                    <div>
+                                      {{ child.text || "Untitled child JD" }}
+                                    </div>
                                   </div>
-                                  <div class="col-auto row items-center no-wrap jd-child-actions">
+                                  <div
+                                    class="col-auto row items-center no-wrap jd-child-actions"
+                                  >
                                     <q-btn
                                       dense
                                       flat
@@ -3243,11 +3344,13 @@ onMounted(() => {
                                         openEditChildDialog(
                                           employee,
                                           index,
-                                          childIndex
+                                          childIndex,
                                         )
                                       "
                                     >
-                                      <q-tooltip>Edit child responsibility</q-tooltip>
+                                      <q-tooltip
+                                        >Edit child responsibility</q-tooltip
+                                      >
                                     </q-btn>
                                     <q-btn
                                       dense
@@ -3259,17 +3362,23 @@ onMounted(() => {
                                         removeJdChildResponsibility(
                                           employee,
                                           index,
-                                          childIndex
+                                          childIndex,
                                         )
                                       "
                                     >
-                                      <q-tooltip>Delete sub-responsibility</q-tooltip>
+                                      <q-tooltip
+                                        >Delete sub-responsibility</q-tooltip
+                                      >
                                     </q-btn>
                                   </div>
                                 </div>
                               </div>
                               <div v-else class="jd-child-empty">
-                                <q-icon name="info" size="16px" class="q-mr-xs" />
+                                <q-icon
+                                  name="info"
+                                  size="16px"
+                                  class="q-mr-xs"
+                                />
                                 No sub-responsibilities yet.
                               </div>
                             </q-expansion-item>
@@ -3277,7 +3386,9 @@ onMounted(() => {
 
                           <div class="jd-profile-option">
                             <q-checkbox
-                              v-model="getBatchJdReview(employee).updatePositionProfile"
+                              v-model="
+                                getBatchJdReview(employee).updatePositionProfile
+                              "
                               dense
                               color="primary"
                               label="Update Position Profiling job description with these changes"
@@ -3336,12 +3447,17 @@ onMounted(() => {
                           closePeriodPopupAfterMonthSelect(
                             value,
                             reason,
-                            recopyTargetFromPopup
+                            recopyTargetFromPopup,
                           )
                       "
                     >
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
@@ -3377,12 +3493,17 @@ onMounted(() => {
                           closePeriodPopupAfterMonthSelect(
                             value,
                             reason,
-                            recopyTargetToPopup
+                            recopyTargetToPopup,
                           )
                       "
                     >
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
@@ -3412,7 +3533,12 @@ onMounted(() => {
                       @update:model-value="closePopup(recopyEffectivityPopup)"
                     >
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
@@ -3442,7 +3568,12 @@ onMounted(() => {
                       @update:model-value="closePopup(recopyPostDatePopup)"
                     >
                       <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat />
+                        <q-btn
+                          v-close-popup
+                          label="Close"
+                          color="primary"
+                          flat
+                        />
                       </div>
                     </q-date>
                   </q-popup-proxy>
@@ -3575,7 +3706,11 @@ onMounted(() => {
 
         <q-card-section class="q-gutter-md jd-dialog-body">
           <template v-if="jdDialog.mode === 'delete-parent'">
-            <q-banner dense rounded class="bg-orange-1 text-orange-10 jd-dialog-banner">
+            <q-banner
+              dense
+              rounded
+              class="bg-orange-1 text-orange-10 jd-dialog-banner"
+            >
               <template #avatar>
                 <q-icon name="warning" color="orange-10" />
               </template>
@@ -3600,9 +3735,7 @@ onMounted(() => {
                   value: 'parent-only',
                 },
                 {
-                  label: `Delete the primary responsibility together with ${
-                    getJdDialogParentChildrenCount()
-                  } sub-responsibilities`,
+                  label: `Delete the primary responsibility together with ${getJdDialogParentChildrenCount()} sub-responsibilities`,
                   value: 'with-children',
                 },
               ]"
@@ -3836,7 +3969,10 @@ onMounted(() => {
   padding: 6px 10px;
 }
 
-.jd-parent-node :deep(.q-item__section:not(.q-item__section--avatar):not(.q-item__section--side)) {
+.jd-parent-node
+  :deep(
+    .q-item__section:not(.q-item__section--avatar):not(.q-item__section--side)
+  ) {
   min-width: 0;
 }
 

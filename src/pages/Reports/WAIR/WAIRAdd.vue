@@ -29,7 +29,10 @@ const storeData = async () => {
 
   // Filter out attributes from data that have no value
   const filteredData = Object.fromEntries(
-    Object.entries(data).filter(([_, value]) => value !== null && value !== undefined && value !== "" && value !== 0)
+    Object.entries(data).filter(
+      ([_, value]) =>
+        value !== null && value !== undefined && value !== "" && value !== 0,
+    ),
   );
 
   const formData = {
@@ -65,11 +68,23 @@ onMounted(() => {
 <template>
   <PageWrapper>
     <div class="flex">
-      <q-btn dense flat round color="primary" icon="arrow_back" class="q-pa-sm q-mr-sm self-center"
-        @click="link.dashboard_page" />
+      <q-btn
+        dense
+        flat
+        round
+        color="primary"
+        icon="arrow_back"
+        class="q-pa-sm q-mr-sm self-center"
+        @click="link.dashboard_page"
+      />
       <PageTitle />
     </div>
-    <WAIRForm :data="data" :action="storeData" :dialog="dialog" :submitting="isSubmitting" />
+    <WAIRForm
+      :data="data"
+      :action="storeData"
+      :dialog="dialog"
+      :submitting="isSubmitting"
+    />
     <LoadingComponent :isSubmitting="!isSubmitting" />
   </PageWrapper>
 </template>

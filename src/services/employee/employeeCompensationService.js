@@ -32,7 +32,7 @@ export const salaryEntryService = {
 
   fetchSalaryInfo: async (employeeId) => {
     const { data } = await apiClient.get(
-      `api/employee/salary-information/view/${employeeId}`
+      `api/employee/salary-information/view/${employeeId}`,
     );
 
     return data;
@@ -40,7 +40,7 @@ export const salaryEntryService = {
 
   fetchEditableSalaryInfo: async (employeeId) => {
     const { data } = await apiClient.get(
-      `api/employee/salary-information/edit/${employeeId}`
+      `api/employee/salary-information/edit/${employeeId}`,
     );
 
     return data;
@@ -49,14 +49,17 @@ export const salaryEntryService = {
   saveSalary: async (formData, employeeId) => {
     const { data } = await apiClient.patch(
       `api/employee/salary-information/update/${employeeId}`,
-      formData
+      formData,
     );
 
     return data;
   },
 
   uploadExcelFile: (formData) =>
-    apiClient.post(`/api/employee/salary-information/upload-excel-file`, formData),
+    apiClient.post(
+      `/api/employee/salary-information/upload-excel-file`,
+      formData,
+    ),
 };
 
 export const proRateService = {

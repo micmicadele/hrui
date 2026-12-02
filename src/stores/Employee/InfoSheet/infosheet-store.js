@@ -8,7 +8,7 @@ const storeName = "infosheet-store";
 export const useInfoSheetStore = defineStore(storeName, () => {
   const getLastEmpID = async () => {
     const response = await api.get(
-      `/api/employee/information-sheet/last-emp-id`
+      `/api/employee/information-sheet/last-emp-id`,
     );
 
     return response;
@@ -17,7 +17,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const updateEmployeeInformation = async (formData, empid) => {
     const response = await api.patch(
       `/api/employee/information-sheet/update/${empid}`,
-      formData
+      formData,
     );
     return response;
   };
@@ -25,14 +25,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const saveEmployeeInformation = async (formData) => {
     const response = await api.post(
       `/api/employee/information-sheet/store`,
-      formData
+      formData,
     );
     return response;
   };
 
   const getEmployeeInformation = async (id, hrid) => {
     const response = await api.get(
-      `/api/employee/information-sheet/show/${id}/${hrid}`
+      `/api/employee/information-sheet/show/${id}/${hrid}`,
     );
     return response;
   };
@@ -42,7 +42,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
     const API_URL_HR = `/api/employee/information-sheet`;
 
     const response = await api.get(
-      is_hr == 1 || is_hr == 2 ? API_URL_HR : API_URL_NON_HR
+      is_hr == 1 || is_hr == 2 ? API_URL_HR : API_URL_NON_HR,
     );
 
     const { data } = response;
@@ -67,7 +67,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      },
     );
     return response;
   };
@@ -81,14 +81,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const updateContriStatus = async (formData, empid) => {
     const response = await api.patch(
       `/api/employee/information-sheet/change-contribution-status/${empid}`,
-      formData
+      formData,
     );
     return response;
   };
 
   const getContributionStatus = async (EmpID) => {
     const response = await api.get(
-      `/api/employee/information-sheet/get-contribution-status/${EmpID}`
+      `/api/employee/information-sheet/get-contribution-status/${EmpID}`,
     );
 
     return response;
@@ -107,7 +107,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
 
     const response = await api.post(
       `/api/employee/information-sheet/reset-password`,
-      formData
+      formData,
     );
 
     return response;
@@ -126,14 +126,14 @@ export const useInfoSheetStore = defineStore(storeName, () => {
 
     const response = await api.post(
       `/api/employee/${url}/upload-excel-file`,
-      formData
+      formData,
     );
     return response;
   };
 
   const fetchRequestsForEmail = async () => {
     const response = await api.get(
-      `/api/employee/information-sheet/get-requests-for-email`
+      `/api/employee/information-sheet/get-requests-for-email`,
     );
 
     const { data } = response;
@@ -151,7 +151,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
   const setEmail = async (formData) => {
     const response = await api.post(
       `/api/employee/information-sheet/set-email`,
-      formData
+      formData,
     );
     return response;
   };
@@ -170,7 +170,7 @@ export const useInfoSheetStore = defineStore(storeName, () => {
 
     const response = await api.post(
       `/api/employee/information-sheet/extract-information-sheet`,
-      formData
+      formData,
     );
 
     const { data } = response;

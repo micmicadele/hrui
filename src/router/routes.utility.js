@@ -70,9 +70,7 @@ export const utility = {
         title: "Extraction of Yearly Attendance",
       },
       component: () =>
-        import(
-          "pages/Utility/ThirtheenthMonthAttendance/AttendanceExtract.vue"
-        ),
+        import("pages/Utility/ThirtheenthMonthAttendance/AttendanceExtract.vue"),
     },
     {
       path: "/utilities/attendance-yearly-extraction/:empid",

@@ -43,7 +43,7 @@ watch(
   () => route.fullPath,
   () => {
     handlePageChange();
-  }
+  },
 );
 </script>
 
@@ -51,7 +51,14 @@ watch(
   <q-layout view="lHh Lpr lFf">
     <q-header elevated class="bg-primary">
       <q-toolbar>
-        <q-btn flat @click="drawer = !drawer" round dense icon="menu" class="text-white" />
+        <q-btn
+          flat
+          @click="drawer = !drawer"
+          round
+          dense
+          icon="menu"
+          class="text-white"
+        />
         <span class="text-weight-bold">PEOPLE HUB</span>
         <q-space />
         <SelectRoute v-bind:class="'mobile-hide'" />
@@ -62,11 +69,19 @@ watch(
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawer" show-if-above :width="225" :breakpoint="500" bordered class="bg-white" style="
+    <q-drawer
+      v-model="drawer"
+      show-if-above
+      :width="225"
+      :breakpoint="500"
+      bordered
+      class="bg-white"
+      style="
         height: calc(100% - 150px);
         margin-top: 150px;
         border-right: 1px solid #ddd;
-      ">
+      "
+    >
       <EssentialLink />
     </q-drawer>
 
@@ -87,7 +102,14 @@ watch(
       </div>
     </q-footer>
 
-    <q-btn v-if="showBackToTop" round fab color="primary" icon="arrow_upward" @click="scrollToTop"
-      style="position: fixed; bottom: 50px; right: 30px" />
+    <q-btn
+      v-if="showBackToTop"
+      round
+      fab
+      color="primary"
+      icon="arrow_upward"
+      @click="scrollToTop"
+      style="position: fixed; bottom: 50px; right: 30px"
+    />
   </q-layout>
 </template>

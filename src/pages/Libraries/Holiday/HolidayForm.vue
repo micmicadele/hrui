@@ -39,7 +39,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     branches.main = branches.options.filter(
-      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.brloc.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };

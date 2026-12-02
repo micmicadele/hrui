@@ -32,7 +32,7 @@ const filterFn = (val, update, abort) => {
     const needle = val.toLocaleLowerCase();
 
     options.value = employees.value.filter(
-      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1
+      (v) => v.wname.toLocaleLowerCase().indexOf(needle) > -1,
     );
   });
 };

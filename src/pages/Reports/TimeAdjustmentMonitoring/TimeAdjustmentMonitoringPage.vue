@@ -128,7 +128,7 @@ watch(
     if (newVal != oldVal) {
       rows.value = [];
     }
-  }
+  },
 );
 </script>
 

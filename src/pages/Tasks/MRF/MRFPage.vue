@@ -203,7 +203,7 @@ watch(
       rows.value = rows.value.filter((row) => row.status == newVal);
       return;
     }
-  }
+  },
 );
 
 const uploadExcel = async () => {
@@ -227,7 +227,7 @@ const uploadExcel = async () => {
   try {
     const response = await mrfStore.uploadExcelFile(
       formData,
-      excel_upload_dialog.type
+      excel_upload_dialog.type,
     );
 
     $q.notify({

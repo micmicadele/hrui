@@ -98,7 +98,7 @@ export const useMRFStore = defineStore(storeName, () => {
 
   const getRequestsForAssessments = async (id) => {
     const response = await api.get(
-      `/api/tasks/mrf/requests-for-tech-assessments`
+      `/api/tasks/mrf/requests-for-tech-assessments`,
     );
     const { data } = response;
 
@@ -116,7 +116,7 @@ export const useMRFStore = defineStore(storeName, () => {
   const tagAsDone = async (formData) => {
     const response = await api.post(
       `/api/tasks/mrf/tag-requests-as-done`,
-      formData
+      formData,
     );
     return response;
   };
@@ -194,7 +194,7 @@ export const useMRFStore = defineStore(storeName, () => {
 
   const fetchDepartments = async (divisions) => {
     const response = await api.get(
-      `/api/tasks/mrf/department-list/${divisions}`
+      `/api/tasks/mrf/department-list/${divisions}`,
     );
     const { data } = response;
 
@@ -224,7 +224,7 @@ export const useMRFStore = defineStore(storeName, () => {
   const extractGraphData = async (formData) => {
     const response = await api.post(
       `/api/tasks/mrf/extract-charts-and-graph-data`,
-      formData
+      formData,
     );
     return response;
   };

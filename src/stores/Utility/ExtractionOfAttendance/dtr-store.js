@@ -43,7 +43,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
   const generateOvertimeSummary = async (formData) => {
     const response = await api.post(
       `/api/utility/dtr/get-overtime-summary`,
-      formData
+      formData,
     );
     return response;
   };
@@ -64,7 +64,7 @@ export const useAttendanceStore = defineStore(storeName, () => {
 
   const getRequests = async (formData) => {
     const response = await api.get(
-      `/api/utility/dtr/get-refinalization-requests/${formData.pay_month}/${formData.pay_year}`
+      `/api/utility/dtr/get-refinalization-requests/${formData.pay_month}/${formData.pay_year}`,
     );
     return response;
   };

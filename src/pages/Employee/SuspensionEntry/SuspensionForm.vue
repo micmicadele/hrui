@@ -47,14 +47,12 @@ const handleEmployeeChange = async (EmpID) => {
   fetching_violations.value = true;
   violations.value = [];
 
-  const response = await suspensionEntryStore.getViolationsWithSuspensions(
-    EmpID
-  );
+  const response =
+    await suspensionEntryStore.getViolationsWithSuspensions(EmpID);
 
   violations.value = response;
 
   fetching_violations.value = false;
-
   return;
 };
 
@@ -83,7 +81,7 @@ watch(
       data.value.ViolationID = "";
       handleEmployeeChange(newVal);
     }
-  }
+  },
 );
 
 const addSuspensionDate = async () => {
@@ -146,7 +144,7 @@ const removeRow = async () => {
       data.value.SuspensionDates = await data.value.SuspensionDates.filter(
         (obj) => {
           return obj.id !== row_id.value.id;
-        }
+        },
       );
     }
 
@@ -172,7 +170,7 @@ const tagRow = async () => {
     });
 
     const index = data.value.SuspensionDates.findIndex(
-      (dt) => dt.id == row_id.value?.id
+      (dt) => dt.id == row_id.value?.id,
     );
 
     data.value.SuspensionDates[index]["done"] = 1;

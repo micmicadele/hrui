@@ -51,7 +51,7 @@ const extract = async () => {
   fetching.value = true;
   rows.value = await finalizedDtrStore.getCutoff(
     data.type == "division" ? data.Branches : data.Employee,
-    data.type
+    data.type,
   );
   if (rows.value.length == 0) {
     $q.notify({
@@ -93,9 +93,9 @@ const showDialog = (action, type, row) => {
     openDateRangeDialog({
       action,
       title:
-      "Extract DTR for this " +
-      (data.type == "division" ? "Division" : "Employee") +
-      "?",
+        "Extract DTR for this " +
+        (data.type == "division" ? "Division" : "Employee") +
+        "?",
     });
     transactionType.value = "print";
   } else if (type == "excel-all") {
@@ -110,9 +110,9 @@ const showDialog = (action, type, row) => {
     openDateRangeDialog({
       action,
       title:
-      "Extract DTR for this " +
-      (data.type == "division" ? "Division" : "Employee") +
-      "?",
+        "Extract DTR for this " +
+        (data.type == "division" ? "Division" : "Employee") +
+        "?",
     });
     transactionType.value = "excel";
   }
@@ -171,10 +171,7 @@ const printAll = async () => {
     const response = await finalizedDtrStore.printAll(formData);
 
     if (transactionType.value == "print") {
-      openBlobUrl(
-        response,
-        `finalized_dtr_for_${formData.particulars}`,
-      );
+      openBlobUrl(response, `finalized_dtr_for_${formData.particulars}`);
     } else {
       exportDataToCSV(response);
     }
@@ -249,7 +246,7 @@ watch(
       data.Branches = "";
     }
     rows.value = [];
-  }
+  },
 );
 </script>
 

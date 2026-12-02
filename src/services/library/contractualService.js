@@ -20,7 +20,7 @@ export const fetchContractual = (id) => contractualService.fetchOne(id);
 
 export const tagContractualAsInactive = (id) =>
   contractualService.patchToPath(
-    `/api/libraries/contractuals/change-status/${id}`
+    `/api/libraries/contractuals/change-status/${id}`,
   );
 
 export const extractContractualTimeLogs = async (formData) => {
@@ -34,7 +34,7 @@ export const extractContractualTimeLogs = async (formData) => {
 
   const response = await contractualService.postToPath(
     `/api/libraries/contractuals/extract-logs`,
-    formData
+    formData,
   );
 
   const { head, logs } = response.data;

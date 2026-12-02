@@ -52,12 +52,12 @@ const filterFn = (val, update, abort, type) => {
     switch (type) {
       case "loan":
         select_props.loan_types = select_props.loan_types_copy.filter(
-          (v) => v.LoanType.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.LoanType.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
       case "sub_type":
         select_props.sub_types = select_props.sub_types_copy.filter(
-          (v) => v.SubType.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.SubType.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
     }
@@ -97,7 +97,7 @@ watch(
       //get
       await getLoanSubTypes(newVal);
     }
-  }
+  },
 );
 
 onMounted(async () => {

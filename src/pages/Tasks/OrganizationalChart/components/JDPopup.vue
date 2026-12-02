@@ -33,7 +33,7 @@ watch(
         imgURL.value = placeholder;
         return;
       });
-  }
+  },
 );
 </script>
 <template>

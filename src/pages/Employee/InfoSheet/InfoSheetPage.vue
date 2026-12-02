@@ -36,7 +36,7 @@ const dump_val = ref([]);
 const getDetails = async () => {
   rows.value = dump_val.value = await InfoSheetStore.getAllEmployees(
     is_hr,
-    emp_id
+    emp_id,
   );
 
   //default tab
@@ -52,7 +52,7 @@ watch(
     if (newVal != "") {
       rows.value = rows.value.filter((row) => row.status == newVal);
     }
-  }
+  },
 );
 
 const printPR = async () => {
@@ -132,7 +132,7 @@ const updateContriStatus = async () => {
   try {
     const response = await InfoSheetStore.updateContriStatus(
       formData,
-      row_val.value
+      row_val.value,
     );
 
     notifySuccess(response.data.message);

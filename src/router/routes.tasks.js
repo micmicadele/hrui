@@ -134,9 +134,7 @@ export const tasks = {
         title: "Pending Interviews (Job Applicants)",
       },
       component: () =>
-        import(
-          "pages/Tasks/ApplicantMonitoring/InterviewStatus/PendingInterviews.vue"
-        ),
+        import("pages/Tasks/ApplicantMonitoring/InterviewStatus/PendingInterviews.vue"),
     },
     // CFD
     {
@@ -412,9 +410,7 @@ export const tasks = {
         title: "Training Evaluation",
       },
       component: () =>
-        import(
-          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorPage.vue"
-        ),
+        import("pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorPage.vue"),
     },
     {
       path: "/tasks/training-and-evaluation-assessment/:eventid/:empid",
@@ -425,9 +421,7 @@ export const tasks = {
         title: "Feedback Form",
       },
       component: () =>
-        import(
-          "pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorAssessment.vue"
-        ),
+        import("pages/Tasks/TrainingAndEvaluation/Evaluators/EvaluatorAssessment.vue"),
     },
 
     //9box to tool
@@ -654,9 +648,7 @@ export const tasks = {
         title: "Feedback Form",
       },
       component: () =>
-        import(
-          "pages/Tasks/EventEvaluation/Evaluators/EvaluatorAssessment.vue"
-        ),
+        import("pages/Tasks/EventEvaluation/Evaluators/EvaluatorAssessment.vue"),
     },
     //evaluation-monitoring
     {

@@ -23,7 +23,7 @@ export const useChartStore = defineStore(storeName, () => {
   const saveOrganization = async (formData) => {
     const response = await api.post(
       `/api/tasks/organizational-chart/save`,
-      formData
+      formData,
     );
     return response;
   };
@@ -31,14 +31,14 @@ export const useChartStore = defineStore(storeName, () => {
   const updateOrganization = async (formData, id) => {
     const response = await api.patch(
       `/api/tasks/organizational-chart/update/${id}`,
-      formData
+      formData,
     );
     return response;
   };
 
   const getOrganization = async (id) => {
     const response = await api.get(
-      `/api/tasks/organizational-chart/show/${id}`
+      `/api/tasks/organizational-chart/show/${id}`,
     );
 
     return response;
@@ -47,7 +47,7 @@ export const useChartStore = defineStore(storeName, () => {
   const getOrganizationalChart = async (formData) => {
     const response = await api.post(
       `/api/tasks/organizational-chart/fetch-organization-structure`,
-      formData
+      formData,
     );
 
     return response.data;
@@ -55,7 +55,7 @@ export const useChartStore = defineStore(storeName, () => {
 
   const getJobDescriptionOfEmployee = async (employee_id) => {
     const response = await api.get(
-      `/api/tasks/organizational-chart/show-job-description/${employee_id}`
+      `/api/tasks/organizational-chart/show-job-description/${employee_id}`,
     );
 
     const { jd, ee_details } = response.data;
@@ -91,7 +91,7 @@ export const useChartStore = defineStore(storeName, () => {
 
   const getAllEmployees = async () => {
     const response = await api.get(
-      `/api/tasks/organizational-chart/employee-list`
+      `/api/tasks/organizational-chart/employee-list`,
     );
 
     const { data } = response;
@@ -112,7 +112,7 @@ export const useChartStore = defineStore(storeName, () => {
   const deleteOrgChart = async (formData) => {
     const response = await api.post(
       `/api/tasks/organizational-chart/delete-org`,
-      formData
+      formData,
     );
 
     return response;

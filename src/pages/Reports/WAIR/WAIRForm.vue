@@ -19,7 +19,7 @@ const { data, action, dialog, submitting } = toRefs(props);
 const currentTab = ref(1);
 
 const activeStep = computed(() =>
-  steps.find((step) => step.name === currentTab.value)
+  steps.find((step) => step.name === currentTab.value),
 );
 
 const nextForm = () => {

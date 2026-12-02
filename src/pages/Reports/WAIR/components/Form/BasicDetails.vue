@@ -31,7 +31,7 @@ const getDetails = async () => {
       ...personnelsResult.data.map((item) => ({
         label: item.label,
         value: item.label,
-      }))
+      })),
     );
   }
 };
@@ -43,7 +43,7 @@ const filterSearch = (val, update, abort, type) => {
     switch (type) {
       case "emp":
         emp.options = emp.dump.filter(
-          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1
+          (v) => v.label.toLocaleLowerCase().indexOf(needle) > -1,
         );
         break;
     }
