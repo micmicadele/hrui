@@ -40,7 +40,7 @@ const { data, reportType } = toRefs(props);
             <div class="col-7"></div>
             <q-space />
             <div class="col-5 text-weight-bolder">
-              <table class="table" style="border: 1px solid black; width: 100%">
+              <table class="table" style="border: 1px solid black; width: 100%"><tbody>
                 <tr>
                   <th class="q-pa-xs bg-black text-white">MRF No:</th>
                   <th class="q-pa-xs">{{ data.mrfID }}</th>
@@ -49,7 +49,7 @@ const { data, reportType } = toRefs(props);
                   <th class="q-pa-xs bg-black text-white">Applicant No:</th>
                   <th class="q-pa-xs">{{ data.id }}</th>
                 </tr>
-              </table>
+              </tbody></table>
             </div>
           </div>
         </div>

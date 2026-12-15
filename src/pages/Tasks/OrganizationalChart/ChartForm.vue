@@ -267,7 +267,7 @@ onMounted(async () => {
             {{ rank[row.row] }}
             <div class="row justify-center">
               <template v-for="(col, index) in data.uniqueCols" :key="index">
-                <table>
+                <table><tbody>
                   <tr>
                     <div
                       v-if="
@@ -462,7 +462,7 @@ onMounted(async () => {
                       </div>
                     </div>
                   </tr>
-                </table>
+                </tbody></table>
               </template>
             </div>
           </div>

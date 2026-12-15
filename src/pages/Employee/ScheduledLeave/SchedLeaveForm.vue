@@ -205,7 +205,7 @@ watch(() =>
                   <q-icon name="filter_alt" />
                 </template>
               </q-select>
-              <table v-if="$q.screen.gt.sm" class="col-xs-12 col-md-12 col-lg-4 q-pa-sm">
+              <table v-if="$q.screen.gt.sm" class="col-xs-12 col-md-12 col-lg-4 q-pa-sm"><tbody>
                 <tr>
                   <td>
                     <p class="q-ma-sm q-pa-sm bg-blue" style="
@@ -239,7 +239,7 @@ watch(() =>
                     </p>
                   </td>
                 </tr>
-              </table>
+              </tbody></table>
             </div>
           </template>
 

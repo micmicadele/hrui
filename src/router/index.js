@@ -40,6 +40,20 @@ export default route(async function (/* { store, ssrContext } */) {
   });
 
   Router.beforeEach((to, from, next) => {
+    // No employee id in this session: go to the employee number page
+    // (instead of components reloading the page forever).
+    const publicRoutes = [
+      "route-login-index",
+      "route-login-empno",
+      "route-ape-entry-public-index",
+    ];
+    if (
+      !sessionStorage.getItem("hr_emp_id") &&
+      !publicRoutes.includes(to.name)
+    ) {
+      return next({ name: "route-login-empno" });
+    }
+
     const authStore = useAuthStore();
     if (to.meta.requiresAuth && !authStore.isLoggedIn()) {
       next({ name: "route-dashboard" });

@@ -57,12 +57,12 @@ const createOptions = (string) => {
           </p>
         </div>
 
-        <table class="q-pa-md" style="font-size: large" width="100%">
+        <table class="q-pa-md" style="font-size: large" width="100%"><tbody>
           <tr>
             <td><b>Name: </b> {{ data.Wname }}</td>
             <td><b>Division: </b>{{ data.Division }}</td>
           </tr>
-        </table>
+        </tbody></table>
 
         <div
           class="q-pa-md col-12"

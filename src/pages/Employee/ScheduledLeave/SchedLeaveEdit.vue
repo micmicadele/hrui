@@ -171,7 +171,7 @@ watch(
         </q-chip>
       </div>
       <div class="flex justify-center items-center q-pa-md">
-        <table v-if="$q.screen.gt.sm">
+        <table v-if="$q.screen.gt.sm"><tbody>
           <tr>
             <td>
               <p
@@ -214,7 +214,7 @@ watch(
               </p>
             </td>
           </tr>
-        </table>
+        </tbody></table>
       </div>
       <div class="row">
         <q-table

@@ -88,7 +88,7 @@ const handleFilter = (val, update, abort, type) => {
       @update:model-value="emit('toggle-hide')"
     >
       <template v-if="hide" #header>
-        <table align="left">
+        <table align="left"><tbody>
           <tr>
             <td>
               <q-img
@@ -104,8 +104,8 @@ const handleFilter = (val, update, abort, type) => {
               </p>
             </td>
           </tr>
-        </table>
-        <table v-if="$q.screen.gt.xs" align="center">
+        </tbody></table>
+        <table v-if="$q.screen.gt.xs" align="center"><tbody>
           <tr>
             <td>
               <p
@@ -238,7 +238,7 @@ const handleFilter = (val, update, abort, type) => {
               </p>
             </td>
           </tr>
-        </table>
+        </tbody></table>
       </template>
 
       <q-card>
@@ -357,7 +357,7 @@ const handleFilter = (val, update, abort, type) => {
           </div>
 
           <div class="row">
-            <table class="col-xs-12 col-sm-6 col-md-1" align="left">
+            <table class="col-xs-12 col-sm-6 col-md-1" align="left"><tbody>
               <tr class="align-center">
                 <td align="center">
                   <q-img
@@ -368,8 +368,8 @@ const handleFilter = (val, update, abort, type) => {
                   />
                 </td>
               </tr>
-            </table>
-            <table class="col-xs-12 col-sm-6 col-md-3" align="left">
+            </tbody></table>
+            <table class="col-xs-12 col-sm-6 col-md-3" align="left"><tbody>
               <tr>
                 <td>
                   <div
@@ -424,8 +424,8 @@ const handleFilter = (val, update, abort, type) => {
                   </div>
                 </td>
               </tr>
-            </table>
-            <table class="col-xs-12 col-sm-12 col-md-6 col-lg-4" align="center">
+            </tbody></table>
+            <table class="col-xs-12 col-sm-12 col-md-6 col-lg-4" align="center"><tbody>
               <tr>
                 <td style="font-weight: bold" align="center">
                   <div
@@ -482,9 +482,9 @@ const handleFilter = (val, update, abort, type) => {
                   </div>
                 </td>
               </tr>
-            </table>
+            </tbody></table>
 
-            <table class="col-xs-12 col-sm-12 col-md-12 col-lg q-ma-xs">
+            <table class="col-xs-12 col-sm-12 col-md-12 col-lg q-ma-xs"><tbody>
               <tr>
                 <td style="font-weight: bold">
                   <p class="q-pa-xs bg-blue" align="left">
@@ -513,7 +513,7 @@ const handleFilter = (val, update, abort, type) => {
                   </p>
                 </td>
               </tr>
-            </table>
+            </tbody></table>
           </div>
         </q-card-section>
       </q-card>

@@ -53,7 +53,7 @@ const levels = {
         <div class="col-9"></div>
         <q-space />
         <div class="col-3 text-weight-bolder">
-          <table class="table" style="border: 1px solid black; width: 100%">
+          <table class="table" style="border: 1px solid black; width: 100%"><tbody>
             <tr>
               <th class="q-pa-xs bg-black text-white">No:</th>
               <th class="q-pa-xs">{{ data.rsno }}</th>
@@ -62,7 +62,7 @@ const levels = {
               <th class="q-pa-xs bg-black text-white">Date:</th>
               <th class="q-pa-xs">{{ data.rsdate }}</th>
             </tr>
-          </table>
+          </tbody></table>
         </div>
       </div>
     </div>
@@ -282,7 +282,7 @@ const levels = {
               word-wrap: break-word;
               border-collapse: collapse;
             "
-          >
+          ><tbody>
             <tr>
               <th class="text-center">
                 <div class="bg-grey-5">Requested By:</div>
@@ -344,7 +344,7 @@ const levels = {
                 </div>
               </th>
             </tr>
-          </table>
+          </tbody></table>
         </div>
       </div>
     </div>

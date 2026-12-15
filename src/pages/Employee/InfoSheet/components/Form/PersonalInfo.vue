@@ -125,7 +125,7 @@ watch(
   <CardContainer>
     <p class="text-subtitle2">Personal Information</p>
 
-    <table class="row items-center">
+    <table class="row items-center"><tbody>
       <tr class="col-12 row items-center">
         <td class="col-xs-12 col-md-4 q-pa-xs q-gutter-md align-center">
           <div class="row items-center justify-center" style="width: 100%; height: 100%">
@@ -166,7 +166,7 @@ watch(
           </q-input>
         </td>
       </tr>
-    </table>
+    </tbody></table>
 
     <!-- info -->
     <div class="row items-center">

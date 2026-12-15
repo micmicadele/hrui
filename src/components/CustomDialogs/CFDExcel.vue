@@ -263,13 +263,13 @@ const buildEnrollmentExcel = async () => {
         </style>
       </head>
       <body>
-        <table>
+        <table><tbody>
           <colgroup>${colGroup}</colgroup>
           <tr><td class="title" colspan="${colSpan}">${title}</td></tr>
           <tr><td class="subtitle" colspan="${colSpan}">Year: ${params.year} | Generated: ${generatedDate}</td></tr>
           <tr>${headerCells}</tr>
           ${bodyRows}
-        </table>
+        </tbody></table>
       </body>
     </html>
   `;

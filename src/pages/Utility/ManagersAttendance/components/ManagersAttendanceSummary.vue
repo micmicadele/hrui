@@ -22,7 +22,7 @@ defineProps({
       <table
         class="col"
         style="border: 1px solid black; border-collapse: collapse"
-      >
+      ><tbody>
         <tr>
           <th>Required Working Hours</th>
           <th>Actual Hours Worked</th>
@@ -35,13 +35,13 @@ defineProps({
           <td>{{ formatMinutes(summary.excess_hours) ?? "-" }}</td>
           <td>{{ formatMinutes(summary.lost_hours) ?? "-" }}</td>
         </tr>
-      </table>
+      </tbody></table>
     </div>
     <div class="row q-pa-md">
       <table
         class="col"
         style="border: 1px solid black; border-collapse: collapse"
-      >
+      ><tbody>
         <tr>
           <th>Days Worked</th>
           <th>AWOP</th>
@@ -68,7 +68,7 @@ defineProps({
           <td>{{ summary.hol }}</td>
           <td>{{ summary.rd }}</td>
         </tr>
-      </table>
+      </tbody></table>
     </div>
   </CardContainer>
 </template>

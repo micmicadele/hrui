@@ -193,7 +193,7 @@ onMounted(async () => {
         hide-expand-icon
       >
         <template v-slot:header v-if="hide">
-          <table align="left">
+          <table align="left"><tbody>
             <tr>
               <td :loading="imgload">
                 <q-img
@@ -209,9 +209,9 @@ onMounted(async () => {
                 </p>
               </td>
             </tr>
-          </table>
+          </tbody></table>
 
-          <table v-if="$q.screen.gt.sm">
+          <table v-if="$q.screen.gt.sm"><tbody>
             <tr>
               <td>
                 <p
@@ -254,7 +254,7 @@ onMounted(async () => {
                 </p>
               </td>
             </tr>
-          </table>
+          </tbody></table>
         </template>
 
         <q-card>
@@ -274,7 +274,7 @@ onMounted(async () => {
             </div>
 
             <div class="row">
-              <table class="col-xs-12 col-md-2" align="left">
+              <table class="col-xs-12 col-md-2" align="left"><tbody>
                 <tr class="align-center">
                   <td align="center">
                     <q-img
@@ -285,8 +285,8 @@ onMounted(async () => {
                     />
                   </td>
                 </tr>
-              </table>
-              <table class="col-xs-12 col-md-4" align="left">
+              </tbody></table>
+              <table class="col-xs-12 col-md-4" align="left"><tbody>
                 <tr>
                   <td>
                     <div
@@ -411,9 +411,9 @@ onMounted(async () => {
                     </div>
                   </td>
                 </tr>
-              </table>
+              </tbody></table>
 
-              <table class="col-xs-12 col-md-6" align="right">
+              <table class="col-xs-12 col-md-6" align="right"><tbody>
                 <tr>
                   <td style="font-weight: bold">
                     <p class="q-pa-xs bg-blue" align="left">
@@ -430,7 +430,7 @@ onMounted(async () => {
                     </p>
                   </td>
                 </tr>
-              </table>
+              </tbody></table>
             </div>
           </q-card-section>
         </q-card>

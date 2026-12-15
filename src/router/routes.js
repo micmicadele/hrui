@@ -27,6 +27,18 @@ const routes = [
     ],
   },
 
+  // Employee number entry: outside MainLayout so layout components
+  // (which reload when no employee id is stored) are not mounted here.
+  {
+    path: "/login",
+    name: "route-login-empno",
+    meta: {
+      show: false,
+      title: "Welcome",
+    },
+    component: () => import("pages/EmployeeNumberPage.vue"),
+  },
+
   {
     path: "/page",
     name: "hr-route",
