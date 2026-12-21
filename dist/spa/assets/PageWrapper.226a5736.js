@@ -1,0 +1,1 @@
+import{Q as e}from"./QPage.6b02d46e.js";import{aW as r,R as s,Z as t,W as o,bb as c}from"./index.315a4c54.js";const n={};function f(a,l){return s(),t(e,{class:"q-px-lg"},{default:o(()=>[c(a.$slots,"default")]),_:3})}var d=r(n,[["render",f]]);export{d as P};

@@ -1,0 +1,1 @@
+import{a7 as e}from"./index.315a4c54.js";const d=()=>{const r=e();return{dashboard_page:()=>r.push({name:"hr-route-staff-to-supervisor-dashboard"}),add_page:()=>r.push({name:"hr-route-staff-to-supervisor-add"}),evaluators_page:a=>r.push({name:"hr-route-staff-to-supervisor-evaluatee-dashboard",params:{headid:a}})}};export{d as r};

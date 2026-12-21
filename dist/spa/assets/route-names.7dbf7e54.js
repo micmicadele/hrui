@@ -1,0 +1,1 @@
+import{a7 as e}from"./index.315a4c54.js";const u=()=>{const r=e();return{dashboard_page:()=>r.push({name:"hr-route-job-class-dashboard"}),add_page:()=>r.push({name:"hr-route-job-class-add"}),edit_page:a=>r.push({name:"hr-route-job-class-edit",params:{id:a}})}};export{u as r};

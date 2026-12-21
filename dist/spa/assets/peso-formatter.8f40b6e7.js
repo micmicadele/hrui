@@ -1,0 +1,1 @@
+const t=e=>e===void 0||e===NaN||e===""||e===void 0||typeof e===NaN?"0.00":new Intl.NumberFormat("en-US",{style:"currency",currency:"PHP"}).format(e),n=e=>{const r=+e;return typeof r===void 0||r===NaN||r===""||r===void 0||typeof r===NaN?"0.00":r.toFixed(2)};export{t as P,n as f};

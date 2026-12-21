@@ -1,0 +1,1 @@
+import{a5 as i}from"./index.315a4c54.js";import{f as r,p as a,a as e,b as s}from"./finalizedDtrReportService.dc20dcdf.js";const o="finalized-dtr-store",z=i(o,()=>({getCutoff:async(t,n)=>r({particulars:t,type:n}),print:async t=>a(t),printAll:async t=>e(t),printRange:async t=>s(t)}));export{z as u};

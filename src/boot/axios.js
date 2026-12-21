@@ -3,8 +3,8 @@ import axios from "axios";
 
 const PRODUCTION_MODE = true;
 
-const PRODUCTION_HOST = "http://cpmchqsvr01:9000/hr-rest-api";
-const DEV_HOST = "http://cpmchqsvr01:9000";
+const PRODUCTION_HOST = "http://10.128.0.177:9000/hr-rest-api";
+const DEV_HOST = "http://10.128.0.177:9000/hr-rest-api";
 
 const APIUrl = PRODUCTION_MODE == true ? PRODUCTION_HOST : DEV_HOST;
 
@@ -13,7 +13,7 @@ axios.defaults.withCredentials = false;
 const api = axios.create({ baseURL: APIUrl });
 
 const parser_api = axios.create({
-  baseURL: `http://cpmchqsvr01:9000`,
+  baseURL: `http://10.128.0.177:9000`,
 });
 
 export default boot(({ app }) => {

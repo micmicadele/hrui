@@ -1,0 +1,1 @@
+import{a7 as r}from"./index.315a4c54.js";const s=()=>{const e=r();return{dashboard_page:()=>e.push({name:"hr-route-leave-ledger-dashboard"}),extract_page:()=>e.push({name:"hr-route-leave-ledger-extract"})}};export{s as r};

@@ -1,0 +1,1 @@
+import{a7 as t}from"./index.315a4c54.js";const p=()=>{const r=t();return{dashboard_page:()=>r.push({name:"hr-route-lvobotwfh-monitoring-dashboard"}),new_page:(e,o)=>r.push({name:"hr-route-lvobotwfh-monitoring-new",params:{empid:e,type:o}})}};export{p as r};
