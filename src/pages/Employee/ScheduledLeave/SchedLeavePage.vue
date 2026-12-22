@@ -245,7 +245,7 @@ const getImage = (empid) => {
       }
 
       const type = filetype[index];
-      const sample = "http://172.28.1.2/photo/" + empid + type;
+      const sample = "http://10.128.0.177:9000/photo/" + empid + type;
       const img = new Image();
       img.src = sample;
 

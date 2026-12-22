@@ -1,1 +1,0 @@
-import{a7 as a}from"./index.315a4c54.js";const d=()=>{const r=a();return{dashboard_page:()=>r.push({name:"hr-route-late-arrival-consideration-dashboard"}),add_page:()=>r.push({name:"hr-route-late-arrival-consideration-add"})}};export{d as r};

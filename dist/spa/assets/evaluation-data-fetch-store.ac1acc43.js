@@ -1,0 +1,1 @@
+import{a5 as t}from"./index.8f5f0203.js";import{f as a,a as n}from"./attendanceDataService.1d17cca4.js";const o="managers-attendance-data-store",f=t(o,()=>({getAllManagers:async()=>n(),getEmployeeInformation:async e=>a(e)}));export{f as u};

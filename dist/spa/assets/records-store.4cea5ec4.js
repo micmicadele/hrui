@@ -1,1 +1,0 @@
-import{a5 as t}from"./index.315a4c54.js";import{e as o}from"./employeeHistoryService.ac2afe5c.js";const r="records",i=t(r,()=>({getRecords:e=>o.fetchRecords(e),saveRecords:e=>o.saveRecord(e),deleteRecords:(e,s)=>o.deleteRecord(e,s),getEmployeeDetails:e=>o.fetchEmployeeRecordDetails(e)}));export{i as u};

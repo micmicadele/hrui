@@ -1,0 +1,1 @@
+import{a5 as o}from"./index.8f5f0203.js";import{c as t}from"./libraryCrudService.7b32bbed.js";const a="job-class-profiling-store",e=t({resourcePath:"job-class"}),i=o(a,()=>({saveJobClass:s=>e.save(s),getAllJobClass:()=>e.fetchList(),getJobClass:s=>e.fetchOne(s)}));export{i as u};

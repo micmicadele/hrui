@@ -1,4 +1,4 @@
-const photoSource = "http://172.28.1.2/photo";
+const photoSource = "http://10.128.0.177:9000/photo";
 
 export const getUserImage = async (EmpID) => {
   return new Promise((resolve, reject) => {

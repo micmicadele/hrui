@@ -1,1 +1,0 @@
-import{b as s}from"./index.315a4c54.js";import{s as l}from"./index.73a4f9c6.js";import{i as t,a as i,b as o,c as r}from"./install.ebd2afc3.js";import{u as n,i as m,a as $,b as e,c as f,d as p}from"./install.9e819d4b.js";n([m,$,t,i,o,e,f,p,r]);var h=s(({app:a})=>{a.component("VChart",l)});export{h as default};

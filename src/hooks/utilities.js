@@ -29,6 +29,12 @@ export const makeid = (length, type = "string") => {
 
 export const getImage = (empid) => {
   return new Promise((resolve, reject) => {
+    // no employee id yet -> do not request ".../photo/null.png"
+    if (!empid || empid === "null" || empid === "undefined") {
+      reject("Image not found");
+      return;
+    }
+
     const filetype = [".png", ".jpg", ".jpeg"];
     let foundUrl = false;
 
@@ -44,7 +50,7 @@ export const getImage = (empid) => {
       }
 
       const type = filetype[index];
-      const sample = "http://172.28.1.2/photo/" + empid + type;
+      const sample = "http://10.128.0.177:9000/photo/" + empid + type;
       const img = new Image();
       img.src = sample;
 

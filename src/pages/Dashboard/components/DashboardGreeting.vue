@@ -17,7 +17,15 @@ defineProps({
   <div class="row items-center q-mb-lg">
     <div>
       <div class="text-h5 text-weight-medium">
-        {{ content.greeting }}, {{ content.userName }} 👋
+        {{ content.greeting
+        }}<template v-if="content.userName">, {{ content.userName }}</template>
+        <q-skeleton
+          v-else-if="content.loading"
+          type="text"
+          width="90px"
+          class="inline-block q-ml-sm"
+        />
+        👋
       </div>
       <div class="text-grey-7">{{ content.subtitle }}</div>
     </div>

@@ -1,0 +1,1 @@
+import{r as t}from"./printService.d141d42e.js";const a=(s,r)=>t({url:`/api/tasks/${s}/print/individual/${r}`}),n=(s,r)=>t({url:`/api/tasks/${s}/print/overall/${r}`}),i=(s,r)=>t({url:`/api/tasks/${s}/print/blank-form/${r}`});export{n as a,i as b,a as r};

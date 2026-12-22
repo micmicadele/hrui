@@ -17,5 +17,9 @@ export const printPopUp = (title, url) => {
     return null;
   }
 
+  // The popup name is fixed, so an older window may be reused and left behind
+  // the main window. Bring it to the front so the newest result is seen.
+  popup.focus();
+
   return popup;
 };

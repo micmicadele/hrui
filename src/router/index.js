@@ -39,8 +39,22 @@ export default route(async function (/* { store, ssrContext } */) {
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
 
-  Router.beforeEach((to, from, next) => {
+  Router.beforeEach(async (to, from, next) => {
     const authStore = useAuthStore();
+
+    // Finish logging in BEFORE any layout/page renders, so that
+    // components can already read "auth-store" from sessionStorage.
+    if (to.name === "route-login-index") {
+      sessionStorage.setItem("hr_emp_id", to.params.empid);
+      try {
+        if (await authStore.login(to.params.empid)) {
+          return next({ name: "hr-home-index", replace: true });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     if (to.meta.requiresAuth && !authStore.isLoggedIn()) {
       next({ name: "route-dashboard" });
     } else {

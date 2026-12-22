@@ -10,10 +10,15 @@ import moment from "moment";
 const dashboardStore = useAnalyticsStore();
 const currentUser = SessionStorage.getItem("auth-store");
 
+// name of this employee from the last visit (per employee, per tab), so the
+// greeting is already filled in while the dashboard data is still loading
+const greetingCacheKey = `greeting-name-${currentUser}`;
+
 const hrDashboardContent = reactive({
   greeting: {
     greeting: "Hello",
-    userName: "",
+    userName: SessionStorage.getItem(greetingCacheKey) || "",
+    loading: true,
     subtitle: "Hope you're having a fantastic day!",
   },
   attendance: {
@@ -63,6 +68,18 @@ const utils = reactive({
   loading: false,
 });
 
+// Some employees have no nickname saved, so fall back to their first name
+const toTitleCase = (text) =>
+  String(text || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+const getGreetingName = (info) =>
+  String(info?.NickN || "").trim() ||
+  toTitleCase(info?.Fname) ||
+  toTitleCase(info?.Lname);
+
 const formatLogTime = (value) => (value ? moment(value).format("h:mm A") : "");
 
 const getDetails = async () => {
@@ -75,7 +92,11 @@ const getDetails = async () => {
     if (data) {
       const { my_info, whos_in } = data;
 
-      hrDashboardContent.greeting.userName = my_info?.NickN;
+      hrDashboardContent.greeting.userName = getGreetingName(my_info);
+      SessionStorage.set(
+        greetingCacheKey,
+        hrDashboardContent.greeting.userName
+      );
       hrDashboardContent.onlinePeople = whos_in;
       hrDashboardContent.leaveBalances = [
         {
@@ -114,6 +135,7 @@ const getDetails = async () => {
   } catch (e) {
     console.error(e);
   } finally {
+    hrDashboardContent.greeting.loading = false;
     utils.loading = false;
   }
   return;
