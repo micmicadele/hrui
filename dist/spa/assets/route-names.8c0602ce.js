@@ -1,1 +1,0 @@
-import{a7 as o}from"./index.518516bf.js";const n=()=>{const a=o();return{dashboard_page:()=>a.push({name:"hr-route-9-box-tool-dashboard"}),add_page:()=>a.push({name:"hr-route-9-box-tool-add"}),evaluators_page:(r,e)=>a.push({name:"hr-route-9-box-tool-evaluatee-dashboard",params:{headid:r,evaluator:e}})}};export{n as r};

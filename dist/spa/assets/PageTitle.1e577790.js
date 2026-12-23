@@ -1,1 +1,0 @@
-import{Q as e,R as o,S as r,a1 as s,V as a}from"./index.518516bf.js";const n={class:"text-h5 text-weight-bolder"},p={__name:"PageTitle",setup(c){const t=e().meta;return(u,i)=>(o(),r("h5",n,s(a(t).title),1))}};export{p as _};

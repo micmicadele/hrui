@@ -1,1 +1,0 @@
-var e="/human-resource/assets/chapels.2c05fd9a.jpg",a="/human-resource/assets/primelegacy.172c7cd8.png",s="/human-resource/assets/batven.82e74f33.jpg",r="/human-resource/assets/ecc_logo.6e45e5da.png";export{e as C,a as P,s as V,r as a};
