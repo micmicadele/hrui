@@ -1,0 +1,1 @@
+import{a7 as t}from"./index.518516bf.js";const u=()=>{const e=t();return{dashboard_page:()=>e.push({name:"hr-route-entry-interview-dashboard"}),add_page:()=>e.push({name:"hr-route-entry-interview-add"}),set_manual_interview:(r,a)=>e.push({name:"hr-route-entry-interview-manual",params:{headid:r,empid:a}})}};export{u as r};

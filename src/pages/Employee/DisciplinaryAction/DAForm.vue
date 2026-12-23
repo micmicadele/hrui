@@ -44,6 +44,8 @@ const { openBlobUrl } = usePrintBlob();
 const { notifyError, notifySuccess } = useAsyncAction();
 
 const fetchDADetails = async () => {
+  if (!data.value?.UniqueId) return;
+
   try {
     const response = await daStore.fetchDAFromID(data.value.UniqueId);
 

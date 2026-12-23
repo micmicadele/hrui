@@ -1,1 +1,0 @@
-import{a7 as e}from"./index.8f5f0203.js";const u=()=>{const r=e();return{dashboard_page:()=>r.push({name:"hr-route-holiday-dashboard"}),add_page:()=>r.push({name:"hr-route-holiday-add"}),edit_page:a=>r.push({name:"hr-route-holiday-edit",params:{id:a}})}};export{u as r};

@@ -1,0 +1,1 @@
+import{a7 as r}from"./index.518516bf.js";const u=()=>{const a=r();return{dashboard_page:()=>a.push({name:"hr-route-skip-level-dashboard"}),add_page:()=>a.push({name:"hr-route-skip-level-add"}),evaluators_page:e=>a.push({name:"hr-route-skip-level-evaluator-dashboard",params:{headid:e}})}};export{u as r};

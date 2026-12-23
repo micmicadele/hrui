@@ -1,1 +1,0 @@
-import{a5 as t}from"./index.8f5f0203.js";import{e as n}from"./employeeHistoryService.206e8ad4.js";const d="awards-and-recognition",c=t(d,()=>({getAwardsAndRecognition:e=>n.fetchAwardsAndRecognition(e),saveAwardsAndRecognition:e=>n.saveAwardAndRecognition(e),deleteAwardsAndRecognition:(e,o)=>n.deleteAwardAndRecognition(e,o)}));export{c as u};

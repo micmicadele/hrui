@@ -7,6 +7,21 @@ import { reactive, ref } from "vue";
 import { useNotify } from "./components/useNotify";
 import { useQrCodeStore } from "src/stores/Others/qr-code-store";
 
+const svgToPng = async (dataUrl) => {
+  const img = new Image();
+  img.src = "data:image/svg+xml;base64," + dataUrl.split(",")[1];
+  await img.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 600;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, 600, 600);
+  ctx.drawImage(img, 0, 0, 600, 600);
+
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+};
+
 const InitialValue = {
   empid: "",
   fname: "",
@@ -110,7 +125,7 @@ const sumbit = async () => {
       base64Image.value = response.data.image;
 
       // Create a Blob from the base64 image data
-      const blob = await fetch(base64Image.value).then(res => res.blob());
+      const blob = await svgToPng(base64Image.value);
       imageUrl.value = URL.createObjectURL(blob);
 
       imageLoaded.value = true;

@@ -17,6 +17,21 @@ import { usePrintBlob } from "src/composables/usePrintBlob";
 import { useAsyncAction } from "src/composables/useAsyncAction";
 import InfoSheetTableToolbar from "./components/InfoSheetTableToolbar.vue";
 
+const svgToPng = async (dataUrl) => {
+  const img = new Image();
+  img.src = "data:image/svg+xml;base64," + dataUrl.split(",")[1];
+  await img.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 600;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, 600, 600);
+  ctx.drawImage(img, 0, 0, 600, 600);
+
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+};
+
 const rows = ref([]);
 const $q = useQuasar();
 const loading = ref(true);
@@ -157,7 +172,7 @@ const displayContactCard = async () => {
     let base64Image = response.data.image;
 
     // Create a Blob from the base64 image data
-    const blob = await fetch(base64Image).then((res) => res.blob());
+    const blob = await svgToPng(base64Image);
     qr_dialog.img_url = URL.createObjectURL(blob);
     qr_dialog.EmpID = EmpID;
     qr_dialog.show = true;

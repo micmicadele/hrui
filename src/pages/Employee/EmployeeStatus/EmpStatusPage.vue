@@ -14,6 +14,19 @@ import { useEmployeeStatusStore } from "src/stores/Employee/Status/employee-stat
 import FormDialog from "src/components/CustomDialogs/FormDialog.vue";
 import { redirect } from "./constants/route-names";
 
+// Columns used when no category is selected ("All")
+const all_col = [
+  ...new_hire_col.slice(0, 6),
+  {
+    name: "Reason",
+    label: "Status",
+    align: "left",
+    field: "Reason",
+    sortable: true,
+  },
+  ...new_hire_col.slice(-3),
+];
+
 const employeeStatusStore = useEmployeeStatusStore();
 const $q = useQuasar();
 const link = redirect();
@@ -107,8 +120,8 @@ watch(
   (newVal, oldVal) => {
     data.main = data.dump;
 
+    colChange();
     if (newVal != "") {
-      colChange();
       data.main = data.main.filter((row) => row.type == newVal);
     }
   }
@@ -122,9 +135,9 @@ const getDetails = async () => {
   );
 
   tab.value = "";
-  data.main = [];
-  data.columns = [];
   data.dump = response;
+  data.main = response;
+  data.columns = all_col;
   date_modal.show = false;
   loading.value = false;
   return;
@@ -145,7 +158,7 @@ const colChange = () => {
       data.columns = sl_ml_sus_col;
       break;
     default:
-      data.columns = [];
+      data.columns = all_col;
       break;
   }
   return;
@@ -167,9 +180,7 @@ onMounted(async () => {
       :filter="data.filter"
       :loading="loading"
       :rows-per-page-options="[10, 20]"
-      :no-data-label="
-        tab != '' ? 'No Records Available.' : 'Please select an option'
-      "
+      no-data-label="No Records Available."
     >
       <template v-slot:top>
         <div class="column items-center" style="width: 100%">
@@ -224,6 +235,7 @@ onMounted(async () => {
               align="justify"
               class="text-secondary"
             >
+              <q-tab :ripple="{ color: 'primary' }" name="" label="All" />
               <q-tab :ripple="{ color: 'primary' }" name="1" label="New Hire" />
               <q-tab
                 :ripple="{ color: 'primary' }"

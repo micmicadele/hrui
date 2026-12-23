@@ -1,0 +1,1 @@
+import{aW as r,R as s,Z as t,W as a,U as c,ba as o,bb as n,ab as d}from"./index.518516bf.js";const l={};function _(e,f){return s(),t(d,{class:"my-card pb-sm q-mb-lg"},{default:a(()=>[c(o,null,{default:a(()=>[n(e.$slots,"default")]),_:3})]),_:3})}var i=r(l,[["render",_]]);export{i as C};
